@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="國小學習遊戲樂園：英文自然發音單字、國語生字、閩南語、數學、自然、社會、健康，一個網址全部玩得到。免註冊，手機、平板、電腦都能玩。">
+<meta name="theme-color" content="#ff9f43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="學習樂園">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>學習遊戲樂園</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 學習遊戲樂園：把家裡的學習小遊戲放在同一個入口
+   版面：上方歡迎區（Phoni＋大標＋開始玩）→ 科目卡 → 篩選＋搜尋 → 遊戲卡片；點卡片在同一頁全螢幕開遊戲 */
+:root{color-scheme:light;--bg:#fff8ec;--ink:#2a2340;--soft:#6b6483;--card:#fff;--line:#efe3cf;--sun:#ff9f43;--sun2:#e57f16;--y:#ffd23f;
+--en:#3aa8f0;--zh:#ef4b3c;--tw:#9b59d0;--ma:#2f9a3c;--zr:#16a3a3;--sh:#e8862a;--jk:#e6508f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC","Fredoka",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.playing{overflow:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--en);outline-offset:3px;border-radius:12px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 14px;border-radius:10px;z-index:30}.skip:focus{left:12px}
+
+/* 上方列 */
+.bar{position:sticky;top:0;z-index:10;background:rgba(255,248,236,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:2px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar .wrap{display:flex;align-items:center;gap:10px;min-height:62px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;margin-right:auto}
+.logo svg{width:44px;height:40px;flex:none}
+.logo b{font:900 20px/1.1 "Noto Sans TC";letter-spacing:.02em}.logo small{display:block;font:600 11px "Fredoka";color:var(--soft);letter-spacing:.08em}
+.pillb{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px;text-decoration:none;background:var(--y);box-shadow:0 3px 0 #d9ab12}
+.pillb:active{transform:translateY(2px);box-shadow:0 1px 0 #d9ab12}
+
+/* 歡迎區 */
+.hero{background:radial-gradient(circle at 85% 20%,#ffe1a8 0,transparent 45%),radial-gradient(circle at 10% 90%,#ffd0e0 0,transparent 40%),linear-gradient(180deg,#fff1d6,#fff8ec);padding:34px 0 46px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center}
+.hi{display:inline-block;background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;color:var(--soft);box-shadow:0 4px 14px rgba(120,80,20,.08)}
+h1{font:900 clamp(34px,6.4vw,64px)/1.12 "Noto Sans TC",sans-serif;margin:14px 0 10px;letter-spacing:.02em}
+h1 .a{color:var(--sun)}h1 .b{color:var(--en)}
+.lead{font-size:clamp(16px,2.2vw,19px);color:var(--soft);margin:0 0 20px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:12px 24px;font-weight:900;font-size:18px;text-decoration:none;min-height:52px}
+.btn.go{background:var(--sun);color:#fff;box-shadow:0 5px 0 var(--sun2)}.btn.go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--sun2)}
+.btn.ghost{background:#fff;box-shadow:0 5px 0 var(--line)}.btn.ghost:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.stats li{background:#fff;border-radius:14px;padding:6px 14px;font-size:14px;color:var(--soft);box-shadow:0 3px 10px rgba(120,80,20,.06)}
+.stats b{font:700 20px "Fredoka";color:var(--sun2);margin-right:4px}
+.stage{position:relative;aspect-ratio:1/1;max-width:380px;justify-self:center;width:100%}
+.stage .disc{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff 0,#fff6e0 55%,#ffe7b8 100%);box-shadow:0 18px 40px rgba(200,120,30,.18)}
+.stage .phoni{position:absolute;left:22%;top:24%;width:56%;animation:bob 3s ease-in-out infinite}
+.stage .f{position:absolute;font-size:clamp(28px,4.6vw,46px);animation:bob 3.6s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.1))}
+.stage .f.t{font:900 clamp(28px,4.6vw,44px) "Noto Sans TC";color:var(--zh)}
+.stage .f.e{font:700 clamp(26px,4.4vw,42px) "Fredoka";color:var(--en)}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.say{position:absolute;right:0;top:4%;background:#fff;border-radius:18px;padding:8px 14px;font-weight:700;font-size:15px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.say::after{content:"";position:absolute;left:18px;bottom:-9px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+
+section{padding:40px 0 10px}
+h2{font:900 clamp(24px,3.6vw,34px)/1.25 "Noto Sans TC";margin:0 0 6px;text-align:center}
+h2 mark{background:linear-gradient(transparent 55%,#ffe08a 0);color:inherit;padding:0 4px}
+.h2s{text-align:center;color:var(--soft);margin:0 0 22px;font-size:15px}
+
+/* 繼續玩 */
+.cont{display:flex;align-items:center;gap:14px;background:#fff;border:2px dashed #ffc978;border-radius:20px;padding:12px 16px;margin:24px 0 0;text-decoration:none}
+.cont .ce{font-size:36px;flex:none}.cont p{margin:0;flex:1}.cont small{display:block;color:var(--soft);font-size:13px}.cont b{font-size:18px}
+.cont .btn{padding:8px 18px;font-size:16px;min-height:44px}
+
+/* 科目卡 */
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.sub{--c:var(--en);text-align:left;background:#fff;border-radius:20px;padding:14px 16px 12px;border:2px solid transparent;box-shadow:0 6px 18px rgba(120,80,20,.07);display:flex;flex-direction:column;gap:2px;transition:transform .15s}
+.sub:hover{transform:translateY(-3px);border-color:var(--c)}
+.sub .se{font-size:34px;line-height:1.2}.sub b{font-size:19px;color:var(--c)}.sub span{font-size:13px;color:var(--soft)}.sub em{font-style:normal;font-size:13px;font-weight:700;margin-top:4px}
+
+/* 篩選＋搜尋 */
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{--c:var(--sun2);border:2px solid color-mix(in srgb,var(--c) 45%,#fff);border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px;background:#fff;min-height:40px}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.search{position:relative;flex:1 1 220px;max-width:340px}
+.search input{width:100%;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:999px;padding:9px 44px 9px 42px;background:#fff;min-height:44px}
+.search input:focus{outline:none;border-color:var(--sun)}
+.search .i{position:absolute;left:15px;top:50%;transform:translateY(-50%);pointer-events:none}
+.search kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 7px;font:600 13px "Fredoka";color:var(--soft);background:#fffdf8}
+.count{color:var(--soft);font-size:14px;margin:4px 0 14px}
+
+/* 遊戲卡片 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.card{--c:var(--en);display:flex;flex-direction:column;height:100%;background:#fff;border-radius:24px;overflow:hidden;text-decoration:none;box-shadow:0 8px 22px rgba(120,80,20,.09);border:3px solid #fff;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(120,80,20,.14)}
+.art{position:relative;height:150px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,#fff),color-mix(in srgb,var(--c) 70%,#fff));display:flex;align-items:center;justify-content:center;gap:6px;font-size:54px;overflow:hidden}
+.art::before{content:"";position:absolute;inset:auto -20% -60% -20%;height:90%;background:rgba(255,255,255,.35);border-radius:50%}
+.art span{position:relative;filter:drop-shadow(0 4px 4px rgba(0,0,0,.12))}
+.art .tx{font:900 50px "Noto Sans TC";color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.12)}.art .tx.en{font-family:"Fredoka"}
+.art span:nth-child(2){font-size:70px;transform:translateY(-6px)}
+.tag{position:absolute;top:10px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;background:#fff;z-index:1}
+.tag.s{left:10px;background:var(--c);color:#fff}.tag.g{right:10px}
+.body{padding:14px 18px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{margin:0;font:900 20px/1.3 "Noto Sans TC"}
+.body p{margin:0;font-size:15px;color:var(--soft);flex:1}
+.modes{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px;padding:0;list-style:none}
+.modes li{font-size:12px;background:color-mix(in srgb,var(--c) 10%,#fff);color:color-mix(in srgb,var(--c) 80%,#000);border-radius:8px;padding:1px 8px}
+.play{align-self:flex-start;background:var(--c);color:#fff;border-radius:999px;padding:6px 18px;font-weight:900;font-size:16px}
+.empty{text-align:center;color:var(--soft);padding:30px 0}
+
+.install{background:#fff;border-radius:22px;padding:18px 20px;margin-top:40px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 18px rgba(120,80,20,.07)}
+.install p{margin:0;flex:1 1 280px}
+
+footer{margin-top:44px;padding:26px 0 calc(30px + env(safe-area-inset-bottom));background:#fff3dd;color:var(--soft);font-size:14px;text-align:center}
+footer p{margin:6px 0}footer .rest{font-size:16px;color:var(--ink);font-weight:700}
+
+/* 全螢幕玩遊戲 */
+#player{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column}
+#player[hidden]{display:none}
+#player iframe{flex:1;width:100%;border:0;display:block;background:#fff}
+#loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg);font-weight:700;color:var(--soft);transition:opacity .25s}
+#loading.off{opacity:0;pointer-events:none}
+#loading svg{width:90px;animation:bob 1s ease-in-out infinite}
+#close{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:2;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;box-shadow:0 3px 12px rgba(0,0,0,.18);display:none}
+#loading:not(.off)~#close{display:inline-flex;align-items:center}
+
+@media(max-width:760px){
+ .hero{padding:18px 0 30px}
+ .hero .wrap{grid-template-columns:1fr;gap:6px}
+ .stage{order:-1;max-width:230px}
+ .hero .txt{text-align:center}.lead{margin-inline:auto}.cta,.stats{justify-content:center}
+ .say{font-size:13px}
+ .logo small{display:none}
+ .grid{grid-template-columns:1fr 1fr;gap:12px}
+ .art{height:104px;font-size:38px}.art span:nth-child(2){font-size:50px}.art .tx{font-size:36px}
+ .body{padding:10px 12px 12px}.body h3{font-size:16px}.body p{font-size:13px}.modes{display:none}.play{font-size:14px;padding:4px 14px}
+ .tag{font-size:11px;padding:1px 8px;top:7px}.tag.s{left:7px}.tag.g{right:7px}
+ .subs{grid-template-columns:repeat(2,1fr);gap:10px}.sub{padding:10px 12px}.sub .se{font-size:28px}.sub b{font-size:17px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1 * max(4vw,16px));padding:0 max(4vw,16px) 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{flex:none}
+ .search{max-width:none}.search kbd{display:none}
+}
+@media(max-width:360px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#games">跳到遊戲列表</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="學習遊戲樂園 首頁">
+      <svg viewBox="0 0 100 90" aria-hidden="true"><use href="#phoni"/></svg>
+      <span><b>學習遊戲樂園</b><small>PLAY &amp; LEARN</small></span>
+    </a>
+    <button class="pillb" id="instBtn" hidden>📲 安裝到裝置</button>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <div class="txt">
+      <span class="hi">免註冊・手機平板電腦都能玩・玩過一次沒網路也能玩</span>
+      <h1><span class="a">玩著玩著</span>，<br><span class="b">就學會了</span>！</h1>
+      <p class="lead">嗨！我是 Phoni。英文單字、國語生字、閩南語、數學、自然、社會、健康，所有練習遊戲都在這裡，選一個開始吧！</p>
+      <div class="cta">
+        <a class="btn go" href="#games">開始玩 ▶</a>
+        <a class="btn ghost" href="#subjects">看看科目</a>
+      </div>
+      <ul class="stats" aria-label="樂園裡有什麼">
+        <li><b id="nGames">7</b>個遊戲</li>
+        <li><b>7</b>個科目</li>
+        <li><b>1–6</b>年級</li>
+      </ul>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="disc"></div>
+      <svg class="phoni" viewBox="0 0 100 90"><use href="#phoni"/></svg>
+      <span class="f e" style="left:2%;top:12%">ABC</span>
+      <span class="f t" style="right:6%;bottom:18%;animation-delay:.6s">ㄅ</span>
+      <span class="f" style="left:4%;bottom:14%;animation-delay:1.1s">✏️</span>
+      <span class="f" style="right:14%;top:30%;animation-delay:1.6s">⭐</span>
+      <span class="f t" style="left:40%;bottom:0;animation-delay:.3s;color:var(--ma)">+</span>
+      <span class="say">今天想玩什麼？</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <a class="cont" id="cont" hidden href="#"></a>
+
+  <section id="subjects" aria-labelledby="subH">
+    <h2 id="subH">選一個<mark>科目</mark></h2>
+    <p class="h2s">點科目，下面只會顯示那一科的遊戲</p>
+    <div class="subs" id="subs"></div>
+  </section>
+
+  <section id="games" aria-labelledby="gameH">
+    <h2 id="gameH">今天要<mark>挑戰</mark>哪一個？</h2>
+    <p class="h2s">點卡片就開始玩，玩完按遊戲上方的「🎮 樂園」就會回到這裡</p>
+    <div class="tools">
+      <div class="chips" id="chips" role="group" aria-label="依科目篩選"></div>
+      <label class="search"><span class="i" aria-hidden="true">🔍</span><input type="search" id="q" placeholder="找找看遊戲…" aria-label="搜尋遊戲" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <ul class="grid" id="grid"></ul>
+  </section>
+
+  <div class="install" id="iosTip" hidden>
+    <span style="font-size:32px" aria-hidden="true">📲</span>
+    <p>iPhone／iPad：用 Safari 打開這個網址，按下方的「分享」⬆️，再選「加入主畫面」，就能像 App 一樣打開學習樂園。</p>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="rest">玩 20 分鐘，就讓眼睛看看遠方、起來動一動吧！🌳</p>
+    <p>遊戲進度（金幣、貼紙、錯字本）只存在這台裝置的瀏覽器裡，不會上傳。</p>
+    <p>非官方的學習輔助工具，與各出版社無關。資料來源與授權請見
+      <a href="https://github.com/BiancaLiu/phonics-word-game#readme" target="_blank" rel="noopener">Phonics 單字樂園</a>、
+      <a href="https://github.com/BiancaLiu/chinese-shengzi-game#readme" target="_blank" rel="noopener">國小學習闖關</a>的說明。</p>
+    <p><a href="#">⬆ 回到最上面</a></p>
+  </div>
+</footer>
+
+<div id="player" hidden>
+  <iframe id="frame" title="遊戲" allow="autoplay; fullscreen; clipboard-write"></iframe>
+  <div id="loading"><svg viewBox="0 0 100 90" aria-hidden="true"><use href="#phoni"/></svg><span id="loadT">遊戲載入中…</span></div>
+  <button id="close" type="button">🎮 回樂園</button>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="phoni"><ellipse cx="50" cy="84" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><path d="M14 60Q14 14 50 14Q86 14 86 60Q86 80 50 80Q14 80 14 60Z" fill="#2f9a3c"/><path d="M26 22l6 9M74 22l-6 9" stroke="#2f9a3c" stroke-width="7" stroke-linecap="round"/><path d="M28 32Q50 20 72 32" stroke="#7ed06f" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="37" cy="45" r="10" fill="#fff"/><circle cx="63" cy="45" r="10" fill="#fff"/><circle cx="39" cy="47" r="5" fill="#1d2a1a"/><circle cx="65" cy="47" r="5" fill="#1d2a1a"/><circle cx="41" cy="45" r="1.6" fill="#fff"/><circle cx="67" cy="45" r="1.6" fill="#fff"/><path d="M38 61Q50 73 62 61" stroke="#1d2a1a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="26" cy="58" r="5" fill="#ff8a80" opacity=".6"/><circle cx="74" cy="58" r="5" fill="#ff8a80" opacity=".6"/></g>
+  </defs>
+</svg>
+
+<script>
+{
+/* 科目：顏色、圖示、說明 */
+const SUB={
+  en:{n:"英語",e:"🔤",d:"自然發音、課本單字"},
+  zh:{n:"國語",e:"📝",d:"注音、生字、田字格"},
+  tw:{n:"閩南語",e:"🗣️",d:"常用詞、臺羅、真人錄音"},
+  ma:{n:"數學",e:"🔢",d:"計算、應用題、觀念"},
+  zr:{n:"自然",e:"🔬",d:"實驗情境、分類排序"},
+  sh:{n:"社會",e:"🗺️",d:"生活情境、時間順序"},
+  jk:{n:"健康",e:"🍎",d:"好習慣、情境挑戰"}
+};
+/* 遊戲清單：url 是遊戲原本的網址，舊網址照常可以直接打開 */
+const GAMES=[
+  {id:"phonics",s:"en",g:"6～12 歲",t:"Phonics 單字樂園",u:"/phonics-word-game/",art:["🐣","🔤","🚀"],
+   d:"跟著 Phoni 聽發音、拼單字！泡泡、火箭、翻翻樂多種玩法，答對收集金幣和貼紙。也有 Our World 課本單字。",m:["泡泡抓抓樂","拼字火箭","60 秒挑戰","單字卡"],k:"英文 english phonics our world 自然發音 單字 拼字"},
+  {id:"shengzi",s:"zh",g:"小一～小六",t:"國語生字闖關",u:"/chinese-shengzi-game/?sub=zh",art:["✏️",{t:"字"},"📖"],
+   d:"南一、康軒、翰林各課生字：注音找國字、語詞補字、田字格寫字，答錯的字會自動收進錯字本。",m:["注音找國字","國字選注音","語詞補字","田字格寫字"],k:"國語 生字 注音 國字 南一 康軒 翰林 寫字"},
+  {id:"taiyu",s:"tw",g:"小一～小六",t:"閩南語常用詞",u:"/chinese-shengzi-game/?sub=tw",art:["🏮",{t:"台"},"🎧"],
+   d:"聽教育部辭典的真人錄音，看圖說台語、練臺羅拼讀和例句填空，也有康軒、真平課本主題。",m:["聽音選詞","看圖說台語","臺羅拼讀"],k:"閩南語 台語 臺語 臺羅 母語 康軒 真平"},
+  {id:"math",s:"ma",g:"小二・小五",t:"數學練功房",u:"/chinese-shengzi-game/?sub=ma",art:["➕",{t:"123",en:1},"📐"],
+   d:"先看重點整理和例題，再用自動出題練計算、應用題和觀念判斷，數字每次都不一樣。",m:["重點整理","計算練習","應用題"],k:"數學 計算 應用題 math"},
+  {id:"nature",s:"zr",g:"小三～小六",t:"自然小科學家",u:"/chinese-shengzi-game/?sub=zr",art:["🌱","🔬","🐞"],
+   d:"重點整理加圖解，再挑戰是非判斷、實驗情境、分類與排序，把課本觀念變成闖關題。",m:["重點整理","是非判斷","實驗情境"],k:"自然 科學 實驗 science"},
+  {id:"social",s:"sh",g:"小三～小六",t:"社會小達人",u:"/chinese-shengzi-game/?sub=sh",art:["🧭","🗺️","🏛️"],
+   d:"生活情境、時間與順序、分類挑戰，一題一題認識家鄉、台灣和世界。",m:["生活情境","時間與順序","名詞配對"],k:"社會 地理 歷史 公民"},
+  {id:"health",s:"jk",g:"小一～小六",t:"健康好習慣",u:"/chinese-shengzi-game/?sub=jk",art:["🦷","🍎","🏃"],
+   d:"情境挑戰和步驟排序，練習選出對的做法，養成照顧自己的好習慣。",m:["情境挑戰","對的做法","步驟排序"],k:"健康 衛生 安全 運動 營養"}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let filter="all";
+$("nGames").textContent=GAMES.length;
+
+/* 科目卡 */
+$("subs").innerHTML=Object.entries(SUB).map(([k,s])=>{const n=GAMES.filter(g=>g.s===k).length;
+  return `<button class="sub" data-f="${k}" style="--c:var(--${k})"><span class="se" aria-hidden="true">${s.e}</span><b>${s.n}</b><span>${s.d}</span><em>${n} 個遊戲 →</em></button>`}).join("");
+$("subs").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;setFilter(b.dataset.f);$("games").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};
+
+/* 篩選列 */
+function chips(){$("chips").innerHTML=[["all","🌈 全部"]].concat(Object.entries(SUB).map(([k,s])=>[k,s.e+" "+s.n])).map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}" style="--c:${k==="all"?"var(--sun2)":"var(--"+k+")"}">${n}</button>`).join("")}
+$("chips").onclick=e=>{const b=e.target.closest("[data-f]");if(b)setFilter(b.dataset.f)};
+function setFilter(f){filter=f;chips();draw()}
+$("q").oninput=draw;
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea|select/i.test(document.activeElement.tagName)&&$("player").hidden){e.preventDefault();$("q").focus()}});
+
+/* 遊戲卡片 */
+function art(a){return a.map(x=>typeof x==="string"?`<span>${x}</span>`:`<span class="tx${x.en?" en":""}">${esc(x.t)}</span>`).join("")}
+function draw(){const q=$("q").value.trim().toLowerCase();
+  const L=GAMES.filter(g=>(filter==="all"||g.s===filter)&&(!q||(g.t+g.d+g.k+SUB[g.s].n+g.m.join("")).toLowerCase().includes(q)));
+  $("count").textContent=(filter==="all"?"全部遊戲":SUB[filter].n+"遊戲")+`共 ${L.length} 個`+(q?`（搜尋「${$("q").value.trim()}」）`:"");
+  $("grid").innerHTML=L.length?L.map(g=>`<li><a class="card" href="${esc(g.u)}" data-id="${g.id}" style="--c:var(--${g.s})" aria-label="${esc(g.t)}（${SUB[g.s].n}，${esc(g.g)}）開始玩">
+    <div class="art" aria-hidden="true"><span class="tag s">${SUB[g.s].e} ${SUB[g.s].n}</span><span class="tag g">${esc(g.g)}</span>${art(g.art)}</div>
+    <div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><ul class="modes">${g.m.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><span class="play">開始玩 ▶</span></div></a></li>`).join("")
+    :`<li class="empty">找不到這樣的遊戲，換個字試試看 🔍</li>`}
+$("grid").onclick=e=>{const a=e.target.closest("a[data-id]");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();open(a.dataset.id,true)};
+chips();draw();
+
+/* 上次玩的遊戲 */
+function cont(){const id=store.get("kg_last",null),g=GAMES.find(x=>x.id===id),el=$("cont");if(!g){el.hidden=true;return}
+  el.hidden=false;el.href=g.u;el.dataset.id=g.id;el.innerHTML=`<span class="ce" aria-hidden="true">${typeof g.art[1]==="string"?g.art[1]:SUB[g.s].e}</span><p><small>上次玩到</small><b>${esc(g.t)}</b></p><span class="btn go">繼續玩 ▶</span>`}
+$("cont").onclick=e=>{e.preventDefault();open($("cont").dataset.id,true)};
+cont();
+
+/* 在同一頁全螢幕開遊戲；網址會變成 ?play=遊戲，按上一頁就回來 */
+const player=$("player"),frame=$("frame");let cur=null;
+function open(id,push){const g=GAMES.find(x=>x.id===id);if(!g)return;cur=g;store.set("kg_last",id);
+  $("loading").classList.remove("off");$("loadT").textContent=g.t+" 載入中…";
+  frame.src=g.u;player.hidden=false;document.body.classList.add("playing");document.title=g.t+"｜學習遊戲樂園";
+  if(push)history.pushState({play:id},"","?play="+id);setTimeout(()=>{try{frame.focus()}catch(e){}},50)}
+function shut(){if(!cur)return;cur=null;player.hidden=true;frame.src="about:blank";document.body.classList.remove("playing");document.title="學習遊戲樂園";cont()}
+function back(){if(history.state&&history.state.play)history.back();else{history.replaceState(null,"",location.pathname);shut()}}
+frame.addEventListener("load",()=>{if(cur)$("loading").classList.add("off")});
+$("close").onclick=back;
+window.addEventListener("popstate",()=>{const id=new URLSearchParams(location.search).get("play");if(id&&GAMES.some(g=>g.id===id))open(id,false);else shut()});
+/* 遊戲裡按「🎮」會傳訊息回來 */
+window.addEventListener("message",e=>{if(e.origin!==location.origin)return;const d=e.data;if(d&&d.type==="kg-home")back()});
+{const id=new URLSearchParams(location.search).get("play");if(id&&GAMES.some(g=>g.id===id)){history.replaceState(null,"",location.pathname);history.pushState({play:id},"","?play="+id);open(id,false)}}
+
+/* 安裝到裝置 */
+let deferred=null;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("instBtn").hidden=false});
+$("instBtn").onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$("instBtn").hidden=true};
+window.addEventListener("appinstalled",()=>{$("instBtn").hidden=true});
+if(!standalone&&(/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)))$("iosTip").hidden=false;
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
