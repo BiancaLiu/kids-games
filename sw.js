@@ -1,5 +1,5 @@
 // 離線快取：樂園首頁第一次開過後，沒有網路也能打開（各遊戲有自己的離線快取）
-const CACHE = 'kids-games-v2';
+const CACHE = 'kids-games-v3';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
