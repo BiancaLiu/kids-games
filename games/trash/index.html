@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>垃圾分類大作戰｜學習遊戲樂園</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/kg.css">
+<style>
+.stage{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.item{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border-radius:24px;padding:10px 22px 12px;box-shadow:0 8px 20px rgba(120,80,20,.12);border:3px solid #fff;min-width:200px;max-width:100%}
+.item .e{font-size:clamp(64px,19vw,92px);line-height:1.1}
+.item b{font-size:24px;font-weight:900}
+.item .en{font-size:19px}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:560px}
+.bin{--h:#999;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:color-mix(in srgb,var(--h) 16%,#fff);border:3px solid color-mix(in srgb,var(--h) 60%,#fff);border-radius:14px 14px 26px 26px;padding:10px 4px;min-height:150px;line-height:1.3;position:relative}
+.bin::before{content:"";position:absolute;top:-10px;left:8%;right:8%;height:14px;border-radius:8px;background:var(--h)}
+.bin .e{font-size:40px}.bin b{font-size:18px;color:color-mix(in srgb,var(--h) 85%,#000)}
+.bin .f{font-size:13px;color:var(--soft)}.bin .en{font-size:14px}
+.bin.right{background:color-mix(in srgb,var(--ok) 25%,#fff);border-color:var(--ok)}
+.bin.glow{box-shadow:0 0 0 5px var(--y)}
+.tip{font-size:15px;color:var(--soft);margin:0;text-align:center}
+@media(max-height:640px){.item{padding:6px 16px}.item .e{font-size:52px}.bin{min-height:110px}.bin .e{font-size:28px}.tip{display:none}}
+</style>
+</head>
+<body>
+<p style="padding:20px">遊戲載入中…</p>
+<script src="../shared/kg.js"></script>
+<script>
+{
+const BIN = {
+  g: { n: '一般垃圾', en: 'trash', e: '🗑️', h: '#7a7a8c', f: '髒了、不能再利用' },
+  r: { n: '資源回收', en: 'recycling', e: '♻️', h: '#3aa8f0', f: '洗乾淨可以再做成新東西' },
+  k: { n: '廚餘', en: 'food waste', e: '🍂', h: '#2f9a3c', f: '吃剩的食物、果皮菜葉' }
+};
+/* 東西、圖示、類別、原因、難度（0 常見、1 多一點、2 容易搞錯）、英文 */
+const ITEMS = [
+  ['寶特瓶', '🍶', 'r', '倒乾淨後壓扁回收', 0, 'plastic bottle'], ['鋁罐', '🥫', 'r', '飲料喝完沖一沖再回收', 0, 'can'], ['舊報紙', '🗞️', 'r', '乾淨的紙可以回收', 0, 'newspaper'], ['紙箱', '📦', 'r', '拆開壓平再回收', 0, 'cardboard box'], ['玻璃瓶', '🍾', 'r', '玻璃可以熔化再做新瓶子', 0, 'glass bottle'],
+  ['香蕉皮', '🍌', 'k', '果皮是廚餘', 0, 'banana peel'], ['吃剩的飯', '🍚', 'k', '吃剩的食物是廚餘', 0, 'leftover rice'], ['菜葉', '🥬', 'k', '菜葉是廚餘', 0, 'vegetable leaves'], ['西瓜皮', '🍉', 'k', '果皮是廚餘', 0, 'watermelon rind'],
+  ['用過的衛生紙', '🧻', 'g', '髒了的衛生紙不能回收', 0, 'used tissue'], ['破掉的鉛筆', '✏️', 'g', '不能再用、也不能回收', 0, 'broken pencil'], ['舊牙刷', '🪥', 'g', '牙刷是一般垃圾', 0, 'old toothbrush'],
+  ['鋁箔包', '🧃', 'r', '喝完把吸管抽出來，壓扁回收', 1, 'juice box'], ['塑膠杯', '🥤', 'r', '洗乾淨再回收', 1, 'plastic cup'], ['鐵罐', '🥫', 'r', '鐵罐沖乾淨可以回收', 1, 'tin can'],
+  ['蘋果核', '🍎', 'k', '水果吃剩的部分是廚餘', 1, 'apple core'], ['茶葉渣', '🍵', 'k', '泡過的茶葉是廚餘', 1, 'tea leaves'], ['蛋殼', '🥚', 'k', '蛋殼是廚餘', 1, 'eggshells'],
+  ['OK 繃', '🩹', 'g', '用過的 OK 繃是一般垃圾', 1, 'used bandage'], ['免洗筷', '🥢', 'g', '用過的免洗筷是一般垃圾', 1, 'disposable chopsticks'], ['糖果紙', '🍬', 'g', '小小的包裝紙沾了糖，是一般垃圾', 1, 'candy wrapper'],
+  ['沾滿油的紙餐盒', '🍱', 'g', '很油很髒、洗不乾淨就是一般垃圾', 2, 'greasy lunch box'], ['吸管', '🥤', 'g', '吸管太小不好回收，是一般垃圾', 2, 'straw'],
+  ['乾淨的影印紙', '📄', 'r', '乾淨的紙可以回收', 2, 'clean paper'], ['擦過鼻涕的紙巾', '🤧', 'g', '紙沾了髒東西就不能回收', 2, 'dirty tissue'],
+  ['橘子皮', '🍊', 'k', '果皮是廚餘', 2, 'orange peel'], ['洗乾淨的牛奶瓶', '🥛', 'r', '洗乾淨的瓶子可以回收', 2, 'clean milk bottle']
+].map(([n, e, c, d, lv, en]) => ({ n, e, c, d, lv, en }));
+let lvNow = 0, cur = null;
+
+KG.init({
+  id: 'trash', title: '垃圾分類大作戰', color: '#7bb33a', color2: '#5a8f22', hero: '♻️🗑️',
+  goal: '生活・1～2 年級・環境與資源：垃圾分類（各縣市規定可能不太一樣，以家裡附近的為準）',
+  intro: '垃圾掉滿地了！把每樣東西丟進對的桶子：一般垃圾、資源回收，還是廚餘？',
+  levels: [
+    { name: '小試身手', desc: '常見的東西' },
+    { name: '進階', desc: '多一點東西' },
+    { name: '挑戰', desc: '容易丟錯的' }
+  ],
+  make(lv) {
+    lvNow = lv;
+    const by = l => KG.shuffle(ITEMS.filter(x => x.lv === l));
+    const list = lv === 0 ? ['r', 'k', 'g'].map(c => by(0).find(x => x.c === c)).concat(by(0)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 8)
+      : lv === 1 ? by(1).slice(0, 5).concat(by(0).slice(0, 3)) : by(2).concat(by(1).slice(0, 2));
+    return KG.shuffle(list);
+  },
+  praise: x => `答對了！${x.n}是${BIN[x.c].n}，${x.d}。`,
+  praiseEn: x => `The ${x.en} goes in the ${BIN[x.c].en}.`,
+  nextDelay: 1900,
+  render(x) {
+    cur = x;
+    KG.talk(`${x.n}要丟進哪一個桶子？`, { en: x.en });
+    const A = document.getElementById('kgArea');
+    A.innerHTML = `<div class="stage"><button type="button" class="item" id="it" data-pick aria-label="${x.n}，點我後再點一個桶子"><span class="e" aria-hidden="true">${x.e}</span><b>${x.n}</b><span class="en" lang="en-US">${x.en}</span></button>
+      <p class="tip">把${x.n}拖到桶子裡，或直接點一個桶子</p></div>
+      <div class="bins" id="bins">${Object.keys(BIN).map(k => `<button type="button" class="bin" data-drop data-k="${k}" style="--h:${BIN[k].h}"><span class="e" aria-hidden="true">${BIN[k].e}</span><b>${BIN[k].n}</b><span class="en" lang="en-US">${BIN[k].en}</span><span class="f">${BIN[k].f}</span></button>`).join('')}</div>`;
+    KG.dnd(A, { onPlace: (_, t) => choose(t) });
+    document.getElementById('bins').addEventListener('click', e => { const t = e.target.closest('[data-drop]'); if (!t || A.classList.contains('kg-picking')) return; choose(t); });
+  }
+});
+function choose(t) {
+  if (KG.locked) return;
+  const A = document.getElementById('kgArea'); A.classList.remove('kg-picking');
+  document.getElementById('it').setAttribute('aria-pressed', 'false');
+  if (t.dataset.k === cur.c) { t.classList.add('right', 'pop'); return KG.right(); }
+  const n = KG.wrong(t);
+  if (n === 1) KG.talk(`${cur.n}不是${BIN[t.dataset.k].n}喔，再想想看！`);
+  else if (n === 2) KG.talk(cur.c === 'k' ? '提示：它是不是吃的東西留下來的？' : cur.c === 'r' ? '提示：它洗乾淨以後，可以再做成新東西嗎？' : '提示：它是不是髒了、或太小不能再利用？');
+  else {
+    KG.talk(`${cur.n}要丟${BIN[cur.c].n}，因為${cur.d}。`);
+    KG.hold();
+    const r = A.querySelector(`[data-k="${cur.c}"]`); r.classList.add('right', 'glow');
+    setTimeout(() => KG.right({ shown: true }), 1500);
+  }
+}
+}
+</script>
+</body>
+</html>

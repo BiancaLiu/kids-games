@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>均衡餐盤｜學習遊戲樂園</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/kg.css">
+<style>
+.stage{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.food{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border-radius:24px;padding:10px 22px 12px;box-shadow:0 8px 20px rgba(120,80,20,.12);border:3px solid #fff;min-width:200px;max-width:100%}
+.food .e{font-size:clamp(60px,18vw,88px);line-height:1.1}
+.food b{font-size:24px;font-weight:900}.food .en{font-size:19px}
+.plate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:540px;background:#fff;border:8px solid #f1e6d2;border-radius:36px;padding:10px;box-shadow:0 6px 18px rgba(120,80,20,.1)}
+.plate.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cell{--h:#999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:color-mix(in srgb,var(--h) 16%,#fff);border:3px solid color-mix(in srgb,var(--h) 55%,#fff);border-radius:20px;padding:8px 4px;min-height:92px;line-height:1.3}
+.cell .e{font-size:30px}.cell b{font-size:16px;color:color-mix(in srgb,var(--h) 85%,#000)}
+.cell .f{font-size:13px;color:var(--soft)}.cell .en{font-size:13px}
+.cell.right{background:color-mix(in srgb,var(--ok) 25%,#fff);border-color:var(--ok)}
+.cell.glow{box-shadow:0 0 0 5px var(--y)}
+.tip{font-size:15px;color:var(--soft);margin:0;text-align:center}
+@media(max-height:640px){.food{padding:6px 16px}.food .e{font-size:50px}.cell{min-height:70px}.cell .e{font-size:22px}.tip,.cell .f{display:none}}
+</style>
+</head>
+<body>
+<p style="padding:20px">遊戲載入中…</p>
+<script src="../shared/kg.js"></script>
+<script>
+{
+/* 衛福部國健署「每日飲食指南」六大類 */
+const G = {
+  grain: { n: '全穀雜糧類', en: 'grains', e: '🍚', h: '#e8862a', f: '飯、麵、地瓜，給我們力氣' },
+  pro: { n: '豆魚蛋肉類', en: 'protein', e: '🍳', h: '#e5503f', f: '幫身體長肌肉' },
+  veg: { n: '蔬菜類', en: 'vegetables', e: '🥦', h: '#2f9a3c', f: '各種顏色的菜' },
+  fruit: { n: '水果類', en: 'fruit', e: '🍎', h: '#e6508f', f: '每天吃新鮮水果' },
+  milk: { n: '乳品類', en: 'dairy', e: '🥛', h: '#3aa8f0', f: '牛奶、優格、起司' },
+  nut: { n: '油脂與堅果種子類', en: 'oils and nuts', e: '🥜', h: '#9b7a3a', f: '堅果、種子和油' }
+};
+/* 食物、圖示、類別、難度（0 基本四類、1 加乳品和堅果、2 容易搞混）、英文、說明 */
+const F = [
+  ['白飯', '🍚', 'grain', 0, 'rice'], ['麵條', '🍜', 'grain', 0, 'noodles'], ['吐司', '🍞', 'grain', 0, 'toast'],
+  ['雞蛋', '🥚', 'pro', 0, 'eggs'], ['魚', '🐟', 'pro', 0, 'fish'], ['雞腿', '🍗', 'pro', 0, 'chicken leg'],
+  ['花椰菜', '🥦', 'veg', 0, 'broccoli'], ['紅蘿蔔', '🥕', 'veg', 0, 'carrot'], ['青菜', '🥬', 'veg', 0, 'greens'],
+  ['香蕉', '🍌', 'fruit', 0, 'banana'], ['蘋果', '🍎', 'fruit', 0, 'apple'], ['葡萄', '🍇', 'fruit', 0, 'grapes'], ['西瓜', '🍉', 'fruit', 0, 'watermelon'],
+  ['牛奶', '🥛', 'milk', 1, 'milk'], ['起司', '🧀', 'milk', 1, 'cheese'], ['優格', '🍦', 'milk', 1, 'yogurt'],
+  ['花生', '🥜', 'nut', 1, 'peanuts'], ['核桃', '🌰', 'nut', 1, 'walnuts'], ['橄欖油', '🫒', 'nut', 1, 'olive oil'],
+  ['地瓜', '🍠', 'grain', 2, 'sweet potato', '地瓜和飯一樣，是全穀雜糧類'], ['玉米', '🌽', 'grain', 2, 'corn', '玉米是全穀雜糧類，不是蔬菜'], ['馬鈴薯', '🥔', 'grain', 2, 'potato', '馬鈴薯是全穀雜糧類'],
+  ['豆漿', '🥤', 'pro', 2, 'soy milk', '豆漿是黃豆做的，屬於豆魚蛋肉類，不是乳品'], ['豆腐', '🧈', 'pro', 2, 'tofu', '豆腐是黃豆做的，屬於豆魚蛋肉類'],
+  ['小番茄', '🍅', 'fruit', 2, 'cherry tomatoes', '小番茄算水果，大番茄才算蔬菜'], ['南瓜', '🎃', 'grain', 2, 'pumpkin', '南瓜比較像地瓜，是全穀雜糧類']
+].map(([n, e, c, lv, en, d]) => ({ n, e, c, lv, en, d }));
+let lvNow = 0, cur = null;
+
+KG.init({
+  id: 'plate', title: '均衡餐盤', color: '#e6508f', color2: '#bf3670', hero: '🍽️🥦',
+  goal: '健康・1～4 年級・每日飲食六大類（依國民健康署每日飲食指南）',
+  intro: '幫 Phoni 排一份均衡的餐！把每一樣食物放進餐盤對的格子裡。',
+  levels: [
+    { name: '小試身手', desc: '4 大類' },
+    { name: '進階', desc: '6 大類' },
+    { name: '挑戰', desc: '容易放錯的食物' }
+  ],
+  make(lv) {
+    lvNow = lv;
+    const by = l => KG.shuffle(F.filter(x => x.lv === l));
+    const list = lv === 0 ? ['grain', 'pro', 'veg', 'fruit'].map(c => by(0).find(x => x.c === c)).concat(by(0)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 8)
+      : lv === 1 ? by(1).slice(0, 5).concat(by(0).slice(0, 3)) : by(2).slice(0, 6).concat(by(1).slice(0, 2));
+    return KG.shuffle(list);
+  },
+  praise: x => x.d ? `答對了！${x.d}。` : `答對了！${x.n}是${G[x.c].n}。`,
+  praiseEn: x => `${x.en[0].toUpperCase() + x.en.slice(1)}: ${G[x.c].en}.`,
+  nextDelay: 1600,
+  render(x) {
+    cur = x;
+    const keys = lvNow === 0 ? ['grain', 'pro', 'veg', 'fruit'] : Object.keys(G);
+    KG.talk(`${x.n}要放在哪一格？`, { en: x.en });
+    const A = document.getElementById('kgArea');
+    A.innerHTML = `<div class="stage"><button type="button" class="food" id="fd" data-pick aria-label="${x.n}，點我後再點一格"><span class="e" aria-hidden="true">${x.e}</span><b>${x.n}</b><span class="en" lang="en-US">${x.en}</span></button>
+      <p class="tip">把${x.n}拖進餐盤，或直接點一格</p></div>
+      <div class="plate${keys.length > 4 ? ' six' : ''}" id="plate">${keys.map(k => `<button type="button" class="cell" data-drop data-k="${k}" style="--h:${G[k].h}"><span class="e" aria-hidden="true">${G[k].e}</span><b>${G[k].n}</b><span class="en" lang="en-US">${G[k].en}</span><span class="f">${G[k].f}</span></button>`).join('')}</div>`;
+    KG.dnd(A, { onPlace: (_, t) => choose(t) });
+    document.getElementById('plate').addEventListener('click', e => { const t = e.target.closest('[data-drop]'); if (!t || A.classList.contains('kg-picking')) return; choose(t); });
+  }
+});
+function choose(t) {
+  if (KG.locked) return;
+  const A = document.getElementById('kgArea'); A.classList.remove('kg-picking');
+  document.getElementById('fd').setAttribute('aria-pressed', 'false');
+  if (t.dataset.k === cur.c) { t.classList.add('right', 'pop'); return KG.right(); }
+  const n = KG.wrong(t);
+  if (n === 1) KG.talk(`${cur.n}不是${G[t.dataset.k].n}喔，再想想看！`);
+  else if (n === 2) KG.talk(`提示：${G[cur.c].f}。`);
+  else {
+    KG.talk(cur.d ? `${cur.d}。` : `${cur.n}是${G[cur.c].n}。`);
+    KG.hold();
+    const r = A.querySelector(`[data-k="${cur.c}"]`); r.classList.add('right', 'glow');
+    setTimeout(() => KG.right({ shown: true }), 1500);
+  }
+}
+}
+</script>
+</body>
+</html>

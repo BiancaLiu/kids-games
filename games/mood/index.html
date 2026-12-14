@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>心情氣象台｜學習遊戲樂園</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/kg.css">
+<style>
+.scene{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:24px;padding:12px 20px 14px;box-shadow:0 8px 20px rgba(120,80,20,.12);width:100%;max-width:560px;text-align:center}
+.scene .e{font-size:clamp(56px,17vw,84px);line-height:1.1}
+.scene p{margin:0;font-size:20px;font-weight:700;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:10px;width:100%;max-width:560px}
+.opts.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;box-shadow:0 5px 0 var(--line);padding:10px 14px;font-size:18px;font-weight:700;text-align:left;line-height:1.4;border:3px solid transparent}
+.opt .oe{font-size:30px;flex:none}
+.opt .en{font-size:15px}
+.opts.grid .opt{flex-direction:column;text-align:center;gap:2px;padding:10px 6px}
+.opts.grid .opt .oe{font-size:44px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,#fff)}
+.opt.glow{box-shadow:0 0 0 5px var(--y)}
+.why{font-size:16px;color:var(--soft);text-align:center;min-height:1.5em;margin:0}
+@media(max-height:640px){.scene .e{font-size:44px}.scene p{font-size:18px}.opt{padding:6px 12px;font-size:16px}.opts.grid .opt .oe{font-size:32px}}
+</style>
+</head>
+<body>
+<p style="padding:20px">遊戲載入中…</p>
+<script src="../shared/kg.js"></script>
+<script>
+{
+/* 心情：天氣圖示、英文 */
+const M = { happy: ['開心', '☀️', 'happy'], sad: ['難過', '🌧️', 'sad'], angry: ['生氣', '⛈️', 'angry'], scared: ['害怕', '🌫️', 'scared'], nervous: ['緊張', '🌬️', 'nervous'] };
+/* 0：自己的心情；1：別人的心情 */
+const FEEL = [
+  [0, '🎁', '生日收到想要好久的禮物。', 'happy'], [0, '🐠', '養了好久的小魚死掉了。', 'sad'], [0, '🧱', '辛苦排好的積木被弟弟推倒了。', 'angry'],
+  [0, '⚡', '晚上打雷又停電，房間黑漆漆的。', 'scared'], [0, '🎤', '明天要上台表演唱歌。', 'nervous'], [0, '💯', '考試考得很好，老師稱讚你。', 'happy'],
+  [0, '🚚', '最好的朋友要搬家了。', 'sad'], [0, '🧍', '排隊排很久，有人插隊到你前面。', 'angry'], [0, '🦷', '第一次去看牙醫，等著叫號。', 'nervous'], [0, '🐕', '一隻大狗對著你一直叫。', 'scared'],
+  [1, '🪁', '小明的風箏飛走，掉進河裡了。小明可能覺得？', 'sad'], [1, '🏅', '小美跑步比賽得到第一名。小美可能覺得？', 'happy'], [1, '🎨', '阿傑畫好的畫被同學故意亂塗。阿傑可能覺得？', 'angry'],
+  [1, '🏬', '小華在百貨公司找不到媽媽。小華可能覺得？', 'scared'], [1, '📚', '小玲第一次要自己上台說故事。小玲可能覺得？', 'nervous'], [1, '🍦', '弟弟的冰淇淋掉到地上了。弟弟可能覺得？', 'sad'],
+  [1, '🎂', '姊姊收到大家一起做的生日卡片。姊姊可能覺得？', 'happy'], [1, '🌑', '妹妹要一個人走過黑黑的走廊。妹妹可能覺得？', 'scared']
+].map(([lv, e, s, m]) => {
+  const others = KG.shuffle(Object.keys(M).filter(k => k !== m)).slice(0, 3);
+  return { lv, e, s, grid: true, ask: lv ? s.slice(s.lastIndexOf('。') + 1) : '你會有什麼心情？', askEn: 'How do you feel?', o: [m, ...others].map(k => ({ t: M[k][0], e: M[k][1], en: M[k][2] })),
+    why: `${s.replace(/[^。]*可能覺得？$/, '')}會覺得${M[m][0]}，這是很自然的心情。`.replace('。會', '，會'), hint: `想一想，如果是你遇到「${s.split('。')[0]}」，心裡的天氣是晴天、下雨、打雷、起霧，還是颳風？` };
+});
+/* 2：照顧心情的好方法 */
+const CARE = [
+  ['⛈️', '覺得好生氣、好想大叫的時候。', ['先深呼吸，慢慢數到十', 'Take a deep breath and count to ten.'], ['推旁邊的人'], ['把東西摔到地上'], '深呼吸可以讓生氣的感覺慢慢變小，再好好說出來。'],
+  ['🌧️', '心裡很難過，一直想哭的時候。', ['跟信任的大人說說心裡的話', 'Talk to a grown-up you trust.'], ['一個人躲起來，誰都不說'], ['假裝自己一點都不在意'], '難過可以哭，說出來會有人陪你一起想辦法。'],
+  ['🌬️', '要上台表演，心跳得好快。', ['深呼吸，先多練習幾次', 'Breathe deeply and practice.'], ['假裝肚子痛不去'], ['一直咬指甲'], '緊張很正常，多練習、深呼吸會讓自己比較安心。'],
+  ['🤕', '同學跌倒了，坐在地上哭。', ['問他還好嗎，扶他去找老師', 'Ask if they are okay and get help.'], ['在旁邊大笑'], ['假裝沒看到走開'], '關心別人，大家都會覺得溫暖。'],
+  ['✏️', '朋友不小心弄斷你的鉛筆，跟你說對不起。', ['說「沒關係」，告訴他下次小心', 'Say "It\'s okay."'], ['也把他的鉛筆弄斷'], ['以後再也不跟他玩'], '對方已經道歉了，原諒他，友誼會更好。'],
+  ['🌫️', '晚上作了可怕的夢，醒來好害怕。', ['告訴爸爸媽媽，抱著喜歡的娃娃', 'Tell Mom or Dad.'], ['自己忍著不說'], ['一直想著可怕的夢'], '說出害怕的事，大人可以陪你，心就會比較平靜。'],
+  ['🗯️', '有同學一直取笑你的名字。', ['清楚說「請不要這樣」，再告訴老師', 'Say "Please stop," and tell a teacher.'], ['也罵回去'], ['動手打他'], '用說的表達感受，並請大人幫忙，不用自己忍著。'],
+  ['🧸', '好想玩同學手上的玩具。', ['先問「可以借我玩一下嗎？」', 'Ask "Can I play with it?"'], ['直接搶過來'], ['趁他不注意偷偷拿走'], '有禮貌地問，別人比較願意分享。']
+].map(([e, s, ...rest]) => { const why = rest.pop(); return { lv: 2, e, s, ask: '這時候可以怎麼做？', askEn: 'What can you do?', o: rest.map(([t, en]) => ({ t, en })), why }; });
+const Q = FEEL.concat(CARE);
+const WRONG1 = '嗯，再想想看，還有更好的答案喔！';
+KG.init({
+  id: 'mood', title: '心情氣象台', color: '#f2a93b', color2: '#c98417', hero: '🌤️💛',
+  goal: '綜合・1～3 年級・情緒覺察與表達（1～2 年級屬生活課程）。每種心情都可以有，重要的是好好照顧它',
+  intro: '每個人的心裡都有天氣！開心是晴天，難過是下雨。我們一起來當心情氣象播報員吧！',
+  levels: [
+    { name: '我的心情', desc: '遇到這件事會覺得？' },
+    { name: '別人的心情', desc: '他可能覺得？' },
+    { name: '照顧心情', desc: '可以怎麼做？' }
+  ],
+  make(lv) { lvNow = lv; return KG.shuffle(Q.filter(q => q.lv === lv)).slice(0, 7); },
+  praise: q => `答對了！${q.why}`,
+  praiseEn: q => q.o[0].en,
+  nextDelay: 2600,
+  render: renderQ
+});
+let lvNow = 0, cur = null;
+function renderQ(q) {
+  cur = q;
+  const opts = KG.shuffle(q.o.map((o, i) => ({ ...o, ok: i === 0 })));
+  KG.talk(q.ask, { en: q.askEn });
+  const A = document.getElementById('kgArea');
+  A.innerHTML = `<div class="scene"><span class="e" aria-hidden="true">${q.e}</span><p>${KG.esc(q.s)}</p></div>
+    <div class="opts${q.grid ? ' grid' : ''}" role="group" aria-label="選一個">${opts.map((o, i) => `<button type="button" class="opt" data-i="${i}" data-ok="${o.ok ? 1 : ''}">${o.e ? `<span class="oe" aria-hidden="true">${o.e}</span>` : ''}<span>${KG.esc(o.t)}${o.en ? `<span class="en" lang="en-US">${KG.esc(o.en)}</span>` : ''}</span></button>`).join('')}</div>
+    <p class="why" id="why"></p>`;
+  A.querySelector('.opts').onclick = e => { const b = e.target.closest('[data-i]'); if (b) choose(b); };
+}
+function choose(b) {
+  if (KG.locked) return;
+  const A = document.getElementById('kgArea'), q = cur;
+  if (b.dataset.ok) { b.classList.add('right', 'pop'); document.getElementById('why').textContent = q.why || ''; return KG.right(); }
+  const n = KG.wrong(b);
+  if (n === 1) KG.talk(WRONG1);
+  else if (n === 2) KG.talk(`提示：${q.hint || q.why}`);
+  else {
+    KG.talk(`答案是「${q.o[0].t}」。${q.why || ''}`);
+    KG.hold();
+    const r = A.querySelector('[data-ok="1"]'); r.classList.add('right', 'glow');
+    setTimeout(() => KG.right({ shown: true }), 1800);
+  }
+}
+}
+</script>
+</body>
+</html>

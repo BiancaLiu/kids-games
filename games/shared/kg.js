@@ -274,6 +274,16 @@ window.KG = (() => {
     return { clear: clearSel, get selected() { return sel; } };
   }
 
-  function init(c) { cfg = c; frame(); showStart(); }
+  /* 新遊戲要先在樂園用金幣兌換；直接開網址時若還沒打開，就請孩子回樂園 */
+  const FREE = ['sentence', 'clock', 'animals'];
+  function isOpen(id) { if (FREE.includes(id)) return true; const o = store.get('kg_open', []); return Array.isArray(o) && o.includes(id); }
+  function showLocked() {
+    ui.say.textContent = '這個遊戲還沒打開喔！回樂園用 30 個金幣兌換，就可以玩了。';
+    ui.area.innerHTML = `<div class="kg-end"><div style="font-size:72px;line-height:1" aria-hidden="true">🔒</div>
+      <h2>「${esc(cfg.title)}」還沒打開</h2><p>在學習遊戲樂園玩遊戲存金幣，存到 30 個就能兌換這個遊戲。</p>
+      <button class="btn" type="button" id="kgGo">🎮 回樂園兌換</button></div>`;
+    $('#kgGo').onclick = goHome;
+  }
+  function init(c) { cfg = c; frame(); if (!isOpen(c.id)) { showLocked(); return; } showStart(); }
   return { init, talk, say, sayParts, sayEn: t => sayParts([[t, 'en-US']]), en: enOn, sfx, right, wrong, dnd, store, esc, shuffle, pick, hold() { holding = true; }, get tries() { return tries; }, get locked() { return locked || holding; } };
 })();

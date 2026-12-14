@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>安全小英雄｜學習遊戲樂園</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/kg.css">
+<style>
+.scene{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:24px;padding:12px 20px 14px;box-shadow:0 8px 20px rgba(120,80,20,.12);width:100%;max-width:560px;text-align:center}
+.scene .e{font-size:clamp(56px,17vw,84px);line-height:1.1}
+.scene p{margin:0;font-size:20px;font-weight:700;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:10px;width:100%;max-width:560px}
+.opts.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;box-shadow:0 5px 0 var(--line);padding:10px 14px;font-size:18px;font-weight:700;text-align:left;line-height:1.4;border:3px solid transparent}
+.opt .oe{font-size:30px;flex:none}
+.opt .en{font-size:15px}
+.opts.grid .opt{flex-direction:column;text-align:center;gap:2px;padding:10px 6px}
+.opts.grid .opt .oe{font-size:44px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,#fff)}
+.opt.glow{box-shadow:0 0 0 5px var(--y)}
+.why{font-size:16px;color:var(--soft);text-align:center;min-height:1.5em;margin:0}
+@media(max-height:640px){.scene .e{font-size:44px}.scene p{font-size:18px}.opt{padding:6px 12px;font-size:16px}.opts.grid .opt .oe{font-size:32px}}
+</style>
+</head>
+<body>
+<p style="padding:20px">遊戲載入中…</p>
+<script src="../shared/kg.js"></script>
+<script>
+{
+/* 情境、圖示、選項（第一個是對的；顯示時會打亂）、為什麼、對的做法英文 */
+const Q = [
+  // 交通
+  [0, '🚦', '要過馬路時，小綠人開始閃了。', [['等下一次綠燈再過', 'Wait for the next green light.'], ['趕快跑過去'], ['跟著別人一起衝']], '小綠人閃的時候快要變紅燈，來不及過完就危險了。'],
+  [0, '🚸', '路邊沒有人行道，要走去公園。', [['靠路邊走，注意來車', 'Walk on the side of the road.'], ['走在馬路中間'], ['邊走邊看手機']], '靠邊走、看前面，車子才看得到你，你也看得到車。'],
+  [0, '🚗', '坐上家裡的汽車後座。', [['坐好、繫上安全帶', 'Buckle your seat belt.'], ['把頭伸出窗外'], ['站在椅子上看風景']], '安全帶在緊急煞車時可以保護你。'],
+  [0, '🚲', '要騎腳踏車去河濱公園。', [['戴好安全帽再出發', 'Wear a helmet.'], ['兩手放開騎比較酷'], ['讓朋友站在後輪上']], '安全帽可以保護頭，跌倒時才不會受重傷。'],
+  [0, '⚽', '球滾到馬路上了。', [['請大人幫忙撿', 'Ask a grown-up for help.'], ['馬上衝出去撿'], ['等車子來把球踢回來']], '追球的時候很容易沒注意到車子，請大人幫忙最安全。'],
+  [0, '🚌', '下公車以後，要走到對面。', [['等公車開走，走斑馬線過馬路', 'Use the crosswalk.'], ['從公車前面直接衝過去'], ['從公車後面鑽過去']], '公車會擋住視線，司機和你都看不到對方。'],
+  [0, '🌙', '晚上要跟家人出門散步。', [['穿亮色衣服，走有燈的地方', 'Wear bright clothes at night.'], ['穿黑衣服走暗暗的巷子'], ['一個人先跑到前面']], '亮色的衣服讓車子遠遠就看得到你。'],
+  [0, '🛴', '想在家門口玩滑板車。', [['在人行道或公園玩，不玩到馬路上', 'Play away from the road.'], ['在馬路上溜比較寬'], ['抓著機車讓它拉著走']], '馬路是車子走的地方，在那裡玩很危險。'],
+  // 居家
+  [1, '🔌', '看到牆上的插座有兩個小洞。', [['不用手指或東西去插', 'Never touch the outlet.'], ['拿鐵絲插進去看看'], ['用濕濕的手去摸']], '插座裡有電，碰到會觸電。'],
+  [1, '🍳', '媽媽在煮飯，鍋子冒著熱氣。', [['離瓦斯爐遠一點', 'Stay away from the hot stove.'], ['去摸鍋子把手'], ['在廚房裡跑來跑去']], '鍋子和爐火很燙，靠近容易燙傷。'],
+  [1, '🚪', '家裡只有你，有陌生人按門鈴說要送東西。', [['不開門，打電話問大人', 'Don\'t open the door. Call a grown-up.'], ['直接開門'], ['告訴他家裡沒有大人']], '不認識的人不開門，也不要說家裡只有你。'],
+  [1, '💊', '桌上有一瓶藥，看起來像糖果。', [['不亂吃，告訴大人', 'Don\'t eat it. Tell a grown-up.'], ['吃一顆看看甜不甜'], ['分給弟弟吃']], '藥不是糖果，亂吃會生病。'],
+  [1, '🪜', '想拿櫃子最上面的玩具。', [['請大人幫忙拿', 'Ask a grown-up to help.'], ['把椅子疊起來爬上去'], ['爬上櫃子的抽屜']], '爬高很容易跌下來。'],
+  [1, '✂️', '要拿剪刀給同學。', [['刀尖朝下、握著刀身遞過去', 'Hand scissors handle first.'], ['拿著剪刀跑過去'], ['把剪刀丟過去']], '刀尖朝下才不會刺到別人。'],
+  [1, '💧', '浴室地上濕濕的。', [['慢慢走，請大人擦乾', 'Walk slowly on wet floors.'], ['在上面滑來滑去'], ['跑進去拿東西']], '濕的地板很滑，容易跌倒。'],
+  [1, '🏠', '在陽台上玩。', [['不爬欄杆，也不在陽台玩球', 'Don\'t climb the railing.'], ['站到花盆上往下看'], ['爬上欄杆坐著']], '從高的地方掉下去會受很重的傷。'],
+  // 防災
+  [2, '🌏', '上課時突然發生地震，搖得很大。', [['趴下、掩護、穩住', 'Drop, cover, and hold on.'], ['馬上搭電梯下樓'], ['跑到窗戶旁邊看']], '先躲到桌子下保護頭，等搖晃停了再聽老師指示離開。'],
+  [2, '🔥', '聞到燒焦味，火災警報響了。', [['壓低身體，走樓梯往外逃', 'Stay low and use the stairs.'], ['搭電梯比較快'], ['躲進衣櫃裡']], '濃煙往上飄，壓低身體比較好呼吸；火災時不能搭電梯。'],
+  [2, '👕', '衣服不小心著火了。', [['停下來、躺下、滾一滾', 'Stop, drop, and roll.'], ['趕快跑去找人'], ['用手一直拍']], '跑步會讓火燒得更大，躺下來滾可以把火壓熄。'],
+  [2, '🌀', '颱風來了，外面風雨很大。', [['待在家裡，不去海邊和河邊', 'Stay inside during a typhoon.'], ['去海邊看大浪'], ['出去撿被吹走的東西']], '颱風天外面可能有東西被吹落，海邊和河邊浪很大。'],
+  [2, '☎️', '看到房子失火，要打電話求救。', [['打 119', 'Call 119.'], ['打 110'], ['打給同學']], '119 是火災和救護車，110 是報警。'],
+  [2, '🛍️', '在大賣場和家人走散了。', [['待在原地，或請店員、警察幫忙', 'Ask a store worker for help.'], ['跟陌生人走'], ['自己走出去找']], '待在原地，家人比較容易找到你。'],
+  [2, '🏫', '地震停了，老師要大家離開教室。', [['用書包護頭，跟著老師到操場', 'Follow your teacher outside.'], ['回去拿玩具'], ['一個人跑回家']], '餘震可能還會來，跟著老師走最安全。'],
+  [2, '🌊', '下大雨，河水變得很高。', [['離河邊遠一點', 'Stay away from the river.'], ['去河邊玩水'], ['走到橋下躲雨']], '河水暴漲很危險，可能一下子就淹過來。']
+].map(([lv, e, s, o, why]) => ({ lv, e, s, o: o.map(([t, en]) => ({ t, en })), why, ask: '怎麼做最安全？', askEn: 'What is the safe thing to do?' }));
+const WRONG1 = '這樣做可能會受傷喔，再想想看！';
+KG.init({
+  id: 'safety', title: '安全小英雄', color: '#e6508f', color2: '#bf3670', hero: '🦺🦸',
+  goal: '健康・1～3 年級・安全生活：交通、居家、防災',
+  intro: '我是安全小英雄的教練 Phoni！看看每個情況，選出最安全的做法。',
+  levels: [
+    { name: '交通安全', desc: '過馬路、坐車、騎車' },
+    { name: '居家安全', desc: '電、火、陌生人' },
+    { name: '防災演練', desc: '地震、火災、颱風' }
+  ],
+  make(lv) { lvNow = lv; return KG.shuffle(Q.filter(q => q.lv === lv)).slice(0, 7); },
+  praise: q => `答對了！${q.why}`,
+  praiseEn: q => q.o[0].en,
+  nextDelay: 2600,
+  render: renderQ
+});
+let lvNow = 0, cur = null;
+function renderQ(q) {
+  cur = q;
+  const opts = KG.shuffle(q.o.map((o, i) => ({ ...o, ok: i === 0 })));
+  KG.talk(q.ask, { en: q.askEn });
+  const A = document.getElementById('kgArea');
+  A.innerHTML = `<div class="scene"><span class="e" aria-hidden="true">${q.e}</span><p>${KG.esc(q.s)}</p></div>
+    <div class="opts${q.grid ? ' grid' : ''}" role="group" aria-label="選一個">${opts.map((o, i) => `<button type="button" class="opt" data-i="${i}" data-ok="${o.ok ? 1 : ''}">${o.e ? `<span class="oe" aria-hidden="true">${o.e}</span>` : ''}<span>${KG.esc(o.t)}${o.en ? `<span class="en" lang="en-US">${KG.esc(o.en)}</span>` : ''}</span></button>`).join('')}</div>
+    <p class="why" id="why"></p>`;
+  A.querySelector('.opts').onclick = e => { const b = e.target.closest('[data-i]'); if (b) choose(b); };
+}
+function choose(b) {
+  if (KG.locked) return;
+  const A = document.getElementById('kgArea'), q = cur;
+  if (b.dataset.ok) { b.classList.add('right', 'pop'); document.getElementById('why').textContent = q.why || ''; return KG.right(); }
+  const n = KG.wrong(b);
+  if (n === 1) KG.talk(WRONG1);
+  else if (n === 2) KG.talk(`提示：${q.hint || q.why}`);
+  else {
+    KG.talk(`答案是「${q.o[0].t}」。${q.why || ''}`);
+    KG.hold();
+    const r = A.querySelector('[data-ok="1"]'); r.classList.add('right', 'glow');
+    setTimeout(() => KG.right({ shown: true }), 1800);
+  }
+}
+}
+</script>
+</body>
+</html>

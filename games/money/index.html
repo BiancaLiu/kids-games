@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>錢幣收銀台｜學習遊戲樂園</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/kg.css">
+<style>
+.shop{display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:10px 18px;box-shadow:0 8px 20px rgba(120,80,20,.12);width:100%;max-width:520px}
+.shop .e{font-size:clamp(50px,15vw,72px);line-height:1}
+.shop .t{flex:1;display:flex;flex-direction:column;gap:2px;font-size:18px;line-height:1.35}
+.shop .t b{font:900 26px "Fredoka","Noto Sans TC"}
+.shop .pay{font-size:16px;color:var(--soft)}
+.tray{width:100%;max-width:520px;min-height:92px;border:3px dashed color-mix(in srgb,var(--c) 60%,#fff);border-radius:20px;background:color-mix(in srgb,var(--c) 8%,#fff);display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px}
+.tray:empty::before{content:"點下面的錢幣放進來";color:var(--soft);font-size:15px}
+.sum{font-weight:900;font-size:20px}
+.sum b{font-family:"Fredoka";font-size:24px;color:var(--c)}
+.purse{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.coin{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font:700 22px "Fredoka";color:#5a3d00;background:radial-gradient(circle at 35% 30%,#fff6c8,#f2c94c 60%,#c99a1e);box-shadow:inset 0 0 0 4px rgba(255,255,255,.45),0 4px 0 #a97c0e;min-height:0}
+.coin.c1,.coin.c5{background:radial-gradient(circle at 35% 30%,#fff,#d8d6cf 60%,#a9a59a);color:#444;box-shadow:inset 0 0 0 4px rgba(255,255,255,.5),0 4px 0 #8a877d}
+.coin.c1{width:52px;height:52px;font-size:18px}
+.coin.c50{width:74px;height:74px}
+.coin small{font-size:.55em;margin-left:1px}
+.tray .coin{width:48px;height:48px;font-size:16px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.tray .coin.c50{width:54px;height:54px}.tray .coin.c1{width:40px;height:40px;font-size:14px}
+.row{display:flex;gap:10px}
+@media(max-height:640px){.shop{padding:6px 12px}.shop .e{font-size:42px}.coin{width:54px;height:54px;font-size:18px}.tray{min-height:70px}}
+</style>
+</head>
+<body>
+<p style="padding:20px">遊戲載入中…</p>
+<script src="../shared/kg.js"></script>
+<script>
+{
+/* 商品、圖示、英文 */
+const ITEMS = [['鉛筆', '✏️', 'pencil'], ['蘋果', '🍎', 'apple'], ['果汁', '🧃', 'juice'], ['麵包', '🍞', 'bread'], ['冰淇淋', '🍦', 'ice cream'], ['貼紙', '⭐', 'stickers'],
+  ['氣球', '🎈', 'balloon'], ['飯糰', '🍙', 'rice ball'], ['牛奶', '🥛', 'milk'], ['香蕉', '🍌', 'banana'], ['橡皮擦', '🧽', 'eraser'], ['筆記本', '📒', 'notebook'], ['玩具車', '🚗', 'toy car'], ['小熊玩偶', '🧸', 'teddy bear']];
+const COINS = [1, 5, 10, 50];
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const ONES = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const num = n => n < 20 ? ONES[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '') : 'one hundred';
+const dol = n => `${num(n)} dollar${n === 1 ? '' : 's'}`;
+/* 最少枚數的拿法 */
+const best = n => { const out = []; for (const c of [50, 10, 5, 1]) while (n >= c) { out.push(c); n -= c; } return out; };
+let lvNow = 0, cur = null, tray = [];
+
+KG.init({
+  id: 'money', title: '錢幣收銀台', color: '#2f9a3c', color2: '#1f7a2b', hero: '💰🏪',
+  goal: '數學・1～2 年級・認識 1、5、10、50 元，付錢和找錢',
+  intro: '歡迎來到 Phoni 的小商店！點錢幣放進盤子裡，算好了按「好了」。',
+  levels: [
+    { name: '小試身手', desc: '拿出剛好的錢' },
+    { name: '進階', desc: '找零錢（50 元內）' },
+    { name: '挑戰', desc: '找零錢（100 元內）' }
+  ],
+  make(lv) {
+    lvNow = lv;
+    return KG.shuffle(ITEMS).slice(0, 6).map(([n, e, en]) => {
+      if (lv === 0) { const p = R(3, 28); return { n, e, en, p, paid: 0, need: p }; }
+      const paid = lv === 1 ? KG.pick([10, 20, 50]) : KG.pick([50, 100]);
+      const p = lv === 1 ? R(Math.max(2, paid - 19), paid - 1) : R(Math.max(5, paid - 49), paid - 1);
+      return { n, e, en, p, paid, need: paid - p };
+    });
+  },
+  praise: q => q.paid ? `答對了！${q.paid} 減 ${q.p} 等於 ${q.need}，找你 ${q.need} 元。` : `答對了！剛好 ${q.p} 元。`,
+  praiseEn: q => q.paid ? `Here is your change: ${dol(q.need)}.` : `That's ${dol(q.p)}.`,
+  enDelay: 1800,
+  render(q) {
+    cur = q; tray = [];
+    const ask = q.paid ? `客人買${q.n} ${q.p} 元，付了 ${q.paid} 元，要找多少錢？` : `${q.n}一個 ${q.p} 元，請拿出剛好 ${q.p} 元。`;
+    KG.talk(ask, { en: q.paid ? `The ${q.en} is ${dol(q.p)}. Here is ${dol(q.paid)}.` : `The ${q.en} is ${dol(q.p)}.` });
+    const A = document.getElementById('kgArea');
+    A.innerHTML = `<div class="shop"><span class="e" aria-hidden="true">${q.e}</span><div class="t"><span>${q.n}</span><b>${q.p} 元</b>${q.paid ? `<span class="pay">客人付了 <b style="font-size:20px">${q.paid}</b> 元${q.paid === 100 ? '（一張百元鈔）' : ''}</span>` : ''}</div></div>
+      <p class="sum" aria-live="polite">${q.paid ? '找給客人' : '盤子裡'}：<b id="sum">0</b> 元</p>
+      <div class="tray" id="tray" aria-label="盤子，點錢幣可以拿回來"></div>
+      <div class="purse" role="group" aria-label="錢幣">${COINS.filter(c => lvNow > 0 || c < 50 || q.p >= 50).map(c => `<button type="button" class="coin c${c}" data-c="${c}" aria-label="${c} 元">${c}<small>元</small></button>`).join('')}</div>
+      <div class="row"><button type="button" class="btn ghost" id="clr">清空</button><button type="button" class="btn" id="done">好了 ✔</button></div>`;
+    A.querySelector('.purse').onclick = e => { const b = e.target.closest('[data-c]'); if (!b || KG.locked) return; if (tray.length >= 15) return; tray.push(+b.dataset.c); KG.sfx('put'); draw(); };
+    document.getElementById('tray').onclick = e => { const b = e.target.closest('[data-i]'); if (!b || KG.locked) return; tray.splice(+b.dataset.i, 1); KG.sfx('tap'); draw(); };
+    document.getElementById('clr').onclick = () => { if (KG.locked) return; tray = []; draw(); };
+    document.getElementById('done').onclick = check;
+  }
+});
+function draw() {
+  const t = document.getElementById('tray');
+  t.innerHTML = tray.map((c, i) => `<button type="button" class="coin c${c}" data-i="${i}" aria-label="拿回 ${c} 元">${c}</button>`).join('');
+  document.getElementById('sum').textContent = tray.reduce((a, b) => a + b, 0);
+}
+function check() {
+  if (KG.locked) return;
+  const s = tray.reduce((a, b) => a + b, 0), q = cur;
+  if (s === q.need) { document.getElementById('tray').classList.add('pop'); return KG.right(); }
+  const n = KG.wrong(document.getElementById('tray'));
+  const diff = s < q.need ? `還少 ${q.need - s} 元` : `多了 ${s - q.need} 元`;
+  if (n === 1) KG.talk(`盤子裡是 ${s} 元，${diff}，再算算看！`);
+  else if (n === 2) KG.talk(q.paid ? `提示：${q.paid} 減 ${q.p} 是多少？先從大的錢幣拿。` : `提示：先拿 10 元，再拿 5 元和 1 元湊起來。`);
+  else {
+    tray = best(q.need); draw();
+    KG.talk(q.paid ? `${q.paid} 減 ${q.p} 等於 ${q.need}，像這樣找 ${q.need} 元。` : `${q.p} 元可以這樣拿：${tray.join('、')} 元。`);
+    KG.hold(); setTimeout(() => KG.right({ shown: true }), 1800);
+  }
+}
+}
+</script>
+</body>
+</html>

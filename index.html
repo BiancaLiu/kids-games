@@ -18,7 +18,7 @@
 /* 學習遊戲樂園：把家裡的學習小遊戲放在同一個入口
    版面：上方歡迎區（Phoni＋大標＋開始玩）→ 科目卡 → 篩選＋搜尋 → 遊戲卡片；點卡片在同一頁全螢幕開遊戲 */
 :root{color-scheme:light;--bg:#fff8ec;--ink:#2a2340;--soft:#6b6483;--card:#fff;--line:#efe3cf;--sun:#ff9f43;--sun2:#e57f16;--y:#ffd23f;
---en:#3aa8f0;--zh:#ef4b3c;--tw:#9b59d0;--ma:#2f9a3c;--zr:#16a3a3;--sh:#e8862a;--jk:#e6508f}
+--en:#3aa8f0;--zh:#ef4b3c;--tw:#9b59d0;--ma:#2f9a3c;--zr:#16a3a3;--sh:#e8862a;--jk:#e6508f;--lf:#7bb33a;--zo:#f2a93b}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC","Fredoka",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -112,6 +112,28 @@ h2 mark{background:linear-gradient(transparent 55%,#ffe08a 0);color:inherit;padd
 .install{background:#fff;border-radius:22px;padding:18px 20px;margin-top:40px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 18px rgba(120,80,20,.07)}
 .install p{margin:0;flex:1 1 280px}
 
+/* 金幣兌換新遊戲 */
+.wallet{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#fff;border-radius:18px;padding:10px 16px;margin:0 0 14px;box-shadow:0 3px 10px rgba(120,80,20,.06);font-size:15px;color:var(--soft)}
+.wallet .coin{font:700 22px "Fredoka";color:var(--sun2)}
+.wallet .coin::before{content:"💰 ";font-size:18px}
+.card.lock{width:100%;text-align:left;font:inherit;cursor:pointer;padding:0}
+.card.lock .art{filter:grayscale(.75) brightness(1.05)}
+.card.lock .art::after{content:"🔒";position:absolute;right:12px;bottom:8px;font-size:34px;filter:none}
+.card.lock .play{background:#fff3dd;color:var(--sun2)}
+.card.lock.can .play{background:var(--y);color:var(--ink);animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:scale(1.06)}}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(42,35,64,.5);display:flex;align-items:center;justify-content:center;padding:20px}
+.mbox{background:#fff;border-radius:26px;padding:24px 22px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;box-shadow:0 20px 40px rgba(0,0,0,.2)}
+.mbox .big{font-size:64px;line-height:1}
+.mbox h3{margin:0;font-size:22px}.mbox p{margin:0;color:var(--soft)}
+.mbox .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.mbtn{border:0;border-radius:999px;padding:10px 22px;font:900 18px "Noto Sans TC";min-height:48px;cursor:pointer;background:var(--sun);color:#fff;box-shadow:0 4px 0 var(--sun2)}
+.mbtn.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.parent{margin:18px 0 0;font-size:14px;color:var(--soft)}
+.parent summary{cursor:pointer;font-weight:700}
+.parent p{margin:8px 0}
+.parent button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:700 14px "Noto Sans TC";cursor:pointer}
+@media(prefers-reduced-motion:reduce){.card.lock.can .play{animation:none}}
 footer{margin-top:44px;padding:26px 0 calc(30px + env(safe-area-inset-bottom));background:#fff3dd;color:var(--soft);font-size:14px;text-align:center}
 footer p{margin:6px 0}footer .rest{font-size:16px;color:var(--ink);font-weight:700}
 
@@ -169,7 +191,7 @@ footer p{margin:6px 0}footer .rest{font-size:16px;color:var(--ink);font-weight:7
       </div>
       <ul class="stats" aria-label="樂園裡有什麼">
         <li><b id="nGames">7</b>個遊戲</li>
-        <li><b>7</b>個科目</li>
+        <li><b id="nSub">9</b>個科目</li>
         <li><b>1–6</b>年級</li>
       </ul>
     </div>
@@ -197,6 +219,7 @@ footer p{margin:6px 0}footer .rest{font-size:16px;color:var(--ink);font-weight:7
 
   <section id="games" aria-labelledby="gameH">
     <h2 id="gameH">今天要<mark>挑戰</mark>哪一個？</h2>
+    <div class="wallet" id="wallet" hidden></div>
     <p class="h2s">點卡片就開始玩，玩完按遊戲上方的「🎮 樂園」就會回到這裡</p>
     <div class="tools">
       <div class="chips" id="chips" role="group" aria-label="依科目篩選"></div>
@@ -204,6 +227,9 @@ footer p{margin:6px 0}footer .rest{font-size:16px;color:var(--ink);font-weight:7
     </div>
     <p class="count" id="count" aria-live="polite"></p>
     <ul class="grid" id="grid"></ul>
+    <details class="parent" id="parent" hidden><summary>家長設定</summary>
+      <p>新遊戲一開始是鎖著的，孩子玩遊戲存金幣，每存 30 個金幣可以自己挑一款打開。想讓孩子直接玩全部，可以在這裡一次打開。</p>
+      <button type="button" id="openAll">一次打開全部新遊戲</button></details>
   </section>
 
   <div class="install" id="iosTip" hidden>
@@ -217,12 +243,15 @@ footer p{margin:6px 0}footer .rest{font-size:16px;color:var(--ink);font-weight:7
   <div class="wrap">
     <p class="rest">玩 20 分鐘，就讓眼睛看看遠方、起來動一動吧！🌳</p>
     <p>遊戲進度（金幣、貼紙、錯字本）只存在這台裝置的瀏覽器裡，不會上傳。</p>
+    <p>標著 🔒 的新遊戲，每存 30 個金幣可以自己挑一款打開。</p>
     <p>非官方的學習輔助工具，與各出版社無關。資料來源與授權請見
       <a href="https://github.com/BiancaLiu/phonics-word-game#readme" target="_blank" rel="noopener">Phonics 單字樂園</a>、
       <a href="https://github.com/BiancaLiu/chinese-shengzi-game#readme" target="_blank" rel="noopener">國小學習闖關</a>的說明。</p>
     <p><a href="#">⬆ 回到最上面</a></p>
   </div>
 </footer>
+
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true" aria-labelledby="mT"></div></div>
 
 <div id="player" hidden>
   <iframe id="frame" title="遊戲" allow="autoplay; fullscreen; clipboard-write"></iframe>
@@ -246,7 +275,9 @@ const SUB={
   ma:{n:"數學",e:"🔢",d:"計算、應用題、觀念"},
   zr:{n:"自然",e:"🔬",d:"實驗情境、分類排序"},
   sh:{n:"社會",e:"🗺️",d:"生活情境、時間順序"},
-  jk:{n:"健康",e:"🍎",d:"好習慣、情境挑戰"}
+  jk:{n:"健康",e:"🍎",d:"好習慣、情境挑戰"},
+  lf:{n:"生活",e:"🌳",d:"環境、生活好習慣"},
+  zo:{n:"綜合",e:"💛",d:"認識心情、人際相處"}
 };
 /* 遊戲清單：url 是遊戲原本的網址，舊網址照常可以直接打開 */
 const GAMES=[
@@ -270,13 +301,34 @@ const GAMES=[
   {id:"clock",s:"ma",g:"小一～小三",t:"時鐘小管家",u:"games/clock/",art:["⏰",{t:"3:15",en:1},"🕒"],nw:1,
    d:"拖動時針和分針，把時鐘撥到題目說的時間；也會用英文報時。",m:["整點半點","幾點幾分","再過幾分鐘"],k:"數學 時鐘 時間 報時 幾點幾分 clock time new"},
   {id:"animals",s:"zr",g:"小三～小四",t:"動物分類大考驗",u:"games/animals/",art:["🐳","🦇","🐸"],nw:1,
-   d:"看動物的特徵，把牠送回哺乳類、鳥類、魚類、昆蟲、爬蟲類或兩生類的家，附英文名稱和 KK 音標。",m:["4 個家","爬蟲兩生","容易搞混"],k:"自然 動物 分類 哺乳類 鳥類 魚類 昆蟲 爬蟲類 兩生類 animals new"}
+   d:"看動物的特徵，把牠送回哺乳類、鳥類、魚類、昆蟲、爬蟲類或兩生類的家，附英文名稱和 KK 音標。",m:["4 個家","爬蟲兩生","容易搞混"],k:"自然 動物 分類 哺乳類 鳥類 魚類 昆蟲 爬蟲類 兩生類 animals new"},
+  {id:"zhuyin",s:"zh",g:"小一",t:"注音泡泡",u:"games/zhuyin/",art:["🫧",{t:"ㄅ"},"🫧"],nw:1,lock:1,
+   d:"看圖聽 Phoni 念，點破對的注音泡泡：先找聲符、再找韻符，最後拼出整個字和聲調。",m:["找聲符","找韻符","拼音聲調"],k:"國語 注音 注音符號 聲符 韻符 拼音 聲調 new"},
+  {id:"money",s:"ma",g:"小一～小二",t:"錢幣收銀台",u:"games/money/",art:["🪙",{t:"$",en:1},"🏪"],nw:1,lock:1,
+   d:"在 Phoni 的小商店當店員：用 1、5、10、50 元拿出剛好的錢，再練習找零錢。",m:["付剛好的錢","找零錢","百元找零"],k:"數學 錢幣 找錢 加減 money new"},
+  {id:"times",s:"ma",g:"小二～小三",t:"九九乘法打怪",u:"games/times/",art:["👾",{t:"9×9",en:1},"💥"],nw:1,lock:1,
+   d:"怪獸身上寫著乘法題，選對答案就能打跑牠，答完還會念出九九乘法口訣。",m:["2、5、10","2～9 乘法","找出不見的數"],k:"數學 乘法 九九乘法 口訣 times new"},
+  {id:"trash",s:"lf",g:"小一～小二",t:"垃圾分類大作戰",u:"games/trash/",art:["🧃","♻️","🍌"],nw:1,lock:1,
+   d:"把東西丟進一般垃圾、資源回收或廚餘桶，還會告訴你為什麼。",m:["常見的東西","多一點東西","容易丟錯的"],k:"生活 垃圾分類 資源回收 廚餘 環保 new"},
+  {id:"plate",s:"jk",g:"小一～小四",t:"均衡餐盤",u:"games/plate/",art:["🍚","🍽️","🥦"],nw:1,lock:1,
+   d:"把食物放進餐盤對的格子，認識每日飲食六大類，還有地瓜、豆漿這些容易放錯的。",m:["4 大類","6 大類","容易放錯"],k:"健康 營養 六大類 飲食 餐盤 new"},
+  {id:"safety",s:"jk",g:"小一～小三",t:"安全小英雄",u:"games/safety/",art:["🚦","🦺","🌏"],nw:1,lock:1,
+   d:"看情境選出最安全的做法：過馬路、在家裡、遇到地震和火災該怎麼辦。",m:["交通安全","居家安全","防災演練"],k:"健康 安全 交通 居家 防災 地震 火災 new"},
+  {id:"mood",s:"zo",g:"小一～小三",t:"心情氣象台",u:"games/mood/",art:["☀️","🌧️","⛈️"],nw:1,lock:1,
+   d:"心情就像天氣！看看發生了什麼事，說出自己和別人的心情，再想想怎麼好好照顧它。",m:["我的心情","別人的心情","照顧心情"],k:"綜合 心情 情緒 天氣 好朋友 new"}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let filter="all";
-$("nGames").textContent=GAMES.length;
+$("nGames").textContent=GAMES.length;$("nSub").textContent=Object.keys(SUB).length;
+/* 金幣兌換：新遊戲（lock）要用金幣打開。金幣和新遊戲共用 kg_coins，打開的遊戲記在 kg_open */
+const PRICE=30;
+const coins=()=>store.get("kg_coins",0);
+const opened=()=>{const o=store.get("kg_open",[]);return Array.isArray(o)?o:[]};
+const isOpen=g=>!g.lock||opened().includes(g.id);
+function wallet(){const L=GAMES.filter(g=>g.lock),n=L.filter(isOpen).length,el=$("wallet");el.hidden=!L.length;$("parent").hidden=!L.length||n===L.length;
+  const c=coins();el.innerHTML=`<span>我的金幣 <span class="coin">${c}</span></span><span>新遊戲打開了 <b>${n}</b>／${L.length} 款</span>`+(n<L.length?`<span>${c>=PRICE?"🎉 可以兌換一款新遊戲了！":`再存 ${PRICE-c} 個金幣，就能打開一款新遊戲`}</span>`:"")}
 
 /* 科目卡 */
 $("subs").innerHTML=Object.entries(SUB).map(([k,s])=>{const n=GAMES.filter(g=>g.s===k).length;
@@ -293,28 +345,31 @@ document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea|select/
 /* 遊戲卡片 */
 function art(a){return a.map(x=>typeof x==="string"?`<span>${x}</span>`:`<span class="tx${x.en?" en":""}">${esc(x.t)}</span>`).join("")}
 function draw(){const q=$("q").value.trim().toLowerCase();
-  const L=GAMES.filter(g=>(filter==="all"||g.s===filter)&&(!q||(g.t+g.d+g.k+SUB[g.s].n+g.m.join("")).toLowerCase().includes(q)));
+  const L=GAMES.filter(g=>(filter==="all"||g.s===filter)&&(!q||(g.t+g.d+g.k+SUB[g.s].n+g.m.join("")).toLowerCase().includes(q))).sort((a,b)=>isOpen(b)-isOpen(a));
+  const can=coins()>=PRICE;wallet();
   $("count").textContent=(filter==="all"?"全部遊戲":SUB[filter].n+"遊戲")+`共 ${L.length} 個`+(q?`（搜尋「${$("q").value.trim()}」）`:"");
-  $("grid").innerHTML=L.length?L.map(g=>`<li><a class="card" href="${esc(g.u)}" data-id="${g.id}" style="--c:var(--${g.s})" aria-label="${esc(g.t)}（${SUB[g.s].n}，${esc(g.g)}）開始玩">
+  $("grid").innerHTML=L.length?L.map(g=>!isOpen(g)?`<li><button type="button" class="card lock${can?" can":""}" data-buy="${g.id}" style="--c:var(--${g.s})" aria-label="${esc(g.t)}（${SUB[g.s].n}，${esc(g.g)}）還沒打開，用 ${PRICE} 個金幣兌換">
+    <div class="art" aria-hidden="true"><span class="tag s">${SUB[g.s].e} ${SUB[g.s].n}</span><span class="tag g">${esc(g.g)}</span>${art(g.art)}</div>
+    <div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><ul class="modes">${g.m.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><span class="play">🔒 💰 ${PRICE} 兌換</span></div></button></li>`:`<li><a class="card" href="${esc(g.u)}" data-id="${g.id}" style="--c:var(--${g.s})" aria-label="${esc(g.t)}（${SUB[g.s].n}，${esc(g.g)}）開始玩">
     <div class="art" aria-hidden="true"><span class="tag s">${SUB[g.s].e} ${SUB[g.s].n}</span><span class="tag g">${esc(g.g)}</span>${art(g.art)}${g.nw?'<span class="tag n">新遊戲</span>':""}</div>
     <div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><ul class="modes">${g.m.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><span class="play">開始玩 ▶</span></div></a></li>`).join("")
     :`<li class="empty">找不到這樣的遊戲，換個字試試看 🔍</li>`}
-$("grid").onclick=e=>{const a=e.target.closest("a[data-id]");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();open(a.dataset.id,true)};
+$("grid").onclick=e=>{const k=e.target.closest("[data-buy]");if(k){buy(k.dataset.buy);return}const a=e.target.closest("a[data-id]");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();open(a.dataset.id,true)};
 chips();draw();
 
 /* 上次玩的遊戲 */
-function cont(){const id=store.get("kg_last",null),g=GAMES.find(x=>x.id===id),el=$("cont");if(!g){el.hidden=true;return}
+function cont(){const id=store.get("kg_last",null),g=GAMES.find(x=>x.id===id),el=$("cont");if(!g||!isOpen(g)){el.hidden=true;return}
   el.hidden=false;el.href=g.u;el.dataset.id=g.id;el.innerHTML=`<span class="ce" aria-hidden="true">${typeof g.art[1]==="string"?g.art[1]:SUB[g.s].e}</span><p><small>上次玩到</small><b>${esc(g.t)}</b></p><span class="btn go">繼續玩 ▶</span>`}
 $("cont").onclick=e=>{e.preventDefault();open($("cont").dataset.id,true)};
 cont();
 
 /* 在同一頁全螢幕開遊戲；網址會變成 ?play=遊戲，按上一頁就回來 */
 const player=$("player"),frame=$("frame");let cur=null;
-function open(id,push){const g=GAMES.find(x=>x.id===id);if(!g)return;cur=g;store.set("kg_last",id);
+function open(id,push){const g=GAMES.find(x=>x.id===id);if(!g)return;if(!isOpen(g)){if(!push&&history.state&&history.state.play)history.replaceState(null,"",location.pathname);buy(id);return}cur=g;store.set("kg_last",id);
   $("loading").classList.remove("off");$("loadT").textContent=g.t+" 載入中…";
   frame.src=g.u;player.hidden=false;document.body.classList.add("playing");document.title=g.t+"｜學習遊戲樂園";
   if(push)history.pushState({play:id},"","?play="+id);setTimeout(()=>{try{frame.focus()}catch(e){}},50)}
-function shut(){if(!cur)return;cur=null;player.hidden=true;frame.src="about:blank";document.body.classList.remove("playing");document.title="學習遊戲樂園";cont()}
+function shut(){if(!cur)return;cur=null;player.hidden=true;frame.src="about:blank";document.body.classList.remove("playing");document.title="學習遊戲樂園";cont();draw()}
 function back(){if(history.state&&history.state.play)history.back();else{history.replaceState(null,"",location.pathname);shut()}}
 frame.addEventListener("load",()=>{if(cur)$("loading").classList.add("off")});
 $("close").onclick=back;
@@ -322,6 +377,28 @@ window.addEventListener("popstate",()=>{const id=new URLSearchParams(location.se
 /* 遊戲裡按「🎮」會傳訊息回來 */
 window.addEventListener("message",e=>{if(e.origin!==location.origin)return;const d=e.data;if(d&&d.type==="kg-home")back()});
 {const id=new URLSearchParams(location.search).get("play");if(id&&GAMES.some(g=>g.id===id)){history.replaceState(null,"",location.pathname);history.pushState({play:id},"","?play="+id);open(id,false)}}
+
+/* 兌換視窗 */
+var lastFocus=null;
+function modal(html){lastFocus=document.activeElement;$("mbox").innerHTML=html;$("modal").hidden=false;const b=$("mbox").querySelector("button");if(b)b.focus()}
+function closeModal(){$("modal").hidden=true;$("mbox").innerHTML="";if(lastFocus&&lastFocus.isConnected)try{lastFocus.focus()}catch(e){}}
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("modal").hidden)closeModal()});
+function buy(id){const g=GAMES.find(x=>x.id===id);if(!g)return;if(isOpen(g)){open(id,true);return}
+  const c=coins(),icon=typeof g.art[1]==="string"?g.art[1]:SUB[g.s].e;
+  if(c<PRICE){modal(`<div class="big" aria-hidden="true">🐷</div><h3 id="mT">還差 ${PRICE-c} 個金幣</h3><p>打開「${esc(g.t)}」要 ${PRICE} 個金幣，你現在有 ${c} 個。先去玩已經打開的遊戲，答對就能存金幣喔！</p><div class="row"><button class="mbtn" type="button" data-m="close">好，去存金幣</button></div>`)}
+  else modal(`<div class="big" aria-hidden="true">${icon}</div><h3 id="mT">用 ${PRICE} 個金幣打開「${esc(g.t)}」？</h3><p>你有 ${c} 個金幣，打開後剩 ${c-PRICE} 個。打開的遊戲以後都可以一直玩。</p><div class="row"><button class="mbtn" type="button" data-m="ok" data-id="${g.id}">打開！</button><button class="mbtn ghost" type="button" data-m="close">再想想</button></div>`)}
+$("mbox").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;
+  if(m==="close"){closeModal();return}
+  if(m==="ok"){const g=GAMES.find(x=>x.id===b.dataset.id);if(!g||isOpen(g)||coins()<PRICE){closeModal();draw();return}
+    store.set("kg_coins",coins()-PRICE);store.set("kg_open",opened().concat(g.id));draw();
+    modal(`<div class="big" aria-hidden="true">🎉</div><h3 id="mT">「${esc(g.t)}」打開了！</h3><p>現在就可以玩囉。</p><div class="row"><button class="mbtn" type="button" data-m="play" data-id="${g.id}">馬上玩 ▶</button><button class="mbtn ghost" type="button" data-m="close">等一下再玩</button></div>`);return}
+  if(m==="play"){closeModal();open(b.dataset.id,true);return}
+  if(m==="all"){store.set("kg_open",[...new Set(opened().concat(GAMES.filter(g=>g.lock).map(g=>g.id)))]);closeModal();draw();return}});
+$("openAll").onclick=()=>{const n=GAMES.filter(g=>!isOpen(g)).length;modal(`<div class="big" aria-hidden="true">🔓</div><h3 id="mT">一次打開全部 ${n} 款新遊戲？</h3><p>打開後孩子就不用存金幣兌換，金幣也不會被扣。</p><div class="row"><button class="mbtn" type="button" data-m="all">全部打開</button><button class="mbtn ghost" type="button" data-m="close">取消</button></div>`)};
+/* 從遊戲回來、或切回這個分頁時，金幣可能變了 */
+window.addEventListener("pageshow",()=>draw());window.addEventListener("focus",()=>{if(!cur)draw()});
+window.addEventListener("storage",e=>{if(e.key==="kg_coins"||e.key==="kg_open")draw()});
 
 /* 安裝到裝置 */
 let deferred=null;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;

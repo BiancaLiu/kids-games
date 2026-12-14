@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>注音泡泡｜學習遊戲樂園</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/kg.css">
+<style>
+.word{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:24px;padding:8px 26px 12px;box-shadow:0 8px 20px rgba(120,80,20,.12);line-height:1.2}
+.word .e{font-size:clamp(64px,19vw,90px)}
+.word b{font-size:40px;font-weight:900}
+.word .zy{font-size:22px;color:var(--soft);letter-spacing:.1em;min-height:1.3em}
+.word .zy u{color:var(--c);text-decoration:none;border-bottom:4px solid var(--c)}
+.bubbles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:440px}
+.bub{aspect-ratio:1;max-height:150px;justify-self:center;width:100%;max-width:150px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 12%,color-mix(in srgb,var(--h) 30%,#fff) 40%,color-mix(in srgb,var(--h) 70%,#fff));box-shadow:inset 0 -6px 0 rgba(0,0,0,.06),0 6px 14px rgba(0,0,0,.1);font:900 clamp(36px,11vw,54px)/1 "Noto Sans TC",sans-serif;color:var(--ink);animation:float 3s ease-in-out infinite}
+.bub.wide{font-size:clamp(26px,8vw,38px);letter-spacing:.04em}
+.bub:nth-child(2){animation-delay:.7s}.bub:nth-child(3){animation-delay:1.4s}.bub:nth-child(4){animation-delay:2.1s}
+.bub.right{background:radial-gradient(circle at 32% 28%,#fff 0 12%,#bfe8c2 40%,var(--ok));color:#fff;animation:burst .5s forwards}
+.bub.glow{box-shadow:0 0 0 6px var(--y)}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes burst{60%{transform:scale(1.25)}100%{transform:scale(1.1)}}
+@media(max-height:640px){.word .e{font-size:50px}.word b{font-size:30px}.bub{max-width:110px}}
+</style>
+</head>
+<body>
+<p style="padding:20px">遊戲載入中…</p>
+<script src="../shared/kg.js"></script>
+<script>
+{
+/* 字、圖、聲符、介符、韻符、聲調（ˊˇˋ，一聲不標）、念的語詞、英文 */
+const W = [
+  ['貓','🐱','ㄇ','','ㄠ','','小貓','cat'], ['狗','🐶','ㄍ','','ㄡ','ˇ','小狗','dog'], ['牛','🐮','ㄋ','ㄧ','ㄡ','ˊ','牛','cow'],
+  ['馬','🐴','ㄇ','','ㄚ','ˇ','馬','horse'], ['兔','🐰','ㄊ','','ㄨ','ˋ','兔子','rabbit'], ['豬','🐷','ㄓ','','ㄨ','','小豬','pig'],
+  ['蛇','🐍','ㄕ','','ㄜ','ˊ','蛇','snake'], ['花','🌸','ㄏ','ㄨ','ㄚ','','花朵','flower'], ['書','📖','ㄕ','','ㄨ','','書本','book'],
+  ['杯','🥛','ㄅ','','ㄟ','','杯子','cup'], ['包','🥟','ㄅ','','ㄠ','','包子','bun'], ['球','⚽','ㄑ','ㄧ','ㄡ','ˊ','足球','ball'],
+  ['車','🚗','ㄔ','','ㄜ','','汽車','car'], ['糖','🍬','ㄊ','','ㄤ','ˊ','糖果','candy'], ['山','⛰️','ㄕ','','ㄢ','','高山','mountain'],
+  ['門','🚪','ㄇ','','ㄣ','ˊ','大門','door'], ['燈','💡','ㄉ','','ㄥ','','電燈','light'], ['傘','☂️','ㄙ','','ㄢ','ˇ','雨傘','umbrella'],
+  ['熊','🐻','ㄒ','ㄩ','ㄥ','ˊ','熊','bear'], ['蛋','🥚','ㄉ','','ㄢ','ˋ','雞蛋','egg'], ['茶','🍵','ㄔ','','ㄚ','ˊ','喝茶','tea'],
+  ['蜂','🐝','ㄈ','','ㄥ','','蜜蜂','bee'], ['盤','🍽️','ㄆ','','ㄢ','ˊ','盤子','plate'], ['船','⛵','ㄔ','ㄨ','ㄢ','ˊ','帆船','boat'],
+  ['雲','☁️','','ㄩ','ㄣ','ˊ','白雲','cloud'], ['鹿','🦌','ㄌ','','ㄨ','ˋ','小鹿','deer'], ['梨','🍐','ㄌ','','ㄧ','ˊ','梨子','pear'],
+  ['瓜','🍉','ㄍ','ㄨ','ㄚ','','西瓜','watermelon'], ['菜','🥬','ㄘ','','ㄞ','ˋ','青菜','vegetables'], ['肉','🍖','ㄖ','','ㄡ','ˋ','肉','meat'],
+  ['星','⭐','ㄒ','ㄧ','ㄥ','','星星','star'], ['火','🔥','ㄏ','ㄨ','ㄛ','ˇ','火','fire'], ['水','💧','ㄕ','ㄨ','ㄟ','ˇ','喝水','water'],
+  ['魚','🐟','','','ㄩ','ˊ','小魚','fish'], ['鵝','🦢','','','ㄜ','ˊ','白鵝','goose'], ['雞','🐔','ㄐ','','ㄧ','','小雞','chicken'],
+  ['葉','🍃','','ㄧ','ㄝ','ˋ','葉子','leaf'], ['鴨','🦆','','ㄧ','ㄚ','','鴨子','duck'], ['鞋','👟','ㄒ','ㄧ','ㄝ','ˊ','鞋子','shoes']
+].map(([w, e, s, m, y, t, r, en]) => ({ w, e, s, m, y, t, r, en }));
+const SHENG = 'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙ'.split('');
+const YUN = 'ㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ'.split('');
+/* 容易搞混的：發音或字形接近 */
+const NEAR = { ㄅ:'ㄆㄉㄇ', ㄆ:'ㄅㄊㄈ', ㄇ:'ㄋㄈㄅ', ㄈ:'ㄏㄆㄇ', ㄉ:'ㄊㄅㄌ', ㄊ:'ㄉㄆㄎ', ㄋ:'ㄌㄇㄖ', ㄌ:'ㄋㄖㄉ', ㄍ:'ㄎㄏㄐ', ㄎ:'ㄍㄏㄊ', ㄏ:'ㄈㄎㄍ', ㄐ:'ㄑㄒㄓ', ㄑ:'ㄐㄒㄔ', ㄒ:'ㄐㄑㄕ', ㄓ:'ㄗㄔㄐ', ㄔ:'ㄘㄓㄑ', ㄕ:'ㄙㄒㄖ', ㄖ:'ㄌㄕㄋ', ㄗ:'ㄓㄘㄙ', ㄘ:'ㄔㄗㄙ', ㄙ:'ㄕㄘㄒ',
+  ㄚ:'ㄛㄜㄤ', ㄛ:'ㄚㄜㄡ', ㄜ:'ㄛㄝㄦ', ㄝ:'ㄟㄜㄞ', ㄞ:'ㄟㄚㄢ', ㄟ:'ㄞㄝㄣ', ㄠ:'ㄡㄛㄤ', ㄡ:'ㄠㄛㄨ', ㄢ:'ㄤㄣㄞ', ㄣ:'ㄥㄢㄟ', ㄤ:'ㄢㄥㄠ', ㄥ:'ㄣㄤㄢ', ㄧ:'ㄩㄝㄟ', ㄨ:'ㄡㄩㄛ', ㄩ:'ㄧㄨㄝ' };
+const spell = x => x.s + x.m + x.y + x.t;
+const TONES = ['', 'ˊ', 'ˇ', 'ˋ'];
+let lvNow = 0, cur = null;
+
+function options(x) {
+  let ans, pool;
+  if (lvNow === 0) { ans = x.s; pool = (NEAR[ans] || '').split('').concat(KG.shuffle(SHENG)); }
+  else if (lvNow === 1) { ans = x.m ? x.y : x.y; pool = (NEAR[ans] || '').split('').concat(KG.shuffle(YUN.concat(['ㄧ', 'ㄨ', 'ㄩ']))); }
+  else {
+    ans = spell(x);
+    const alt = [];
+    TONES.filter(t => t !== x.t).forEach(t => alt.push(x.s + x.m + x.y + t));
+    (NEAR[x.s] || '').split('').forEach(s => alt.push(s + x.m + x.y + x.t));
+    (NEAR[x.y] || '').split('').forEach(y => alt.push(x.s + x.m + y + x.t));
+    pool = KG.shuffle(alt);
+  }
+  const out = [ans];
+  for (const p of pool) { if (out.length >= 4) break; if (p && !out.includes(p)) out.push(p); }
+  return { ans, opts: KG.shuffle(out) };
+}
+
+KG.init({
+  id: 'zhuyin', title: '注音泡泡', color: '#ef4b3c', color2: '#c8331f', hero: '🫧ㄅ🫧',
+  goal: '國語・1 年級・注音符號：聲符、韻符和拼讀',
+  intro: '泡泡裡藏著注音符號！聽 Phoni 念，看圖找出對的注音泡泡，把它點破吧！',
+  levels: [
+    { name: '小試身手', desc: '找開頭的聲符' },
+    { name: '進階', desc: '找後面的韻符' },
+    { name: '挑戰', desc: '整個字的拼音和聲調' }
+  ],
+  make(lv) {
+    lvNow = lv;
+    const pool = W.filter(x => lv === 0 ? x.s : true);
+    return KG.shuffle(pool).slice(0, 8);
+  },
+  praise: x => `答對了！${x.r}的「${x.w}」，${spell(x)}。`,
+  praiseRead: x => `答對了！${x.r}的${x.w}。`,
+  praiseEn: x => x.en,
+  render(x) {
+    cur = x;
+    const { ans, opts } = options(x);
+    cur.ans = ans;
+    const ask = lvNow === 0 ? `「${x.w}」開頭的聲音是哪一個？` : lvNow === 1 ? `「${x.w}」後面的韻符是哪一個？` : `「${x.w}」的注音怎麼拼？`;
+    KG.talk(ask, { read: `${x.r}的${x.w}。${ask.replace(/「|」/g, '')}`, en: x.en });
+    const hide = lvNow === 2 ? '？' : spell(x).replace(ans, `<u>？</u>`);
+    const A = document.getElementById('kgArea');
+    A.innerHTML = `<div class="word"><span class="e" aria-hidden="true">${x.e}</span><b>${x.w}</b><span class="zy" id="zy">${hide}</span><span class="en" lang="en-US">${x.en}</span></div>
+      <div class="bubbles" role="group" aria-label="注音泡泡">${opts.map(o => `<button type="button" class="bub${o.length > 1 ? ' wide' : ''}" data-o="${o}" style="--h:${['#ef4b3c', '#3aa8f0', '#9b59d0', '#ff9f43'][opts.indexOf(o)]}">${o}</button>`).join('')}</div>`;
+    A.querySelector('.bubbles').onclick = e => { const b = e.target.closest('[data-o]'); if (b) choose(b); };
+  }
+});
+function choose(b) {
+  if (KG.locked) return;
+  const A = document.getElementById('kgArea');
+  if (b.dataset.o === cur.ans) { b.classList.add('right'); document.getElementById('zy').textContent = spell(cur); return KG.right(); }
+  const n = KG.wrong(b);
+  if (n === 1) KG.talk(`不是「${b.dataset.o}」喔，再聽一次：${cur.r}的${cur.w}。`);
+  else if (n === 2) KG.talk(lvNow === 2 ? `提示：「${cur.w}」是第${['一', '二', '三', '四'][TONES.indexOf(cur.t)]}聲。` : `提示：慢慢念「${cur.w}」，嘴巴${lvNow === 0 ? '一開始' : '最後'}是什麼形狀？`);
+  else {
+    KG.talk(`「${cur.w}」的注音是 ${spell(cur)}，答案是「${cur.ans}」。`, { read: `${cur.w}的答案在發亮的泡泡裡。` });
+    KG.hold();
+    const r = A.querySelector(`[data-o="${cur.ans}"]`); r.classList.add('glow');
+    setTimeout(() => { r.classList.add('right'); document.getElementById('zy').textContent = spell(cur); KG.right({ shown: true }); }, 1500);
+  }
+}
+}
+</script>
+</body>
+</html>
