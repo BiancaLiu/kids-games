@@ -65,13 +65,28 @@ window.KG = (() => {
     if (!parts.length) return;
     try {
       synth.cancel();
-      for (const [text, lang] of parts) {
+      const tok = ++speechTok; speechDone = false;
+      parts.forEach(([text, lang], i) => {
         const u = new SpeechSynthesisUtterance(String(text).replace(/[🔊]/g, ''));
         u.lang = lang; u.rate = lang.startsWith('zh') ? .95 : .92; u.pitch = 1; // 不再調高音調、放慢太多，聽起來比較像真人
         const v = voiceFor(lang); if (v) u.voice = v;
+        if (i === parts.length - 1) u.onend = u.onerror = () => { if (tok === speechTok) speechDone = true; };
         synth.speak(u);
-      }
-    } catch (e) {}
+      });
+    } catch (e) { speechDone = true; }
+  }
+  let speechTok = 0, speechDone = true;
+  /* 至少等 minMs，再等語音（含英文）念完才做下一步；最多等 15 秒，以免某些瀏覽器沒回報念完 */
+  function afterSpeech(minMs, cb) {
+    const t0 = Date.now();
+    const busy = () => synth && store.get('kg_voice', true) && !speechDone && (synth.speaking || synth.pending);
+    const tick = () => {
+      const el = Date.now() - t0;
+      if (el < minMs) return setTimeout(tick, minMs - el);
+      if (busy() && el < 15000) return setTimeout(tick, 150);
+      setTimeout(cb, busy() || el <= minMs + 50 ? 0 : 350);
+    };
+    setTimeout(tick, minMs);
   }
   const say = (text, lang = 'zh-TW') => sayParts([[text, lang]]);
   if (synth) synth.onvoiceschanged = () => {};
@@ -152,7 +167,7 @@ window.KG = (() => {
   function show() {
     const list = phase === 'redo' ? redo : qs;
     if (idx >= list.length) {
-      if (phase === 'main' && redo.length) { phase = 'redo'; idx = 0; talk('剛剛不太順的題目，我們再挑戰一次！'); setTimeout(show, 1400); return; }
+      if (phase === 'main' && redo.length) { phase = 'redo'; idx = 0; talk('剛剛不太順的題目，我們再挑戰一次！'); afterSpeech(1400, show); return; }
       return end();
     }
     tries = 0; locked = false; holding = false; drawDots();
@@ -174,11 +189,10 @@ window.KG = (() => {
     }
     solved++;
     sfx(shown ? 'put' : 'ok');
-    const en = synth && !shown && cfg.praiseEn && enOn() && store.get('kg_voice', true) ? cfg.praiseEn(q) : '';
     if (!shown) talk(cfg.praise ? cfg.praise(q) : pick(PRAISE), { read: cfg.praiseRead ? cfg.praiseRead(q) : undefined, en: cfg.praiseEn ? cfg.praiseEn(q) : undefined });
     idx++; drawDots();
-    // 有念英文時多等一下，讓英文念完再換題
-    setTimeout(show, (shown ? 1600 : (cfg.nextDelay || 1300)) + (en ? (cfg.enDelay || 1600) : 0));
+    // 等中文、英文都念完再換題（換題時會打斷正在念的句子）
+    afterSpeech(shown ? 1600 : (cfg.nextDelay || 1300), show);
   }
   /* 遊戲判斷答錯時呼叫；回傳第幾次錯（1：再試、2：提示、3：示範） */
   function wrong(target) {
