@@ -1,8 +1,9 @@
-// 離線快取：樂園首頁第一次開過後，沒有網路也能打開（各遊戲有自己的離線快取）
-const CACHE = 'kids-games-v6';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
+// 離線快取：樂園首頁和遊戲開過後，沒有網路也能打開
+// 有網路時一律先拿最新版（首頁、遊戲頁、kg.js、kg.css），拿不到才用快取，避免新舊檔案混在一起
+const CACHE = 'kids-games-v7';
+const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('kids-games-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -11,18 +12,19 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const mine = url.origin === location.origin && url.pathname.startsWith(new URL('./', self.registration.scope).pathname);
+  const scope = new URL('./', self.registration.scope).pathname;
+  const mine = url.origin === location.origin && url.pathname.startsWith(scope);
   const font = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!mine && !font) return;
-  // 網頁本身：有網路就拿最新版，沒網路才用快取
-  if (req.mode === 'navigate') {
-    e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put('index.html', cp)); } return r; })
-      .catch(() => caches.match('index.html')));
+  if (font) {
+    // 字型很少變，用快取就好
+    e.respondWith(caches.open(CACHE).then(async c => (await c.match(req)) || fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; })));
     return;
   }
-  e.respondWith(caches.open(CACHE).then(async c => {
-    const hit = await c.match(req, { ignoreSearch: mine });
-    const net = fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; }).catch(() => hit);
-    return hit || net;
-  }));
+  // 每一頁、每個檔案各自存，不會把遊戲頁存成首頁
+  const key = url.origin + url.pathname.replace(/index\.html$/, '');
+  e.respondWith((req.mode === 'navigate' ? fetch(req) : fetch(req, { cache: 'no-cache' })).then(r => {
+    if (r && r.ok && r.type === 'basic') { const cp = r.clone(); caches.open(CACHE).then(c => c.put(key, cp)); }
+    return r;
+  }).catch(() => caches.open(CACHE).then(async c => (await c.match(key)) || (await c.match(req, { ignoreSearch: true })) || Response.error())));
 });
