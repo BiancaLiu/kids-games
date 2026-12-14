@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>句子積木｜學習遊戲樂園</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/kg.css">
+<style>
+.pic{font-size:clamp(60px,18vw,86px);line-height:1.1}
+.strip{width:100%;min-height:84px;background:#fff;border:3px dashed color-mix(in srgb,var(--c) 50%,#fff);border-radius:20px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;align-content:center;justify-content:center}
+.strip:empty::before{content:"點下面的詞語，放到這裡排成句子";color:var(--soft);font-size:15px}
+.bank{width:100%;min-height:70px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:6px;border-radius:20px}
+.w{background:#ffe9c7;border-radius:14px;padding:8px 14px;font-size:clamp(20px,5.4vw,26px);font-weight:900;box-shadow:0 4px 0 #f1c98a;line-height:1.3;min-height:52px}
+.strip .w{background:color-mix(in srgb,var(--c) 18%,#fff);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 40%,#fff)}
+.w.good{background:color-mix(in srgb,var(--ok) 22%,#fff);box-shadow:0 4px 0 color-mix(in srgb,var(--ok) 45%,#fff)}
+.w[disabled]{cursor:default;opacity:1}
+.w[disabled]::after{content:" 🔒";font-size:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+</style>
+</head>
+<body>
+<p style="padding:20px">遊戲載入中…</p>
+<script src="../shared/kg.js"></script>
+<script>
+{
+/* 題目：圖示、正確順序（用 / 分開的詞語）、alt 是其他也通順的排法、英文（美式用語，例如 Mom、line up、recess） */
+const S = [
+  // 一年級：3～4 個詞
+  [0, '🍎', '我/喜歡/吃/蘋果。', [], "I like eating apples."], [0, '🐶', '小狗/在/草地上/跑。', [], "The puppy is running on the grass."], [0, '🍳', '媽媽/在/廚房/煮飯。', [], "Mom is cooking in the kitchen."], [0, '👟', '弟弟/會/自己/穿鞋子。', ['弟弟/自己/會/穿鞋子。'], "My little brother can put his shoes on by himself."],
+  [0, '⭐', '天空/有/很多/星星。', [], "There are lots of stars in the sky."], [0, '🐦', '小鳥/在/樹上/唱歌。', [], "The little bird is singing in the tree."], [0, '🚲', '爸爸/騎/腳踏車/上班。', [], "Dad rides his bike to work."], [0, '🌳', '我們/一起/去/公園。', [], "We're going to the park together."],
+  // 二年級：連接詞
+  [1, '☔', '因為/下雨了，/所以/我/帶了/雨傘。', ['我/因為/下雨了，/所以/帶了/雨傘。'], "It was raining, so I took my umbrella."], [1, '🎧', '哥哥/一邊/聽音樂，/一邊/寫功課。', [], "My big brother listens to music while he does his homework."],
+  [1, '🧼', '放學後，/我/先/洗手，/再/吃點心。', ['我/放學後，/先/洗手，/再/吃點心。'], "After school, I wash my hands first and then have a snack."], [1, '🧸', '妹妹/把/玩具/收進/箱子裡。', [], "My little sister puts her toys away in the box."], [1, '🏃', '雖然/很累，/但是/他/還是/跑完了。', ['他/雖然/很累，/但是/還是/跑完了。'], "He was very tired, but he still finished the race."],
+  [1, '🧑‍🏫', '老師/請/我們/安靜地/排隊。', [], "The teacher asks us to line up quietly."],
+  // 三年級：形容詞、副詞
+  [2, '🐈', '那隻/胖胖的/小貓/懶洋洋地/躺在/窗台上。', ['胖胖的/那隻/小貓/懶洋洋地/躺在/窗台上。'], "That chubby little cat is lying lazily on the windowsill."], [2, '🌅', '清晨的/陽光/輕輕地/照進/我的/房間。', [], "The early morning sunshine gently lights up my room."],
+  [2, '⛰️', '如果/明天/天氣好，/我們/就/去爬山。', ['明天/如果/天氣好，/我們/就/去爬山。', '我們/明天/如果/天氣好，/就/去爬山。', '我們/如果/明天/天氣好，/就/去爬山。'], "If the weather is nice tomorrow, we'll go hiking."], [2, '👵', '奶奶/用/溫暖的/手/摸摸/我的頭。', [], "Grandma strokes my head with her warm hand."],
+  [2, '🐜', '螞蟻/排成/長長的/隊伍/搬食物。', [], "The ants form a long line to carry food."], [2, '🌧️', '下課時，/雨/忽然/嘩啦啦地/下起來了。', [], "At recess, it suddenly started pouring rain."]
+].map(([lv, e, a, alt, en]) => ({ lv, e, en, w: a.split('/'), okT: [a, ...alt].map(x => x.split('/')) }));
+
+// 找出和孩子目前排法最接近的正確答案（開頭對最多個詞的那一句）
+function bestOf(s, toks) {
+  let best = s.okT[0], bk = -1;
+  for (const ans of s.okT) { let k = 0; while (k < toks.length && toks[k] === ans[k]) k++; if (k > bk) { bk = k; best = ans; } }
+  return { ans: best, k: bk };
+}
+
+let q = null, lockN = 0;
+KG.init({
+  id: 'sentence', title: '句子積木', color: '#ef4b3c', color2: '#c8331f', hero: '🧱💬',
+  goal: '國語・1～3 年級・句段：把詞語組成通順的句子',
+  intro: '這些詞語積木散掉了！點一下詞語，把它們排成一句通順的話。排錯了就再點一下拿回來。',
+  levels: [
+    { name: '小試身手', desc: '3～4 個詞' },
+    { name: '進階', desc: '因為、所以…' },
+    { name: '挑戰', desc: '長一點的句子' }
+  ],
+  make(lv) { return KG.shuffle(S.filter(s => s.lv === lv)).slice(0, 6); },
+  praise: s => '答對了！' + said(s),
+  praiseRead: s => '答對了！' + said(s),
+  praiseEn: s => s.en,
+  enDelay: 2600,
+  nextDelay: 2600,
+  render(s) {
+    q = s; lockN = 0;
+    KG.talk('看看圖，把詞語排成一句話。', { speak: true });
+    const A = document.getElementById('kgArea');
+    let order = KG.shuffle(s.w.map((t, i) => i));
+    if (order.every((v, i) => v === i)) order.reverse();
+    A.innerHTML = `<div class="pic" aria-hidden="true">${s.e}</div>
+      <div class="strip" id="strip" data-drop aria-label="排好的句子"></div>
+      <div class="bank" id="bank" data-drop aria-label="詞語積木">${order.map(i => `<button type="button" class="w" data-pick data-i="${i}">${KG.esc(s.w[i])}</button>`).join('')}</div>
+      <div class="row"><button type="button" class="btn ghost" id="clear">↩ 全部拿回來</button><button type="button" class="btn" id="done" disabled>排好了 ✓</button></div>`;
+    KG.dnd(A, {
+      onPick(it) { if (KG.locked) return false; moveTo(it, it.parentElement.id === 'strip' ? 'bank' : 'strip'); return false; },
+      onPlace(it, t, pt) {
+        if (KG.locked) return;
+        const tgt = t.id === 'strip' || t.closest('#strip') ? 'strip' : 'bank';
+        // 拖進句子時，插在手指放開的位置（但不會插到提示鎖住的詞前面）
+        let before = null;
+        if (tgt === 'strip' && pt) {
+          for (const w of document.querySelectorAll('#strip .w:not([disabled])')) {
+            if (w === it) continue;
+            const r = w.getBoundingClientRect();
+            if (pt.y < r.top || (pt.y <= r.bottom && pt.x < r.left + r.width / 2)) { before = w; break; }
+          }
+        }
+        moveTo(it, tgt, before);
+      }
+    });
+    document.getElementById('clear').onclick = () => { if (KG.locked) return; [...document.querySelectorAll('#strip .w:not([disabled])')].forEach(w => document.getElementById('bank').append(w)); KG.sfx('tap'); upd(); };
+    document.getElementById('done').onclick = check;
+  }
+});
+// 唸出孩子自己排出的那一句（換個順序也通順的話，就唸他的版本）
+function said(s) { const t = [...document.querySelectorAll('#strip .w')].map(w => w.textContent).join(''); return t || s.w.join(''); }
+function moveTo(w, where, before) {
+  if (w.disabled) return;
+  w.classList.remove('good');
+  if (before) before.before(w); else document.getElementById(where).append(w);
+  KG.sfx('put');
+  if (where === 'strip') KG.say(w.textContent.replace(/[，。]/g, ''));
+  upd();
+  w.focus();
+}
+function upd() {
+  const left = document.querySelectorAll('#bank .w').length;
+  document.getElementById('done').disabled = left > 0;
+  if (!left && !KG.locked) document.getElementById('done').focus();
+}
+function check() {
+  if (KG.locked) return;
+  const ws = [...document.querySelectorAll('#strip .w')];
+  const toks = ws.map(w => w.textContent), got = toks.join('');
+  if (q.okT.some(a => a.join('') === got)) { ws.forEach(w => w.classList.add('good')); return KG.right(); }
+  const { ans, k: kk } = bestOf(q, toks);
+  const n = KG.wrong(document.getElementById('strip'));
+  // 前面排對的詞變成綠色，讓孩子知道從哪裡開始不對
+  const k = kk; for (let i = 0; i < k; i++) ws[i].classList.add('good');
+  if (n === 1) KG.talk(k ? `前面 ${k} 個詞對了，後面再調整看看！` : '唸唸看，句子通順嗎？再試一次！', { read: k ? `前面${k}個詞對了，後面再調整看看！` : undefined });
+  else if (n === 2) {
+    lockN = Math.max(1, Math.min(ans.length - 2, Math.ceil(ans.length / 2)));
+    const bank = document.getElementById('bank'), strip = document.getElementById('strip');
+    ws.forEach(w => bank.append(w));
+    for (let i = 0; i < lockN; i++) { const w = [...bank.querySelectorAll('.w')].find(b => b.textContent === ans[i]); w.disabled = true; w.classList.add('good'); strip.append(w); }
+    KG.talk(`提示：句子開頭是「${ans.slice(0, lockN).join('')}」，接下去排排看！`);
+    upd();
+  } else {
+    KG.hold();
+    const strip = document.getElementById('strip');
+    const all = [...document.querySelectorAll('#kgArea .w')];
+    ans.forEach(t => { const w = all.find(b => b.textContent === t); w.classList.add('good'); strip.append(w); });
+    KG.talk('我們一起唸：' + ans.join(''), { en: q.en });
+    setTimeout(() => KG.right({ shown: true }), KG.en() ? 4600 : 2600);
+  }
+}
+}
+</script>
+</body>
+</html>

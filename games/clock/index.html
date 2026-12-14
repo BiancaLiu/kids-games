@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>時鐘小管家｜學習遊戲樂園</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/kg.css">
+<style>
+.clock-wrap{position:relative;width:min(78vw,300px);aspect-ratio:1}
+.clock{width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+.clock .face{fill:#fff;stroke:var(--c);stroke-width:8}
+.clock .num{font:700 19px "Fredoka",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.clock .tick{stroke:#cfc3ae;stroke-width:2}.clock .tick.big{stroke:var(--ink);stroke-width:3}
+.clock .hh{stroke:#e5503f;stroke-width:9;stroke-linecap:round}
+.clock .mh{stroke:#3a6fd8;stroke-width:6;stroke-linecap:round}
+.clock .knob{cursor:grab;stroke:#fff;stroke-width:3}
+.clock .knob.h{fill:#e5503f}.clock .knob.m{fill:#3a6fd8}
+.clock .knob.on{stroke:var(--y);stroke-width:5}
+.clock .ring{fill:none;stroke:var(--y);stroke-width:4;stroke-dasharray:6 6;opacity:0}
+.clock .ring.on{opacity:1}
+.legend{display:flex;gap:14px;font-size:15px;color:var(--soft);flex-wrap:wrap;justify-content:center}
+.legend b.h{color:#e5503f}.legend b.m{color:#3a6fd8}
+.nudge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:420px}
+.nudge button{background:#fff;border-radius:14px;box-shadow:0 3px 0 var(--line);font-size:15px;font-weight:700;padding:4px 2px;line-height:1.25}
+.nudge button.h{color:#e5503f}.nudge button.m{color:#3a6fd8}
+.read{text-align:center;min-height:1.6em;font-weight:700;color:var(--soft);font-size:16px}
+</style>
+</head>
+<body>
+<p style="padding:20px">遊戲載入中…</p>
+<script src="../shared/kg.js"></script>
+<script>
+{
+const CN = ['十二','一','二','三','四','五','六','七','八','九','十','十一','十二'];
+const hourName = h => (h % 12 || 12);
+const label = t => { const h = hourName(Math.floor(t / 60)), m = t % 60; return m === 0 ? `${h} 點` : m === 30 ? `${h} 點半` : `${h} 點 ${m} 分`; };
+const labelRead = t => { const h = Math.floor(t / 60) % 12 || 12, m = t % 60; return m === 0 ? `${CN[h]}點` : m === 30 ? `${CN[h]}點半` : `${CN[h]}點${m}分`; };
+/* 美式說法（和臺灣課本一樣）：three o'clock、three oh five、three fifteen、three thirty */
+const EN = ['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+const TENS = { 2: 'twenty', 3: 'thirty', 4: 'forty', 5: 'fifty' };
+const minWord = m => m < 10 ? 'oh ' + EN[m] : m < 13 ? EN[m] : m === 15 ? 'fifteen' : TENS[Math.floor(m / 10)] + (m % 10 ? '-' + EN[m % 10] : '');
+const enTime = t => { const h = Math.floor(t / 60) % 12 || 12, m = t % 60; return m === 0 ? `${EN[h]} o'clock` : `${EN[h]} ${minWord(m)}`; };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+let cur = 0, target = 0, step = 30, q = null, fm = 0, lastA = 0;
+
+KG.init({
+  id: 'clock', title: '時鐘小管家', color: '#2f9a3c', color2: '#1f7a2b', hero: '⏰',
+  goal: '數學・1～3 年級・報讀時刻：整點、半點、幾點幾分；挑戰關是 3 年級的時間計算',
+  intro: '嗨！我是 Phoni。拖動紅色短針和藍色長針，幫我把時鐘撥到對的時間吧！',
+  levels: [
+    { name: '小試身手', desc: '整點、半點' },
+    { name: '進階', desc: '幾點幾分' },
+    { name: '挑戰', desc: '再過幾分鐘（3 年級）' }
+  ],
+  make(lv) {
+    const out = [], used = new Set();
+    while (out.length < 6) {
+      let t, ask, read, en, from = null;
+      if (lv === 0) { t = R(1, 12) % 12 * 60 + (Math.random() < .5 ? 0 : 30); }
+      else if (lv === 1) { t = R(0, 11) * 60 + R(1, 11) * 5; }
+      else { from = R(0, 11) * 60 + R(0, 9) * 5; const add = [10, 15, 20, 25, 30, 40][R(0, 5)]; t = (from + add) % 720; ask = `現在是 ${label(from)}，再過 ${add} 分鐘是幾點幾分？把時鐘撥到那個時間。`; en = `It's ${enTime(from)}. What time will it be in ${add} minutes?`; read = `現在是${labelRead(from)}，再過${add}分鐘，是幾點幾分？`; }
+      if (used.has(t)) continue; used.add(t);
+      out.push({ t, from, ask: ask || `請把時鐘撥到 ${label(t)}。`, read: read || `請把時鐘撥到${labelRead(t)}。`, en: from != null ? en : `Set the clock to ${enTime(t)}.`, step: lv === 0 ? 30 : 5 });
+    }
+    return out;
+  },
+  praise: q => `答對了！是 ${label(q.t)}！`,
+  praiseRead: q => `答對了！是${labelRead(q.t)}！`,
+  praiseEn: q => `It's ${enTime(q.t)}!`,
+  render(qq) {
+    q = qq; target = q.t; step = q.step; cur = q.from != null ? q.from : (target === 0 ? 180 : 0);
+    KG.talk(q.ask, { read: q.read, en: q.en });
+    const A = document.getElementById('kgArea');
+    A.innerHTML = `
+      <div class="clock-wrap"><svg class="clock" id="clk" viewBox="0 0 240 240" role="img" aria-label="時鐘">
+        <circle class="face" cx="120" cy="120" r="112"/>
+        ${Array.from({ length: 60 }, (_, i) => { const a = i * 6 * Math.PI / 180, r1 = i % 5 ? 100 : 94; return `<line class="tick${i % 5 ? '' : ' big'}" x1="${120 + r1 * Math.sin(a)}" y1="${120 - r1 * Math.cos(a)}" x2="${120 + 106 * Math.sin(a)}" y2="${120 - 106 * Math.cos(a)}"/>`; }).join('')}
+        ${Array.from({ length: 12 }, (_, i) => { const n = i + 1, a = n * 30 * Math.PI / 180; return `<text class="num" x="${120 + 80 * Math.sin(a)}" y="${120 - 80 * Math.cos(a)}">${n}</text>`; }).join('')}
+        <line class="hh" id="hh" x1="120" y1="120" x2="120" y2="70"/>
+        <line class="mh" id="mh" x1="120" y1="120" x2="120" y2="38"/>
+        <circle class="ring" id="ringH" r="20"/><circle class="ring" id="ringM" r="20"/>
+        <circle class="knob h" id="kh" r="13"/><circle class="knob m" id="km" r="12"/>
+        <circle cx="120" cy="120" r="7" fill="var(--ink)"/>
+      </svg></div>
+      <div class="legend"><span><b class="h">● 短針</b>指「幾點」</span><span><b class="m">● 長針</b>指「幾分」</span></div>
+      <div class="nudge" role="group" aria-label="用按鈕撥時鐘">
+        <button type="button" class="h" data-n="h-1">⟲ 短針<br>少 1 小時</button><button type="button" class="h" data-n="h1">短針 ⟳<br>多 1 小時</button>
+        <button type="button" class="m" data-n="m-1">⟲ 長針<br>少 ${step} 分</button><button type="button" class="m" data-n="m1">長針 ⟳<br>多 ${step} 分</button>
+      </div>
+      <p class="read" id="readout" aria-live="polite"></p>
+      <button type="button" class="btn" id="ok">撥好了 ✓</button>`;
+    draw();
+    const svg = document.getElementById('clk');
+    let grab = null;
+    const ang = e => { const r = svg.getBoundingClientRect(); const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; return (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360; };
+    svg.addEventListener('pointerdown', e => {
+      if (KG.locked) return;
+      const r = svg.getBoundingClientRect(), s = 240 / r.width, x = (e.clientX - r.left) * s, y = (e.clientY - r.top) * s;
+      const P = id => { const k = document.getElementById(id); return Math.hypot(x - +k.getAttribute('cx'), y - +k.getAttribute('cy')); };
+      const dh = P('kh'), dm = P('km');
+      // 手指按在哪根針的圓點附近就拖哪根；都不近時拖長針
+      grab = dh < 30 && dh < dm ? 'h' : 'm';
+      // 長針用「轉了多少度」來算，轉過 12 時短針會跟著走，和真的時鐘一樣
+      fm = cur; lastA = (cur % 60) * 6;
+      svg.setPointerCapture(e.pointerId); e.preventDefault(); setOn(grab); move(e);
+    });
+    const move = e => {
+      if (!grab) return;
+      const a = ang(e);
+      if (grab === 'm') {
+        let da = a - lastA; if (da > 180) da -= 360; if (da < -180) da += 360;
+        lastA = a; fm += da / 6;
+        cur = ((Math.round(fm / step) * step) % 720 + 720) % 720;
+      } else {
+        // 短針會因為分鐘多走一點，所以先扣掉分鐘造成的角度
+        const h = ((Math.round((a - (cur % 60) / 2) / 30) % 12) + 12) % 12; cur = h * 60 + cur % 60; fm = cur;
+      }
+      draw();
+    };
+    svg.addEventListener('pointermove', move);
+    const stop = () => { if (grab) { grab = null; setOn(null); KG.sfx('tap'); } };
+    svg.addEventListener('pointerup', stop); svg.addEventListener('pointercancel', stop);
+    A.querySelector('.nudge').onclick = e => {
+      const b = e.target.closest('[data-n]'); if (!b || KG.locked) return;
+      const n = b.dataset.n, d = n[0] === 'h' ? 60 * +n.slice(1) : step * +n.slice(1);
+      cur = ((cur + d) % 720 + 720) % 720; KG.sfx('tap'); draw();
+    };
+    document.getElementById('ok').onclick = check;
+  }
+});
+function setOn(w) { for (const [k, r] of [['h', 'kh'], ['m', 'km']]) { document.getElementById(r).classList.toggle('on', w === k); } }
+function pos(id, deg, len) { const a = deg * Math.PI / 180; return [120 + len * Math.sin(a), 120 - len * Math.cos(a)]; }
+function draw() {
+  const hd = (cur % 720) / 2, md = (cur % 60) * 6;
+  const [hx, hy] = pos(0, hd, 52), [mx, my] = pos(0, md, 84);
+  const H = document.getElementById('hh'), M = document.getElementById('mh');
+  H.setAttribute('x2', hx); H.setAttribute('y2', hy); M.setAttribute('x2', mx); M.setAttribute('y2', my);
+  for (const [id, x, y] of [['kh', hx, hy], ['km', mx, my], ['ringH', hx, hy], ['ringM', mx, my]]) { const k = document.getElementById(id); k.setAttribute('cx', x); k.setAttribute('cy', y); }
+  document.getElementById('clk').setAttribute('aria-label', '時鐘，現在指著 ' + label(cur));
+}
+function check() {
+  if (KG.locked) return;
+  if (cur === target) return KG.right();
+  const n = KG.wrong(document.querySelector('.clock-wrap'));
+  const ro = document.getElementById('readout');
+  ro.innerHTML = `你撥的是 ${label(cur)}<span class="en" lang="en-US">${enTime(cur)}</span>`;
+  const h = hourName(Math.floor(target / 60)), m = target % 60;
+  if (n === 1) KG.talk('差一點點，再試一次！', { speak: true });
+  else if (n === 2) {
+    const mm = m === 0 ? '長針要指著 12' : `長針要指著 ${m / 5}（${m} 分）`;
+    const near = m === 0 ? `短針指著 ${h}` : m === 30 ? `短針在 ${h} 和 ${h % 12 + 1} 的正中間` : `短針過了 ${h}，還沒到 ${h % 12 + 1}`;
+    KG.talk(`提示：${near}，${mm}。`, { read: `提示：${near.replace(/ /g, '')}，${m === 0 ? '長針要指著十二' : '長針要指著' + (m / 5) + '，代表' + m + '分'}` });
+    document.getElementById('ringH').classList.add('on'); document.getElementById('ringM').classList.add('on');
+  } else {
+    KG.talk(`我們一起看看：${label(target)} 長這樣。`, { read: `我們一起看看，${labelRead(target)}長這樣。`, en: `This is ${enTime(target)}.` });
+    KG.hold();
+    animateTo(target, () => KG.right({ shown: true }));
+  }
+}
+function animateTo(t, done) {
+  const from = cur, dist = ((t - from) % 720 + 720) % 720, steps = 24; let i = 0;
+  const go = () => { i++; cur = (from + Math.round(dist * i / steps)) % 720; draw(); if (i < steps) setTimeout(go, 30); else { ro(); done(); } };
+  const ro = () => { document.getElementById('readout').innerHTML = `這就是 ${label(t)}<span class="en" lang="en-US">${enTime(t)}</span>`; };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { cur = t; draw(); ro(); done(); } else go();
+}
+}
+</script>
+</body>
+</html>

@@ -15,6 +15,9 @@
 | 自然小科學家 | 自然 | 小三～小六 | 同上，網址加 `?sub=zr` |
 | 社會小達人 | 社會 | 小三～小六 | 同上，網址加 `?sub=sh` |
 | 健康好習慣 | 健康 | 小一～小六 | 同上，網址加 `?sub=jk` |
+| 句子積木（新） | 國語 | 小一～小三 | https://biancaliu.github.io/kids-games/games/sentence/ |
+| 時鐘小管家（新） | 數學 | 小一～小三 | https://biancaliu.github.io/kids-games/games/clock/ |
+| 動物分類大考驗（新） | 自然 | 小三～小四 | https://biancaliu.github.io/kids-games/games/animals/ |
 
 ## 怎麼玩
 
@@ -32,6 +35,7 @@
 
 - 只有 `index.html`、`manifest.webmanifest`、`sw.js`（離線快取）和 `icons/`，不需要伺服器或套件。
 - 遊戲本身還是放在各自的專案（`phonics-word-game`、`chinese-shengzi-game`），樂園用同網域的 iframe 打開它們，所以金幣、貼紙、錯字本等進度和原本的網址共用。
+- 依 108 課綱的新遊戲放在本專案的 `games/` 資料夾（共用 `games/shared/kg.js`、`kg.css`），有中文語音和美式英文（可用 EN 按鈕關掉），金幣存在 `kg_coins`。之後會陸續加入更多款，新的遊戲要用金幣兌換才能打開。
 - 新增遊戲：在 `index.html` 的 `GAMES` 清單加一筆即可。
 
 本網站為非官方的學習輔助工具，與各出版社無關。各遊戲的資料來源與授權請見各自專案的 README。

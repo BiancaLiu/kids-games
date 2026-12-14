@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>動物分類大考驗｜學習遊戲樂園</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/kg.css">
+<style>
+.stage{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.ani{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border-radius:24px;padding:10px 22px 12px;box-shadow:0 8px 20px rgba(120,80,20,.12);border:3px solid #fff;min-width:200px;max-width:100%}
+.ani .e{font-size:clamp(64px,19vw,92px);line-height:1.1}
+.ani b{font-size:24px;font-weight:900}
+.ani small{font-size:16px;color:var(--soft);text-align:center;line-height:1.45}
+.homes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:560px}
+.homes.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+.homes.six .den .f{font-size:13px}
+.den{--h:#999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:color-mix(in srgb,var(--h) 14%,#fff);border:3px solid color-mix(in srgb,var(--h) 55%,#fff);border-radius:20px;padding:8px 4px;min-height:96px;line-height:1.3}
+.den .e{font-size:34px}.den b{font-size:19px;color:color-mix(in srgb,var(--h) 85%,#000)}
+.den .f{font-size:14px;color:var(--soft);line-height:1.35}
+.den .en{font-size:15px}.ani .en{font-size:20px}.ani .ipa{font-style:normal}
+.den.right{background:color-mix(in srgb,var(--ok) 25%,#fff);border-color:var(--ok)}
+.den.glow{box-shadow:0 0 0 5px var(--y)}
+.tip{font-size:15px;color:var(--soft);margin:0;text-align:center}
+@media(max-height:640px){.ani{padding:6px 16px 8px}.ani .e{font-size:52px}.ani b{font-size:21px}.ani small{font-size:14px}.den{min-height:72px;padding:6px 4px}.den .e{font-size:24px}.tip{display:none}}
+</style>
+</head>
+<body>
+<p style="padding:20px">遊戲載入中…</p>
+<script src="../shared/kg.js"></script>
+<script>
+{
+/* 動物的家：顏色、圖示、判斷特徵 */
+const HOME = {
+  mam: { n: '哺乳類', en: 'mammals', ipa: '[ˈmæmḷz]', one: 'mammal', e: '🍼', h: '#e8862a', f: '媽媽餵奶，身上多半有毛' },
+  bird: { n: '鳥類', en: 'birds', ipa: '[bɝdz]', one: 'bird', e: '🐦', h: '#3aa8f0', f: '有羽毛、有翅膀，生蛋' },
+  fish: { n: '魚類', en: 'fish', ipa: '[fɪʃ]', one: 'fish', e: '🐟', h: '#16a3a3', f: '住在水裡，用鰓呼吸，多半有鰭和鱗片' },
+  bug: { n: '昆蟲', en: 'insects', ipa: '[ˈɪnsɛkts]', one: 'insect', e: '🐞', h: '#9b59d0', f: '身體分頭、胸、腹三段，有 6 隻腳' },
+  rep: { n: '爬蟲類', en: 'reptiles', ipa: '[ˈrɛptḷz]', one: 'reptile', e: '🦎', h: '#2f9a3c', f: '皮膚有鱗片或硬殼，用肺呼吸，多半生蛋' },
+  amp: { n: '兩生類', en: 'amphibians', ipa: '[æmˈfɪbɪənz]', one: 'amphibian', e: '🐸', h: '#7bb33a', f: '小時候在水裡用鰓呼吸，長大後多用肺，皮膚濕濕的' }
+};
+/* 動物：名稱、圖示、類別、特徵說明、難度（0 基本、1 加入爬蟲類、2 容易搞混）、英文、KK 音標（美式，和臺灣課本一樣） */
+const ANI = [
+  ['小狗', '🐶', 'mam', '全身有毛，小狗出生後喝媽媽的奶', 0, 'dog', '[dɔg]'], ['乳牛', '🐄', 'mam', '小牛喝媽媽的奶長大', 0, 'cow', '[kaʊ]'], ['兔子', '🐰', 'mam', '全身毛茸茸，媽媽餵奶', 0, 'rabbit', '[ˈræbɪt]'],
+  ['臺灣黑熊', '🐻', 'mam', '胸前有白色 V 字，媽媽餵奶', 0, 'black bear', '[blæk bɛr]'], ['大象', '🐘', 'mam', '小象喝媽媽的奶，身上有稀疏的毛', 0, 'elephant', '[ˈɛləfənt]'], ['猴子', '🐒', 'mam', '身上有毛，小猴子喝奶', 0, 'monkey', '[ˈmʌŋkɪ]'],
+  ['雞', '🐔', 'bird', '有羽毛和翅膀，母雞生蛋', 0, 'chicken', '[ˈtʃɪkɪn]'], ['鴨子', '🦆', 'bird', '有羽毛，腳上有蹼，生蛋', 0, 'duck', '[dʌk]'], ['貓頭鷹', '🦉', 'bird', '晚上活動，全身有羽毛', 0, 'owl', '[aʊl]'], ['鸚鵡', '🦜', 'bird', '羽毛五顏六色，會學人說話', 0, 'parrot', '[ˈpærət]'], ['鴿子', '🕊️', 'bird', '有羽毛和翅膀，生蛋', 0, 'pigeon', '[ˈpɪdʒɪn]'],
+  ['金魚', '🐟', 'fish', '住在水裡，用鰓呼吸，有鰭', 0, 'goldfish', '[ˈgold͵fɪʃ]'], ['熱帶魚', '🐠', 'fish', '身上有鱗片和鰭，用鰓呼吸', 0, 'tropical fish', '[ˈtrɑpɪkḷ fɪʃ]'], ['河豚', '🐡', 'fish', '生氣時會鼓成一顆球，用鰓呼吸', 0, 'puffer fish', '[ˈpʌfɚ fɪʃ]'],
+  ['蜜蜂', '🐝', 'bug', '身體分三段，6 隻腳，會採花蜜', 0, 'bee', '[bi]'], ['蝴蝶', '🦋', 'bug', '有 6 隻腳，翅膀上有鱗粉', 0, 'butterfly', '[ˈbʌtɚ͵flaɪ]'], ['瓢蟲', '🐞', 'bug', '紅色背上有黑點，6 隻腳', 0, 'ladybug', '[ˈledɪ͵bʌg]'], ['螞蟻', '🐜', 'bug', '身體分頭、胸、腹，6 隻腳', 0, 'ant', '[ænt]'], ['蟋蟀', '🦗', 'bug', '會用翅膀摩擦發出聲音，6 隻腳', 0, 'cricket', '[ˈkrɪkɪt]'],
+  ['烏龜', '🐢', 'rep', '有硬殼，用肺呼吸，在陸地上挖洞生蛋', 1, 'turtle', '[ˈtɝtḷ]'], ['蛇', '🐍', 'rep', '沒有腳，皮膚有鱗片', 1, 'snake', '[snek]'], ['蜥蜴', '🦎', 'rep', '皮膚有鱗片，用肺呼吸', 1, 'lizard', '[ˈlɪzɚd]'], ['鱷魚', '🐊', 'rep', '皮膚有硬硬的鱗片，生蛋', 1, 'crocodile', '[ˈkrɑkə͵daɪl]'], ['青蛙', '🐸', 'amp', '小時候是蝌蚪，在水裡用鰓呼吸', 1, 'frog', '[frɑg]'],
+  ['鯨魚', '🐳', 'mam', '住在海裡，但用肺呼吸，小鯨魚喝媽媽的奶', 2, 'whale', '[hwel]'], ['海豚', '🐬', 'mam', '要浮上水面換氣，媽媽餵奶', 2, 'dolphin', '[ˈdɑlfɪn]'], ['蝙蝠', '🦇', 'mam', '會飛，但身上有毛，媽媽餵奶', 2, 'bat', '[bæt]'],
+  ['企鵝', '🐧', 'bird', '不會飛，但全身有羽毛，生蛋', 2, 'penguin', '[ˈpɛngwɪn]'], ['鯊魚', '🦈', 'fish', '用鰓呼吸，有鰭', 2, 'shark', '[ʃɑrk]']
+].filter(a => a[4] >= 0).map(([n, e, c, d, lv, en, ipa]) => ({ n, e, c, d, lv, en, ipa }));
+const an = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
+const enSay = a => `${an(a.en)[0].toUpperCase()}${an(a.en).slice(1)} is ${an(HOME[a.c].one)}.`;
+
+let lvNow = 0, cur = null;
+KG.init({
+  id: 'animals', title: '動物分類大考驗', color: '#16a3a3', color2: '#0f7f7f', hero: '🐳🦇🐧',
+  goal: '自然・3～4 年級・依動物的外形特徵分類',
+  intro: '動物們迷路了！看看牠的特徵，把牠送回對的家。拖過去，或先點動物再點家都可以喔！',
+  levels: [
+    { name: '小試身手', desc: '4 個家' },
+    { name: '進階', desc: '加入爬蟲類、兩生類' },
+    { name: '挑戰', desc: '容易搞混的動物' }
+  ],
+  make(lv) {
+    lvNow = lv;
+    let pool = ANI.filter(a => lv === 0 ? a.lv === 0 : lv === 1 ? a.lv <= 1 : true);
+    let list;
+    if (lv === 2) list = KG.shuffle(ANI.filter(a => a.lv === 2)).slice(0, 4).concat(KG.shuffle(pool.filter(a => a.lv < 2)).slice(0, 4));
+    else if (lv === 1) list = KG.shuffle(ANI.filter(a => a.lv === 1)).slice(0, 4).concat(KG.shuffle(pool.filter(a => a.lv === 0)).slice(0, 4));
+    else {
+      // 每個家至少 1 隻
+      const by = c => KG.shuffle(pool.filter(a => a.c === c));
+      list = ['mam', 'bird', 'fish', 'bug'].map(c => by(c)[0]);
+      list = list.concat(KG.shuffle(pool.filter(a => !list.includes(a))).slice(0, 4));
+    }
+    return KG.shuffle(list);
+  },
+  praise: a => `答對了！${a.n}是${HOME[a.c].n}。`,
+  praiseEn: enSay,
+  nextDelay: 1700,
+  render(a) {
+    cur = a;
+    const homes = lvNow === 0 ? ['mam', 'bird', 'fish', 'bug'] : ['mam', 'bird', 'fish', 'bug', 'rep', 'amp'];
+    KG.talk(`${a.n}住在哪一個家？`, { en: a.en });
+    const A = document.getElementById('kgArea');
+    A.innerHTML = `<div class="stage">
+        <button type="button" class="ani" id="ani" data-pick aria-label="${a.n}：${a.d}。點我後再點一個家">
+          <span class="e" aria-hidden="true">${a.e}</span><b>${a.n}</b><span class="en" lang="en-US">${a.en} <i class="ipa">${a.ipa}</i></span><small>${a.d}</small></button>
+        <p class="tip">把${a.n}拖到下面的家，或直接點一個家</p></div>
+      <div class="homes${homes.length > 4 ? ' six' : ''}" id="homes">${homes.map(k => `<button type="button" class="den" data-drop data-k="${k}" style="--h:${HOME[k].h}"><span class="e" aria-hidden="true">${HOME[k].e}</span><b>${HOME[k].n}</b><span class="en" lang="en-US">${HOME[k].en}</span><span class="f">${HOME[k].f}</span></button>`).join('')}</div>`;
+    const homesEl = document.getElementById('homes');
+    const place = (_, t) => choose(t);
+    KG.dnd(A, { onPlace: place });
+    // 沒有先點動物也能直接點家
+    homesEl.addEventListener('click', e => { const t = e.target.closest('[data-drop]'); if (!t) return; if (A.classList.contains('kg-picking')) return; choose(t); });
+  }
+});
+function choose(t) {
+  if (KG.locked) return;
+  const A = document.getElementById('kgArea'); A.classList.remove('kg-picking');
+  const ani = document.getElementById('ani'); ani.setAttribute('aria-pressed', 'false');
+  if (t.dataset.k === cur.c) { t.classList.add('right', 'pop'); return KG.right(); }
+  const n = KG.wrong(t);
+  const h = HOME[cur.c];
+  if (n === 1) KG.talk(`${cur.n}不是${HOME[t.dataset.k].n}喔，再看看牠的特徵！`);
+  else if (n === 2) { KG.talk(`提示：${cur.d}。哪一個家的特徵跟牠一樣？`); }
+  else {
+    KG.talk(`${cur.n}是${h.n}，因為${h.f}。`, { en: enSay(cur) });
+    KG.hold();
+    const r = A.querySelector(`[data-k="${cur.c}"]`); r.classList.add('right', 'glow');
+    setTimeout(() => KG.right({ shown: true }), 1400);
+  }
+}
+}
+</script>
+</body>
+</html>

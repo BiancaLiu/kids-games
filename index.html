@@ -100,7 +100,7 @@ h2 mark{background:linear-gradient(transparent 55%,#ffe08a 0);color:inherit;padd
 .art .tx{font:900 50px "Noto Sans TC";color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.12)}.art .tx.en{font-family:"Fredoka"}
 .art span:nth-child(4){font-size:70px;transform:translateY(-6px)}
 .art .tag{position:absolute;top:10px;filter:none;transform:none;line-height:1.6;white-space:nowrap;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;background:#fff;z-index:1}
-.art .tag.s{left:10px;background:var(--c);color:#fff}.art .tag.g{right:10px}
+.art .tag.s{left:10px;background:var(--c);color:#fff}.art .tag.g{right:10px}.art .tag.n{top:auto;bottom:10px;left:10px;background:#ff6b5a;color:#fff}
 .body{padding:14px 18px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .body h3{margin:0;font:900 20px/1.3 "Noto Sans TC"}
 .body p{margin:0;font-size:15px;color:var(--soft);flex:1}
@@ -263,7 +263,14 @@ const GAMES=[
   {id:"social",s:"sh",g:"小三～小六",t:"社會小達人",u:"/chinese-shengzi-game/?sub=sh",art:["🧭","🗺️","🏛️"],
    d:"生活情境、時間與順序、分類挑戰，一題一題認識家鄉、台灣和世界。",m:["生活情境","時間與順序","名詞配對"],k:"社會 地理 歷史 公民"},
   {id:"health",s:"jk",g:"小一～小六",t:"健康好習慣",u:"/chinese-shengzi-game/?sub=jk",art:["🦷","🍎","🏃"],
-   d:"情境挑戰和步驟排序，練習選出對的做法，養成照顧自己的好習慣。",m:["情境挑戰","對的做法","步驟排序"],k:"健康 衛生 安全 運動 營養"}
+   d:"情境挑戰和步驟排序，練習選出對的做法，養成照顧自己的好習慣。",m:["情境挑戰","對的做法","步驟排序"],k:"健康 衛生 安全 運動 營養"},
+  /* 依 108 課綱的新遊戲（games/ 資料夾），中英雙語、美式發音 */
+  {id:"sentence",s:"zh",g:"小一～小三",t:"句子積木",u:"games/sentence/",art:["🧱",{t:"句"},"✨"],nw:1,
+   d:"把打散的詞語積木排成通順的句子，排好後 Phoni 會念整句，還有英文翻譯。",m:["小試身手","因為、所以","長句挑戰"],k:"國語 句子 造句 語詞 排序 英文 new"},
+  {id:"clock",s:"ma",g:"小一～小三",t:"時鐘小管家",u:"games/clock/",art:["⏰",{t:"3:15",en:1},"🕒"],nw:1,
+   d:"拖動時針和分針，把時鐘撥到題目說的時間；也會用英文報時。",m:["整點半點","幾點幾分","再過幾分鐘"],k:"數學 時鐘 時間 報時 幾點幾分 clock time new"},
+  {id:"animals",s:"zr",g:"小三～小四",t:"動物分類大考驗",u:"games/animals/",art:["🐳","🦇","🐸"],nw:1,
+   d:"看動物的特徵，把牠送回哺乳類、鳥類、魚類、昆蟲、爬蟲類或兩生類的家，附英文名稱和 KK 音標。",m:["4 個家","爬蟲兩生","容易搞混"],k:"自然 動物 分類 哺乳類 鳥類 魚類 昆蟲 爬蟲類 兩生類 animals new"}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -289,7 +296,7 @@ function draw(){const q=$("q").value.trim().toLowerCase();
   const L=GAMES.filter(g=>(filter==="all"||g.s===filter)&&(!q||(g.t+g.d+g.k+SUB[g.s].n+g.m.join("")).toLowerCase().includes(q)));
   $("count").textContent=(filter==="all"?"全部遊戲":SUB[filter].n+"遊戲")+`共 ${L.length} 個`+(q?`（搜尋「${$("q").value.trim()}」）`:"");
   $("grid").innerHTML=L.length?L.map(g=>`<li><a class="card" href="${esc(g.u)}" data-id="${g.id}" style="--c:var(--${g.s})" aria-label="${esc(g.t)}（${SUB[g.s].n}，${esc(g.g)}）開始玩">
-    <div class="art" aria-hidden="true"><span class="tag s">${SUB[g.s].e} ${SUB[g.s].n}</span><span class="tag g">${esc(g.g)}</span>${art(g.art)}</div>
+    <div class="art" aria-hidden="true"><span class="tag s">${SUB[g.s].e} ${SUB[g.s].n}</span><span class="tag g">${esc(g.g)}</span>${art(g.art)}${g.nw?'<span class="tag n">新遊戲</span>':""}</div>
     <div class="body"><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><ul class="modes">${g.m.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><span class="play">開始玩 ▶</span></div></a></li>`).join("")
     :`<li class="empty">找不到這樣的遊戲，換個字試試看 🔍</li>`}
 $("grid").onclick=e=>{const a=e.target.closest("a[data-id]");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();open(a.dataset.id,true)};
