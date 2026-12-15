@@ -9,6 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="學習樂園">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="cloud/config.js"></script><script src="cloud/cloud.js"></script>
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>學習遊戲樂園</title>
@@ -242,7 +243,7 @@ footer p{margin:6px 0}footer .rest{font-size:16px;color:var(--ink);font-weight:7
 <footer>
   <div class="wrap">
     <p class="rest">玩 20 分鐘，就讓眼睛看看遠方、起來動一動吧！🌳</p>
-    <p>遊戲進度（金幣、貼紙、錯字本）只存在這台裝置的瀏覽器裡，不會上傳。</p>
+    <p>遊戲進度（金幣、貼紙、錯字本）平常存在這台裝置的瀏覽器裡。家長用左下角「登入存金幣」登入後，金幣、打開的遊戲和貼紙會存進家長自己的 Firebase 帳號，只記孩子的暱稱，換電腦也能接著累積。</p>
     <p>標著 🔒 的新遊戲，每存 30 個金幣可以自己挑一款打開。</p>
     <p>非官方的學習輔助工具，與各出版社無關。資料來源與授權請見
       <a href="https://github.com/BiancaLiu/phonics-word-game#readme" target="_blank" rel="noopener">Phonics 單字樂園</a>、
@@ -391,14 +392,16 @@ function buy(id){const g=GAMES.find(x=>x.id===id);if(!g)return;if(isOpen(g)){ope
 $("mbox").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;
   if(m==="close"){closeModal();return}
   if(m==="ok"){const g=GAMES.find(x=>x.id===b.dataset.id);if(!g||isOpen(g)||coins()<PRICE){closeModal();draw();return}
-    store.set("kg_coins",coins()-PRICE);store.set("kg_open",opened().concat(g.id));draw();
+    store.set("kg_coins",coins()-PRICE);store.set("kg_open",opened().concat(g.id));store.set("kg_open_how",Object.assign(store.get("kg_open_how",{}),{[g.id]:"coin"}));draw();
     modal(`<div class="big" aria-hidden="true">🎉</div><h3 id="mT">「${esc(g.t)}」打開了！</h3><p>現在就可以玩囉。</p><div class="row"><button class="mbtn" type="button" data-m="play" data-id="${g.id}">馬上玩 ▶</button><button class="mbtn ghost" type="button" data-m="close">等一下再玩</button></div>`);return}
   if(m==="play"){closeModal();open(b.dataset.id,true);return}
-  if(m==="all"){store.set("kg_open",[...new Set(opened().concat(GAMES.filter(g=>g.lock).map(g=>g.id)))]);closeModal();draw();return}});
+  if(m==="all"){const how=store.get("kg_open_how",{});GAMES.filter(g=>g.lock&&!isOpen(g)).forEach(g=>how[g.id]="parent");store.set("kg_open_how",how);store.set("kg_open",[...new Set(opened().concat(GAMES.filter(g=>g.lock).map(g=>g.id)))]);closeModal();draw();return}});
 $("openAll").onclick=()=>{const n=GAMES.filter(g=>!isOpen(g)).length;modal(`<div class="big" aria-hidden="true">🔓</div><h3 id="mT">一次打開全部 ${n} 款新遊戲？</h3><p>打開後孩子就不用存金幣兌換，金幣也不會被扣。</p><div class="row"><button class="mbtn" type="button" data-m="all">全部打開</button><button class="mbtn ghost" type="button" data-m="close">取消</button></div>`)};
 /* 從遊戲回來、或切回這個分頁時，金幣可能變了 */
 window.addEventListener("pageshow",()=>draw());window.addEventListener("focus",()=>{if(!cur)draw()});
 window.addEventListener("storage",e=>{if(e.key==="kg_coins"||e.key==="kg_open")draw()});
+/* 金幣雲端存檔從別台電腦帶回新的金幣時，重畫 */
+window.addEventListener("cloud-updated",()=>{if(!cur)draw()});
 
 /* 安裝到裝置 */
 let deferred=null;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;

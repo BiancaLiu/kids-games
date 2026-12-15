@@ -1,0 +1,390 @@
+/* 金幣雲端存檔（自動產生：coin-sync/build.sh，請改 sync-core.js / cloud-engine.js） */
+/* 金幣雲端存檔：合併規則（和後端無關，瀏覽器與 Node 都能用）
+   一個孩子一份資料（child doc）。每台電腦有自己的 deviceId，只會「加大」自己那一格的累計數字，
+   合併時每格取最大值，所以同一份資料送兩次、兩台電腦同時上傳，都不會重複計算。
+   餘額 = 各台電腦「搬進來的舊金幣」＋「登入後賺的金幣」加總 − 每款用金幣打開的遊戲 × 30。 */
+(function (root) {
+  const PRICE = 30;
+  const AGES = ['6', '8', '11', '12'];
+  const num = v => (typeof v === 'number' && isFinite(v) && v > 0 ? Math.floor(v) : 0);
+  const RANK = { parent: 1, coin: 2, legacy: 3 }; // 同一款被不同方式打開：舊的（已付過）優先，不重複扣
+
+  function emptyChild(id, name, emoji) {
+    return { v: 1, id, name: name || '', emoji: emoji || '🙂', dev: {}, kg: { open: {}, stickers: [], best: {} }, ph: {}, books: {}, set: {} };
+  }
+  const phAge = (c, a) => (c.ph[a] = c.ph[a] || { open: {}, st: [] });
+  const devOf = (c, d) => (c.dev[d] = c.dev[d] || { kgLegacy: 0, kgEarn: 0, ph: {} });
+  const devPh = (dv, a) => (dv.ph[a] = dv.ph[a] || { legacy: 0, earn: 0 });
+
+  function mergeOpen(a = {}, b = {}) {
+    const o = { ...a };
+    for (const k in b) if (!o[k] || (RANK[b[k]] || 0) > (RANK[o[k]] || 0)) o[k] = b[k];
+    return o;
+  }
+  const union = (a = [], b = []) => [...new Set([...a, ...b])];
+  function maxMap(a = {}, b = {}) { const o = { ...a }; for (const k in b) o[k] = Math.max(num(o[k]), num(b[k])); return o; }
+  function lastWrite(a, b) { return !a ? b : !b ? a : (b.t || 0) > (a.t || 0) ? b : a; }
+
+  /* 兩份同一個孩子的資料合併成一份。交換順序、重複合併，結果都一樣。 */
+  function merge(a, b) {
+    if (!a) return clone(b); if (!b) return clone(a);
+    const c = emptyChild(a.id || b.id, a.name, a.emoji);
+    const meta = lastWrite({ t: a.metaT || 0, name: a.name, emoji: a.emoji, pin: a.pin }, { t: b.metaT || 0, name: b.name, emoji: b.emoji, pin: b.pin });
+    Object.assign(c, { name: meta.name, emoji: meta.emoji, pin: meta.pin, metaT: meta.t });
+    for (const d of union(Object.keys(a.dev || {}), Object.keys(b.dev || {}))) {
+      const x = (a.dev || {})[d] || {}, y = (b.dev || {})[d] || {}, z = devOf(c, d);
+      z.kgLegacy = Math.max(num(x.kgLegacy), num(y.kgLegacy));
+      z.kgEarn = Math.max(num(x.kgEarn), num(y.kgEarn));
+      if (x.legacyDone || y.legacyDone) z.legacyDone = true;
+      for (const g of AGES) {
+        const p = (x.ph || {})[g] || {}, q = (y.ph || {})[g] || {};
+        if (p.legacy || q.legacy || p.earn || q.earn) Object.assign(devPh(z, g), { legacy: Math.max(num(p.legacy), num(q.legacy)), earn: Math.max(num(p.earn), num(q.earn)) });
+      }
+    }
+    c.kg.open = mergeOpen(a.kg && a.kg.open, b.kg && b.kg.open);
+    c.kg.stickers = union(a.kg && a.kg.stickers, b.kg && b.kg.stickers);
+    c.kg.best = maxMap(a.kg && a.kg.best, b.kg && b.kg.best);
+    for (const g of union(Object.keys(a.ph || {}), Object.keys(b.ph || {}))) {
+      const p = (a.ph || {})[g] || {}, q = (b.ph || {})[g] || {}, z = phAge(c, g);
+      z.open = mergeOpen(p.open, q.open); z.st = union(p.st, q.st);
+      const mi = lastWrite(p.mi, q.mi); if (mi) z.mi = mi;
+    }
+    for (const k of union(Object.keys(a.books || {}), Object.keys(b.books || {}))) {
+      const p = (a.books || {})[k] || {}, q = (b.books || {})[k] || {};
+      c.books[k] = { n: Math.max(num(p.n), num(q.n)), best: Math.max(num(p.best), num(q.best)) };
+    }
+    for (const k of union(Object.keys(a.set || {}), Object.keys(b.set || {}))) c.set[k] = lastWrite((a.set || {})[k], (b.set || {})[k]);
+    return c;
+  }
+
+  /* 餘額：學習遊戲樂園一個數字；Phonics 每個年齡各一個 */
+  function kgCoins(c) {
+    let s = 0; for (const d in c.dev) s += num(c.dev[d].kgLegacy) + num(c.dev[d].kgEarn);
+    const spent = Object.values(c.kg.open).filter(v => v === 'coin').length * PRICE;
+    return Math.max(0, s - spent);
+  }
+  function phCoins(c, a) {
+    let s = 0; for (const d in c.dev) { const p = (c.dev[d].ph || {})[a]; if (p) s += num(p.legacy) + num(p.earn); }
+    const spent = Object.values((c.ph[a] || {}).open || {}).filter(v => v === 'coin').length * PRICE;
+    return Math.max(0, s - spent);
+  }
+  function totals(c) { const o = { kg: kgCoins(c), ph: {} }; for (const a of AGES) o.ph[a] = phCoins(c, a); return o; }
+
+  /* 讀這台電腦現在的 localStorage（只讀需要的鍵） */
+  function readLocal(ls) {
+    const j = (k, d) => { try { const v = ls.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+    const phx = j('phx2', {}) || {};
+    const ph = {};
+    for (const a of AGES) { const m = phx[a] || {}; ph[a] = { coins: num(m.coins), un: Array.isArray(m.un) ? m.un : [], st: Array.isArray(m.st) ? m.st : [], mi: m.mi }; }
+    return {
+      kgCoins: num(j('kg_coins', 0)), kgOpen: (Array.isArray(j('kg_open', [])) ? j('kg_open', []) : []),
+      kgHow: j('kg_open_how', {}) || {}, kgStickers: j('kg_stickers', []) || [], kgBest: j('kg_best', {}) || {},
+      ph, phAllOpen: !!phx.allOpen, books: j('pb_books', {}) || {}
+    };
+  }
+
+  /* 第一次在這台電腦登入：把這台原本的金幣、已打開的遊戲、貼紙搬進這個孩子的帳號。
+     每台電腦只搬一次（legacyDone），同一台電腦的舊金幣也只會給一個孩子（由呼叫端記在這台電腦上）。 */
+  function adoptLegacy(c, deviceId, L, t) {
+    c = clone(c); const dv = devOf(c, deviceId);
+    if (dv.legacyDone) return c;
+    dv.kgLegacy = Math.max(num(dv.kgLegacy), L.kgCoins);
+    for (const g of L.kgOpen) c.kg.open = mergeOpen(c.kg.open, { [g]: 'legacy' });
+    c.kg.stickers = union(c.kg.stickers, L.kgStickers); c.kg.best = maxMap(c.kg.best, L.kgBest);
+    for (const a of AGES) {
+      const p = L.ph[a]; if (!p) continue;
+      if (p.coins) devPh(dv, a).legacy = Math.max(num(devPh(dv, a).legacy), p.coins);
+      const z = phAge(c, a);
+      for (const g of p.un) z.open = mergeOpen(z.open, { [g]: 'legacy' });
+      z.st = union(z.st, p.st); if (p.mi) z.mi = lastWrite(z.mi, { t: t || 0, list: p.mi });
+    }
+    for (const k in L.books) c.books[k] = { n: Math.max(num((c.books[k] || {}).n), num(L.books[k].n)), best: Math.max(num((c.books[k] || {}).best), num(L.books[k].best)) };
+    dv.legacyDone = true;
+    return c;
+  }
+
+  /* 登入後：比較「上次同步寫回的畫面」和「現在」，把這段時間賺的金幣記到這台電腦自己的格子。
+     賺的 = 餘額變化 + 這段時間用金幣打開的遊戲 × 30（打開遊戲會扣錢，要加回來才是賺的）。 */
+  function absorbLocal(c, deviceId, before, now, t) {
+    c = clone(c); const dv = devOf(c, deviceId);
+    const newKg = now.kgOpen.filter(g => !before.kgOpen.includes(g));
+    let coinOpens = 0;
+    for (const g of newKg) { const how = now.kgHow[g] === 'parent' ? 'parent' : 'coin'; if (how === 'coin') coinOpens++; c.kg.open = mergeOpen(c.kg.open, { [g]: how }); }
+    dv.kgEarn = num(dv.kgEarn) + Math.max(0, now.kgCoins - before.kgCoins + coinOpens * PRICE);
+    c.kg.stickers = union(c.kg.stickers, now.kgStickers); c.kg.best = maxMap(c.kg.best, now.kgBest);
+    for (const a of AGES) {
+      const b = before.ph[a] || { coins: 0, un: [] }, n = now.ph[a]; if (!n) continue;
+      const newUn = n.un.filter(g => !b.un.includes(g)); const z = phAge(c, a);
+      const paid = now.phAllOpen ? 0 : newUn.length; // 家長全開時打開的不算花錢
+      for (const g of newUn) z.open = mergeOpen(z.open, { [g]: now.phAllOpen ? 'parent' : 'coin' });
+      const gain = n.coins - b.coins + paid * PRICE;
+      if (gain > 0) devPh(dv, a).earn = num(devPh(dv, a).earn) + gain;
+      z.st = union(z.st, n.st);
+      if (JSON.stringify(n.mi) !== JSON.stringify(b.mi)) z.mi = { t: t || Date.now(), list: n.mi };
+    }
+    for (const k in now.books) c.books[k] = { n: Math.max(num((c.books[k] || {}).n), num(now.books[k].n)), best: Math.max(num((c.books[k] || {}).best), num(now.books[k].best)) };
+    return c;
+  }
+
+  /* 合併後寫回這台電腦，讓遊戲照舊讀 kg_coins / kg_open / phx2，不用改遊戲本身 */
+  function writeLocal(ls, c) {
+    const j = (k, d) => { try { const v = ls.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+    const s = (k, v) => ls.setItem(k, JSON.stringify(v));
+    const T = totals(c);
+    s('kg_coins', T.kg); s('kg_open', Object.keys(c.kg.open));
+    s('kg_open_how', c.kg.open); s('kg_stickers', c.kg.stickers); s('kg_best', c.kg.best);
+    const phx = j('phx2', {}) || {};
+    for (const a of AGES) {
+      const z = c.ph[a] || { open: {}, st: [] }; phx[a] = phx[a] || {};
+      phx[a].coins = T.ph[a]; phx[a].un = Object.keys(z.open).filter(g => z.open[g] !== 'parent'); phx[a].st = z.st.slice();
+      if (z.mi) phx[a].mi = z.mi.list || []; else delete phx[a].mi;
+    }
+    s('phx2', phx); s('pb_books', c.books);
+    return readLocal(ls);
+  }
+
+  function clone(x) { return x == null ? x : JSON.parse(JSON.stringify(x)); }
+  const api = { PRICE, AGES, emptyChild, merge, totals, kgCoins, phCoins, readLocal, adoptLegacy, absorbLocal, writeLocal, clone };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CoinSync = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+/* ---------- 金幣雲端存檔：登入畫面與同步（Firebase 版） ----------
+   放在 /kids-games/cloud/cloud.js，學習遊戲樂園首頁、Phonics 首頁和繪本頁在自己的程式「之前」載入。
+   沒有設定 window.CLOUD_CONFIG（Firebase 設定）時什麼都不做，遊戲照舊只存在這台電腦。
+   - 家長在每台電腦用 Google 登入一次；孩子點自己的暱稱（可設 4 位數密碼）。
+   - 沒登入孩子時玩到的金幣，在下次選孩子時會問要不要放進他的帳號（第一次就是電腦裡原本的舊金幣）。
+   - 遊戲本身不用改：一樣讀寫 kg_coins、kg_open、phx2…，這裡在背後把變化記到孩子的帳號。 */
+(function () {
+  const C = window.CoinSync, CFG = window.CLOUD_CONFIG;
+  if (!C || !CFG || !CFG.apiKey) return;
+  if (window.top !== window) return; // 在樂園的框框裡打開的遊戲，由外面的樂園負責同步
+  const VER = '13.4.0', FB = `https://www.gstatic.com/firebasejs/${VER}/`;
+  const LS = localStorage;
+  const j = (k, d) => { try { const v = LS.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const w = (k, v) => { try { v == null ? LS.removeItem(k) : LS.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const GAME_KEYS = ['kg_coins', 'kg_open', 'kg_open_how', 'kg_stickers', 'kg_best', 'phx2', 'pb_books'];
+  const dev = j('cloud_dev', null) || (() => { const d = 'd' + Math.random().toString(36).slice(2, 10); w('cloud_dev', d); return d; })();
+  const docKey = id => 'cloud_doc_' + id;
+  const kidId = () => j('cloud_kid', null);
+  const lock = fn => (navigator.locks ? navigator.locks.request('kg-cloud', fn) : fn());
+  const hasStuff = L => L.kgCoins || L.kgOpen.length || L.kgStickers.length || Object.keys(L.kgBest).length || Object.keys(L.books).length ||
+    C.AGES.some(a => L.ph[a] && (L.ph[a].coins || L.ph[a].un.length || L.ph[a].st.length));
+  const rawGame = () => Object.fromEntries(GAME_KEYS.map(k => [k, LS.getItem(k)]));
+  const putRaw = r => GAME_KEYS.forEach(k => { try { r[k] == null ? LS.removeItem(k) : LS.setItem(k, r[k]); } catch (e) {} });
+
+  /* 1) 一載入就先做（同步、在遊戲程式之前）：把上次之後在這台玩的變化記進孩子的資料，再寫回最新的數字 */
+  function settle(doc) {
+    const id = kidId(); if (!id) return null;
+    doc = doc || j(docKey(id), null); if (!doc) return null;
+    const snap = j('cloud_snap', null);
+    if (snap) doc = C.absorbLocal(doc, dev, snap, C.readLocal(LS), Date.now());
+    w(docKey(id), doc);
+    w('cloud_snap', C.writeLocal(LS, doc));
+    return doc;
+  }
+  settle();
+
+  /* 2) Firebase（之後才載入；沒網路也不影響遊戲） */
+  let fb = null, user = null, state = 'idle';
+  async function loadFb() {
+    if (fb) return fb;
+    if (window.__KG_FB_MOCK) return (fb = await window.__KG_FB_MOCK(CFG)); // 測試用
+    const [app, auth, fs] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]);
+    const a = app.initializeApp(CFG), au = auth.getAuth(a);
+    fb = { auth, fs, au, db: fs.getFirestore(a) };
+    return fb;
+  }
+  const kidsCol = () => fb.fs.collection(fb.db, 'families', user.uid, 'kids');
+  const kidRef = id => fb.fs.doc(fb.db, 'families', user.uid, 'kids', id);
+  const pack = d => ({ data: JSON.stringify(d), name: d.name, emoji: d.emoji, pin: !!d.pin, updated: Date.now() });
+
+  async function listKids() {
+    const s = await fb.fs.getDocs(kidsCol());
+    const kids = s.docs.map(x => ({ id: x.id, name: x.data().name, emoji: x.data().emoji, pin: x.data().pin })).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+    w('cloud_kids', kids); return kids;
+  }
+  async function pushMerge(local) { // 交易：讀雲端 → 合併 → 寫回；重送也不會重複算
+    let merged = null;
+    await fb.fs.runTransaction(fb.db, async t => {
+      const s = await t.get(kidRef(local.id));
+      const remote = s.exists() ? JSON.parse(s.data().data) : null;
+      merged = C.merge(remote, local);
+      t.set(kidRef(local.id), pack(merged));
+    });
+    return merged;
+  }
+  let lastSent = '', lastPull = 0;
+  async function syncNow(force) {
+    const id = kidId(); if (!id || !user) return;
+    try {
+      const local = await lock(async () => settleQuiet());
+      if (!local) return setState('ok');
+      const str = JSON.stringify(local);
+      if (!force && str === lastSent && Date.now() - lastPull < 120000) return; // 沒新東西就不用一直存
+      setState('sync');
+      const merged = await pushMerge(local); lastSent = str; lastPull = Date.now();
+      await lock(async () => {
+        const before = C.totals(j(docKey(id), merged));
+        const doc = C.merge(j(docKey(id), null), merged); // 等待網路時又玩到的也留著
+        const now = settle(doc);
+        if (now && JSON.stringify(C.totals(now)) !== JSON.stringify(before)) window.dispatchEvent(new CustomEvent('cloud-updated'));
+      });
+      setState('ok');
+    } catch (e) { setState(navigator.onLine === false ? 'offline' : 'err'); }
+  }
+  function settleQuiet() { // 只把這台的變化記進去，不改畫面上的數字
+    const id = kidId(); if (!id) return null; let doc = j(docKey(id), null); if (!doc) return null;
+    const snap = j('cloud_snap', null), now = C.readLocal(LS);
+    if (snap) doc = C.absorbLocal(doc, dev, snap, now, Date.now());
+    w(docKey(id), doc); w('cloud_snap', now); return doc;
+  }
+
+  /* 3) 換孩子：先存好目前的，再換成另一個孩子的資料（重新整理頁面讓遊戲讀到新數字） */
+  async function chooseKid(id, takeGuest) {
+    const cur = kidId();
+    if (cur) { await syncNow(true); }
+    else if (takeGuest === false) w('cloud_guest', rawGame());           // 先不要：沒登入時的金幣先收起來
+    const s = await fb.fs.getDoc(kidRef(id));
+    let doc = s.exists() ? JSON.parse(s.data().data) : C.emptyChild(id, '孩子', '🙂');
+    if (!cur && takeGuest) { doc = C.adoptLegacy(doc, dev + '-' + Date.now().toString(36), C.readLocal(LS), Date.now()); w('cloud_guest', null); }
+    doc = await pushMerge(doc);
+    w('cloud_kid', id); w(docKey(id), doc); w('cloud_snap', C.writeLocal(LS, doc));
+    (window.__KG_RELOAD || (() => location.reload()))();
+  }
+  async function leaveKid() {
+    const id = kidId(); if (!id) return;
+    await syncNow(true);
+    w('cloud_kid', null); w('cloud_snap', null);
+    const g = j('cloud_guest', null); if (g) { putRaw(g); w('cloud_guest', null); } else C.writeLocal(LS, C.emptyChild('guest'));
+    (window.__KG_RELOAD || (() => location.reload()))();
+  }
+  async function addKid(name, emoji, pin) {
+    const id = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const d = C.emptyChild(id, name, emoji); d.metaT = Date.now();
+    if (pin) d.pin = await sha(id + pin);
+    await fb.fs.setDoc(kidRef(id), pack(d)); return id;
+  }
+  async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return btoa(String.fromCharCode(...new Uint8Array(b))); }
+
+  /* 4) 畫面：左下角一顆小按鈕，按了打開面板（用 shadow DOM，不影響遊戲的樣式） */
+  const EMO = ['🐰', '🦖', '🐼', '🦊', '🐳', '🦄', '🐯', '🐸', '🐧', '🦁'];
+  let host, root, panelOpen = false;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function setState(s) { state = s; pill(); }
+  function mount() {
+    host = document.createElement('div'); host.id = 'kg-cloud'; document.body.appendChild(host);
+    root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = `<style>
+      :host{all:initial}*{box-sizing:border-box;font-family:"Noto Sans TC",system-ui,sans-serif}
+      .pill{position:fixed;left:12px;bottom:12px;z-index:2147483000;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid #2f9a3c;background:#fff;color:#1d2a1a;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:pointer}
+      .wrap{position:fixed;inset:0;z-index:2147483001;background:rgba(20,30,15,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+      .box{background:#fffaf0;color:#1d2a1a;border-radius:24px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+      h2{margin:0 0 6px;font-size:24px}p{margin:6px 0 12px;line-height:1.55}.mut{color:#5b6656;font-size:14px}
+      button{font:inherit;font-weight:700;min-height:44px;border-radius:14px;border:0;padding:8px 16px;cursor:pointer;background:#ffcf3a;color:#1d2a1a}
+      button.g{background:#2f9a3c;color:#fff}button.w{background:transparent;border:2px solid #e2dac4}
+      button:focus-visible,input:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+      .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+      .kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:10px 0}
+      .kid{display:flex;flex-direction:column;align-items:center;padding:12px 6px;background:#eef8ea;border:2px solid #d7ecd0}.kid b{font-size:40px;line-height:1.1}
+      input{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid #e2dac4;padding:6px 12px;width:100%;background:#fff;color:#1d2a1a}
+      .emo{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.emo button{font-size:24px;padding:4px 8px;background:#fff;border:2px solid #e2dac4}.emo button[aria-pressed=true]{border-color:#2f9a3c;background:#eef8ea}
+      .err{color:#b3261e;min-height:1.4em;margin:6px 0 0}
+      @media (prefers-color-scheme:dark){.box{background:#1f2419;color:#f1f5ea}.mut{color:#b7c2b0}.kid{background:#1c2a19;border-color:#343b2c;color:#f1f5ea}.pill{background:#1f2419;color:#f1f5ea}input,.emo button{background:#14170f;color:#f1f5ea;border-color:#343b2c}button.w{color:#f1f5ea;border-color:#343b2c}}
+    </style><button class="pill" id="pill" type="button"></button><div id="pane"></div>`;
+    root.getElementById('pill').onclick = () => openPanel();
+    pill();
+  }
+  function pill() {
+    if (!root) return; const p = root.getElementById('pill');
+    const kids = j('cloud_kids', []), k = kids.find(x => x.id === kidId()), doc = kidId() && j(docKey(kidId()), null);
+    const who = k || doc;
+    const mark = state === 'sync' ? '⏳' : state === 'offline' ? '📴' : state === 'err' ? '⚠️' : '☁️';
+    p.textContent = who ? `${who.emoji} ${who.name} ${mark}` : '👤 登入存金幣';
+    p.setAttribute('aria-label', who ? `${who.name}，金幣存檔狀態，按這裡換人` : '登入，讓金幣在每台電腦都能用');
+  }
+  function show(html) { panelOpen = true; root.getElementById('pane').innerHTML = `<div class="wrap" role="dialog" aria-modal="true"><div class="box">${html}</div></div>`; const f = root.querySelector('.box button, .box input'); if (f) f.focus(); }
+  function close() { panelOpen = false; root.getElementById('pane').innerHTML = ''; root.getElementById('pill').focus(); }
+  const $ = id => root.getElementById(id);
+  async function openPanel() {
+    show(`<p>連線中…</p>`);
+    try { await loadFb(); await authReady; } catch (e) { return show(`<h2>現在連不上</h2><p>可能沒有網路。遊戲照常可以玩，金幣先存在這台電腦，連上網路後會自動存進帳號。</p><div class="row"><button class="g" id="x">好</button></div>`), $('x').onclick = close; }
+    if (!user) return signInView();
+    if (kidId()) return kidView();
+    return pickView();
+  }
+  function signInView(msg) {
+    show(`<h2>讓金幣跟著孩子走</h2><p>請家長用 Google 登入一次，之後孩子在這台電腦選自己的名字，就能接著累積金幣。</p>
+      <p class="mut">只會存孩子的暱稱、圖案、金幣、打開的遊戲和貼紙，不需要孩子的 email。</p><p class="err">${esc(msg || '')}</p>
+      <div class="row"><button class="g" id="go">家長用 Google 登入</button><button class="w" id="x">先不用</button></div>`);
+    $('x').onclick = close;
+    $('go').onclick = async () => {
+      try { await fb.auth.setPersistence(fb.au, fb.auth.browserLocalPersistence); await fb.auth.signInWithPopup(fb.au, new fb.auth.GoogleAuthProvider()); user = fb.au.currentUser; pickView(); }
+      catch (e) { signInView(e && e.code === 'auth/popup-blocked' ? '登入視窗被擋住了，請允許這個網站跳出視窗後再按一次。' : e && e.code === 'auth/unauthorized-domain' ? 'Firebase 還沒把這個網址加進「已授權網域」。' : '沒有登入成功，請再試一次。'); }
+    };
+  }
+  async function pickView(msg) {
+    show(`<p>讀取中…</p>`);
+    let kids; try { kids = await listKids(); } catch (e) { return show(`<h2>讀不到孩子名單</h2><p>請確認 Firestore 規則已經發布。</p><div class="row"><button class="g" id="x">好</button></div>`), $('x').onclick = close; }
+    show(`<h2>誰在玩？</h2><p class="err">${esc(msg || '')}</p><div class="kids">${kids.map(k => `<button class="kid" data-id="${esc(k.id)}"><b>${esc(k.emoji)}</b>${esc(k.name)}${k.pin ? ' 🔑' : ''}</button>`).join('') || '<p class="mut">還沒有孩子，先新增一個。</p>'}</div>
+      <div class="row"><button class="w" id="add">＋ 新增孩子</button><button class="w" id="out">家長登出</button><button class="w" id="x">關閉</button></div>`);
+    $('x').onclick = close; $('add').onclick = addView;
+    $('out').onclick = async () => { await fb.auth.signOut(fb.au); user = null; w('cloud_kids', null); close(); pill(); };
+    root.querySelectorAll('.kid').forEach(b => b.onclick = () => { const k = kids.find(x => x.id === b.dataset.id); k.pin ? pinView(k) : guestView(k); });
+  }
+  function pinView(k, msg) {
+    show(`<h2>${esc(k.emoji)} ${esc(k.name)}</h2><p>請輸入 4 位數密碼</p><input id="pin" inputmode="numeric" maxlength="4" autocomplete="off"><p class="err">${esc(msg || '')}</p>
+      <div class="row"><button class="g" id="ok">好了</button><button class="w" id="bk">回上一步</button></div>`);
+    $('bk').onclick = () => pickView();
+    $('ok').onclick = async () => {
+      const s = await fb.fs.getDoc(kidRef(k.id)); const d = JSON.parse(s.data().data);
+      if (d.pin !== await sha(k.id + $('pin').value.trim())) return pinView(k, '密碼不對，再試一次。');
+      guestView(k);
+    };
+  }
+  function guestView(k) {
+    const L = C.readLocal(LS);
+    if (kidId() || !hasStuff(L)) return chooseKid(k.id, false).catch(() => pickView('沒有存成功，請再試一次。'));
+    const g = L.kgOpen.length + C.AGES.reduce((n, a) => n + L.ph[a].un.length, 0);
+    const ph = C.AGES.filter(a => L.ph[a].coins).map(a => `Phonics ${a} 歲 ${L.ph[a].coins} 個`).join('、');
+    show(`<h2>這台電腦原本有金幣</h2><p>學習遊戲樂園 ${L.kgCoins} 個金幣${ph ? '、' + esc(ph) : ''}${g ? `，還有 ${g} 款已打開的遊戲` : ''}。</p>
+      <p>要放進 <b>${esc(k.emoji)} ${esc(k.name)}</b> 的帳號嗎？這些只能給一個孩子。</p>
+      <div class="row"><button class="g" id="yes">放進來</button><button class="w" id="no">先不要</button></div>`);
+    const go = take => { root.querySelectorAll('.box button').forEach(b => b.disabled = true); chooseKid(k.id, take).catch(() => pickView('沒有存成功，請再試一次。')); };
+    $('yes').onclick = () => go(true); $('no').onclick = () => go(false);
+  }
+  function addView(msg) {
+    let emo = EMO[j('cloud_kids', []).length % EMO.length];
+    show(`<h2>新增孩子</h2><p class="mut">用暱稱就好，不用真名。</p><input id="nm" maxlength="12" placeholder="暱稱，例如 小美" aria-label="暱稱">
+      <div class="emo" role="group" aria-label="選一個圖案">${EMO.map(e => `<button type="button" aria-pressed="${e === emo}" data-e="${e}">${e}</button>`).join('')}</div>
+      <input id="pin" inputmode="numeric" maxlength="4" placeholder="4 位數密碼（可以不設）" aria-label="4 位數密碼，可以不設" autocomplete="off"><p class="err">${esc(msg || '')}</p>
+      <div class="row"><button class="g" id="ok">新增</button><button class="w" id="bk">回上一步</button></div>`);
+    root.querySelectorAll('.emo button').forEach(b => b.onclick = () => { emo = b.dataset.e; root.querySelectorAll('.emo button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    $('bk').onclick = () => pickView();
+    $('ok').onclick = async () => {
+      const n = $('nm').value.trim(), p = $('pin').value.trim();
+      if (!n) return addView('請先打暱稱。'); if (p && !/^\d{4}$/.test(p)) return addView('密碼要剛好 4 個數字，或是空著。');
+      try { await addKid(n, emo, p); pickView(); } catch (e) { addView('沒有新增成功，請再試一次。'); }
+    };
+  }
+  function kidView() {
+    const d = j(docKey(kidId()), {}), T = C.totals(d);
+    const msg = state === 'offline' ? '現在沒有網路，金幣先存在這台電腦，連上後會自動存進帳號。' : state === 'err' ? '剛剛沒有存成功，會再自動試。' : '金幣已經存進帳號。';
+    show(`<h2>${esc(d.emoji || '')} ${esc(d.name || '')}</h2><p>學習遊戲樂園 💰 ${T.kg}${C.AGES.filter(a => T.ph[a]).map(a => `　Phonics ${a} 歲 🪙 ${T.ph[a]}`).join('')}</p><p class="mut">${msg}</p>
+      <div class="row"><button class="g" id="sy">現在存一次</button><button class="w" id="sw">換人</button><button class="w" id="x">關閉</button></div>`);
+    $('x').onclick = close; $('sy').onclick = async () => { await syncNow(true); kidView(); };
+    $('sw').onclick = async () => { show('<p>存檔中…</p>'); try { await leaveKid(); } catch (e) { kidView(); } };
+  }
+
+  /* 5) 什麼時候存：打開時、遊戲寫入金幣後幾秒、每 30 秒、離開頁面時 */
+  let authReady, tm = null;
+  const soon = () => { clearTimeout(tm); tm = setTimeout(syncNow, 3000); };
+  function start() {
+    mount();
+    authReady = loadFb().then(() => new Promise(res => fb.auth.onAuthStateChanged(fb.au, u => { user = u; pill(); res(); }))).then(() => { if (user && kidId()) syncNow(); }).catch(() => setState('offline'));
+    window.addEventListener('storage', e => { if (GAME_KEYS.includes(e.key)) soon(); }); // 樂園框框裡的遊戲寫了金幣
+    setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 30000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncNow(true); });
+    window.addEventListener('online', () => syncNow());
+  }
+  window.KGCloud = { syncNow, soon, open: () => openPanel() };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
