@@ -1,5 +1,5 @@
 // 離線快取：樂園首頁和遊戲開過後，沒有網路也能打開
-// 有網路時一律先拿最新版（首頁、遊戲頁、kg.js、kg.css），拿不到才用快取，避免新舊檔案混在一起
+// 有網路時先拿最新版（首頁、遊戲頁、kg.js、kg.css）；網路超過 1.5 秒沒回來或沒網路，才用快取
 const CACHE = 'kids-games-v12';
 const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 self.addEventListener('install', e => {
@@ -23,8 +23,16 @@ self.addEventListener('fetch', e => {
   }
   // 每一頁、每個檔案各自存，不會把遊戲頁存成首頁
   const key = url.origin + url.pathname.replace(/index\.html$/, '');
-  e.respondWith((req.mode === 'navigate' ? fetch(req) : fetch(req, { cache: 'no-cache' })).then(r => {
+  // 網路慢的時候（超過 1.5 秒）先拿這台存好的版本，免得白畫面等很久；新版在背景存好，下次打開就是新的
+  const net = (req.mode === 'navigate' ? fetch(req) : fetch(req, { cache: 'no-cache' })).then(r => {
     if (r && r.ok && r.type === 'basic') { const cp = r.clone(); caches.open(CACHE).then(c => c.put(key, cp)); }
     return r;
-  }).catch(() => caches.open(CACHE).then(async c => (await c.match(key)) || (await c.match(req, { ignoreSearch: true })) || Response.error())));
+  });
+  const saved = () => caches.open(CACHE).then(async c => (await c.match(key)) || (await c.match(req, { ignoreSearch: true })));
+  e.respondWith(new Promise(res => {
+    let done = false; const give = r => { if (!done && r) { done = true; res(r); } };
+    net.then(give).catch(async () => { give((await saved()) || Response.error()); });
+    setTimeout(async () => { if (!done) give(await saved()); }, 1500);
+  }));
+  e.waitUntil(net.catch(() => {}));
 });

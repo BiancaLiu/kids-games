@@ -395,10 +395,8 @@
     if (slot) root.getElementById('pill').classList.add('inl');
     pill();
   }
-  const PH_SITE = /phonics/.test(location.pathname); // Phonics 單字樂園和繪本頁顯示 Phonics 金幣
-  function coinsNow() { // 這台現在的金幣（Phonics 不分年齡，加總）
-    if (!PH_SITE) return `💰 ${+j('kg_coins', 0) || 0}`;
-    const ph = j('phx2', {}) || {}; return `🪙 ${C.AGES.reduce((n, a) => n + (+(ph[a] && ph[a].coins) || 0), 0)}`;
+  function coinsNow() { // 跟畫畫小鎮同一套算法：樂園金幣 kg_coins ＋ Phonics 各年齡金幣加總
+    const ph = j('phx2', {}) || {}; return `💰 ${(+j('kg_coins', 0) || 0) + C.AGES.reduce((n, a) => n + (+(ph[a] && ph[a].coins) || 0), 0)}`;
   }
   function pill() {
     if (!root) return; const p = root.getElementById('pill');
@@ -504,8 +502,8 @@
   function kidView() {
     const d = j(docKey(kidId()), {}), T = C.totals(d);
     const msg = state === 'offline' ? '現在沒有網路，金幣先存在這台電腦，連上後會自動存進帳號。' : state === 'err' ? '剛剛沒有存成功，會再自動試。' : '金幣已經存進帳號。';
-    show(`<h2>現在是 ${esc(d.emoji || '')} ${esc(d.name || '')} 在玩</h2>${user ? whoLine() : ''}<p>學習遊戲樂園 💰 ${T.kg}　Phonics 🪙 ${C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}</p><p class="mut">${msg}</p>
-      <div class="row"><button class="g" id="sy">現在存一次</button><button class="w" id="sw">換人</button><button class="w" id="x">關閉</button></div>`);
+    show(`<h2>現在是 ${esc(d.emoji || '')} ${esc(d.name || '')} 在玩</h2>${user ? whoLine() : ''}<p>金幣總共 💰 ${T.kg + C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}（學習遊戲樂園 ${T.kg}、Phonics ${C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}）</p><p class="mut">${msg}</p>
+      <div class="row"><button class="g" id="sy">現在存一次</button><button class="w" id="sw">換人／新增孩子</button><button class="w" id="x">關閉</button></div>`);
     $('x').onclick = close; $('sy').onclick = async () => { await syncNow(true); kidView(); };
     $('sw').onclick = async () => { show('<p>存檔中…</p>'); try { await leaveKid(); } catch (e) { kidView(); } };
   }
