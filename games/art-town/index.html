@@ -68,6 +68,10 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
 .art{background:#fff;border-radius:18px;padding:8px;box-shadow:0 3px 10px rgba(120,80,20,.08);display:flex;flex-direction:column;gap:6px}
 .art img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#fff;border:2px solid var(--line)}
 .art .btn{font-size:15px;min-height:44px;padding:4px 10px}
+.art .two{display:flex;flex-direction:column;gap:6px}
+#editBar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#e8f4ff;border:2px solid #9fcdf5;border-radius:16px;padding:6px 12px;margin:0 0 10px;font-weight:700}
+#editBar[hidden]{display:none}#editBar img{width:64px;height:48px;object-fit:cover;border-radius:8px;border:2px solid #fff}
+#editBar .btn{min-height:44px;font-size:15px;padding:4px 14px}
 .empty{text-align:center;color:var(--soft);font-weight:700;padding:30px 10px}
 .empty b{display:block;font-size:54px}
 #pz{position:relative;width:100%;max-width:640px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -325,6 +329,7 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
 <main>
   <!-- 畫圖 -->
   <section id="v-draw">
+    <div id="editBar" hidden><img id="editImg" alt="原來的畫"><span>✏️ 正在接著畫畫冊裡的這張畫</span><button class="btn ghost" id="editCancel" type="button">不畫這張了</button></div>
     <div class="board"><canvas id="cv" width="800" height="600" aria-label="畫圖白板"></canvas></div>
     <div class="tools" id="tools">
       <button class="tool" data-t="pen" aria-pressed="true">🖍️</button>
@@ -347,7 +352,7 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
   <section id="v-puzzle" hidden>
     <div id="pzList">
       <h2>🧩 我的畫冊</h2>
-      <p class="lead">每一張畫都可以免費做成拼圖，隨時都能玩。</p>
+      <p class="lead">每一張畫都可以免費做成拼圖；想再加點東西，按「✏️ 接著畫」就能拿回白板繼續畫。</p>
       <div class="gallery" id="gal"></div>
     </div>
     <div id="pzPlay" hidden>
@@ -588,7 +593,7 @@ window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 const cv = $('cv'), cx = cv.getContext('2d', { willReadFrequently: true }), W = 800, H = 600;
 const COLORS = ['#2a2340', '#e53935', '#ff7a1a', '#ffd23f', '#43c463', '#1e9e5a', '#3aa8f0', '#2556d8', '#8e4ad8', '#ff6fb5', '#8a5a2b', '#f2c79a', '#9aa0a6', '#ffffff'];
 const STAMPS = ['⭐', '❤️', '🌸', '🌈', '☀️', '🐱', '🐶', '🦋', '🍎', '🚗', '🦖', '🐟'];
-let tool = 'pen', size = 16, color = COLORS[1], stamp = STAMPS[0], drawing = false, last = null, undo = [];
+let tool = 'pen', size = 16, color = COLORS[1], stamp = STAMPS[0], drawing = false, last = null, undo = [], editing = null, dirty = false;
 function blank() { cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H); }
 blank();
 $('colors').innerHTML = COLORS.map(c => `<button class="sw" style="background:${c}" data-c="${c}" aria-pressed="${c === color}" aria-label="顏色"></button>`).join('');
@@ -607,7 +612,7 @@ function pushUndo() { undo.push(cx.getImageData(0, 0, W, H)); if (undo.length > 
 function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
 function line(a, b) { cx.strokeStyle = tool === 'eraser' ? '#fff' : color; cx.lineWidth = tool === 'eraser' ? size * 2 : size; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x + .01, b.y); cx.stroke(); }
 cv.addEventListener('pointerdown', e => {
-  e.preventDefault(); const p = pos(e); pushUndo();
+  e.preventDefault(); const p = pos(e); pushUndo(); dirty = true;
   if (tool === 'fill') { flood(Math.floor(p.x), Math.floor(p.y), color); S.tap(); return; }
   if (tool === 'stamp') { cx.font = `${size * 4 + 30}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(stamp, p.x, p.y); S.tap(); return; }
   drawing = true; last = p; line(p, p); try { cv.setPointerCapture(e.pointerId); } catch (err) {}
@@ -640,13 +645,46 @@ async function saveArt(rec) {
 }
 $('done').onclick = async () => {
   if (inked() < 600) { S.no(); toast('再多畫一點點，就可以放進畫冊喔！'); return; }
+  if (editing) { // 接著畫的那張：問要換掉原來那張，還是另外存一張新的（原來那張留著）
+    const ch = await dialog('<div class="big">🖼️</div><p>這張畫要怎麼放進畫冊？</p><p class="lead">「另存一張新的」會留著原來那張。</p>', [['更新原來那張', ''], ['另存一張新的', 'ghost'], ['還要再畫', 'ghost']]);
+    if (ch === 2) return;
+    const img = thumb(); let ok;
+    if (ch === 0) ok = await updateArt(editing, img);
+    else ok = await saveArt({ id: uid('a'), t: Date.now(), img, from: editing });
+    if (!ok) { toast('這台裝置的空間滿了，這張先存不進去。請大人清出一點空間再試'); return; }
+    S.ok(); endEdit(); undo = []; blank(); dirty = false;
+    const r = await dialog(`<div class="big">🖼️</div><p>${ch === 0 ? '畫冊裡那張更新好了！' : '新的一張放進畫冊了，原來那張也還在。'}</p>`, [['看我的畫冊', ''], ['再畫一張', 'ghost']]);
+    if (r === 0) show('puzzle');
+    return;
+  }
   const rec = { id: uid('a'), t: Date.now(), img: thumb() };
   if (!(await saveArt(rec))) { toast('這台裝置的空間滿了，這張先存不進去。請大人清出一點空間再試'); return; }
   const before = chestsReady(); put('kg_art_n', artN() + 1); paintBar(); S.ok();
   const got = chestsReady() > before;
   const r = await dialog(`<div class="big">${got ? '🎁' : '🖼️'}</div><p>${got ? '哇！你畫滿 10 張了，得到一個寶箱！' : '好漂亮！這張畫放進畫冊了。'}</p>`, got ? [['去開寶箱', ''], ['再畫一張', 'ghost']] : [['再畫一張', ''], ['看我的畫冊', 'ghost']]);
-  undo = []; blank();
+  undo = []; blank(); dirty = false;
   if (got) { confetti(); if (r === 0) show('chest'); } else if (r === 1) show('puzzle');
+};
+/* 接著畫：把畫冊裡的畫放回白板。原來那張一直留在畫冊，除非小朋友選「更新原來那張」 */
+async function updateArt(id, img) {
+  const list = artsRaw(), i = list.findIndex(a => a.id === id); if (i < 0) return saveArt({ id: uid('a'), t: Date.now(), img });
+  const a = list[i], rec = Object.assign({}, a, { te: Date.now() });
+  if (!a.db) { rec.img = img; const nl = list.slice(); nl[i] = rec; if (put('kg_art', nl)) return true; delete rec.img; rec.db = 1; }
+  try { await ArtDB.put(id, img); IMG[id] = img; } catch (e) { return false; }
+  const nl = list.slice(); nl[i] = rec; return put('kg_art', nl);
+}
+function endEdit() { editing = null; $('editBar').hidden = true; }
+async function editArt(id) {
+  await artsReady; const a = arts().find(x => x.id === id); if (!a || !a.img) { toast('找不到這張畫'); return; }
+  if (dirty && inked() >= 600 && (await dialog('<div class="big">✏️</div><p>白板上的畫還沒放進畫冊，要換成畫冊裡那張嗎？</p>', [['換過去', ''], ['不要', 'ghost']])) !== 0) return;
+  const im = new Image();
+  im.onload = () => { blank(); cx.drawImage(im, 0, 0, W, H); undo = []; dirty = false; editing = id; $('editImg').src = a.img; $('editBar').hidden = false; show('draw'); toast('可以接著畫了！畫好按「放進畫冊」'); };
+  im.onerror = () => toast('這張畫打不開');
+  im.src = a.img;
+}
+$('editCancel').onclick = async () => {
+  if (dirty && (await dialog('<p>剛剛接著畫的線條不要了嗎？畫冊裡原來那張還在。</p>', [['不要了', ''], ['繼續畫', 'ghost']])) !== 0) return;
+  S.tap(); endEdit(); undo = []; blank(); dirty = false;
 };
 
 /* ===== 畫冊和拼圖 ===== */
@@ -657,12 +695,13 @@ function renderGallery() {
     const has = own.has(a.id);
     const btn = has ? `<button class="btn blue" data-play="${esc(a.id)}">🧩 玩拼圖</button>`
       : `<button class="btn" data-buy="${esc(a.id)}">🧩 做成拼圖</button>`;
-    return `<div class="art"><img src="${esc(a.img)}" alt="我的畫">${btn}</div>`;
+    return `<div class="art"><img src="${esc(a.img)}" alt="我的畫"><div class="two">${btn}<button class="btn ghost" data-edit="${esc(a.id)}">✏️ 接著畫</button></div></div>`;
   }).join('');
 }
 $('gal').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return; S.tap();
   if (b.dataset.play) return startPuzzle(b.dataset.play);
+  if (b.dataset.edit) return editArt(b.dataset.edit);
   if (b.dataset.buy) {
     const a = arts().find(x => x.id === b.dataset.buy); if (!a) return;
     addLed('puzzle', {}, a.id); S.win(); confetti(['🧩', '✨', '⭐']); startPuzzle(a.id);
@@ -1613,7 +1652,7 @@ $('adultBtn').onclick = async () => {
   await dialog(`<div class="adultbox"><h2 style="font-size:22px">大人說明</h2>
     <p style="font-size:15px;font-weight:500;margin:4px 0">金幣和學習樂園共用。登入的話，金幣、寶石、黃金、房子和農場會跟著帳號；畫好的圖太大，只存在這台裝置。</p>
     <h3>遊戲規則</h3>
-    <ul><li>畫好按「放進畫冊」才算一張，太空白的不算。</li><li>每個寶箱有 50～100 金幣、3～6 寶石、2～4 黃金、1 個寶藏。每畫滿 10 張也會送一個驚喜寶箱。</li><li>每張畫都可以免費做成拼圖，可選 4、9、16 片。</li><li>寶箱主要用學習賺來的金幣換：100 金幣換一個，換到馬上打開。</li><li>金幣是同一個錢包：學習遊戲樂園、切水果和 Phonics 單字樂園／英文繪本賺的金幣加在一起，都能直接在小鎮用，不分年齡、不用搬。花的時候先用學習遊戲樂園的，不夠再用 Phonics 的。點上面的 💰 可以看金幣從哪裡來。</li><li>小鎮是一張大地圖：18 塊空地可以蓋房子，還有學校、公園、寵物房、農夫市集和 14 家商店（蔬果店、肉舖、藥局、麵包店、文具店、玩具店、花店、寵物店、書店、冰淇淋店、服飾店、運動用品店、樂器行、超市）。商店的東西 5～300 金幣，寵物店的寵物和牧場同價。買的蔬果進菜籃、肉蛋奶和米麵起司進廚房，其他東西在房子的「🛍️ 買的」裡擺放。藥局只賣 OK 繃、牙刷、肥皂這類生活用品。學校是英文小教室，每個字都能聽發音。</li><li>房子最多 18 間；小 10、中 15、大 20 寶石，也能補差價升級。小房子 1 層樓、中房子 2 層樓、大房子 3 層樓，點樓梯或上面的樓層按鈕上下樓。家具免費擺。</li><li>一塊田 2 塊黃金，最多 12 塊。試玩版作物 1～3 分鐘就長大，採收放進菜籃，可以擺進房子。採收不給金幣，金幣還是靠學習遊戲賺。</li><li>動物：雞、鴨、三線鼠、烏龜 1000，鵝、兔子、蜜蜂 1200，刺蝟 1300，貓咪、狗狗、鸚鵡 1500，牛 2000，小馬 2500 金幣，牧場最多 20 隻。餵蔬菜後 1～2 分鐘生蛋、產牛奶或做蜂蜜。肉在小鎮肉舖或廚房用 30 金幣買，不從自己的動物來。</li><li>寵物房是立體的玻璃屋：三線鼠、兔子、刺蝟、烏龜、鸚鵡住在裡面。用品按住可以拖到別的格子；點用品，選好的寵物會跑過去玩（15 種用品 25～150 金幣）。牆壁和地板有 5 種顏色可以換。</li><li>農夫市集：菜、蛋、牛奶、蜂蜜、料理都能賣，賣價是買價的一半（菜 10～25、蛋奶 10～20、料理 35～70 金幣）；也能買菜和蛋奶。</li><li>佈置房子時，按住家具拖一拖就能換位置（拖到別的東西上會交換）。按「參觀」，點家具小朋友會走過去用它：睡床、彈鋼琴、開檯燈、看電視…，會念一句美式英文並顯示 SOR 雙語音標；點其他東西會念單字。</li></ul></div>`, [['關閉', '']]);
+    <ul><li>畫好按「放進畫冊」才算一張，太空白的不算。</li><li>每個寶箱有 50～100 金幣、3～6 寶石、2～4 黃金、1 個寶藏。每畫滿 10 張也會送一個驚喜寶箱。</li><li>每張畫都可以免費做成拼圖，可選 4、9、16 片。畫冊裡的畫按「✏️ 接著畫」可以拿回白板繼續畫，畫好可以更新原來那張，或另存一張新的（原來那張留著）。接著畫不算新的一張，不會多算寶箱。</li><li>寶箱主要用學習賺來的金幣換：100 金幣換一個，換到馬上打開。</li><li>金幣是同一個錢包：學習遊戲樂園、切水果和 Phonics 單字樂園／英文繪本賺的金幣加在一起，都能直接在小鎮用，不分年齡、不用搬。花的時候先用學習遊戲樂園的，不夠再用 Phonics 的。點上面的 💰 可以看金幣從哪裡來。</li><li>小鎮是一張大地圖：18 塊空地可以蓋房子，還有學校、公園、寵物房、農夫市集和 14 家商店（蔬果店、肉舖、藥局、麵包店、文具店、玩具店、花店、寵物店、書店、冰淇淋店、服飾店、運動用品店、樂器行、超市）。商店的東西 5～300 金幣，寵物店的寵物和牧場同價。買的蔬果進菜籃、肉蛋奶和米麵起司進廚房，其他東西在房子的「🛍️ 買的」裡擺放。藥局只賣 OK 繃、牙刷、肥皂這類生活用品。學校是英文小教室，每個字都能聽發音。</li><li>房子最多 18 間；小 10、中 15、大 20 寶石，也能補差價升級。小房子 1 層樓、中房子 2 層樓、大房子 3 層樓，點樓梯或上面的樓層按鈕上下樓。家具免費擺。</li><li>一塊田 2 塊黃金，最多 12 塊。試玩版作物 1～3 分鐘就長大，採收放進菜籃，可以擺進房子。採收不給金幣，金幣還是靠學習遊戲賺。</li><li>動物：雞、鴨、三線鼠、烏龜 1000，鵝、兔子、蜜蜂 1200，刺蝟 1300，貓咪、狗狗、鸚鵡 1500，牛 2000，小馬 2500 金幣，牧場最多 20 隻。餵蔬菜後 1～2 分鐘生蛋、產牛奶或做蜂蜜。肉在小鎮肉舖或廚房用 30 金幣買，不從自己的動物來。</li><li>寵物房是立體的玻璃屋：三線鼠、兔子、刺蝟、烏龜、鸚鵡住在裡面。用品按住可以拖到別的格子；點用品，選好的寵物會跑過去玩（15 種用品 25～150 金幣）。牆壁和地板有 5 種顏色可以換。</li><li>農夫市集：菜、蛋、牛奶、蜂蜜、料理都能賣，賣價是買價的一半（菜 10～25、蛋奶 10～20、料理 35～70 金幣）；也能買菜和蛋奶。</li><li>佈置房子時，按住家具拖一拖就能換位置（拖到別的東西上會交換）。按「參觀」，點家具小朋友會走過去用它：睡床、彈鋼琴、開檯燈、看電視…，會念一句美式英文並顯示 SOR 雙語音標；點其他東西會念單字。</li></ul></div>`, [['關閉', '']]);
   paintBar(); show(location.hash.slice(1) || 'draw');
 };
 
