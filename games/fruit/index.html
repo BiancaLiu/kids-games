@@ -72,7 +72,7 @@ main{flex:1;position:relative;min-height:0}
     <p class="lead">水果會飛上來，用手指（或滑鼠）劃過去把它切開，一邊切一邊學英文！</p>
     <div class="modes">
       <button class="mode" data-mode="learn"><b>🔤</b><strong>先學單字</strong><span>點水果，聽美式英文怎麼念</span></button>
-      <button class="mode" data-mode="free"><b>🍉</b><strong>自由切</strong><span>60 秒，切越多越好，每切一個聽一次英文</span></button>
+      <button class="mode" data-mode="free"><b>🍉</b><strong>自由切</strong><span>40 秒，切越多越好，每切一個聽一次英文</span></button>
       <button class="mode" data-mode="listen"><b>👂</b><strong>聽一聽再切</strong><span>聽英文，切對的水果（10 題）</span></button>
       <button class="mode" data-mode="read"><b>📖</b><strong>看字再切</strong><span>看英文字，切對的水果（10 題）</span></button>
     </div>
@@ -330,7 +330,7 @@ function start(m) {
   mode = m; screen(null); fit();
   fruits = []; halves = []; drops = []; labels = []; trail = []; score = 0; combo = 0;
   $('ask').hidden = true; $('tip').hidden = false; setTimeout(() => ($('tip').hidden = true), 3500);
-  if (m === 'free') { timeLeft = 60; spawnT = 1.2; Q = null; say('ready'); }
+  if (m === 'free') { timeLeft = 40; spawnT = 1.2; Q = null; say('ready'); }
   else { Q = { list: shuffle(FRUITS).slice(0, 10), i: -1, ok: 0, wrongs: 0, lock: false }; Q.list.forEach(f => preload(['cut_' + f[0]])); setTimeout(nextQ, 300); }
   run = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(step); paintStat();
 }
@@ -338,7 +338,7 @@ function stop() { run = false; cancelAnimationFrame(raf); down = false; }
 function finish() {
   stop(); $('ask').hidden = true; $('stat').textContent = '';
   let gain, stars, msg;
-  if (mode === 'free') { gain = Math.min(20, Math.floor(score / 3)); stars = score >= 40 ? 3 : score >= 20 ? 2 : 1; msg = `你切了 <b style="font-size:inherit">${score}</b> 個水果！`; say('timeup'); }
+  if (mode === 'free') { gain = Math.min(20, Math.floor(score / 3)); stars = score >= 27 ? 3 : score >= 14 ? 2 : 1; /* 40 秒版的星星門檻 */ msg = `你切了 <b style="font-size:inherit">${score}</b> 個水果！`; say('timeup'); }
   else { const ok = Q.ok; gain = ok * 2 + (Q.list.length - ok); stars = ok >= 9 ? 3 : ok >= 6 ? 2 : 1; msg = `第一次就切對 ${ok} / ${Q.list.length} 題`; setTimeout(() => say('great'), 200); }
   put('kg_coins', get('kg_coins', 0) + gain); paintCoins(); fx('win');
   const best = get('kg_best', {}) || {}; const id = 'fruit-' + mode; if (!best[id] || stars > best[id]) { best[id] = stars; put('kg_best', best); }
