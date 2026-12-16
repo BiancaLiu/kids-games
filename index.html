@@ -331,7 +331,17 @@ let filter="all";
 $("nGames").textContent=GAMES.length;$("nSub").textContent=Object.keys(SUB).length;
 /* 金幣兌換：新遊戲（lock）要用金幣打開。金幣和新遊戲共用 kg_coins，打開的遊戲記在 kg_open */
 const PRICE=30;
-const coins=()=>store.get("kg_coins",0);
+/* 金幣一個錢包（跟畫畫小鎮同一套）：樂園 kg_coins ＋ Phonics 各年齡 phx2[年齡].coins。
+   兌換時先扣 kg_coins，不夠的從 Phonics 搬過來（記一筆 kg_ledger why:"phx"，雲端合併認得）。 */
+const PH_AGES=["6","8","11","12"];
+const kgC=()=>Math.max(0,Math.trunc(+store.get("kg_coins",0)||0));
+const phC=a=>Math.max(0,Math.trunc(+(((store.get("phx2",{})||{})[a]||{}).coins)||0));
+const coins=()=>kgC()+PH_AGES.reduce((t,a)=>t+phC(a),0);
+function pay(n){const need=n-kgC();
+  if(need>0){const P=store.get("phx2",{})||{},d={coin:0};
+    for(const a of PH_AGES.slice().sort((x,y)=>phC(y)-phC(x))){if(d.coin>=need)break;const m=Math.min(phC(a),need-d.coin);if(m>0){P[a]=P[a]||{};P[a].coins=phC(a)-m;d.coin+=m;d["ph:"+a]=-m}}
+    if(d.coin){store.set("phx2",P);const L=store.get("kg_ledger",{})||{};L["phx-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)]={t:Date.now(),why:"phx",d};store.set("kg_ledger",L);store.set("kg_coins",kgC()+d.coin)}}
+  store.set("kg_coins",Math.max(0,kgC()-n))}
 const opened=()=>{const o=store.get("kg_open",[]);return Array.isArray(o)?o:[]};
 const isOpen=g=>!g.lock||opened().includes(g.id);
 function wallet(){const L=GAMES.filter(g=>g.lock),n=L.filter(isOpen).length,el=$("wallet");el.hidden=!L.length;$("parent").hidden=!L.length||n===L.length;
@@ -398,14 +408,14 @@ function buy(id){const g=GAMES.find(x=>x.id===id);if(!g)return;if(isOpen(g)){ope
 $("mbox").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;
   if(m==="close"){closeModal();return}
   if(m==="ok"){const g=GAMES.find(x=>x.id===b.dataset.id);if(!g||isOpen(g)||coins()<PRICE){closeModal();draw();return}
-    store.set("kg_coins",coins()-PRICE);store.set("kg_open",opened().concat(g.id));store.set("kg_open_how",Object.assign(store.get("kg_open_how",{}),{[g.id]:"coin"}));draw();
+    pay(PRICE);store.set("kg_open",opened().concat(g.id));store.set("kg_open_how",Object.assign(store.get("kg_open_how",{}),{[g.id]:"coin"}));draw();
     modal(`<div class="big" aria-hidden="true">🎉</div><h3 id="mT">「${esc(g.t)}」打開了！</h3><p>現在就可以玩囉。</p><div class="row"><button class="mbtn" type="button" data-m="play" data-id="${g.id}">馬上玩 ▶</button><button class="mbtn ghost" type="button" data-m="close">等一下再玩</button></div>`);return}
   if(m==="play"){closeModal();open(b.dataset.id,true);return}
   if(m==="all"){const how=store.get("kg_open_how",{});GAMES.filter(g=>g.lock&&!isOpen(g)).forEach(g=>how[g.id]="parent");store.set("kg_open_how",how);store.set("kg_open",[...new Set(opened().concat(GAMES.filter(g=>g.lock).map(g=>g.id)))]);closeModal();draw();return}});
 $("openAll").onclick=()=>{const n=GAMES.filter(g=>!isOpen(g)).length;modal(`<div class="big" aria-hidden="true">🔓</div><h3 id="mT">一次打開全部 ${n} 款新遊戲？</h3><p>打開後孩子就不用存金幣兌換，金幣也不會被扣。</p><div class="row"><button class="mbtn" type="button" data-m="all">全部打開</button><button class="mbtn ghost" type="button" data-m="close">取消</button></div>`)};
 /* 從遊戲回來、或切回這個分頁時，金幣可能變了 */
 window.addEventListener("pageshow",()=>draw());window.addEventListener("focus",()=>{if(!cur)draw()});
-window.addEventListener("storage",e=>{if(e.key==="kg_coins"||e.key==="kg_open")draw()});
+window.addEventListener("storage",e=>{if(e.key==="kg_coins"||e.key==="kg_open"||e.key==="phx2")draw()});
 /* 金幣雲端存檔從別台電腦帶回新的金幣時，重畫 */
 window.addEventListener("cloud-updated",()=>{if(!cur)draw()});
 

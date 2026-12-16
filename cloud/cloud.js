@@ -387,8 +387,15 @@
   function mount() {
     const slot = document.getElementById('kg-cloud-slot'); // 頁面右上角留的位置；沒有就固定在右上角
     host = document.createElement('div'); host.id = 'kg-cloud'; (slot || document.body).appendChild(host);
-    root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = `<style>
+    const r1 = host.attachShadow({ mode: 'open' }); let r2 = r1;
+    if (slot) { // 標頭常有 backdrop-filter，固定位置的帳號畫面放在標頭裡會被裁掉，所以畫面另外放在 body
+      const h2 = document.createElement('div'); h2.id = 'kg-cloud-pane'; document.body.appendChild(h2); r2 = h2.attachShadow({ mode: 'open' });
+    }
+    const rs = r1 === r2 ? [r1] : [r1, r2];
+    root = { getElementById: id => rs.map(r => r.getElementById(id)).find(Boolean) || null,
+      querySelector: q => rs.map(r => r.querySelector(q)).find(Boolean) || null,
+      querySelectorAll: q => rs.flatMap(r => [...r.querySelectorAll(q)]) };
+    const css = `<style>
       :host{all:initial}*{box-sizing:border-box;font-family:"Noto Sans TC",system-ui,sans-serif}
       .pill.hot{background:#ffcf3a !important;border-color:#c98a00;color:#1d2a1a !important;animation:kgpulse 1.6s ease-in-out 3}
       @keyframes kgpulse{50%{transform:scale(1.08)}}@media (prefers-reduced-motion:reduce){.pill.hot{animation:none}}
@@ -411,7 +418,9 @@
       .err{color:#b3261e;min-height:1.4em;margin:6px 0 0}
       .adm{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:14px;border:2px solid #e2dac4;color:inherit;font-weight:700;text-decoration:none}
       @media (prefers-color-scheme:dark){.box{background:#1f2419;color:#f1f5ea}.mut{color:#b7c2b0}.kid{background:#1c2a19;border-color:#343b2c;color:#f1f5ea}.pill{background:#1f2419;color:#f1f5ea}.pill .l2{color:#b7c2b0}.pill.hot{background:#ffcf3a;color:#1d2a1a}.who{color:#b7c2b0}input,.emo button{background:#14170f;color:#f1f5ea;border-color:#343b2c}button.w{color:#f1f5ea;border-color:#343b2c}}
-    </style><button class="pill" id="pill" type="button"></button><div id="pane"></div>`;
+    </style>`;
+    if (r1 === r2) r1.innerHTML = css + '<button class="pill" id="pill" type="button"></button><div id="pane"></div>';
+    else { r1.innerHTML = css + '<button class="pill" id="pill" type="button"></button>'; r2.innerHTML = css + '<div id="pane"></div>'; }
     root.getElementById('pill').onclick = () => openPanel();
     if (slot) root.getElementById('pill').classList.add('inl');
     pill();
