@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>畫畫小鎮</title>
+<meta name="claude:search" content="給小朋友的畫畫小鎮遊戲：在白板上畫圖，用金幣把自己的畫做成拼圖，每畫十張打開一個寶箱。寶石可以蓋小、中、大房子並進去佈置參觀，黃金可以蓋田地種蔬菜水果再採收。明亮的橘色童趣介面，像經營小鎮和塗鴉板的綜合遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff8ec;--ink:#2a2340;--soft:#5f5878;--card:#fff;--line:#efe3cf;--sun:#ff9f43;--sun2:#e57f16;--y:#ffd23f;--ok:#2f9a3c;--sky:#bfe6ff;--grass:#8fd16a;--grass2:#6bb54a;--soil:#a86f43;--soil2:#7d4f2c;--gem:#3aa8f0;--gold:#f2b705}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans TC","Fredoka",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid #3aa8f0;outline-offset:3px;border-radius:12px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:var(--sun);color:#fff;box-shadow:0 3px 0 var(--sun2);position:sticky;top:0;z-index:20}
+header h1{margin:0 auto 0 2px;font:900 clamp(19px,5vw,26px)/1.2 "Noto Sans TC"}
+header h1 small{font:700 12px "Noto Sans TC";background:#fff;color:var(--sun2);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.pill{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.24);border-radius:999px;padding:3px 11px;font-weight:700;font-size:16px;color:#fff;min-height:34px}
+.pill b{font-family:Fredoka;font-size:18px}
+.pill.adult{background:#fff;color:var(--ink);font-size:14px;min-height:34px}
+.ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em}
+main{flex:1;width:100%;max-width:900px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left)) 96px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:3px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:0;font-weight:700;font-size:13px;border-radius:14px;padding:4px 0;color:var(--soft)}
+nav button i{font-style:normal;font-size:26px;line-height:1.1}
+nav button[aria-current=page]{background:#fff0dc;color:var(--sun2)}
+h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
+.lead{margin:0 0 12px;color:var(--soft);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:8px 22px;font-weight:900;font-size:18px;min-height:52px;background:var(--sun);color:#fff;box-shadow:0 5px 0 var(--sun2)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--sun2)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn.green{background:#3cb44b;box-shadow:0 5px 0 #2a8a36}
+.btn.blue{background:var(--gem);box-shadow:0 5px 0 #1f7fc2}
+.btn.small{min-height:44px;font-size:16px;padding:6px 16px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.card{background:#fff;border-radius:22px;padding:14px;box-shadow:0 4px 14px rgba(120,80,20,.08)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.meter{height:18px;border-radius:99px;background:#f1e6d2;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--y),var(--sun));border-radius:99px;transition:width .4s}
+
+/* 畫圖 */
+.board{position:relative;width:100%;max-width:820px;margin:0 auto;border-radius:20px;overflow:hidden;box-shadow:0 0 0 6px #fff,0 0 0 9px var(--line),0 8px 22px rgba(120,80,20,.12);background:#fff}
+#cv{display:block;width:100%;height:auto;aspect-ratio:4/3;touch-action:none;cursor:crosshair}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:14px 0 8px}
+.tool{width:52px;height:52px;border-radius:16px;background:#fff;box-shadow:0 3px 0 var(--line);font-size:26px;display:grid;place-items:center;line-height:1}
+.tool[aria-pressed=true]{background:#fff0dc;box-shadow:0 0 0 3px var(--sun) inset,0 3px 0 var(--sun2)}
+.tool small{display:block;font-size:11px;font-weight:700;color:var(--soft)}
+.sw{width:40px;height:40px;min-height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink);transform:scale(1.08)}
+.colors{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.dot{border-radius:50%;background:var(--ink);display:block}
+.stamps{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.stamps button{font-size:28px;width:48px;border-radius:12px;background:#fff}
+.stamps button[aria-pressed=true]{background:#fff0dc;box-shadow:0 0 0 3px var(--sun) inset}
+.chestline{display:flex;align-items:center;gap:10px;margin:10px auto 0;max-width:620px}
+.chestline .meter{flex:1}
+
+/* 畫冊、拼圖 */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.art{background:#fff;border-radius:18px;padding:8px;box-shadow:0 3px 10px rgba(120,80,20,.08);display:flex;flex-direction:column;gap:6px}
+.art img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#fff;border:2px solid var(--line)}
+.art .btn{font-size:15px;min-height:44px;padding:4px 10px}
+.empty{text-align:center;color:var(--soft);font-weight:700;padding:30px 10px}
+.empty b{display:block;font-size:54px}
+#pz{position:relative;width:100%;max-width:640px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#pzBoard{position:absolute;left:0;top:0;border-radius:10px;background:#fff;box-shadow:0 0 0 4px var(--line)}
+#pzBoard.hint{background-size:100% 100%}
+#pzTray{position:absolute;left:0;border-radius:16px;background:#fbefdc}
+.pc{position:absolute;border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:grab;touch-action:none;background-repeat:no-repeat}
+.pc.lock{box-shadow:none;border-radius:0;cursor:default;z-index:1!important}
+.pc.drag{cursor:grabbing;box-shadow:0 10px 20px rgba(0,0,0,.3)}
+
+/* 寶箱 */
+.chestStage{display:grid;place-items:center;padding:10px 0;position:relative}
+#chest{width:min(300px,72vw);height:auto;cursor:pointer}
+#chest .lid{transform-origin:150px 128px;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+#chest.open .lid{transform:rotate(-24deg) translate(-22px,-30px)}
+#chest.shake{animation:shake .45s}
+@keyframes shake{20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+.loot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.loot div{background:#fff;border-radius:18px;padding:8px 14px;font-weight:900;font-size:20px;box-shadow:0 4px 12px rgba(120,80,20,.12);animation:pop .5s backwards}
+@keyframes pop{from{transform:scale(.2) translateY(40px);opacity:0}}
+.trs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.trs div{background:#fff;border-radius:16px;padding:8px;text-align:center;font-weight:700;font-size:14px;box-shadow:0 3px 8px rgba(120,80,20,.08)}
+.trs div b{display:block;font-size:34px;line-height:1.2}
+.trs div.no{opacity:.35;filter:grayscale(1)}
+
+/* 小鎮 */
+.town{background:#9a9a9a;border-radius:24px;padding:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;border:6px solid #7cc95b;background-image:repeating-linear-gradient(90deg,transparent 0 46%,#fff8 46% 54%,transparent 54% 100%);background-size:26px 100%}
+.cell{position:relative;border:0;border-radius:16px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px 4px 6px;cursor:pointer;font:inherit;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.cell b{font-size:44px;line-height:1.1}
+.cell .tag{background:#fff;border-radius:10px;padding:3px 6px;font-weight:700;font-size:14px;margin-top:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell.lot{background:#c9a26b;border:3px dashed #8a5a2b}
+.cell.lot b{font-size:34px;opacity:.85}
+.cell.home{background:#8fd16f}
+.cell.home svg{width:92%;max-width:110px;height:auto}
+.cell.place{background:var(--c)}
+.cell.shopb{background:#fff8ee;border-top:20px solid var(--c);padding-top:4px}
+.cell .awn{position:absolute;left:0;right:0;top:-20px;height:20px;border-radius:14px 14px 0 0;background:repeating-linear-gradient(90deg,var(--c) 0 12px,#fff 12px 24px)}
+.goods{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.good{background:#fff;border-radius:18px;padding:10px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center;box-shadow:0 3px 8px rgba(120,80,20,.08);font-weight:700}
+.good .pic{font-size:48px;border:0;background:#fff4e0;border-radius:16px;width:80px;height:80px;cursor:pointer}
+.good .en{color:var(--soft);font-size:14px}.good .have{font-size:13px;color:var(--soft)}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-bottom:14px}
+.words button{background:#fff;border:0;border-radius:14px;padding:8px 4px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 3px 8px rgba(120,80,20,.08)}
+.words b{display:block;font-size:30px}.words small{display:block;color:var(--soft);font-size:12px}
+.parkfield{position:relative;min-height:300px;border-radius:24px;background:radial-gradient(circle at 50% 60%,#b7e89a,#7cc95b);display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center;padding:20px}
+.pk{border:0;background:rgba(255,255,255,.55);border-radius:20px;font-size:56px;padding:6px 14px;cursor:pointer;font-family:inherit}
+.pk small{display:block;font-size:14px;font-weight:700}
+.pk.bounce{animation:bob .6s}
+@keyframes bob{40%{transform:translateY(-22px) rotate(-6deg)}}
+.kidp{position:absolute;bottom:10px;font-size:40px;animation:stroll 8s linear infinite alternate}
+@keyframes stroll{from{left:6%}to{left:86%}}
+.cage{position:relative;height:340px;border-radius:24px;overflow:hidden;background:linear-gradient(#fff6e6 0 52%,#e8c99a 52%);border:6px solid #c9a06a}
+.cage::before{content:'';position:absolute;left:0;right:0;top:0;height:52%;background:repeating-linear-gradient(90deg,transparent 0 34px,rgba(160,120,70,.16) 34px 37px);pointer-events:none}
+.bedding{position:absolute;left:0;right:0;bottom:0;height:30%;border:0;background:radial-gradient(circle at 30% 40%,#fbe9b5 0 5px,transparent 6px) 0 0/24px 20px,#efd087;cursor:pointer}
+.pri{position:absolute;transform:translate(-50%,-50%);border:0;background:none;font-size:46px;cursor:pointer;line-height:1;padding:0;z-index:1}
+.pri-wheel{font-size:0;line-height:0}.pri-wheel.spin{animation:none}.pri-wheel.spin .rim{animation:rimspin .5s linear infinite;transform-origin:50px 50px}
+@keyframes rimspin{to{transform:rotate(-360deg)}}.pri-hideout{font-size:72px;z-index:4}.pri-ladder{font-size:70px}.pri-tunnel{font-size:52px;z-index:4}
+.pri.bounce{animation:prb .5s}
+@keyframes prb{40%{transform:translate(-50%,-70%) scale(1.1)}}
+.pri.spin{animation:prspin .6s linear infinite}
+@keyframes prspin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.pri.rolling{transition:left 1.2s ease-in-out;animation:prspin 1s linear infinite;z-index:5}
+.hamster{position:absolute;transform:translate(-50%,-50%);border:0;background:none;font-size:44px;cursor:pointer;padding:0;line-height:1;transition:left 1s ease-in-out,top 1s ease-in-out,opacity .4s;z-index:3}
+.hamster.flip{transform:translate(-50%,-50%) scaleX(-1)}
+.hamster.walk{animation:hwalk .22s infinite alternate}
+@keyframes hwalk{to{margin-top:-6px}}
+.hamster.eat{animation:heat .22s infinite alternate}
+@keyframes heat{to{margin-top:3px;margin-left:2px}}
+.hamster.drink{animation:hdrink .5s infinite alternate}
+@keyframes hdrink{to{margin-top:-8px}}
+.hamster.runfast{animation:hwalk .1s infinite alternate;z-index:2}
+.hamster.sleep{opacity:.5;font-size:34px;z-index:3}
+.hamster.hid{opacity:0}
+.hamster.climb{transition:left 2s,top 2s}
+.prfx{position:absolute;font-size:26px;pointer-events:none;animation:up 1.5s forwards;z-index:6}
+.prfood{position:absolute;font-size:30px;transform:translate(-50%,-50%);animation:prshrink 2s forwards;z-index:2}
+@keyframes prshrink{to{font-size:6px;opacity:.3}}
+.cage-empty{position:absolute;left:0;right:0;top:24%;text-align:center;font-weight:700;font-size:18px;z-index:5}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.acts small{opacity:.75}
+.prpal,.hamfoods{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.prpal button,.hamfoods button{background:#fff;border:3px solid transparent;border-radius:14px;padding:8px 4px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.prpal button.on{border-color:#3cb44b;background:#effbe9}
+.prpal b,.hamfoods b{display:block;font-size:30px}.prpal small{display:block;color:var(--soft);font-size:12px}
+.tank{position:relative;width:100%;max-width:720px;margin:0 auto;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#fffaf0,#f3e0c4);box-shadow:0 10px 24px rgba(120,80,20,.16)}
+.tank svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.tank .pg,.room.decoing .it:not([data-stairs]){cursor:grab;touch-action:none}
+.tank .pg:hover{filter:brightness(1.07)}
+.tank .ptile{cursor:pointer}
+.tank .dragging,.room .dragging{opacity:.8;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25));cursor:grabbing}
+.tank .pg.bounce{animation:hop .5s;transform-box:fill-box;transform-origin:50% 100%}
+.tank .pet{cursor:pointer}
+.tank .pet .fl.flip{transform:scaleX(-1)}
+.tank .pet.up .psh{opacity:0}
+.tank .pet.hid{opacity:0;transition:opacity .4s}
+.tank .pet.sel .psh{fill:rgba(255,190,40,.45)}
+.tank .pf.walk{animation:pwalk .22s infinite alternate}
+@keyframes pwalk{to{transform:translateY(-6px)}}
+.tank .pf.fly{animation:pwalk .12s infinite alternate}
+.tank .pf.eat{animation:peat .22s infinite alternate}
+@keyframes peat{to{transform:translate(2px,3px)}}
+.tank .pf.drink{animation:pdrink .5s infinite alternate}
+@keyframes pdrink{to{transform:translateY(-8px) rotate(-12deg)}}
+.tank .pf.runfast{animation:pwalk .09s infinite alternate}
+.tank .pf.swinging{animation:pswing .7s ease-in-out infinite alternate}
+@keyframes pswing{from{transform:translateX(-12px) rotate(-10deg)}to{transform:translateX(12px) rotate(10deg)}}
+.tank .pf.bob{animation:pbob .7s ease-in-out infinite alternate}
+@keyframes pbob{to{transform:translateY(-16px)}}
+.tank .pf.dig{animation:pdig .15s infinite alternate}
+@keyframes pdig{from{transform:rotate(-8deg)}to{transform:rotate(8deg) translateY(3px)}}
+.tank .pf.swim{animation:pswim .7s ease-in-out infinite alternate}
+@keyframes pswim{from{transform:translate(-8px,2px)}to{transform:translate(8px,-3px)}}
+.tank .spin .rim{animation:rimspin .5s linear infinite;transform-origin:50px 50px}
+.tank .swinging .seat{animation:sswing .7s ease-in-out infinite alternate}
+@keyframes sswing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.tank .rocking .plank{animation:srock .7s ease-in-out infinite alternate}
+@keyframes srock{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.tank .rolling .ballg{animation:spinb .6s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes spinb{to{transform:rotate(360deg)}}
+.tank .prfx{position:absolute;transform:translate(-50%,-100%)}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+.pchip{border:3px solid transparent;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.pchip.on{border-color:#f2b705;background:#fff6d6}
+.room .lit-glow{pointer-events:none}
+.room .flick{animation:flick .25s steps(2) infinite}
+@keyframes flick{50%{filter:brightness(1.5) hue-rotate(60deg)}}
+.room .rfx{position:absolute;font-size:28px;pointer-events:none;transform:translate(-50%,-100%);animation:up 1.5s forwards;z-index:6}
+#kidG .kt{transition:transform .3s}
+#kidG.act .kt{animation:kact .4s ease-in-out infinite alternate}
+@keyframes kact{to{transform:translateY(-8px) rotate(6deg)}}
+.mkt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mkt .good .btn{min-width:110px}
+.mtabs{margin-bottom:10px}
+
+.room{position:relative;width:100%;max-width:820px;margin:0 auto;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#fff8ee,#f3dcc0);box-shadow:0 10px 24px rgba(120,80,20,.16)}
+.room svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.room .tile{cursor:pointer}
+.room .tile:hover{filter:brightness(1.08)}
+.room .it{cursor:pointer}
+.room .it:hover{filter:brightness(1.06)}
+.room .it.bounce{animation:hop .5s;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes hop{40%{transform:translateY(-14px) scale(1.12)}}
+#kidG{transition:transform .27s linear;pointer-events:none}
+.say{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:45;width:min(560px,94vw);background:#fff;border-radius:24px;padding:12px 46px 12px 14px;box-shadow:0 10px 28px rgba(60,30,10,.28);display:flex;flex-wrap:wrap;align-items:center;gap:10px;animation:pop .3s}
+.say[hidden]{display:none}
+.say .e{font-size:54px;line-height:1}
+.say .e img{width:70px;height:52px;object-fit:cover;border:3px solid #8a5a2b;border-radius:4px}
+.say .w{flex:1;min-width:120px}
+.say .zh{font-weight:900;font-size:20px}
+.say .en{font:700 30px Fredoka,system-ui;color:var(--sun2);line-height:1.15}
+.say .sp{font-size:30px;background:#fff3d6;border-radius:50%;width:56px;height:56px;box-shadow:0 3px 0 var(--line)}
+.say .x{position:absolute;top:6px;right:10px;font-size:18px;background:none;color:var(--soft);width:36px;height:36px}
+.say figure{margin:0 -32px 0 0;width:calc(100% + 32px);text-align:center;background:#fafafa;border-radius:14px;padding:6px}
+.say figure img{max-width:100%;max-height:120px;height:auto}
+.say figcaption{font-size:12px;font-weight:700;color:var(--soft)}
+.ftabs{margin-top:0}
+.bub{position:absolute;z-index:4;background:#fff;border-radius:14px;padding:4px 10px;font-weight:900;font-size:15px;box-shadow:0 4px 10px rgba(0,0,0,.15);transform:translate(-50%,-110%);white-space:nowrap;pointer-events:none}
+.pal{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x proximity}
+.pal button{flex:none;width:62px;min-height:62px;border-radius:16px;background:#fff;box-shadow:0 3px 0 var(--line);font-size:28px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;scroll-snap-align:start;position:relative}
+.pal button small{font-size:11px;font-weight:700;color:var(--soft)}
+.pal button img{width:46px;height:34px;object-fit:cover;border:3px solid #8a5a2b;border-radius:3px}
+.pal button[aria-pressed=true]{background:#fff0dc;box-shadow:0 0 0 3px var(--sun) inset}
+.pal button .n{position:absolute;top:2px;right:4px;font:700 12px Fredoka;color:var(--sun2)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.tabs button{border-radius:99px;padding:4px 14px;background:#fff;font-weight:700;font-size:15px;box-shadow:0 2px 0 var(--line)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* 農場 */
+.farm{background:var(--grass);border-radius:24px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px;box-shadow:inset 0 -8px 0 var(--grass2)}
+.plot{position:relative;aspect-ratio:1;border-radius:18px;background:repeating-linear-gradient(0deg,var(--soil) 0 14px,var(--soil2) 14px 18px);display:grid;place-items:center;font-size:44px;box-shadow:0 5px 0 #5c391f;color:#fff}
+.plot.buy{background:rgba(255,255,255,.35);box-shadow:none;border:3px dashed rgba(255,255,255,.9);font-size:15px;font-weight:900;color:var(--ink);line-height:1.3;padding:6px}
+.plot .tag{position:absolute;left:6px;right:6px;bottom:6px;font-size:12px;font-weight:900;background:rgba(255,255,255,.92);color:var(--ink);border-radius:99px;padding:1px 4px}
+.plot .ring{position:absolute;left:10px;right:10px;top:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.4);overflow:hidden}
+.plot .ring i{display:block;height:100%;background:#7cf27c}
+.plot.ready{animation:glow 1.2s infinite alternate}
+@keyframes glow{to{box-shadow:0 5px 0 #5c391f,0 0 0 5px var(--y)}}
+.plot .drop{position:absolute;top:6px;right:8px;font-size:22px;animation:hop 1s infinite}
+.seeds{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.seeds button{background:#fff;border-radius:16px;box-shadow:0 3px 0 var(--line);font-weight:700;font-size:14px;padding:6px 4px;line-height:1.3}
+.seeds button b{display:block;font-size:34px}
+.basket{display:flex;gap:8px;flex-wrap:wrap}
+.basket span{background:#fff;border-radius:99px;padding:4px 12px;font-weight:900;box-shadow:0 2px 0 var(--line)}
+.pens{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pen{position:relative;background:linear-gradient(#bfe6ff 0 34%,#9ad77a 34%);border-radius:22px;padding:10px 8px 8px;text-align:center;box-shadow:0 5px 0 #6bb54a;min-height:186px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pen.pet{background:linear-gradient(#ffe3ee 0 34%,#ffd2a1 34%);box-shadow:0 5px 0 #e3a15e}
+.pen .ani{font-size:62px;line-height:1;filter:drop-shadow(0 8px 4px rgba(0,0,0,.22));min-height:66px;cursor:pointer;background:none}
+.pen .ani.bounce{animation:hop .5s}
+.pen .st{font-weight:900;font-size:14px;background:rgba(255,255,255,.92);border-radius:99px;padding:2px 10px}
+.pen .meter{width:90%;height:10px}
+.pen .btn{font-size:15px;min-height:44px;padding:4px 14px}
+.pen .heart{position:absolute;top:30px;font-size:26px;animation:up 1s forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.shop button{background:#fff;border-radius:18px;box-shadow:0 4px 0 var(--line);padding:8px 4px;font-weight:700;font-size:14px;line-height:1.35}
+.shop button b{display:block;font-size:42px;line-height:1.1}
+.shop button[disabled]{opacity:.5}
+.foods{display:flex;gap:8px;flex-wrap:wrap}
+.foods button{background:#fff;border-radius:16px;box-shadow:0 3px 0 var(--line);padding:4px 12px;font-weight:700;font-size:15px}
+.foods button b{font-size:26px;vertical-align:-3px;margin-right:2px}
+.recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.rec{background:#fff;border-radius:20px;padding:10px;box-shadow:0 4px 12px rgba(120,80,20,.1);display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.rec b{font-size:48px;line-height:1.1}
+.rec .need{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;font-size:14px;font-weight:700}
+.rec .need span{border-radius:99px;padding:1px 8px;background:#eaf8e4}
+.rec .need span.miss{background:#ffe1dc;color:#b3261e}
+.rec .btn{font-size:15px;min-height:44px;padding:4px 14px}
+.pot{font-size:90px;display:inline-block;animation:stir .4s infinite alternate}
+@keyframes stir{to{transform:rotate(8deg) translateY(-4px)}}
+
+/* 對話框、提示 */
+#dlg{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(42,35,64,.45);padding:16px}
+#dlg .card{max-width:440px;width:100%;text-align:center;padding:20px}
+#dlg .big{font-size:56px;line-height:1.1}
+#dlg p{font-weight:700;font-size:19px;margin:8px 0 16px}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;font-weight:700;border-radius:99px;padding:10px 20px;box-shadow:0 6px 16px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.adultbox{text-align:left!important;max-height:86vh;overflow:auto}
+.adultbox h3{margin:10px 0 4px;font-size:17px}
+.adultbox ul{margin:0;padding-left:20px;font-size:15px;color:var(--soft)}
+.adultbox .row{margin:8px 0}
+.confetti{position:fixed;top:-20px;z-index:70;font-size:24px;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:520px){.town{gap:6px;padding:6px;border-width:4px}.cell{min-height:96px}.cell b{font-size:34px}.cell .tag{font-size:12px;padding:2px 4px}.tool{width:46px;height:46px;font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+  <button class="pill adult" id="homeBtn" type="button">🎮 樂園</button>
+  <h1>🖍️ 畫畫小鎮</h1>
+  <span class="pill" title="金幣">💰 <b id="hCoin">0</b></span>
+  <span class="pill" title="寶石">💎 <b id="hGem">0</b></span>
+  <span class="pill" title="黃金"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l3-9h12l3 9z" fill="#f2b705" stroke="#a87a00" stroke-width="1.6"/><path d="M8 9l1-3h6l1 3" fill="#ffd84a" stroke="#a87a00" stroke-width="1.4"/></svg> <b id="hGold">0</b></span>
+  <span class="pill" title="寶藏">👑 <b id="hTr">0</b></span>
+  <button class="pill adult" id="adultBtn">大人</button>
+</header>
+
+<main>
+  <!-- 畫圖 -->
+  <section id="v-draw">
+    <div class="board"><canvas id="cv" width="800" height="600" aria-label="畫圖白板"></canvas></div>
+    <div class="tools" id="tools">
+      <button class="tool" data-t="pen" aria-pressed="true">🖍️</button>
+      <button class="tool" data-t="eraser" aria-pressed="false">🧽</button>
+      <button class="tool" data-t="fill" aria-pressed="false">🪣</button>
+      <button class="tool" data-t="stamp" aria-pressed="false">⭐</button>
+      <button class="tool" data-s="6" aria-pressed="false" aria-label="細"><span class="dot" style="width:8px;height:8px"></span></button>
+      <button class="tool" data-s="16" aria-pressed="true" aria-label="中"><span class="dot" style="width:15px;height:15px"></span></button>
+      <button class="tool" data-s="34" aria-pressed="false" aria-label="粗"><span class="dot" style="width:24px;height:24px"></span></button>
+      <button class="tool" id="undo" aria-label="上一步">↩️</button>
+      <button class="tool" id="clr" aria-label="全部擦掉">🗑️</button>
+    </div>
+    <div class="colors" id="colors"></div>
+    <div class="stamps" id="stamps" hidden></div>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn green" id="done">✅ 畫好了，放進畫冊</button></div>
+    <div class="chestline card" style="margin-top:14px"><span style="font-size:30px">🎁</span><div style="flex:1"><div id="chestTxt" style="font-weight:700"></div><div class="meter"><i id="chestBar"></i></div></div></div>
+  </section>
+
+  <!-- 拼圖 -->
+  <section id="v-puzzle" hidden>
+    <div id="pzList">
+      <h2>🧩 我的畫冊</h2>
+      <p class="lead">用 300 金幣，可以把自己的畫做成拼圖，以後隨時都能再玩。</p>
+      <div class="gallery" id="gal"></div>
+    </div>
+    <div id="pzPlay" hidden>
+      <div class="row" style="margin-bottom:10px"><button class="btn ghost small" id="pzBack">⬅️ 回畫冊</button><span style="font-weight:700">幾片：</span><span id="pzN" class="row"></span><button class="btn ghost small" id="pzHint">👀 偷看</button></div>
+      <div id="pz"><div id="pzBoard"></div><div id="pzTray"></div></div>
+    </div>
+  </section>
+
+  <!-- 寶箱 -->
+  <section id="v-chest" hidden>
+    <h2>🎁 寶箱</h2>
+    <p class="lead" id="chestLead"></p>
+    <div class="chestStage">
+      <svg id="chest" viewBox="0 0 300 230" role="button" aria-label="寶箱">
+        <ellipse cx="150" cy="218" rx="120" ry="10" fill="#000" opacity=".12"/>
+        <rect x="40" y="118" width="220" height="96" rx="14" fill="#b8692e" stroke="#6b3a13" stroke-width="6"/>
+        <rect x="40" y="148" width="220" height="14" fill="#f2b705" stroke="#a87a00" stroke-width="3"/>
+        <rect x="70" y="118" width="16" height="96" fill="#f2b705" stroke="#a87a00" stroke-width="3"/>
+        <rect x="214" y="118" width="16" height="96" fill="#f2b705" stroke="#a87a00" stroke-width="3"/>
+        <g id="glowIn" opacity="0"><ellipse cx="150" cy="120" rx="96" ry="18" fill="#fff6a8"/></g>
+        <g class="lid">
+          <path d="M40 128 Q40 52 150 52 Q260 52 260 128 Z" fill="#c97a39" stroke="#6b3a13" stroke-width="6"/>
+          <rect x="70" y="60" width="16" height="68" fill="#f2b705" stroke="#a87a00" stroke-width="3"/>
+          <rect x="214" y="60" width="16" height="68" fill="#f2b705" stroke="#a87a00" stroke-width="3"/>
+          <rect x="132" y="110" width="36" height="40" rx="6" fill="#f2b705" stroke="#a87a00" stroke-width="4"/>
+          <circle cx="150" cy="126" r="6" fill="#6b3a13"/>
+        </g>
+      </svg>
+    </div>
+    <div class="row" style="justify-content:center"><button class="btn" id="openChest">打開寶箱</button></div>
+    <div class="loot" id="loot"></div>
+    <h2 style="margin-top:22px">👑 我的寶藏</h2>
+    <p class="lead">寶藏可以擺進房子裡，當成最特別的裝飾。</p>
+    <div class="trs" id="trs"></div>
+  </section>
+
+  <!-- 房子 -->
+  <section id="v-house" hidden>
+    <div id="townView">
+      <h2>🏡 我的小鎮</h2>
+      <p class="lead">點空地 🏗️ 用寶石蓋房子：小房子 10 💎（1 層樓）、中房子 15 💎（2 層樓）、大房子 20 💎（3 層樓）。點商店用金幣買東西，去學校學英文，去公園玩。<b id="townCount"></b></p>
+      <div class="town" id="town"></div>
+    </div>
+    <div id="placeView" hidden></div>
+    <div id="roomView" hidden>
+      <div class="row" style="margin-bottom:10px"><button class="btn ghost small" id="roomBack">⬅️ 回小鎮</button><strong id="roomName" style="font-size:20px"></strong><span class="tabs" id="floorBtns" style="margin:0"></span></div>
+      <div class="row" style="margin-bottom:10px"><button class="btn small" id="modeDeco">🛠️ 佈置</button><button class="btn ghost small" id="modeVisit">🚶 參觀</button><span id="roomTip" style="font-weight:700;color:var(--soft)"></span></div>
+      <div class="room" id="room"></div>
+      <div id="decoBar">
+        <div class="tabs" id="palTabs"></div>
+        <div class="pal" id="pal"></div>
+        <div class="row" style="margin-top:4px"><span style="font-weight:700">牆壁</span><span class="row" id="wallSw"></span></div>
+        <div class="row" style="margin-top:6px"><span style="font-weight:700">地板</span><span class="row" id="floorSw"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 農場 -->
+  <section id="v-farm" hidden>
+    <h2>🌾 我的農場</h2>
+    <div class="tabs ftabs" id="farmTabs"><button data-ft="field" aria-pressed="true">🌱 田地</button><button data-ft="ranch" aria-pressed="false">🐄 牧場</button><button data-ft="kitchen" aria-pressed="false">🍳 廚房</button></div>
+    <div id="f-field">
+      <p class="lead">用 2 塊黃金蓋一塊田。種下種子、澆水，等它長大就可以採收。</p>
+      <div class="farm" id="farm"></div>
+      <div id="seedBox" class="card" style="margin-top:14px" hidden><strong>要種什麼呢？</strong><div class="seeds" id="seeds" style="margin-top:8px"></div></div>
+      <h2 style="margin-top:20px">🧺 我的菜籃</h2>
+      <p class="lead">採收的蔬菜水果可以餵動物、做料理，也可以擺進房子裡。</p>
+      <div class="basket" id="basket"></div>
+      <p style="margin-top:10px"><button class="btn small goMarket">🧺 拿去農夫市集賣</button></p>
+    </div>
+    <div id="f-ranch" hidden>
+      <p class="lead">用蔬菜餵雞、鴨、鵝、牛，牠們吃飽就會生蛋、產牛奶。貓咪、狗狗和三線鼠是寵物，可以住進房子裡。</p>
+      <div class="pens" id="pens"></div>
+      <div id="feedBox" class="card" style="margin-top:14px" hidden><strong id="feedTitle"></strong><div class="foods" id="foods" style="margin-top:8px"></div></div>
+      <h2 style="margin-top:20px">🛒 動物商店</h2>
+      <p class="lead">用學習遊戲賺的金幣買動物，一隻 1000 金幣起。</p>
+      <div class="shop" id="shop"></div>
+    </div>
+    <div id="f-kitchen" hidden>
+      <p class="lead">用蔬菜、蛋、牛奶和肉做料理。做好的料理可以擺進房子，也可以餵貓咪狗狗。</p>
+      <h3>🥚 食材</h3>
+      <div class="basket" id="pantry"></div>
+      <div class="row" style="margin:10px 0"><button class="btn small ghost" id="buyMeat">🥩 買肉（30 金幣），小鎮肉舖也有賣</button></div>
+      <h3>📖 食譜</h3>
+      <div class="recipes" id="recipes"></div>
+      <h3 style="margin-top:16px">🍽️ 做好的料理</h3>
+      <div class="basket" id="dishes"></div>
+      <p style="margin-top:10px"><button class="btn small goMarket">🧺 拿去農夫市集賣</button></p>
+    </div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-v="draw" aria-current="page"><i>🎨</i>畫圖</button>
+  <button data-v="puzzle"><i>🧩</i>拼圖</button>
+  <button data-v="chest"><i>🎁</i>寶箱</button>
+  <button data-v="house"><i>🏡</i>房子</button>
+  <button data-v="farm"><i>🌾</i>農場</button>
+</nav>
+
+<div id="say" class="say" hidden></div>
+<div id="dlg" hidden><div class="card" id="dlgCard"></div></div>
+<div id="toast" hidden></div>
+
+<script>
+{
+/* ===== 存檔：和學習遊戲樂園同一組鍵，之後雲端同步（coin-sync + art-town/wallet-sync.js）直接接上 ===== */
+const mem = {}; let LSok = true;
+try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); } catch (e) { LSok = false; }
+const get = (k, d) => { try { const v = LSok ? localStorage.getItem(k) : mem[k]; return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const put = (k, v) => { const s = JSON.stringify(v); if (LSok) { try { localStorage.setItem(k, s); return true; } catch (e) { return false; } } mem[k] = s; return true; };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+const PUZZLE_PRICE = 300, PER_CHEST = 10, PLOT_PRICE = 2, MAX_PLOTS = 12, MAX_HOUSES = 18;
+const HOUSE = [null, { n: '小房子', price: 10, cols: 5, rows: 4, floors: 1, w: 66 }, { n: '中房子', price: 15, cols: 7, rows: 5, floors: 2, w: 84 }, { n: '大房子', price: 20, cols: 9, rows: 6, floors: 3, w: 100 }];
+const TREASURES = [['crown', '👑', '皇冠'], ['map', '🗺️', '藏寶圖'], ['vase', '🏺', '古董花瓶'], ['ring', '💍', '鑽石戒指'], ['compass', '🧭', '指南針'], ['ball', '🔮', '水晶球'], ['shell', '🐚', '珍珠貝殼'], ['key', '🗝️', '金鑰匙'], ['trophy', '🏆', '金獎盃'], ['bone', '🦴', '恐龍化石']];
+const CROPS = [['carrot', '🥕', '紅蘿蔔', 60], ['cabbage', '🥬', '高麗菜', 60], ['tomato', '🍅', '番茄', 90], ['berry', '🍓', '草莓', 90], ['corn', '🌽', '玉米', 120], ['eggplant', '🍆', '茄子', 120], ['pumpkin', '🎃', '南瓜', 180], ['melon', '🍉', '西瓜', 180], ['cucumber', '🥒', '小黃瓜', 90], ['onion', '🧅', '洋蔥', 90], ['broccoli', '🥦', '花椰菜', 120], ['potato', '🥔', '馬鈴薯', 150]];
+const FURN = [['bed', '🛏️', '床'], ['sofa', '🛋️', '沙發'], ['chair', '🪑', '椅子'], ['lamp', '💡', '檯燈'], ['tv', '📺', '電視'], ['piano', '🎹', '鋼琴'], ['books', '📚', '書'], ['plant', '🪴', '盆栽'], ['bear', '🧸', '小熊'], ['bath', '🛁', '浴缸'], ['clock', '🕰️', '時鐘'], ['mirror', '🪞', '鏡子'], ['table', '🍽️', '桌子'], ['rug', '🟥', '地毯'], ['fish', '🐠', '小魚'], ['balloon', '🎈', '氣球'], ['cake', '🎂', '蛋糕'], ['gift', '🎁', '禮物']];
+const find = (list, k) => list.find(x => x[0] === k);
+
+const LEGACY = [['cat', '🐱', '小貓'], ['dog', '🐶', '小狗']];
+const SOR_ON = false; // SOR 雙語音標圖只放在私人試玩版；蕭博士 SoR美語同意前不要公開
+const JOY_MS = 180000, MAX_ANIMALS = 20, MEAT_PRICE = 30;
+// [代號, 圖, 名字, 價錢, 種類, 產物, 幾分鐘, 英文]
+const ANIMALS = [['chick', '🐔', '雞', 1000, 'farm', 'egg', 1, 'Chicken'], ['duck', '🦆', '鴨', 1000, 'farm', 'duckegg', 1.5, 'Duck'], ['goose', '🦢', '鵝', 1200, 'farm', 'gooseegg', 2, 'Goose'], ['cow', '🐄', '牛', 2000, 'farm', 'milk', 2, 'Cow'], ['ham', '🐹', '三線鼠', 1000, 'pet', '', 0, 'Hamster'], ['cat', '🐱', '貓咪', 1500, 'pet', '', 0, 'Cat'], ['dog', '🐶', '狗狗', 1500, 'pet', '', 0, 'Dog'], ['bee', '🐝', '蜜蜂', 1200, 'farm', 'honey', 2, 'Bee'], ['rabbit', '🐰', '兔子', 1200, 'pet', '', 0, 'Rabbit'], ['hedgehog', '🦔', '刺蝟', 1300, 'pet', '', 0, 'Hedgehog'], ['turtle', '🐢', '烏龜', 1000, 'pet', '', 0, 'Turtle'], ['parrot', '🦜', '鸚鵡', 1500, 'pet', '', 0, 'Parrot'], ['pony', '🐴', '小馬', 2500, 'pet', '', 0, 'Pony']];
+const PRODUCTS = [['egg', '🥚', '雞蛋'], ['duckegg', '🥚', '鴨蛋'], ['gooseegg', '🥚', '鵝蛋'], ['milk', '🥛', '牛奶'], ['meat', '🥩', '肉'], ['chicken', '🍗', '雞腿'], ['salmon', '🐟', '鮭魚'], ['sausage', '🌭', '香腸'], ['shrimp', '🦐', '蝦子'], ['honey', '🍯', '蜂蜜'], ['rice', '🍚', '米'], ['noodles', '🍝', '麵條'], ['cheese', '🧀', '起司'], ['butter', '🧈', '奶油']];
+const RECIPES = [['tomegg', '🍳', '番茄炒蛋', 'Tomato and eggs', { tomato: 1, egg: 2 }], ['salad', '🥗', '蔬菜沙拉', 'Salad', { cabbage: 1, carrot: 1, tomato: 1 }], ['soup', '🥣', '南瓜濃湯', 'Pumpkin soup', { pumpkin: 1, milk: 1 }], ['smilk', '🍹', '草莓牛奶', 'Strawberry milk', { berry: 2, milk: 1 }], ['pancake', '🥞', '玉米鬆餅', 'Pancakes', { corn: 1, egg: 1, milk: 1 }], ['pudding', '🍮', '鵝蛋布丁', 'Pudding', { gooseegg: 1, milk: 1 }], ['riceball', '🍙', '鴨蛋飯糰', 'Rice ball', { duckegg: 1 }], ['burger', '🍔', '漢堡', 'Hamburger', { meat: 1, cabbage: 1, tomato: 1 }], ['curry', '🍛', '茄子咖哩飯', 'Curry rice', { meat: 1, carrot: 1, eggplant: 1 }], ['juice', '🧃', '西瓜汁', 'Watermelon juice', { melon: 1 }], ['scake', '🎂', '草莓蛋糕', 'Strawberry cake', { egg: 2, milk: 1, berry: 1 }], ['pizza', '🍕', '披薩', 'Pizza', { cheese: 1, tomato: 1, sausage: 1 }], ['noodlesoup', '🍜', '蔬菜湯麵', 'Noodle soup', { noodles: 1, egg: 1, cabbage: 1 }], ['sandwich', '🥪', '三明治', 'Sandwich', { cheese: 1, egg: 1, cucumber: 1 }], ['fries', '🍟', '薯條', 'French fries', { potato: 2, butter: 1 }], ['honeymilk', '🥛', '蜂蜜牛奶', 'Honey milk', { honey: 1, milk: 1 }], ['bento', '🍱', '便當', 'Lunch box', { rice: 1, chicken: 1, broccoli: 1 }], ['shrimprice', '🍤', '炸蝦飯', 'Shrimp and rice', { shrimp: 1, rice: 1, onion: 1 }]];
+const EN = { bed: 'Bed', sofa: 'Sofa', chair: 'Chair', lamp: 'Lamp', tv: 'TV', piano: 'Piano', books: 'Books', plant: 'Plant', bear: 'Teddy bear', bath: 'Bathtub', clock: 'Clock', mirror: 'Mirror', fish: 'Fish', balloon: 'Balloon', cake: 'Cake', gift: 'Gift', table: 'Table', rug: 'Rug', cat: 'Cat', dog: 'Dog', crown: 'Crown', map: 'Treasure map', vase: 'Vase', ring: 'Ring', compass: 'Compass', ball: 'Crystal ball', shell: 'Shell', key: 'Key', trophy: 'Trophy', bone: 'Fossil', carrot: 'Carrot', cabbage: 'Cabbage', tomato: 'Tomato', berry: 'Strawberry', corn: 'Corn', eggplant: 'Eggplant', pumpkin: 'Pumpkin', melon: 'Watermelon', egg: 'Egg', duckegg: 'Duck egg', gooseegg: 'Goose egg', milk: 'Milk', meat: 'Meat', chicken: 'Chicken leg', salmon: 'Salmon', sausage: 'Sausage', cucumber: 'Cucumber', onion: 'Onion', broccoli: 'Broccoli', potato: 'Potato', shrimp: 'Shrimp', honey: 'Honey', rice: 'Rice', noodles: 'Noodles', cheese: 'Cheese', butter: 'Butter' };
+
+const ledger = () => get('kg_ledger', {}) || {};
+function bag() {
+  const b = { gem: 0, gold: 0, tr: {} }, L = ledger();
+  for (const id in L) { const d = (L[id] || {}).d || {}; for (const k in d) { if (k === 'gem' || k === 'gold') b[k] += d[k]; else if (k.startsWith('tr:')) b.tr[k.slice(3)] = (b.tr[k.slice(3)] || 0) + d[k]; } }
+  b.gem = Math.max(0, b.gem); b.gold = Math.max(0, b.gold); return b;
+}
+function addLed(why, d, ref) {
+  const L = ledger(); const id = uid(why); L[id] = { t: Date.now(), why, d }; if (ref) L[id].ref = ref;
+  put('kg_ledger', L); if (d.coin) put('kg_coins', Math.max(0, get('kg_coins', 0) + d.coin)); put('kg_bag', bag()); paintBar();
+}
+const coins = () => get('kg_coins', 0);
+const arts = () => get('kg_art', []) || [];
+const artN = () => get('kg_art_n', 0);
+const chestsOpened = () => Object.values(ledger()).filter(e => e.why === 'chest').length;
+const chestsReady = () => Math.max(0, Math.floor(artN() / PER_CHEST) - chestsOpened());
+const puzzles = () => new Set(Object.values(ledger()).filter(e => e.why === 'puzzle').map(e => e.ref));
+function world() { const w = get('kg_world', null) || {}; w.houses = w.houses || []; w.plots = w.plots || []; w.basket = w.basket || {}; w.animals = w.animals || []; w.pantry = w.pantry || {}; w.dishes = w.dishes || {}; w.things = w.things || {}; return w; }
+function saveWorld(w) { w.t = Date.now(); put('kg_world', w); }
+
+function paintBar() {
+  const b = bag(); $('hCoin').textContent = coins(); $('hGem').textContent = b.gem; $('hGold').textContent = b.gold;
+  $('hTr').textContent = Object.values(b.tr).reduce((a, n) => a + n, 0);
+  const n = artN() % PER_CHEST, ready = chestsReady();
+  $('chestTxt').textContent = ready ? `有 ${ready} 個寶箱在等你打開喔！` : `再畫 ${PER_CHEST - n} 張，就能得到一個寶箱！（已經畫了 ${artN()} 張）`;
+  $('chestBar').style.width = (ready ? 100 : n / PER_CHEST * 100) + '%';
+  $('nav').querySelector('[data-v=chest] i').textContent = ready ? '✨' : '🎁';
+}
+
+/* ===== 小工具：聲音、提示、對話框、彩帶 ===== */
+let AC = null;
+function beep(notes) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); let t = AC.currentTime; for (const [f, d] of notes) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); t += d * .8; } } catch (e) {} }
+const S = { tap: () => beep([[660, .08]]), ok: () => beep([[523, .1], [659, .1], [784, .18]]), win: () => beep([[523, .12], [659, .12], [784, .12], [1047, .3]]), no: () => beep([[260, .16]]) };
+let toastT; function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2400); }
+function dialog(html, btns) {
+  return new Promise(res => {
+    $('dlgCard').innerHTML = html + '<div class="row" style="justify-content:center">' + btns.map((b, i) => `<button class="btn ${b[1] || ''}" data-i="${i}">${b[0]}</button>`).join('') + '</div>';
+    $('dlg').hidden = false;
+    $('dlgCard').querySelectorAll('button[data-i]').forEach(x => (x.onclick = () => { $('dlg').hidden = true; res(+x.dataset.i); }));
+  });
+}
+function confetti(set) { const e = set || ['🎉', '⭐', '✨', '🎊', '💛']; for (let i = 0; i < 26; i++) { const s = document.createElement('span'); s.className = 'confetti'; s.textContent = e[i % e.length]; s.style.left = Math.random() * 100 + 'vw'; s.style.animationDelay = Math.random() * .6 + 's'; document.body.appendChild(s); setTimeout(() => s.remove(), 2600); } }
+
+/* ===== 分頁 ===== */
+const VIEWS = ['draw', 'puzzle', 'chest', 'house', 'farm'];
+let farmTimer = null;
+function show(v) {
+  if (!VIEWS.includes(v)) v = 'draw';
+  VIEWS.forEach(x => ($('v-' + x).hidden = x !== v));
+  $('nav').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v ? 'page' : 'false'));
+  clearInterval(farmTimer);
+  if (v === 'puzzle') { $('pzList').hidden = false; $('pzPlay').hidden = true; renderGallery(); }
+  if (v === 'chest') renderChest();
+  if (v === 'house') { $('townView').hidden = false; $('roomView').hidden = true; renderTown(); }
+  if (v === 'farm') { renderFarmTab(); farmTimer = setInterval(() => { if (farmTab !== 'kitchen') renderFarmTab(); }, 1000); }
+  if (v !== 'house') walking++;
+  $('say').hidden = true;
+  if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
+  window.scrollTo(0, 0);
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.tap(); show(b.dataset.v); } });
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+/* ===== 畫圖白板 ===== */
+const cv = $('cv'), cx = cv.getContext('2d', { willReadFrequently: true }), W = 800, H = 600;
+const COLORS = ['#2a2340', '#e53935', '#ff7a1a', '#ffd23f', '#43c463', '#1e9e5a', '#3aa8f0', '#2556d8', '#8e4ad8', '#ff6fb5', '#8a5a2b', '#f2c79a', '#9aa0a6', '#ffffff'];
+const STAMPS = ['⭐', '❤️', '🌸', '🌈', '☀️', '🐱', '🐶', '🦋', '🍎', '🚗', '🦖', '🐟'];
+let tool = 'pen', size = 16, color = COLORS[1], stamp = STAMPS[0], drawing = false, last = null, undo = [];
+function blank() { cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H); }
+blank();
+$('colors').innerHTML = COLORS.map(c => `<button class="sw" style="background:${c}" data-c="${c}" aria-pressed="${c === color}" aria-label="顏色"></button>`).join('');
+$('stamps').innerHTML = STAMPS.map(s => `<button data-st="${s}" aria-pressed="${s === stamp}">${s}</button>`).join('');
+$('colors').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; color = b.dataset.c; if (tool === 'eraser') setTool('pen'); $('colors').querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+$('stamps').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; stamp = b.dataset.st; $('stamps').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+function setTool(t) { tool = t; $('tools').querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === t)); $('stamps').hidden = t !== 'stamp'; }
+$('tools').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; S.tap();
+  if (b.dataset.t) setTool(b.dataset.t);
+  if (b.dataset.s) { size = +b.dataset.s; $('tools').querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
+};
+$('undo').onclick = () => { const u = undo.pop(); if (u) cx.putImageData(u, 0, 0); else toast('已經是一開始的樣子囉'); };
+$('clr').onclick = async () => { if (await dialog('<div class="big">🗑️</div><p>要把整張畫擦掉，重新畫嗎？</p>', [['擦掉', ''], ['不要', 'ghost']]) === 0) { pushUndo(); blank(); } };
+function pushUndo() { undo.push(cx.getImageData(0, 0, W, H)); if (undo.length > 10) undo.shift(); }
+function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+function line(a, b) { cx.strokeStyle = tool === 'eraser' ? '#fff' : color; cx.lineWidth = tool === 'eraser' ? size * 2 : size; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x + .01, b.y); cx.stroke(); }
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); const p = pos(e); pushUndo();
+  if (tool === 'fill') { flood(Math.floor(p.x), Math.floor(p.y), color); S.tap(); return; }
+  if (tool === 'stamp') { cx.font = `${size * 4 + 30}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(stamp, p.x, p.y); S.tap(); return; }
+  drawing = true; last = p; line(p, p); try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+});
+cv.addEventListener('pointermove', e => { if (!drawing) return; const p = pos(e); line(last, p); last = p; });
+const stop = () => { drawing = false; };
+cv.addEventListener('pointerup', stop); cv.addEventListener('pointercancel', stop);
+function flood(x, y, hex) {
+  if (x < 0 || y < 0 || x >= W || y >= H) return;
+  const img = cx.getImageData(0, 0, W, H), d = img.data, r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+  const k0 = (y * W + x) * 4, tr = d[k0], tg = d[k0 + 1], tb = d[k0 + 2];
+  if (Math.abs(tr - r) + Math.abs(tg - g) + Math.abs(tb - b) < 12) return;
+  const near = k => Math.abs(d[k] - tr) + Math.abs(d[k + 1] - tg) + Math.abs(d[k + 2] - tb) < 110;
+  const seen = new Uint8Array(W * H), st = [y * W + x];
+  while (st.length) {
+    const p = st.pop(); if (seen[p]) continue; seen[p] = 1; const k = p * 4; if (!near(k)) continue;
+    d[k] = r; d[k + 1] = g; d[k + 2] = b; d[k + 3] = 255; const px = p % W;
+    if (px > 0) st.push(p - 1); if (px < W - 1) st.push(p + 1); if (p >= W) st.push(p - W); if (p < W * H - W) st.push(p + W);
+  }
+  cx.putImageData(img, 0, 0);
+}
+function inked() { const d = cx.getImageData(0, 0, W, H).data; let n = 0; for (let i = 0; i < d.length; i += 16) if (d[i] + d[i + 1] + d[i + 2] < 735) n++; return n; }
+function thumb() { const c = document.createElement('canvas'); c.width = 640; c.height = 480; c.getContext('2d').drawImage(cv, 0, 0, 640, 480); return c.toDataURL('image/jpeg', .8); }
+function saveArt(rec) {
+  const list = arts(); list.push(rec);
+  while (!put('kg_art', list)) { // 這台電腦的空間滿了：先拿掉最舊、還沒做成拼圖的畫
+    const owned = puzzles(), i = list.findIndex(a => !owned.has(a.id) && a !== rec);
+    if (i < 0) return false; list.splice(i, 1);
+  }
+  return true;
+}
+$('done').onclick = async () => {
+  if (inked() < 600) { S.no(); toast('再多畫一點點，就可以放進畫冊喔！'); return; }
+  const rec = { id: uid('a'), t: Date.now(), img: thumb() };
+  if (!saveArt(rec)) { toast('這台電腦的畫冊滿了，先把一些畫做成拼圖再畫喔'); return; }
+  const before = chestsReady(); put('kg_art_n', artN() + 1); paintBar(); S.ok();
+  const got = chestsReady() > before;
+  const r = await dialog(`<div class="big">${got ? '🎁' : '🖼️'}</div><p>${got ? '哇！你畫滿 10 張了，得到一個寶箱！' : '好漂亮！這張畫放進畫冊了。'}</p>`, got ? [['去開寶箱', ''], ['再畫一張', 'ghost']] : [['再畫一張', ''], ['看我的畫冊', 'ghost']]);
+  undo = []; blank();
+  if (got) { confetti(); if (r === 0) show('chest'); } else if (r === 1) show('puzzle');
+};
+
+/* ===== 畫冊和拼圖 ===== */
+function renderGallery() {
+  const list = arts().slice().reverse(), own = puzzles(), c = coins();
+  if (!list.length) { $('gal').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>🎨</b>畫冊還是空的。先去「畫圖」畫一張吧！</div>'; return; }
+  $('gal').innerHTML = list.map(a => {
+    const has = own.has(a.id);
+    const btn = has ? `<button class="btn blue" data-play="${esc(a.id)}">🧩 玩拼圖</button>`
+      : c >= PUZZLE_PRICE ? `<button class="btn" data-buy="${esc(a.id)}">做成拼圖 💰${PUZZLE_PRICE}</button>`
+      : `<button class="btn ghost" disabled>還差 ${PUZZLE_PRICE - c} 金幣</button>`;
+    return `<div class="art"><img src="${esc(a.img)}" alt="我的畫">${btn}</div>`;
+  }).join('');
+}
+$('gal').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return; S.tap();
+  if (b.dataset.play) return startPuzzle(b.dataset.play);
+  if (b.dataset.buy) {
+    const a = arts().find(x => x.id === b.dataset.buy); if (!a) return;
+    const r = await dialog(`<img src="${esc(a.img)}" alt="" style="width:70%;border-radius:12px;border:3px solid var(--line)"><p>要用 ${PUZZLE_PRICE} 金幣把這張畫做成拼圖嗎？</p>`, [['好，做成拼圖', ''], ['先不要', 'ghost']]);
+    if (r !== 0) return;
+    if (coins() < PUZZLE_PRICE) { S.no(); toast('金幣不夠喔'); return renderGallery(); }
+    addLed('puzzle', { coin: -PUZZLE_PRICE }, a.id); S.win(); confetti(['🧩', '✨', '⭐']); startPuzzle(a.id);
+  }
+};
+let PZ = null;
+function startPuzzle(id, n) {
+  const a = arts().find(x => x.id === id); if (!a) return;
+  n = n || get('kg_pz_n', 3); put('kg_pz_n', n);
+  $('pzList').hidden = true; $('pzPlay').hidden = false;
+  $('pzN').innerHTML = [2, 3, 4].map(k => `<button class="btn small ${k === n ? '' : 'ghost'}" data-n="${k}">${k * k} 片</button>`).join('');
+  $('pzN').onclick = e => { const b = e.target.closest('[data-n]'); if (b) { S.tap(); startPuzzle(id, +b.dataset.n); } };
+  const pcs = []; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) pcs.push({ r, c, x: Math.random() * (1 - 1 / n), y: .77 + Math.random() * (.48 - .75 / n), lock: false });
+  PZ = { id, img: a.img, n, pcs, hint: false };
+  $('pz').querySelectorAll('.pc').forEach(x => x.remove());
+  pcs.forEach((p, i) => { const d = document.createElement('div'); d.className = 'pc'; d.dataset.i = i; $('pz').appendChild(d); p.el = d; });
+  $('pzBoard').classList.remove('hint'); $('pzBoard').style.backgroundImage = '';
+  layoutPz();
+}
+function layoutPz() {
+  if (!PZ) return; const Wd = $('pz').clientWidth, n = PZ.n, bw = Wd, bh = Wd * .75, pw = bw / n, ph = bh / n;
+  $('pz').style.height = (bh + 12 + Wd * .5) + 'px';
+  Object.assign($('pzBoard').style, { width: bw + 'px', height: bh + 'px' });
+  Object.assign($('pzTray').style, { top: (bh + 12) + 'px', width: bw + 'px', height: Wd * .5 + 'px' });
+  PZ.pcs.forEach(p => Object.assign(p.el.style, { width: pw + 'px', height: ph + 'px', left: p.x * Wd + 'px', top: p.y * Wd + 'px', backgroundImage: `url("${PZ.img}")`, backgroundSize: `${bw}px ${bh}px`, backgroundPosition: `${-p.c * pw}px ${-p.r * ph}px` }));
+}
+window.addEventListener('resize', layoutPz);
+$('pzHint').onclick = () => { if (!PZ) return; PZ.hint = !PZ.hint; $('pzBoard').classList.toggle('hint', PZ.hint); $('pzBoard').style.backgroundImage = PZ.hint ? `linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.65)),url("${PZ.img}")` : ''; };
+$('pzBack').onclick = () => { PZ = null; $('pz').querySelectorAll('.pc').forEach(x => x.remove()); show('puzzle'); };
+let drag = null, zTop = 5;
+$('pz').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.pc'); if (!el || !PZ) return; const p = PZ.pcs[+el.dataset.i]; if (p.lock) return;
+  e.preventDefault(); const r = $('pz').getBoundingClientRect(), Wd = r.width;
+  drag = { p, dx: (e.clientX - r.left) / Wd - p.x, dy: (e.clientY - r.top) / Wd - p.y }; el.classList.add('drag'); el.style.zIndex = ++zTop;
+  try { el.setPointerCapture(e.pointerId); } catch (err) {}
+});
+$('pz').addEventListener('pointermove', e => {
+  if (!drag) return; const r = $('pz').getBoundingClientRect(), Wd = r.width, n = PZ.n, p = drag.p;
+  p.x = Math.min(1 - 1 / n, Math.max(0, (e.clientX - r.left) / Wd - drag.dx));
+  p.y = Math.min(r.height / Wd - .75 / n, Math.max(0, (e.clientY - r.top) / Wd - drag.dy));
+  p.el.style.left = p.x * Wd + 'px'; p.el.style.top = p.y * Wd + 'px';
+});
+const drop = () => {
+  if (!drag) return; const p = drag.p, n = PZ.n, tx = p.c / n, ty = p.r * .75 / n; p.el.classList.remove('drag'); drag = null;
+  if (Math.abs(p.x - tx) < .35 / n && Math.abs(p.y - ty) < .3 / n) {
+    p.x = tx; p.y = ty; p.lock = true; p.el.classList.add('lock'); layoutPz(); S.tap();
+    if (PZ.pcs.every(q => q.lock)) { S.win(); confetti(); setTimeout(() => dialog('<div class="big">🏆</div><p>拼好了！你好厲害！</p>', [['再拼一次', ''], ['回畫冊', 'ghost']]).then(r => (r === 0 ? startPuzzle(PZ.id, PZ.n) : $('pzBack').onclick())), 500); }
+  }
+};
+$('pz').addEventListener('pointerup', drop); $('pz').addEventListener('pointercancel', drop);
+
+/* ===== 寶箱 ===== */
+function renderChest() {
+  const ready = chestsReady(), n = artN() % PER_CHEST;
+  $('chestLead').textContent = ready ? `有 ${ready} 個寶箱！點一下寶箱打開它。` : `每畫 10 張畫，就能得到一個寶箱。再畫 ${PER_CHEST - n} 張就有囉！`;
+  $('openChest').disabled = !ready; $('openChest').textContent = ready ? '打開寶箱' : `再畫 ${PER_CHEST - n} 張`;
+  $('chest').classList.remove('open'); $('glowIn').setAttribute('opacity', 0); $('chest').style.opacity = ready ? 1 : .55;
+  const b = bag();
+  $('trs').innerHTML = TREASURES.map(([k, e, name]) => `<div class="${b.tr[k] ? '' : 'no'}"><b>${b.tr[k] ? e : '❔'}</b>${b.tr[k] ? name + (b.tr[k] > 1 ? ' ×' + b.tr[k] : '') : '還沒找到'}</div>`).join('');
+}
+let opening = false;
+async function openChest() {
+  if (opening || !chestsReady()) { if (!chestsReady()) { S.no(); toast('先去畫圖，畫滿 10 張就有寶箱'); } return; }
+  opening = true; $('loot').innerHTML = ''; const ch = $('chest');
+  for (let i = 0; i < 3; i++) { ch.classList.remove('shake'); void ch.getBoundingClientRect(); ch.classList.add('shake'); beep([[300 + i * 120, .1]]); await new Promise(r => setTimeout(r, 450)); }
+  ch.classList.add('open'); $('glowIn').setAttribute('opacity', 1);
+  const tr = TREASURES[rnd(0, TREASURES.length - 1)];
+  const d = { coin: rnd(5, 10) * 10, gem: rnd(3, 6), gold: rnd(2, 4), ['tr:' + tr[0]]: 1 };
+  addLed('chest', d); S.win(); confetti(['💰', '💎', '✨', tr[1]]);
+  $('loot').innerHTML = [`💰 ${d.coin} 金幣`, `💎 ${d.gem} 顆寶石`, `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l3-9h12l3 9z" fill="#f2b705" stroke="#a87a00" stroke-width="1.6"/></svg> ${d.gold} 塊黃金`, `${tr[1]} 寶藏：${tr[2]}`].map((t, i) => `<div style="animation-delay:${i * .25}s">${t}</div>`).join('');
+  setTimeout(() => { opening = false; const keep = $('loot').innerHTML; renderChest(); $('loot').innerHTML = keep; if (chestsReady()) toast('還有寶箱可以開喔！'); }, 1600);
+}
+$('chest').onclick = openChest; $('openChest').onclick = openChest;
+
+/* ===== 房子 ===== */
+const WALLS = ['#ffd9a8', '#ffc4d6', '#c9e8ff', '#d4f5c9', '#e6d6ff', '#fff3a6'], FLOORS = ['#e9c48f', '#c99868', '#f4ede0', '#a7c7a0'];
+const ROOF = ['#e5533d', '#3a7bd5', '#8e4ad8'];
+function houseSvg(size, wall) {
+  const w = [0, 120, 150, 180][size], x = (190 - w) / 2, top = [0, 120, 96, 52][size], roofH = 54, body = 230 - top - 10;
+  let win = ''; const cols = size + 1;
+  for (let r = 0; r < size; r++) { const wy = top + 22 + r * 50; if (r) win += `<line x1="${x}" y1="${wy - 12}" x2="${x + w}" y2="${wy - 12}" stroke="#6b3a13" stroke-width="2" opacity=".35"/>`; for (let i = 0; i < cols; i++) { const wx = x + 14 + i * (w - 28) / cols + ((w - 28) / cols - 26) / 2; if (r < size - 1 || Math.abs(wx + 13 - 95) > 26 || size === 1) if (!(r === size - 1 && Math.abs(wx + 13 - 95) <= 26)) win += `<rect x="${wx}" y="${wy}" width="26" height="24" rx="4" fill="#bfe6ff" stroke="#6b3a13" stroke-width="3"/>`; } }
+  return `<svg viewBox="0 0 190 230" aria-hidden="true"><polygon points="${x - 14},${top + 4} 95,${top - roofH} ${x + w + 14},${top + 4}" fill="${ROOF[size - 1]}" stroke="#6b3a13" stroke-width="4" stroke-linejoin="round"/>`
+    + `<rect x="${x}" y="${top}" width="${w}" height="${body}" fill="${wall}" stroke="#6b3a13" stroke-width="4"/>${win}`
+    + `<rect x="80" y="${220 - 52}" width="30" height="52" rx="6" fill="#8a5a2b" stroke="#6b3a13" stroke-width="3"/><circle cx="104" cy="${220 - 26}" r="3" fill="#ffd23f"/>`
+    + (size === 3 ? `<rect x="${x + w - 34}" y="${top - 40}" width="16" height="28" fill="#b05a3a" stroke="#6b3a13" stroke-width="3"/>` : '') + '</svg>';
+}
+/* ===== 小鎮大地圖：很多房子、學校、公園、商店 ===== */
+// 地圖 4 欄 × 7 列；'lot' 是可以蓋房子的空地
+const TOWN = ['school', 'park', 'fruit', 'meat', 'lot', 'lot', 'lot', 'pharmacy', 'bakery', 'lot', 'lot', 'stationery', 'lot', 'lot', 'toy', 'lot', 'flower', 'lot', 'lot', 'petshop', 'lot', 'bookshop', 'lot', 'icecream', 'clothes', 'lot', 'lot', 'lot', 'petroom', 'lot', 'lot', 'lot', 'market', 'sports', 'music', 'super'];
+const PLACES = { school: ['🏫', '學校', 'School', '#ffd23f'], park: ['🌳', '公園', 'Park', '#7cc95b'], petroom: ['🐹', '寵物房', 'Pet room', '#f6a96b'], market: ['🧺', '農夫市集', 'Farmers market', '#9bc53d'] };
+// [代號, 招牌圖, 店名, 英文, 顏色, 商品]；商品 [代號, 圖, 名字, 英文, 價錢, 種類]
+// 種類：c 放進菜籃、g 放進廚房食材、a 動物、s 東西（可擺進房子）、sf 點心（可擺、可餵貓咪狗狗）
+const SHOPS = [
+  ['fruit', '🥬', '蔬果店', 'Fruit and vegetable shop', '#3cb44b', [['carrot', '🥕', '紅蘿蔔', 'Carrot', 20, 'c'], ['cabbage', '🥬', '高麗菜', 'Cabbage', 20, 'c'], ['tomato', '🍅', '番茄', 'Tomato', 25, 'c'], ['corn', '🌽', '玉米', 'Corn', 25, 'c'], ['eggplant', '🍆', '茄子', 'Eggplant', 25, 'c'], ['berry', '🍓', '草莓', 'Strawberry', 30, 'c'], ['pumpkin', '🎃', '南瓜', 'Pumpkin', 40, 'c'], ['melon', '🍉', '西瓜', 'Watermelon', 50, 'c'], ['apple', '🍎', '蘋果', 'Apple', 20, 'sf'], ['banana', '🍌', '香蕉', 'Banana', 20, 'sf'], ['orange', '🍊', '橘子', 'Orange', 20, 'sf'], ['grapes', '🍇', '葡萄', 'Grapes', 30, 'sf'], ['broccoli', '🥦', '花椰菜', 'Broccoli', 25, 'c'], ['cucumber', '🥒', '小黃瓜', 'Cucumber', 20, 'c'], ['potato', '🥔', '馬鈴薯', 'Potato', 25, 'c'], ['onion', '🧅', '洋蔥', 'Onion', 20, 'c'], ['peach', '🍑', '水蜜桃', 'Peach', 30, 'sf'], ['pear', '🍐', '梨子', 'Pear', 25, 'sf'], ['kiwi', '🥝', '奇異果', 'Kiwi', 25, 'sf'], ['pineapple', '🍍', '鳳梨', 'Pineapple', 40, 'sf'], ['cherries', '🍒', '櫻桃', 'Cherries', 35, 'sf'], ['lemon', '🍋', '檸檬', 'Lemon', 15, 'sf'], ['mango', '🥭', '芒果', 'Mango', 35, 'sf']]],
+  ['meat', '🥩', '肉舖', 'Butcher shop', '#e5533d', [['meat', '🥩', '肉', 'Meat', 30, 'g'], ['egg', '🥚', '雞蛋', 'Egg', 20, 'g'], ['milk', '🥛', '牛奶', 'Milk', 25, 'g'], ['chicken', '🍗', '雞腿', 'Chicken leg', 35, 'g'], ['salmon', '🐟', '鮭魚', 'Salmon', 40, 'g'], ['sausage', '🌭', '香腸', 'Sausage', 30, 'g'], ['shrimp', '🦐', '蝦子', 'Shrimp', 40, 'g']]],
+  ['pharmacy', '🩹', '藥局', 'Pharmacy', '#3a9bd5', [['bandage', '🩹', 'OK 繃', 'Bandage', 20, 's'], ['toothbrush', '🪥', '牙刷', 'Toothbrush', 15, 's'], ['soap', '🧼', '肥皂', 'Soap', 15, 's'], ['sunscreen', '🧴', '防曬乳', 'Sunscreen', 30, 's'], ['thermometer', '🌡️', '體溫計', 'Thermometer', 40, 's'], ['tissues', '🧻', '衛生紙', 'Tissues', 10, 's'], ['mask', '😷', '口罩', 'Face mask', 15, 's'], ['sponge', '🧽', '海綿', 'Sponge', 10, 's']]],
+  ['bakery', '🍞', '麵包店', 'Bakery', '#c98d55', [['bread', '🍞', '吐司', 'Bread', 25, 'sf'], ['croissant', '🥐', '可頌', 'Croissant', 30, 'sf'], ['donut', '🍩', '甜甜圈', 'Donut', 30, 'sf'], ['cupcake', '🧁', '杯子蛋糕', 'Cupcake', 35, 'sf'], ['cookie', '🍪', '餅乾', 'Cookie', 15, 'sf'], ['pretzel', '🥨', '蝴蝶餅', 'Pretzel', 20, 'sf'], ['bagel', '🥯', '貝果', 'Bagel', 25, 'sf'], ['pie', '🥧', '蘋果派', 'Pie', 40, 'sf'], ['baguette', '🥖', '法國麵包', 'Baguette', 30, 'sf'], ['waffle', '🧇', '格子鬆餅', 'Waffle', 35, 'sf']]],
+  ['stationery', '✏️', '文具店', 'Stationery store', '#8e4ad8', [['pencil', '✏️', '鉛筆', 'Pencil', 10, 's'], ['crayons', '🖍️', '蠟筆', 'Crayons', 15, 's'], ['ruler', '📏', '尺', 'Ruler', 10, 's'], ['backpack', '🎒', '書包', 'Backpack', 80, 's'], ['scissors', '✂️', '剪刀', 'Scissors', 20, 's'], ['paintbrush', '🖌️', '水彩筆', 'Paintbrush', 25, 's'], ['paperclip', '📎', '迴紋針', 'Paper clip', 5, 's'], ['pen', '🖊️', '原子筆', 'Pen', 10, 's'], ['calendar', '📅', '月曆', 'Calendar', 20, 's'], ['pushpin', '📌', '圖釘', 'Pushpin', 5, 's']]],
+  ['toy', '🪁', '玩具店', 'Toy store', '#ff8fab', [['yoyo', '🪀', '溜溜球', 'Yo-yo', 40, 's'], ['kite', '🪁', '風箏', 'Kite', 60, 's'], ['train', '🚂', '玩具火車', 'Toy train', 120, 's'], ['robot', '🤖', '機器人', 'Robot', 150, 's'], ['soccer', '⚽', '足球', 'Soccer ball', 50, 's'], ['puzzle', '🧩', '拼圖', 'Puzzle', 40, 's'], ['blocks', '🧱', '積木', 'Blocks', 60, 's'], ['toycar', '🚗', '玩具車', 'Toy car', 70, 's'], ['dice', '🎲', '骰子', 'Dice', 15, 's'], ['paints', '🎨', '顏料', 'Paints', 40, 's'], ['wand', '🪄', '魔法棒', 'Magic wand', 50, 's'], ['doll', '🪆', '娃娃', 'Doll', 70, 's'], ['gamepad', '🎮', '遊戲手把', 'Game controller', 150, 's']]],
+  ['flower', '🌷', '花店', 'Flower shop', '#ff6fa8', [['sunflower', '🌻', '向日葵', 'Sunflower', 20, 's'], ['tulip', '🌷', '鬱金香', 'Tulip', 20, 's'], ['rose', '🌹', '玫瑰花', 'Rose', 25, 's'], ['bouquet', '💐', '花束', 'Bouquet', 60, 's'], ['cactus', '🌵', '仙人掌', 'Cactus', 30, 's'], ['blossom', '🌸', '櫻花', 'Cherry blossom', 25, 's'], ['hibiscus', '🌺', '扶桑花', 'Hibiscus', 25, 's'], ['daisy', '🌼', '小雛菊', 'Daisy', 20, 's'], ['lotus', '🪷', '蓮花', 'Lotus', 30, 's'], ['clover', '🍀', '幸運草', 'Clover', 15, 's']]],
+  ['petshop', '🐾', '寵物店', 'Pet shop', '#f0a33c', [['ham', '🐹', '三線鼠', 'Hamster', 1000, 'a'], ['cat', '🐱', '貓咪', 'Cat', 1500, 'a'], ['dog', '🐶', '狗狗', 'Dog', 1500, 'a'], ['yarn', '🧶', '毛線球', 'Yarn', 20, 's'], ['tennis', '🎾', '網球', 'Tennis ball', 20, 's'], ['seeds', '🌰', '葵花子', 'Sunflower seeds', 10, 'hf'], ['pellets', '🫘', '鼠糧', 'Hamster food', 15, 'hf'], ['peanut', '🥜', '花生', 'Peanut', 10, 'hf'], ['chew', '🪵', '磨牙棒', 'Chew stick', 15, 'hf'], ['bowl', '🥣', '食盆', 'Food bowl', 25, 'h'], ['bottle', '🍼', '水瓶', 'Water bottle', 30, 'h'], ['bedding', '🌾', '木屑床', 'Bedding', 20, 'h'], ['ladder', '🪜', '梯子', 'Ladder', 40, 'h'], ['tunnel', '🌀', '隧道', 'Tunnel', 60, 'h'], ['hamball', '🫧', '滾球', 'Hamster ball', 70, 'h'], ['hideout', '🛖', '小木屋', 'Hideout', 80, 'h'], ['wheel', '🎡', '滾輪', 'Wheel', 120, 'h'], ['rabbit', '🐰', '兔子', 'Rabbit', 1200, 'a'], ['hedgehog', '🦔', '刺蝟', 'Hedgehog', 1300, 'a'], ['turtle', '🐢', '烏龜', 'Turtle', 1000, 'a'], ['parrot', '🦜', '鸚鵡', 'Parrot', 1500, 'a'], ['pony', '🐴', '小馬', 'Pony', 2500, 'a'], ['hay', '🌾', '乾草', 'Hay', 10, 'hf'], ['swing', '🎠', '鞦韆', 'Swing', 45, 'h'], ['seesaw', '⚖️', '翹翹板', 'Seesaw', 55, 'h'], ['bridge', '🌉', '木橋', 'Bridge', 35, 'h'], ['sandbath', '🏖️', '沙浴盆', 'Sand bath', 40, 'h'], ['perch', '🌿', '樹枝站架', 'Perch', 30, 'h'], ['tent', '⛺', '小帳篷', 'Tent', 50, 'h'], ['pool', '🏊', '小泳池', 'Pool', 60, 'h'], ['castle', '🏰', '城堡', 'Castle', 150, 'h']]],
+  ['bookshop', '📚', '書店', 'Bookstore', '#5b8def', [['storybook', '📕', '故事書', 'Storybook', 50, 's'], ['notebook', '📒', '筆記本', 'Notebook', 20, 's'], ['globe', '🌍', '地球儀', 'Globe', 120, 's'], ['comic', '📘', '漫畫書', 'Comic book', 40, 's'], ['magnifier', '🔍', '放大鏡', 'Magnifying glass', 40, 's'], ['dictionary', '📖', '字典', 'Dictionary', 80, 's']]],
+  ['icecream', '🍦', '冰淇淋店', 'Ice cream shop', '#5fc9c9', [['icecream', '🍦', '冰淇淋', 'Ice cream', 30, 'sf'], ['shavedice', '🍧', '刨冰', 'Shaved ice', 35, 'sf'], ['lollipop', '🍭', '棒棒糖', 'Lollipop', 15, 'sf'], ['sundae', '🍨', '聖代', 'Sundae', 40, 'sf'], ['milkshake', '🥤', '奶昔', 'Milkshake', 40, 'sf'], ['bubbletea', '🧋', '珍珠奶茶', 'Bubble tea', 45, 'sf'], ['chocolate', '🍫', '巧克力', 'Chocolate', 25, 'sf'], ['candy', '🍬', '糖果', 'Candy', 10, 'sf'], ['popcorn', '🍿', '爆米花', 'Popcorn', 30, 'sf']]],
+  ['clothes', '👕', '服飾店', 'Clothing store', '#e57373', [['cap', '🧢', '棒球帽', 'Cap', 50, 's'], ['sunhat', '👒', '遮陽帽', 'Sun hat', 60, 's'], ['sneakers', '👟', '球鞋', 'Sneakers', 100, 's'], ['dress', '👗', '洋裝', 'Dress', 120, 's'], ['tshirt', '👕', 'T 恤', 'T-shirt', 60, 's'], ['jeans', '👖', '牛仔褲', 'Jeans', 90, 's'], ['socks', '🧦', '襪子', 'Socks', 20, 's'], ['scarf', '🧣', '圍巾', 'Scarf', 50, 's'], ['gloves', '🧤', '手套', 'Gloves', 40, 's'], ['coat', '🧥', '外套', 'Coat', 120, 's'], ['boots', '👢', '靴子', 'Boots', 100, 's'], ['glasses', '👓', '眼鏡', 'Glasses', 80, 's']]],
+  ['sports', '🏀', '運動用品店', 'Sports store', '#2f9e8f', [['basketball', '🏀', '籃球', 'Basketball', 60, 's'], ['baseball', '⚾', '棒球', 'Baseball', 30, 's'], ['skateboard', '🛹', '滑板', 'Skateboard', 120, 's'], ['bike', '🚲', '腳踏車', 'Bike', 300, 's'], ['goggles', '🥽', '泳鏡', 'Goggles', 40, 's'], ['badminton', '🏸', '羽毛球拍', 'Badminton', 40, 's'], ['frisbee', '🥏', '飛盤', 'Frisbee', 30, 's'], ['jumprope', '🪢', '跳繩', 'Jump rope', 20, 's']]],
+  ['music', '🎸', '樂器行', 'Music store', '#7b5cd6', [['guitar', '🎸', '吉他', 'Guitar', 200, 's'], ['drum', '🥁', '鼓', 'Drum', 150, 's'], ['trumpet', '🎺', '小喇叭', 'Trumpet', 180, 's'], ['violin', '🎻', '小提琴', 'Violin', 220, 's'], ['sax', '🎷', '薩克斯風', 'Saxophone', 250, 's'], ['banjo', '🪕', '斑鳩琴', 'Banjo', 160, 's'], ['mic', '🎤', '麥克風', 'Microphone', 80, 's'], ['headphones', '🎧', '耳機', 'Headphones', 100, 's']]],
+  ['super', '🛒', '超市', 'Supermarket', '#e98a15', [['rice', '🍚', '米', 'Rice', 20, 'g'], ['noodles', '🍝', '麵條', 'Noodles', 20, 'g'], ['cheese', '🧀', '起司', 'Cheese', 30, 'g'], ['butter', '🧈', '奶油', 'Butter', 25, 'g'], ['honey', '🍯', '蜂蜜', 'Honey', 40, 'g'], ['applejuice', '🧃', '蘋果汁', 'Apple juice', 25, 'sf'], ['tea', '🍵', '綠茶', 'Green tea', 20, 'sf']]],
+];
+const PARK = [['slide', '🛝', '溜滑梯', 'Slide'], ['fountain', '⛲', '噴水池', 'Fountain'], ['tree', '🌳', '大樹', 'Tree']];
+const THINGS = SHOPS.flatMap(s => s[5].filter(i => i[5] === 's' || i[5] === 'sf'));
+const shopOf = k => SHOPS.find(s => s[0] === k);
+const HAMS = shopOf('petshop')[5].filter(i => i[5] === 'h' || i[5] === 'hf'), HAMGEAR = HAMS.filter(i => i[5] === 'h');
+const HAMFRUIT = ['apple', 'banana', 'orange', 'grapes'];
+function lotOf(w) {
+  const used = new Set(w.houses.map(h => h.lot).filter(l => l != null)); let moved = false;
+  for (const h of w.houses) if (h.lot == null) { const l = TOWN.findIndex((t, i) => t === 'lot' && !used.has(i)); if (l >= 0) { h.lot = l; used.add(l); moved = true; } }
+  if (moved) saveWorld(w); return used;
+}
+function renderTown() {
+  const w = world(), b = bag(); lotOf(w);
+  $('townView').hidden = false; $('placeView').hidden = true;
+  $('town').innerHTML = TOWN.map((t, i) => {
+    if (t === 'lot') {
+      const hi = w.houses.findIndex(h => h.lot === i), h = w.houses[hi];
+      if (h) return `<button class="cell home" data-house="${hi}" aria-label="${HOUSE[h.size].n}">${houseSvg(h.size, h.wall || WALLS[0])}<span class="tag">${HOUSE[h.size].n}</span></button>`;
+      return `<button class="cell lot" data-lot="${i}" aria-label="空地，可以蓋房子"><b>🏗️</b><span class="tag">空地</span></button>`;
+    }
+    const P = PLACES[t]; if (P) return `<button class="cell place" data-place="${t}" style="--c:${P[3]}"><b>${P[0]}</b><span class="tag">${P[1]}</span></button>`;
+    const S2 = shopOf(t); return `<button class="cell shopb" data-shop="${t}" style="--c:${S2[4]}"><i class="awn"></i><b>${S2[1]}</b><span class="tag">${S2[2]}</span></button>`;
+  }).join('');
+  $('townCount').textContent = `${w.houses.length} / ${MAX_HOUSES} 間房子`;
+}
+$('town').onclick = async e => {
+  const t = e.target.closest('button'); if (!t) return; S.tap();
+  const w = world(), b = bag();
+  if (t.dataset.lot != null) {
+    const lot = +t.dataset.lot;
+    const r = await dialog(`<div class="big">🏗️</div><p>這塊空地要蓋哪一種房子？</p><p style="font-size:15px">你有 ${b.gem} 顆寶石</p>`, [[`小房子 ${HOUSE[1].price}💎（1 層）`, b.gem >= HOUSE[1].price ? 'blue' : 'ghost'], [`中房子 ${HOUSE[2].price}💎（2 層）`, b.gem >= HOUSE[2].price ? 'blue' : 'ghost'], [`大房子 ${HOUSE[3].price}💎（3 層）`, b.gem >= HOUSE[3].price ? 'blue' : 'ghost'], ['先不要', 'ghost']]);
+    if (r > 2) return; const s = r + 1, H = HOUSE[s];
+    if (b.gem < H.price) { S.no(); return toast(`還需要 ${H.price - b.gem} 顆寶石，去畫畫開寶箱吧`); }
+    const id = uid('h'); addLed('house', { gem: -H.price }, id); const w2 = world();
+    w2.houses.push({ id, lot, size: s, wall: WALLS[w2.houses.length % WALLS.length], floor: FLOORS[0], items: [] }); saveWorld(w2); S.win(); confetti(['🏠', '✨', '💎']); renderTown(); toast(`${H.n}蓋好了！點它進去看看`);
+    return;
+  }
+  if (t.dataset.house != null) {
+    const i = +t.dataset.house, h = w.houses[i], up = h.size < 3 ? HOUSE[h.size + 1].price - HOUSE[h.size].price : 0;
+    const btns = [['🚪 進去', 'blue']]; if (up) btns.push([`⬆️ 升級成${HOUSE[h.size + 1].n} ${up}💎`, b.gem >= up ? '' : 'ghost']); btns.push(['關閉', 'ghost']);
+    const r = await dialog(`<div class="big">🏠</div><p>我的${HOUSE[h.size].n}（${HOUSE[h.size].floors} 層樓）</p>`, btns);
+    if (r === 0) return enterHouse(i);
+    if (r === 1 && up) {
+      if (b.gem < up) { S.no(); return toast(`還需要 ${up - b.gem} 顆寶石`); }
+      addLed('house-up', { gem: -up }, h.id); h.size++; saveWorld(w); S.win(); confetti(['🏡', '✨']); renderTown(); toast(`升級好了！現在是${HOUSE[h.size].n}，有 ${HOUSE[h.size].floors} 層樓`);
+    }
+    return;
+  }
+  if (t.dataset.shop) return openShop(t.dataset.shop);
+  if (t.dataset.place === 'school') return openSchool();
+  if (t.dataset.place === 'park') return openPark();
+  if (t.dataset.place === 'petroom') return openPetRoom();
+  if (t.dataset.place === 'market') { mktTab = 'sell'; return openMarket(); }
+};
+function placeHead(e, zh, en, key) { return `<div class="row" style="margin-bottom:10px"><button class="btn ghost small" id="placeBack">⬅️ 回小鎮</button><strong style="font-size:22px">${e} ${zh}</strong><button class="btn ghost small" data-say="${key}" data-en="${esc(en)}" data-zh="${esc(zh)}" data-e="${e}">🔊 ${esc(en)}</button></div>`; }
+function showPlace(html, keep) { $('townView').hidden = true; $('placeView').hidden = false; $('placeView').innerHTML = html; if (!keep) window.scrollTo(0, 0); }
+let curShop = null;
+function ownCount(it) { const w = world(), k = it[0]; if (it[5] === 'c') return w.basket[k] || 0; if (it[5] === 'g') return w.pantry[k] || 0; if (it[5] === 'a') return w.animals.filter(a => a.k === k).length; return (w.things || {})[k] || 0; }
+function openShop(id, keep) {
+  curShop = id; const S2 = shopOf(id), c = coins();
+  showPlace(placeHead(S2[1], S2[2], S2[3], 'shop_' + id) + `<p class="lead">用金幣買東西。點商品圖可以聽英文。你有 💰 ${c} 金幣。</p><div class="goods">${S2[5].map(it => `<div class="good"><button class="pic" data-say="${it[0]}" data-en="${esc(it[3])}" data-zh="${esc(it[2])}" data-e="${it[1]}" aria-label="聽英文">${it[1]}</button><strong>${it[2]}</strong><span class="en">${esc(it[3])}</span><span class="have">${it[5] === 'a' ? '有' : '已經有'} ${ownCount(it)}</span>${it[5] === 'h' && ownCount(it) ? '<button class="btn small ghost" disabled>✅ 有了</button>' : `<button class="btn small" data-buy="${it[0]}" ${c >= it[4] ? '' : 'disabled'}>💰 ${it[4]} 買</button>`}</div>`).join('')}</div>${id === 'petshop' ? '<p style="text-align:center;margin-top:12px"><button class="btn green" id="goPetRoom">🐹 去寵物房看三線鼠</button></p>' : ''}`
+    + `<p class="lead" style="margin-top:12px">${{ fruit: '蔬菜會放進農場的菜籃，可以做料理或餵動物；水果可以擺進房子，也可以餵寵物。', meat: '買的肉、蛋、牛奶會放進廚房，可以做料理。', petshop: '買的寵物會住進牧場，也可以搬進房子。三線鼠、兔子、刺蝟、烏龜、鸚鵡會到小鎮的寵物房玩，吃的、喝的、玩的東西也會放進寵物房。', super: '米、麵條、起司、奶油、蜂蜜會放進廚房做料理；果汁和茶可以擺進房子。', fruit2: '', bakery: '點心可以擺進房子，也可以餵貓咪狗狗。', icecream: '點心可以擺進房子，也可以餵貓咪狗狗。' }[id] || '買的東西可以在房子的「🛍️ 買的」裡找到，擺進房間。'}</p>`, keep);
+}
+async function buyShopItem(k) {
+  const S2 = shopOf(curShop), it = S2[5].find(x => x[0] === k); if (!it) return;
+  if (it[5] === 'a') { await buyAnimal(k); return openShop(curShop, true); }
+  if (it[5] === 'h' && ownCount(it)) return toast(`已經有${it[2]}了`);
+  if (coins() < it[4]) { S.no(); return toast(`還需要 ${it[4] - coins()} 金幣，去學習遊戲賺金幣吧`); }
+  addLed('shop', { coin: -it[4] }, k); const w = world();
+  if (it[5] === 'c') w.basket[k] = (w.basket[k] || 0) + 1; else if (it[5] === 'g') w.pantry[k] = (w.pantry[k] || 0) + 1; else { w.things = w.things || {}; w.things[k] = (w.things[k] || 0) + 1; if (it[5] === 'h') { w.petroom = w.petroom || []; if (!w.petroom.includes(k)) w.petroom.push(k); } }
+  saveWorld(w); S.ok(); confetti([it[1], '✨']); toast(`買到${it[2]}了！`); openShop(curShop, true); teach({ e: it[1], n: it[2], en: it[3], sor: k });
+}
+function openSchool() {
+  const groups = [['🛋️ 家具', FURN.map(f => [f[0], f[1], f[2], EN[f[0]]])], ['👑 寶藏', TREASURES.map(t => [t[0], t[1], t[2], EN[t[0]]])], ['🥕 蔬果', CROPS.map(c => [c[0], c[1], c[2], EN[c[0]]])], ['🐔 動物', ANIMALS.map(a => [a[0], a[1], a[2], a[7]])], ['🥚 食材', PRODUCTS.map(p => [p[0], p[1], p[2], EN[p[0]]])], ['🍳 料理', RECIPES.map(r => [r[0], r[1], r[2], r[3]])], ['🛍️ 商店的東西', THINGS.map(t => [t[0], t[1], t[2], t[3]])], ['🎮 在房子裡玩', Object.entries(PLAY).map(([k, p]) => ['do_' + k, p[0], p[1], p[2]]).concat([['do_lampoff', '🌙', '關掉檯燈', 'Turn off the lamp']])], ['🐹 寵物房', HAMS.map(t => [t[0], t[1], t[2], t[3]]).concat(Object.entries(ACTS).map(([k, a]) => [k, a[0], a[1], a[2]]))], ['🏙️ 小鎮', [['school', '🏫', '學校', 'School'], ['park', '🌳', '公園', 'Park'], ['petroom', '🐹', '寵物房', 'Pet room'], ['market', '🧺', '農夫市集', 'Farmers market'], ['sell', '💰', '賣', 'Sell'], ['buy', '🛒', '買', 'Buy']].concat(SHOPS.map(s => ['shop_' + s[0], s[1], s[2], s[3]])).concat(PARK)]];
+  showPlace(placeHead('🏫', '學校', 'School', 'school') + `<p class="lead">英文小教室：點一個字，聽美式英文發音。</p>` + groups.map(([n, list]) => `<h3>${n}</h3><div class="words">${list.map(x => `<button data-say="${x[0]}" data-en="${esc(x[3])}" data-zh="${esc(x[2])}" data-e="${x[1]}"><b>${x[1]}</b>${x[2]}<small>${esc(x[3])}</small></button>`).join('')}</div>`).join(''));
+}
+function openPark() {
+  const w = world(), pets = w.animals.filter(a => find(ANIMALS, a.k)[4] === 'pet');
+  showPlace(placeHead('🌳', '公園', 'Park', 'park') + `<p class="lead">來公園玩！點東西聽英文${pets.length ? '，你的寵物也來散步了' : ''}。</p><div class="parkfield">${PARK.map(p => `<button data-say="${p[0]}" data-en="${esc(p[3])}" data-zh="${esc(p[2])}" data-e="${p[1]}" class="pk">${p[1]}<small>${p[2]}</small></button>`).join('')}${pets.map(a => { const A = find(ANIMALS, a.k); return `<button data-say="${A[0]}" data-en="${esc(A[7])}" data-zh="${esc(A[2])}" data-e="${A[1]}" class="pk pet">${A[1]}<small>${A[2]}</small></button>`; }).join('')}<span class="kidp">🧒</span></div>`);
+}
+$('placeView').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'placeBack') { S.tap(); $('say').hidden = true; return renderTown(); }
+  if (b.dataset.buy) return buyShopItem(b.dataset.buy);
+  if (b.id === 'goPetRoom') { S.tap(); return openPetRoom(); }
+  if (b.closest('#petRoom')) return petClick(b);
+  if (b.dataset.mtab || b.dataset.sell || b.dataset.sellall || b.dataset.mbuy) return marketDo(b);
+  if (b.dataset.say) { S.tap(); const x = b.closest('.pk'); if (x) { x.classList.remove('bounce'); void x.offsetWidth; x.classList.add('bounce'); } teach({ e: b.dataset.e, n: b.dataset.zh, en: b.dataset.en, sor: b.dataset.say }); }
+};
+/* ===== 寵物房（立體）：小寵物吃喝玩，用品可以用手拖來拖去 ===== */
+const PRPETS = ['ham', 'rabbit', 'hedgehog', 'turtle', 'parrot'];
+const PRC = 7, PRR = 5, PWH = 96;
+const PR_WALLS = ['#cfeeff', '#ffe1ec', '#e4f7d6', '#fff2c4', '#e6dcff'], PR_FLOORS = ['#efd087', '#cfe9b8', '#f6d6e0', '#cfe3ff', '#e9e2d6'];
+const PR_DEF = { bowl: [1, 4], bottle: [0, 1], wheel: [5, 0], hideout: [4, 3], tunnel: [2, 4], ladder: [2, 0], hamball: [3, 2], swing: [6, 2], seesaw: [1, 2], bridge: [3, 4], sandbath: [5, 4], castle: [6, 0], tent: [0, 3], pool: [6, 4], perch: [4, 0] };
+// 每個動作：[圖, 中文, 英文, 要用的東西]
+const ACTS = { eat: ['😋', '吃東西', 'Eat', 'bowl'], drink: ['💧', '喝水', 'Drink', 'bottle'], run: ['🏃', '跑步', 'Run', 'wheel'], sleep: ['😴', '睡覺', 'Sleep', 'hideout'], roll: ['⚪', '滾來滾去', 'Roll', 'hamball'], climb: ['🧗', '爬上去', 'Climb', 'ladder'], hide: ['🙈', '躲起來', 'Hide', 'tunnel'], swing: ['🎠', '盪鞦韆', 'Swing', 'swing'], seesaw: ['⚖️', '玩翹翹板', 'Seesaw', 'seesaw'], cross: ['🚶', '過橋', 'Cross the bridge', 'bridge'], dig: ['⛏️', '挖沙', 'Dig', 'sandbath'], explore: ['🏰', '探險', 'Explore', 'castle'], rest: ['⛺', '休息', 'Rest', 'tent'], swim: ['🏊', '游泳', 'Swim', 'pool'], jump: ['🦘', '跳上去', 'Jump', 'perch'] };
+const GEAR_ACT = Object.fromEntries(Object.entries(ACTS).map(([k, a]) => [a[3], k]));
+// 寵物站在用品的哪裡：[dx, dy, 高度]
+const SPOT = { bowl: [.95, .8, 0], bottle: [.55, .7, 0], wheel: [.5, .55, 16], hideout: [.5, .55, 0], tunnel: [.08, .5, 0], ladder: [.5, .7, 0], hamball: [.5, .5, 6], swing: [.5, .5, 22], seesaw: [.18, .5, 20], bridge: [.02, .5, 0], sandbath: [.5, .5, 12], castle: [.5, .95, 0], tent: [.5, .75, 0], pool: [.5, .5, 6], perch: [.5, .8, 0] };
+let prBusy = false, prTimer = null, prGen = 0, prSel = 0, PRV = { W: 0, H: 0 }, prPets = [];
+const PG = { ox: PRR * 32 + 18, oy: PWH + 18 + 34 }; // 和房子同一套斜角格子（TW 64、PAD 18）
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const prPetsOf = w => w.animals.filter(a => PRPETS.includes(a.k));
+const hamsters = prPetsOf;
+function cyl(cx, cy, r, z0, z1, side, top) {
+  const a = P(cx, cy, z0), b = P(cx, cy, z1), rx = r * TW * .72, ry = rx / 2, f = n => n.toFixed(1);
+  return `<path d="M${f(a[0] - rx)} ${f(a[1])}A${f(rx)} ${f(ry)} 0 0 0 ${f(a[0] + rx)} ${f(a[1])}L${f(b[0] + rx)} ${f(b[1])}A${f(rx)} ${f(ry)} 0 0 1 ${f(b[0] - rx)} ${f(b[1])}Z" fill="${side}" ${EDGE}/><ellipse cx="${f(b[0])}" cy="${f(b[1])}" rx="${f(rx)}" ry="${f(ry)}" fill="${top}" ${EDGE}/>`;
+}
+const ln = (a, b, c, wd) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${wd}" stroke-linecap="round"/>`;
+const WHEEL_IN = '<g class="rim"><circle cx="50" cy="50" r="42" fill="rgba(255,255,255,.35)" stroke="#5b8def" stroke-width="7"/><g stroke="#9bb8f5" stroke-width="3">' + [0, 30, 60, 90, 120, 150].map(d => `<line x1="${(50 + 40 * Math.cos(d * Math.PI / 180)).toFixed(1)}" y1="${(50 + 40 * Math.sin(d * Math.PI / 180)).toFixed(1)}" x2="${(50 - 40 * Math.cos(d * Math.PI / 180)).toFixed(1)}" y2="${(50 - 40 * Math.sin(d * Math.PI / 180)).toFixed(1)}"/>`).join('') + '</g></g><circle cx="50" cy="50" r="7" fill="#3a6fd8"/>';
+const PR_MODELS = {
+  bowl: (x, y, cx, cy) => cyl(cx, cy, .3, 0, 11, '#e5533d', '#ffb199') + cyl(cx, cy, .2, 11, 13, '#c98d55', '#d9a066'),
+  bottle: (x, y, cx) => box(cx - .14, cx + .14, y + .05, y + .2, 0, 84, '#8e6a4a') + ln(P(cx, y + .36, 44), P(cx, y + .5, 30), '#9a9aa5', 4) + cyl(cx, y + .36, .15, 44, 92, 'rgba(110,180,250,.78)', '#cfeaff') + cyl(cx, y + .36, .07, 92, 98, '#3a9bd5', '#5fb8f0'),
+  wheel: (x, y, cx, cy) => { const c = P(cx, cy, 44); return ln(P(cx - .34, cy, 0), P(cx, cy, 44), '#8e6a4a', 6) + ln(P(cx + .34, cy, 0), P(cx, cy, 44), '#8e6a4a', 6) + `<svg class="wsvg" x="${(c[0] - 44).toFixed(1)}" y="${(c[1] - 44).toFixed(1)}" width="88" height="88" viewBox="0 0 100 100" overflow="visible">${WHEEL_IN}</svg>`; },
+  hideout: (x, y, cx, cy) => box(x + .12, x + .88, y + .15, y + .85, 0, 30, '#c98d55') + poly([P(x + .4, y + .85, 0), P(x + .62, y + .85, 0), P(x + .62, y + .85, 20), P(x + .4, y + .85, 20)], '#5a3a1a')
+    + poly([P(x + .95, y + .08, 28), P(x + .95, y + .92, 28), P(x + .95, cy, 54)], '#c4473a', EDGE) + poly([P(x + .05, y + .92, 28), P(x + .95, y + .92, 28), P(x + .95, cy, 54), P(x + .05, cy, 54)], '#e5533d', EDGE),
+  tunnel: (x, y, cx, cy) => { const a = P(x + .06, cy, 14), b = P(x + .94, cy, 14); return ln(a, b, 'rgba(124,201,91,.92)', 30) + ln(P(x + .3, cy, 14), P(x + .32, cy, 14), 'rgba(255,255,255,.55)', 30) + ln(P(x + .6, cy, 14), P(x + .62, cy, 14), 'rgba(255,255,255,.55)', 30) + `<ellipse cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" rx="9" ry="14" fill="#3d6b2a"/>`; },
+  hamball: (x, y, cx, cy) => { const c = P(cx, cy, 20); return `<ellipse cx="${P(cx, cy)[0].toFixed(1)}" cy="${P(cx, cy)[1].toFixed(1)}" rx="18" ry="8" fill="rgba(70,40,15,.18)"/><g class="ballg"><circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="21" fill="rgba(180,220,255,.45)" stroke="#5b8def" stroke-width="3"/><path d="M${(c[0] - 21).toFixed(1)} ${c[1].toFixed(1)}h42" stroke="#5b8def" stroke-width="2"/><ellipse cx="${(c[0] - 8).toFixed(1)}" cy="${(c[1] - 9).toFixed(1)}" rx="6" ry="4" fill="#fff" opacity=".8"/></g>`; },
+  ladder: (x, y, cx, cy) => { let s = box(x + .15, x + .85, y + .2, y + .8, 92, 98, '#c98d55') + box(x + .18, x + .26, cy - .05, cy + .05, 0, 92, '#a0683a') + box(x + .74, x + .82, cy - .05, cy + .05, 0, 92, '#a0683a'); for (let z = 14; z < 92; z += 16) s += ln(P(x + .24, cy + .05, z), P(x + .76, cy + .05, z), '#8a5a2b', 4); return s; },
+  swing: (x, y, cx, cy) => { const top = P(cx, cy, 70); return box(x + .08, x + .16, cy - .04, cy + .04, 0, 72, '#8e6a4a') + box(x + .84, x + .92, cy - .04, cy + .04, 0, 72, '#8e6a4a') + ln(P(x + .12, cy, 72), P(x + .88, cy, 72), '#6b4423', 5) + `<g class="seat" style="transform-origin:${top[0].toFixed(1)}px ${top[1].toFixed(1)}px">${ln(P(x + .34, cy, 70), P(x + .34, cy, 20), '#555', 2)}${ln(P(x + .66, cy, 70), P(x + .66, cy, 20), '#555', 2)}${box(x + .3, x + .7, cy - .12, cy + .12, 16, 20, '#ff8fab')}</g>`; },
+  seesaw: (x, y, cx, cy) => { const m = P(cx, cy, 16); return box(cx - .08, cx + .08, cy - .1, cy + .1, 0, 14, '#7a7a85') + `<g class="plank" style="transform-origin:${m[0].toFixed(1)}px ${m[1].toFixed(1)}px">${box(x + .04, x + .96, cy - .1, cy + .1, 14, 18, '#ffd23f')}${box(x + .04, x + .14, cy - .1, cy + .1, 18, 24, '#e5533d')}${box(x + .86, x + .96, cy - .1, cy + .1, 18, 24, '#3a9bd5')}</g>`; },
+  bridge: (x, y) => { let s = ''; for (let i = 0; i < 6; i++) { const t = i / 5, px = x + .03 + t * .8, z = Math.sin(Math.PI * (t * .8 + .1)) * 28; s += box(px, px + .14, y + .22, y + .78, z, z + 5, i % 2 ? '#c98d55' : '#b57b45'); } return s + ln(P(x + .05, y + .22, 8), P(x + .5, y + .22, 40), '#8a5a2b', 3); },
+  sandbath: (x, y) => box(x + .08, x + .92, y + .08, y + .92, 0, 12, '#e0a96d', { t: '#f6dc9c' }) + poly([P(x + .2, y + .2, 12.5), P(x + .8, y + .2, 12.5), P(x + .8, y + .8, 12.5), P(x + .2, y + .8, 12.5)], '#f0cf86') + [[.35, .4], [.6, .35], [.5, .65], [.7, .6]].map(([a, b]) => { const p = P(x + a, y + b, 13); return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2" fill="#d4a95c"/>`; }).join(''),
+  castle: (x, y) => { let s = box(x + .04, x + .3, y + .04, y + .3, 0, 70, '#b9b9c9'); s += box(x + .1, x + .9, y + .1, y + .9, 0, 46, '#d4d4e0'); for (const [a, b] of [[.12, .12], [.5, .12], [.12, .5], [.75, .5], [.5, .75]]) s += box(x + a, x + a + .12, y + b, y + b + .12, 46, 54, '#d4d4e0'); s += box(x + .04, x + .3, y + .7, y + .96, 0, 70, '#c4c4d4') + box(x + .7, x + .96, y + .04, y + .3, 0, 70, '#c4c4d4') + box(x + .7, x + .96, y + .7, y + .96, 0, 76, '#cacada'); s += poly([P(x + .42, y + .9, 0), P(x + .62, y + .9, 0), P(x + .62, y + .9, 26), P(x + .42, y + .9, 26)], '#5a3a1a'); const f = P(x + .83, y + .83, 76); return s + `<line x1="${f[0].toFixed(1)}" y1="${f[1].toFixed(1)}" x2="${f[0].toFixed(1)}" y2="${(f[1] - 26).toFixed(1)}" stroke="#555" stroke-width="2"/><path d="M${f[0].toFixed(1)} ${(f[1] - 26).toFixed(1)}l16 5l-16 5z" fill="#e5533d"/>`; },
+  tent: (x, y, cx) => poly([P(cx, y + .08, 50), P(cx, y + .92, 50), P(x + .92, y + .92, 0), P(x + .92, y + .08, 0)], '#3cb44b', EDGE) + poly([P(x + .08, y + .92, 0), P(x + .92, y + .92, 0), P(cx, y + .92, 50)], '#7ad36b', EDGE) + poly([P(x + .34, y + .92, 0), P(x + .66, y + .92, 0), P(cx, y + .92, 30)], '#245f1e'),
+  pool: (x, y) => box(x + .05, x + .95, y + .05, y + .95, 0, 12, '#f4f8fc', { l: '#dfe8f2', r: '#c9d6e4' }) + poly([P(x + .14, y + .14, 12.5), P(x + .86, y + .14, 12.5), P(x + .86, y + .86, 12.5), P(x + .14, y + .86, 12.5)], '#7fc8f8') + `<path class="wave" d="M${P(x + .25, y + .5, 13)[0].toFixed(1)} ${P(x + .25, y + .5, 13)[1].toFixed(1)}q6 -4 12 0t12 0" stroke="#fff" stroke-width="2" fill="none"/>`,
+  perch: (x, y, cx, cy) => box(cx - .05, cx + .05, cy - .05, cy + .05, 0, 64, '#8a5a2b') + ln(P(x + .08, cy, 64), P(x + .92, cy, 64), '#8a5a2b', 6) + `<text x="${P(x + .85, cy, 70)[0].toFixed(1)}" y="${P(x + .85, cy, 70)[1].toFixed(1)}" font-size="20" text-anchor="middle">🌿</text><text x="${P(x + .15, cy, 70)[0].toFixed(1)}" y="${P(x + .15, cy, 70)[1].toFixed(1)}" font-size="18" text-anchor="middle">🌿</text>`,
+};
+const gearInfo = k => { const g = HAMGEAR.find(x => x[0] === k); return g && { e: g[1], n: g[2], en: g[3], sor: k }; };
+function prItems(w) {
+  // 舊存檔是一串名字，改成有位置的 {k, x, y}
+  const own = k => (w.things[k] || 0) > 0, used = new Set(); let list = [];
+  for (const it of (w.petroom || [])) {
+    const o = typeof it === 'string' ? { k: it } : it;
+    if (!own(o.k) || list.some(z => z.k === o.k)) continue;
+    if (o.k === 'bedding') { list.push({ k: 'bedding' }); continue; }
+    list.push(o);
+  }
+  for (const o of list) if (o.k !== 'bedding' && o.x != null && !used.has(o.x + ',' + o.y) && o.x < PRC && o.y < PRR) used.add(o.x + ',' + o.y); else if (o.k !== 'bedding') o.x = null;
+  for (const o of list) if (o.k !== 'bedding' && o.x == null) { const d = PR_DEF[o.k] || [0, 0]; let p = !used.has(d[0] + ',' + d[1]) ? d : null; if (!p) outer: for (let yy = 0; yy < PRR; yy++) for (let xx = 0; xx < PRC; xx++) if (!used.has(xx + ',' + yy)) { p = [xx, yy]; break outer; } if (!p) { o.gone = 1; continue; } o.x = p[0]; o.y = p[1]; used.add(p[0] + ',' + p[1]); }
+  list = list.filter(o => !o.gone); w.petroom = list; return list;
+}
+const svgPt = (svg, e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = svg.getScreenCTM(); const r = pt.matrixTransform(m.inverse()); return [r.x, r.y]; };
+const tileAt = (sx, sy) => { const a = 2 * (sx - G.ox) / TW, b = 2 * (sy - G.oy) / TH; return { x: Math.floor((a + b) / 2), y: Math.floor((b - a) / 2) }; };
+let noClick = 0;
+// 用手拖東西：按住拖動超過一點點就算拖曳，放開時換位置；只點一下就照原本的點擊
+function dragify(svg, sel, onDrop) {
+  let d = null;
+  svg.addEventListener('pointerdown', e => { const g = e.target.closest(sel); if (!g || e.button > 0) return; d = { g, x0: e.clientX, y0: e.clientY, p0: svgPt(svg, e), on: false, id: e.pointerId }; });
+  svg.addEventListener('pointermove', e => {
+    if (!d) return; const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+    if (!d.on && Math.hypot(dx, dy) > 8) { d.on = true; d.g.classList.add('dragging'); try { svg.setPointerCapture(d.id); } catch (er) {} svg.appendChild(d.g); }
+    if (d.on) { const p = svgPt(svg, e); d.g.setAttribute('transform', `translate(${(p[0] - d.p0[0]).toFixed(1)} ${(p[1] - d.p0[1]).toFixed(1)})`); e.preventDefault(); }
+  });
+  svg.addEventListener('touchmove', e => { if (d && d.on) e.preventDefault(); }, { passive: false });
+  const end = e => { if (!d) return; const D = d; d = null; if (!D.on) return; noClick = Date.now() + 450; const p = svgPt(svg, e); onDrop(D.g, p[0] - D.p0[0], p[1] - D.p0[1]); };
+  svg.addEventListener('pointerup', end);
+  svg.addEventListener('pointercancel', () => { if (d && d.on) { noClick = Date.now() + 450; d.g.removeAttribute('transform'); } d = null; });
+}
+function hamFoodList(w) {
+  return HAMS.filter(x => x[5] === 'hf').concat(THINGS.filter(x => HAMFRUIT.includes(x[0]))).filter(x => w.things[x[0]] > 0).map(x => ({ k: 's:' + x[0], e: x[1], n: x[2], en: x[3], left: w.things[x[0]] }))
+    .concat(CROPS.filter(c => w.basket[c[0]] > 0).map(c => ({ k: 'c:' + c[0], e: c[1], n: c[2], en: EN[c[0]], left: w.basket[c[0]] })));
+}
+function drawTank(w) {
+  G = PG; const items = prItems(w), st = w.prStyle || {}, wall = st.wall || PR_WALLS[0], floor = st.floor || PR_FLOORS[0], bed = items.some(o => o.k === 'bedding');
+  const VW = (PRC + PRR) * TW / 2 + PAD * 2, VH = PG.oy + (PRC + PRR) * TH / 2 + PAD + 10; PRV = { W: VW, H: VH };
+  let s = `<svg viewBox="0 0 ${VW} ${VH}" id="tankSvg" aria-label="立體寵物房，按住東西可以拖到別的地方">`;
+  s += poly([P(0, PRR, 0), P(PRC, PRR, 0), P(PRC, PRR, -12), P(0, PRR, -12)], '#8a5a2b') + poly([P(PRC, 0, 0), P(PRC, PRR, 0), P(PRC, PRR, -12), P(PRC, 0, -12)], '#6b4423');
+  s += poly([P(0, 0, 0), P(0, PRR, 0), P(0, PRR, PWH), P(0, 0, PWH)], wall, 'opacity=".75"') + poly([P(0, 0, 0), P(PRC, 0, 0), P(PRC, 0, PWH), P(0, 0, PWH)], shade(wall, .25), 'opacity=".8"');
+  for (let i = 1; i < PRC; i++) s += ln(P(i, 0, 0), P(i, 0, PWH), 'rgba(255,255,255,.5)', 1.5);
+  for (let i = 1; i < PRR; i++) s += ln(P(0, i, 0), P(0, i, PWH), 'rgba(255,255,255,.5)', 1.5);
+  s += `<polyline points="${pts([P(0, PRR, PWH), P(0, 0, PWH), P(PRC, 0, PWH)])}" fill="none" stroke="#6b4423" stroke-width="5" stroke-linejoin="round"/>`;
+  for (let y = 0; y < PRR; y++) for (let x = 0; x < PRC; x++) s += `<polygon class="ptile" data-tx="${x}" data-ty="${y}" points="${pts([P(x, y), P(x + 1, y), P(x + 1, y + 1), P(x, y + 1)])}" fill="${(x + y) % 2 ? floor : shade(floor, -.06)}" stroke="rgba(70,40,15,.08)"/>`;
+  if (bed) { let dots = ''; for (let i = 0; i < 70; i++) { const p = P(((i * 37) % 97) / 97 * PRC, ((i * 53) % 89) / 89 * PRR); dots += `<ellipse cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" rx="5" ry="2.5" fill="#fbe9b5" opacity=".9"/>`; } s += `<g pointer-events="none">${dots}</g>`; }
+  const gear = items.filter(o => o.k !== 'bedding').sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.x - b.x);
+  for (const o of gear) { const m = PR_MODELS[o.k]; if (!m) continue; const sh = P(o.x + .5, o.y + .5); s += `<g class="it pg pg-${o.k}" data-k="${o.k}" data-x="${o.x}" data-y="${o.y}" data-d="${o.x + o.y + 1}"><ellipse cx="${sh[0].toFixed(1)}" cy="${sh[1].toFixed(1)}" rx="${TW * .34}" ry="${TH * .34}" fill="rgba(70,40,15,.14)"/>${m(o.x, o.y, o.x + .5, o.y + .5)}</g>`; }
+  const pets = prPetsOf(w).slice(0, 6); if (prSel >= pets.length) prSel = 0;
+  prPets = pets.map((a, i) => { const old = prPets.find(q => q.id === a.id); return old && !old.busy ? { ...old, busy: false } : { id: a.id, k: a.k, x: 1.5 + (i * 1.3) % 4.6, y: 2.6 + (i % 2) * 1.2, z: 0, busy: false }; });
+  prPets.forEach(q => { if (blockedP(items, q.x, q.y)) { const f = freeSpot(items); q.x = f.x; q.y = f.y; } });
+  prPets.forEach((q, i) => { const A = find(ANIMALS, q.k), p = P(q.x, q.y, q.z); s += `<g class="pet${i === prSel ? ' sel' : ''}" data-pi="${i}" style="transform:translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)"><ellipse class="psh" rx="14" ry="6" fill="rgba(70,40,15,.22)"/><g class="pf"><g class="fl"><text y="6" font-size="${q.k === 'rabbit' || q.k === 'parrot' ? 38 : 34}" text-anchor="middle">${A[1]}</text></g></g>${i === prSel ? '<text class="crown" y="-34" font-size="15" text-anchor="middle">⭐</text>' : ''}</g>`; });
+  s += poly([P(0, PRR, 0), P(PRC, PRR, 0), P(PRC, PRR, 26), P(0, PRR, 26)], 'rgba(190,230,255,.22)', 'pointer-events="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5"') + poly([P(PRC, 0, 0), P(PRC, PRR, 0), P(PRC, PRR, 26), P(PRC, 0, 26)], 'rgba(170,215,245,.25)', 'pointer-events="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5"');
+  s += `<polyline points="${pts([P(0, PRR, 26), P(PRC, PRR, 26), P(PRC, 0, 26)])}" fill="none" stroke="#6b4423" stroke-width="4" stroke-linejoin="round" pointer-events="none"/>`;
+  return s + '</svg>';
+}
+const blockedP = (items, x, y) => items.some(o => o.k !== 'bedding' && Math.floor(x) === o.x && Math.floor(y) === o.y);
+function freeSpot(items) { for (let t = 0; t < 40; t++) { const x = rnd(0, PRC - 1), y = rnd(0, PRR - 1); if (!blockedP(items, x, y)) return { x: x + .5, y: y + .5 }; } return { x: .5, y: PRR - .5 }; }
+function sortPets() {
+  const svg = $('tankSvg'); if (!svg) return; const gs = [...svg.querySelectorAll('.pg')], front = svg.querySelector('polygon[pointer-events="none"]');
+  prPets.forEach((q, i) => { const el = svg.querySelector(`.pet[data-pi="${i}"]`); if (!el) return; const d = q.x + q.y - (q.z > 10 ? .4 : 0); const after = gs.find(g => +g.dataset.d > d + .45 && !g.classList.contains('dragging')); const ref = after || front; if (el.nextSibling !== ref) svg.insertBefore(el, ref); });
+}
+function petGo(i, x, y, z = 0, ms) {
+  const q = prPets[i], el = document.querySelector(`#tankSvg .pet[data-pi="${i}"]`); if (!q || !el) return 0;
+  x = Math.max(.2, Math.min(PRC - .2, x)); y = Math.max(.2, Math.min(PRR - .2, y));
+  G = PG; const dist = Math.hypot(x - q.x, y - q.y), t = ms || Math.max(500, Math.min(1800, dist * 420)) * (q.k === 'turtle' ? 1.8 : 1);
+  const a = P(q.x, q.y), b = P(x, y); if (Math.abs(b[0] - a[0]) > 2) el.querySelector('.fl').classList.toggle('flip', b[0] > a[0]);
+  q.x = x; q.y = y; q.z = z; const p = P(x, y, z);
+  el.style.transition = `transform ${t}ms ease-in-out`; el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`;
+  el.classList.toggle('up', z > 4); const pf = el.querySelector('.pf'); pf.classList.add(q.k === 'parrot' && dist > .3 ? 'fly' : 'walk');
+  setTimeout(() => { pf.classList.remove('walk', 'fly'); }, t); setTimeout(sortPets, t * .5); return t;
+}
+function prFx(txt, sx, sy) { const c = $('tank'); if (!c) return; const s = document.createElement('span'); s.className = 'prfx'; s.textContent = txt; s.style.left = (sx / PRV.W * 100) + '%'; s.style.top = (sy / PRV.H * 100) + '%'; c.appendChild(s); setTimeout(() => s.remove(), 1600); }
+const fxAt = (txt, x, y, z = 0) => { G = PG; const p = P(x, y, z); prFx(txt, p[0], p[1]); };
+function openPetRoom(keep) {
+  const w = world(), items = prItems(w); saveWorld(w);
+  const pets = prPetsOf(w), placed = items.map(o => o.k), owned = HAMGEAR.filter(g => w.things[g[0]] > 0), st = w.prStyle || {};
+  prGen++; prBusy = false; clearTimeout(prTimer);
+  const acts = Object.entries(ACTS).filter(([k, a]) => w.things[a[3]] > 0).map(([k, a]) => `<button class="btn small ${pets.length && placed.includes(a[3]) ? '' : 'ghost'}" data-act="${k}">${a[0]} ${a[1]} <small>${esc(a[2])}</small></button>`).join('');
+  const chips = pets.slice(0, 6).map((a, i) => { const A = find(ANIMALS, a.k); return `<button class="pchip${i === prSel ? ' on' : ''}" data-pick="${i}">${A[1]} ${A[2]}</button>`; }).join('');
+  const pal = owned.length ? owned.map(g => `<button class="${placed.includes(g[0]) ? 'on' : ''}" data-tog="${g[0]}"><b>${g[1]}</b>${g[2]}<small>${placed.includes(g[0]) ? '點一下收起來' : '點一下放進去'}</small></button>`).join('') : '<span style="font-weight:700;color:var(--soft)">還沒有東西。去寵物店買滾輪、水瓶、食盆、城堡吧</span>';
+  showPlace(placeHead('🐹', '寵物房', 'Pet room', 'petroom') + `<div id="petRoom"><p class="lead">${pets.length ? '這是立體的寵物房！<b>按住東西拖一拖</b>可以換位置；點東西，寵物會跑過去玩。上面選一隻當主角 ⭐。' : '先把東西擺好，再去寵物店帶一隻三線鼠、兔子、刺蝟、烏龜或鸚鵡回來。'}</p>`
+    + (chips ? `<div class="pchips">${chips}</div>` : '')
+    + `<div class="tank" id="tank">${drawTank(w)}${pets.length ? '' : '<div class="cage-empty">還沒有小寵物<br><button class="btn small" data-go="petshop">🐾 去寵物店帶一隻回來</button></div>'}</div>`
+    + `<div class="acts">${acts || '<span style="font-weight:700;color:var(--soft)">買了用品，這裡就會出現可以玩的動作</span>'}</div><div class="card" id="hamFood" hidden></div>`
+    + `<h3>🧺 寵物房的東西</h3><div class="prpal">${pal}</div>`
+    + `<div class="row" style="margin-top:10px"><span style="font-weight:700">玻璃牆</span><span class="row">${PR_WALLS.map(c => `<button class="sw" style="background:${c}" data-prwall="${c}" aria-pressed="${c === (st.wall || PR_WALLS[0])}" aria-label="牆壁顏色"></button>`).join('')}</span></div>`
+    + `<div class="row" style="margin-top:6px"><span style="font-weight:700">地板</span><span class="row">${PR_FLOORS.map(c => `<button class="sw" style="background:${c}" data-prfloor="${c}" aria-pressed="${c === (st.floor || PR_FLOORS[0])}" aria-label="地板顏色"></button>`).join('')}</span></div>`
+    + `<p style="text-align:center;margin-top:12px"><button class="btn ghost small" data-go="petshop">🐾 去寵物店買更多</button></p></div>`, keep);
+  const svg = $('tankSvg'); sortPets();
+  svg.addEventListener('click', tankClick);
+  dragify(svg, '.pg', (g, dx, dy) => {
+    G = PG; const x = +g.dataset.x, y = +g.dataset.y, c = P(x + .5, y + .5), t = tileAt(c[0] + dx, c[1] + dy), w2 = world(), list = prItems(w2), it = list.find(o => o.k === g.dataset.k);
+    if (prBusy) { toast('寵物正在玩，等一下再搬'); return openPetRoom(true); }
+    if (!it || t.x < 0 || t.y < 0 || t.x >= PRC || t.y >= PRR) { S.no(); toast('要放在寵物房的地板上喔'); return openPetRoom(true); }
+    const other = list.find(o => o !== it && o.k !== 'bedding' && o.x === t.x && o.y === t.y); if (other) { other.x = it.x; other.y = it.y; }
+    it.x = t.x; it.y = t.y; w2.petroom = list; saveWorld(w2); S.tap(); openPetRoom(true);
+    const ng = document.querySelector(`#tankSvg .pg[data-k="${it.k}"]`); if (ng) { ng.classList.add('bounce'); }
+  });
+  if (pets.length) prWander();
+}
+function prWander() {
+  clearTimeout(prTimer); const g = prGen;
+  prTimer = setTimeout(() => {
+    if (g !== prGen || !$('tankSvg')) return; const items = prItems(world());
+    prPets.forEach((q, i) => { if (q.busy || (prBusy && i === prSel) || Math.random() < .3) return; const f = freeSpot(items); petGo(i, f.x + (Math.random() - .5) * .4, f.y + (Math.random() - .5) * .4, q.k === 'parrot' && Math.random() < .4 ? 30 : 0); });
+    prWander();
+  }, rnd(2600, 4200));
+}
+function tankClick(e) {
+  if (Date.now() < noClick) return;
+  const pet = e.target.closest('.pet'); if (pet) { S.tap(); const i = +pet.dataset.pi, q = prPets[i], A = find(ANIMALS, q.k); prSel = i; document.querySelectorAll('#tankSvg .pet').forEach(el => { el.classList.toggle('sel', +el.dataset.pi === i); const c = el.querySelector('.crown'); if (c) c.remove(); }); pet.insertAdjacentHTML('beforeend', '<text class="crown" y="-34" font-size="15" text-anchor="middle">⭐</text>'); document.querySelectorAll('.pchip').forEach(b => b.classList.toggle('on', +b.dataset.pick === i)); fxAt('💕', q.x, q.y, q.z + 40); return teach({ e: A[1], n: A[2], en: A[7], sor: A[0] }); }
+  const g = e.target.closest('.pg'); if (g) { S.tap(); g.classList.remove('bounce'); void g.getBoundingClientRect(); g.classList.add('bounce'); const k = g.dataset.k, a = GEAR_ACT[k]; if (prPets.length && a && !prBusy) return hamAct(a); return teach(gearInfo(k)); }
+  const t = e.target.closest('.ptile'); if (t && prPets.length && !prBusy) { S.tap(); petGo(prSel, +t.dataset.tx + .5, +t.dataset.ty + .5); }
+}
+async function petClick(b) {
+  if (b.dataset.go) { S.tap(); return openShop(b.dataset.go); }
+  if (b.dataset.pick != null) { S.tap(); prSel = +b.dataset.pick; const q = prPetsOf(world())[prSel], A = q && find(ANIMALS, q.k); openPetRoom(true); return A && teach({ e: A[1], n: A[2], en: A[7], sor: A[0] }); }
+  if (b.dataset.prwall || b.dataset.prfloor) { S.tap(); const w = world(); w.prStyle = w.prStyle || {}; if (b.dataset.prwall) w.prStyle.wall = b.dataset.prwall; else w.prStyle.floor = b.dataset.prfloor; saveWorld(w); return openPetRoom(true); }
+  if (b.dataset.tog) {
+    S.tap(); const w = world(), k = b.dataset.tog, list = prItems(w), i = list.findIndex(o => o.k === k);
+    if (i >= 0) list.splice(i, 1); else if (k === 'bedding') list.push({ k }); else { const used = new Set(list.map(o => o.x + ',' + o.y)); if (used.size - (list.some(o => o.k === 'bedding') ? 1 : 0) >= PRC * PRR) { S.no(); return toast('寵物房放滿了，先收起一樣'); } list.push({ k }); }
+    w.petroom = list; prItems(w); saveWorld(w); openPetRoom(true); return teach(gearInfo(k));
+  }
+  if (b.dataset.food) return hamEat(b.dataset.food);
+  if (b.dataset.act) return hamAct(b.dataset.act);
+}
+async function hamAct(k) {
+  const w = world(), a = ACTS[k], items = prItems(w);
+  if (!prPetsOf(w).length) { S.no(); return toast('先去寵物店帶一隻小寵物回來'); }
+  if (!items.some(o => o.k === a[3])) { S.no(); const g = HAMGEAR.find(x => x[0] === a[3]); return toast(`要先把${g[2]}放進寵物房喔${w.things[a[3]] ? '' : '，去寵物店買'}`); }
+  if (prBusy) return toast('寵物正在忙，等一下下');
+  if (k === 'eat') {
+    const list = hamFoodList(w), box = $('hamFood'); box.hidden = false; S.tap();
+    box.innerHTML = `<h3>要給寵物吃什麼？</h3><div class="hamfoods">${list.length ? list.map(f => `<button data-food="${f.k}"><b>${f.e}</b>${f.n} ×${f.left}</button>`).join('') : '<span style="font-weight:700;color:var(--soft)">還沒有吃的。去寵物店買葵花子、乾草，或去田地種菜</span>'}</div>`;
+    return box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  S.tap(); await hamDo(k);
+}
+async function hamEat(k) {
+  if (prBusy) return; const w = world(), t = k[0], id = k.slice(2), store = t === 'c' ? w.basket : w.things;
+  if (!(store[id] > 0)) return; store[id]--; saveWorld(w); $('hamFood').hidden = true;
+  const f = t === 'c' ? itemInfo(k) : (() => { const x = HAMS.concat(THINGS).find(y => y[0] === id); return { e: x[1], n: x[2], en: x[3], sor: id }; })();
+  await hamDo('eat', f);
+}
+async function hamDo(k, food) {
+  const i = prSel, q = prPets[i], el = document.querySelector(`#tankSvg .pet[data-pi="${i}"]`); if (!q || !el) return;
+  const g = prGen, a = ACTS[k], it = prItems(world()).find(o => o.k === a[3]); if (!it) return;
+  const gEl = document.querySelector(`#tankSvg .pg[data-k="${a[3]}"]`), pf = el.querySelector('.pf'), alive = () => g === prGen && $('tankSvg');
+  const A = find(ANIMALS, q.k), [dx, dy, dz] = SPOT[a[3]], X = it.x + dx, Y = it.y + dy;
+  prBusy = true; q.busy = true; $('tank').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  teach({ e: a[0], n: a[1], en: a[2], sor: k });
+  const go = async (x, y, z, ms) => { const t = petGo(i, x, y, z, ms); await wait(t + 60); return alive(); };
+  const done = msg => { pf.className = 'pf'; el.classList.remove('hid'); toast(msg); };
+  if (!await go(X, Y, ['wheel', 'hamball', 'swing', 'sandbath', 'pool', 'seesaw'].includes(a[3]) ? dz : 0)) return;
+  if (k === 'eat') {
+    fxAt(food.e, it.x + .5, it.y + .5, 18); pf.classList.add('eat'); for (let n = 0; n < 4; n++) { await wait(500); if (!alive()) return; fxAt('✨', X, Y, 34); }
+    pf.classList.remove('eat'); fxAt('😋', X, Y, 40); S.ok(); done(`${A[2]}吃了${food.n}，好好吃！`); await wait(900); if (alive()) teach(food);
+  } else if (k === 'drink') {
+    pf.classList.add('drink'); for (let n = 0; n < 4; n++) { await wait(500); if (!alive()) return; fxAt('💧', it.x + .5, it.y + .5, 30); }
+    S.ok(); done('咕嚕咕嚕，喝飽了！');
+  } else if (k === 'run') {
+    gEl.classList.add('spin'); pf.classList.add('runfast'); for (let n = 0; n < 6; n++) { await wait(700); if (!alive()) return; if (n % 2) fxAt('💨', it.x, it.y + .5, 20); }
+    gEl.classList.remove('spin'); S.win(); done('跑了好多圈，好厲害！'); await go(X + .2, Y + .5, 0);
+  } else if (k === 'sleep') {
+    el.classList.add('hid'); for (let n = 0; n < 4; n++) { await wait(800); if (!alive()) return; fxAt('💤', it.x + .6, it.y + .4, 60); }
+    S.ok(); done('睡飽了，伸個懶腰～'); await go(X, Y + .45, 0);
+  } else if (k === 'roll') {
+    el.classList.add('hid'); const items = prItems(world()); G = PG; const base = P(it.x + .5, it.y + .5);
+    for (let n = 0; n < 3; n++) { const f = freeSpot(items), p = P(f.x, f.y); gEl.classList.remove('bounce'); gEl.style.transition = 'transform 1.2s ease-in-out'; gEl.style.transform = `translate(${(p[0] - base[0]).toFixed(1)}px,${(p[1] - base[1]).toFixed(1)}px)`; gEl.classList.add('rolling'); petGo(i, f.x, f.y, 6, 1200); await wait(1300); if (!alive()) return; }
+    gEl.style.transform = ''; gEl.classList.remove('rolling'); petGo(i, X, Y + .5, 0, 1200); await wait(1250); S.win(); done('滾來滾去，好好玩！');
+  } else if (k === 'climb') {
+    pf.classList.add('walk'); await go(it.x + .5, it.y + .5, 100, 1800); if (!alive()) return; pf.classList.remove('walk'); fxAt('🎉', it.x + .5, it.y + .5, 130); S.win(); await wait(900);
+    if (!await go(X, Y, 0, 1600)) return; done('爬到最上面了！');
+  } else if (k === 'hide') {
+    el.classList.add('hid'); await wait(300); await go(it.x + .95, it.y + .5, 0, 1300); if (!alive()) return; el.classList.remove('hid'); fxAt('👀', it.x + 1, it.y + .5, 40); S.ok(); done('躲貓貓，找到你了！'); await go(it.x + 1.3, it.y + .6, 0);
+  } else if (k === 'swing') {
+    gEl.classList.add('swinging'); pf.classList.add('swinging'); for (let n = 0; n < 4; n++) { await wait(700); if (!alive()) return; fxAt('🎵', it.x + .5, it.y + .5, 80); }
+    gEl.classList.remove('swinging'); S.win(); done('盪得好高喔！'); await go(X, Y + .6, 0);
+  } else if (k === 'seesaw') {
+    gEl.classList.add('rocking'); pf.classList.add('bob'); for (let n = 0; n < 4; n++) { await wait(700); if (!alive()) return; fxAt(n % 2 ? '⬆️' : '⬇️', X, Y, 50); }
+    gEl.classList.remove('rocking'); S.win(); done('翹翹板，上上下下！'); await go(X, Y + .6, 0);
+  } else if (k === 'cross') {
+    await go(it.x + .5, it.y + .5, 32, 1100); if (!alive()) return; fxAt('🌉', it.x + .5, it.y + .5, 60); await go(it.x + 1.05, it.y + .5, 0, 1100); if (!alive()) return; S.ok(); done('走過小橋了！');
+  } else if (k === 'dig') {
+    pf.classList.add('dig'); for (let n = 0; n < 5; n++) { await wait(500); if (!alive()) return; fxAt(n % 2 ? '🟡' : '✨', X + (Math.random() - .5) * .5, Y, 20); }
+    S.ok(); done('挖沙挖得好開心，毛也變乾淨了！'); await go(X, Y + .6, 0);
+  } else if (k === 'explore') {
+    el.classList.add('hid'); await wait(900); if (!alive()) return; await go(it.x + .3, it.y + .3, 72, 300); if (!alive()) return; el.classList.remove('hid'); fxAt('🎉', it.x + .3, it.y + .3, 110); S.win(); await wait(1300); if (!alive()) return;
+    el.classList.add('hid'); await wait(500); await go(X, Y, 0, 300); if (!alive()) return; el.classList.remove('hid'); done('爬上城堡的高塔，看得好遠！');
+  } else if (k === 'rest') {
+    el.classList.add('hid'); for (let n = 0; n < 3; n++) { await wait(800); if (!alive()) return; fxAt('💤', it.x + .5, it.y + .5, 60); }
+    S.ok(); done('在帳篷裡休息好了！');
+  } else if (k === 'swim') {
+    pf.classList.add('swim'); for (let n = 0; n < 4; n++) { await wait(700); if (!alive()) return; fxAt('💦', X + (n % 2 ? .25 : -.25), Y, 20); }
+    S.win(); done('游泳好涼快！'); await go(X, Y + .6, 0);
+  } else if (k === 'jump') {
+    await go(it.x + .3, it.y + .5, 66, 700); if (!alive()) return; fxAt('🎉', it.x + .3, it.y + .5, 100); S.win(); await wait(1400); if (!alive()) return; await go(X, Y, 0, 700); done('跳上樹枝，好厲害！');
+  }
+  pf.className = 'pf'; el.classList.remove('hid');
+  const w = world(); const me = w.animals.find(x => x.id === q.id); if (me) me.joy = Date.now(); saveWorld(w);
+  q.busy = false; prBusy = false; sortPets();
+}
+
+const NOSOR = new Set(['hibiscus','pushpin']);
+let RH = null, RF = 0, palTab = 'f', sel = null, mode = 'deco', kidPos = { x: 0, y: 0 }, walking = 0;
+const onF = it => (it.f || 0) === RF;
+const isStairs = (h, x, y) => HOUSE[h.size].floors > 1 && x === HOUSE[h.size].cols - 1 && y === 0;
+function placedCounts() { const n = {}; for (const h of world().houses) for (const it of h.items) n[it.k] = (n[it.k] || 0) + 1; return n; }
+function itemInfo(k) {
+  const t = k[0], id = k.slice(2); let f;
+  if (t === 'f') { f = find(FURN, id) || find(LEGACY, id); return f && { e: f[1], n: f[2], en: EN[id], sor: id }; }
+  if (t === 't') { f = find(TREASURES, id); return f && { e: f[1], n: f[2], en: EN[id], sor: id }; }
+  if (t === 'c') { f = find(CROPS, id); return f && { e: f[1], n: f[2], en: EN[id], sor: id }; }
+  if (t === 'g') { f = find(PRODUCTS, id); return f && { e: f[1], n: f[2], en: EN[id], sor: id }; }
+  if (t === 'd') { f = find(RECIPES, id); return f && { e: f[1], n: f[2], en: f[3], sor: id }; }
+  if (t === 'p') { const a = world().animals.find(x => x.id === id), A = a && find(ANIMALS, a.k); return A && { e: A[1], n: A[2], en: A[7], sor: A[0], happy: a.joy && Date.now() - a.joy < JOY_MS }; }
+  if (t === 's') { f = THINGS.find(x => x[0] === id); return f && { e: f[1], n: f[2], en: f[3], sor: id }; }
+  if (t === 'a') { const a = arts().find(x => x.id === id); return { img: a ? a.img : null, e: '🖼️', n: '我的畫', en: 'Picture', sor: 'picture' }; }
+}
+function ownOf(k) {
+  const t = k[0], id = k.slice(2), w = world();
+  if (t === 't') return bag().tr[id] || 0;
+  if (t === 'c') return w.basket[id] || 0;
+  if (t === 'g') return w.pantry[id] || 0;
+  if (t === 'd') return w.dishes[id] || 0;
+  if (t === 'p') return w.animals.some(a => a.id === id) ? 1 : 0;
+  if (t === 's') return w.things[id] || 0;
+  return Infinity;
+}
+function enterHouse(i) {
+  RH = i; RF = 0; mode = 'deco'; sel = null; walking++;
+  $('townView').hidden = true; $('roomView').hidden = false; renderRoom(); window.scrollTo(0, 0);
+}
+
+/* --- 斜角立體房間（SVG）--- */
+const TW = 64, TH = 32, WHT = 118, PAD = 18;
+let G = { ox: 0, oy: 0 };
+const P = (x, y, z = 0) => [G.ox + (x - y) * TW / 2, G.oy + (x + y) * TH / 2 - z];
+const pts = a => a.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+const poly = (a, fill, extra = '') => `<polygon points="${pts(a)}" fill="${fill}" ${extra}/>`;
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16), m = v => Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)));
+  return '#' + ((1 << 24) | (m(n >> 16) << 16) | (m((n >> 8) & 255) << 8) | m(n & 255)).toString(16).slice(1);
+}
+const EDGE = 'stroke="rgba(70,40,15,.35)" stroke-width="1" stroke-linejoin="round"';
+function box(x0, x1, y0, y1, z0, z1, c, o = {}) {
+  return poly([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], o.l || shade(c, -.16), EDGE)
+    + poly([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], o.r || shade(c, -.3), EDGE)
+    + poly([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], o.t || c, EDGE);
+}
+const MODELS = {
+  bed: B => B(.02, .1, .08, .92, 0, 46, '#a0683a') + B(.1, .95, .08, .92, 0, 14, '#b07a4a') + B(.12, .93, .1, .9, 14, 24, '#f7f7fb') + B(.14, .34, .2, .8, 24, 32, '#ffffff') + B(.4, .93, .1, .9, 24, 28, '#ff8fab'),
+  sofa: B => B(.08, .3, .12, .88, 0, 44, '#5b8def') + B(.3, .92, .12, .28, 0, 30, '#5b8def') + B(.3, .92, .28, .72, 0, 20, '#8fb3f5') + B(.3, .92, .72, .88, 0, 30, '#5b8def'),
+  table: B => [[.15, .15], [.78, .15], [.15, .78], [.78, .78]].map(([a, b]) => B(a, a + .07, b, b + .07, 0, 30, '#8a5a2b')).join('') + B(.1, .9, .1, .9, 30, 36, '#c98d55'),
+  chair: B => [[.28, .28], [.66, .28], [.28, .66], [.66, .66]].map(([a, b]) => B(a, a + .06, b, b + .06, 0, 18, '#8a5a2b')).join('') + B(.25, .75, .25, .75, 18, 23, '#e5533d') + B(.25, .32, .25, .75, 23, 52, '#e5533d'),
+  lamp: (B, sh) => sh(.22) + B(.38, .62, .38, .62, 0, 5, '#7a7a85') + B(.47, .53, .47, .53, 5, 52, '#a5a5b0') + B(.3, .7, .3, .7, 52, 72, '#ffd23f', { t: '#fff3b0' }),
+  tv: B => B(.25, .7, .1, .9, 0, 24, '#6b4a2b') + B(.38, .48, .12, .88, 24, 66, '#2a2a33', { r: '#3b82c4' }),
+  books: B => {
+    let s = B(.12, .55, .06, .94, 0, 80, '#a0683a', { r: '#6b4423' }); const cs = ['#e5533d', '#3a7bd5', '#ffd23f', '#3cb44b', '#8e4ad8', '#ff8fab'];
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) { const y0 = .12 + i * .16, z0 = 6 + r * 25, hgt = 15 + ((i + r) % 3) * 2; s += B(.5, .6, y0, y0 + .12, z0, z0 + hgt, cs[(i + r * 2) % cs.length]); }
+    return s;
+  },
+  bath: (B, sh, em, x, y) => B(.05, .95, .15, .85, 0, 30, '#f4f8fc', { l: '#dfe8f2', r: '#c9d6e4' }) + poly([P(x + .14, y + .24, 30.5), P(x + .86, y + .24, 30.5), P(x + .86, y + .76, 30.5), P(x + .14, y + .76, 30.5)], '#8fd3ff') + em('🫧', 30, 20),
+  rug: B => B(.04, .96, .04, .96, 0, 2, '#e57373') + B(.18, .82, .18, .82, 2, 3, '#ffd54f') + B(.34, .66, .34, .66, 3, 4, '#4fc3f7'),
+  piano: B => B(.1, .5, .06, .94, 0, 58, '#2d2d36') + B(.5, .72, .08, .92, 0, 32, '#2d2d36') + B(.5, .72, .08, .92, 32, 35, '#fafafa', { r: '#dddddd' }) + B(.82, .98, .3, .7, 0, 16, '#2d2d36'),
+  plant: (B, sh, em) => sh(.26) + B(.3, .7, .3, .7, 0, 20, '#c86b3c') + em('🌿', 18, 40),
+  fish: (B, sh, em) => sh(.3) + em('🐠', 6, 26) + B(.2, .8, .2, .8, 0, 34, '#bfe9ff', { t: 'rgba(159,220,255,.55)', l: 'rgba(170,220,250,.45)', r: 'rgba(140,200,240,.5)' }),
+};
+function drawItem(it, inf) {
+  const x = it.x, y = it.y, t = it.k[0], id = it.k.slice(2);
+  const B = (a, b, c, d, z0, z1, col, o) => box(x + a, x + b, y + c, y + d, z0, z1, col, o);
+  const sh = (r = .3) => { const p = P(x + .5, y + .5); return `<ellipse cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" rx="${TW * r}" ry="${TH * r}" fill="rgba(70,40,15,.2)"/>`; };
+  const em = (e, z, size) => { const p = P(x + .5, y + .5, z); return `<text x="${p[0].toFixed(1)}" y="${(p[1] + size * .1).toFixed(1)}" font-size="${size}" text-anchor="middle">${e}</text>`; };
+  if (t === 'f' && MODELS[id]) return MODELS[id](B, sh, em, x, y);
+  if (t === 'a') {
+    if (!inf.img) return sh() + em('🖼️', 0, 36);
+    const pic = (o, X) => `<g transform="matrix(${X[0].toFixed(2)} ${X[1].toFixed(2)} 0 46 ${o[0].toFixed(1)} ${o[1].toFixed(1)})"><rect x="-.07" y="-.09" width="1.14" height="1.18" fill="#8a5a2b"/><image href="${esc(inf.img)}" x="0" y="0" width="1" height="1" preserveAspectRatio="none"/></g>`;
+    if (y === 0) return pic(P(x + .12, 0, 100), [.76 * TW / 2, .76 * TH / 2]);
+    if (x === 0) return pic(P(0, y + .88, 100), [.76 * TW / 2, -.76 * TH / 2]);
+    const p = P(x + .5, y + .5);
+    return sh(.26) + `<path d="M${p[0] - 14} ${p[1]}L${p[0] - 4} ${p[1] - 60}M${p[0] + 14} ${p[1]}L${p[0] + 4} ${p[1] - 60}" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/>`
+      + `<rect x="${p[0] - 27}" y="${p[1] - 76}" width="54" height="42" fill="#8a5a2b" rx="2"/><image href="${esc(inf.img)}" x="${p[0] - 23}" y="${p[1] - 72}" width="46" height="34" preserveAspectRatio="xMidYMid slice"/>`;
+  }
+  if (t === 't') return sh(.3) + B(.28, .72, .28, .72, 0, 14, '#efe4d0') + em(inf.e, 14, 34);
+  if (t === 'c' || t === 'g') return sh(.3) + B(.24, .76, .24, .76, 0, 12, '#c79a5b', { t: '#d9b27a' }) + em(inf.e, 8, 30);
+  if (t === 'd') return sh(.32) + B(.2, .8, .2, .8, 0, 18, '#fffaf3', { l: '#efe2d2', r: '#dccab5' }) + em(inf.e, 17, 32);
+  if (t === 's') return sh(.3) + B(.26, .74, .26, .74, 0, 10, '#f3e3ff') + em(inf.e, 10, 32);
+  if (t === 'p') return sh(.3) + em(inf.e, 0, 46) + (inf.happy ? em('💕', 46, 18) : '');
+  return sh() + em(inf.e, 0, 40);
+}
+const isWallArt = (it, inf) => it.k[0] === 'a' && inf && inf.img && (it.x === 0 || it.y === 0);
+const walkable = it => { if (it.k === 'f:rug') return true; return it.k[0] === 'a' && (it.x === 0 || it.y === 0) && !!itemInfo(it.k).img; };
+function renderRoom() {
+  const w = world(), h = w.houses[RH]; if (!h) return; const H = HOUSE[h.size], C = H.cols, R = H.rows;
+  G = { ox: R * TW / 2 + PAD, oy: WHT + PAD };
+  const VW = (C + R) * TW / 2 + PAD * 2, VH = WHT + (C + R) * TH / 2 + PAD * 2 + 14, wall = h.wall, floor = h.floor;
+  if (RF >= H.floors) RF = 0;
+  if (H.floors > 1) { let moved = false; for (const it of h.items) if (it.x === C - 1 && it.y === 0) { const f = it.f || 0; const used = new Set(h.items.filter(o => (o.f || 0) === f).map(o => o.x + ',' + o.y)); outer: for (let y = R - 1; y >= 0; y--) for (let x = C - 1; x >= 0; x--) if (!(x === C - 1 && y === 0) && !used.has(x + ',' + y)) { it.x = x; it.y = y; moved = true; break outer; } } if (moved) saveWorld(w); }
+  $('roomName').textContent = `我的${H.n}・${RF + 1} 樓`;
+  $('floorBtns').innerHTML = H.floors > 1 ? Array.from({ length: H.floors }, (_, i) => `<button data-floorto="${i}" aria-pressed="${i === RF}">${i + 1} 樓</button>`).join('') : '';
+  let s = `<svg viewBox="0 0 ${VW} ${VH}" id="roomSvg" style="width:${H.w}%;margin:0 auto" aria-label="房間，點地板或東西">`;
+  s += poly([P(0, R, 0), P(C, R, 0), P(C, R, -12), P(0, R, -12)], shade(floor, -.35)) + poly([P(C, 0, 0), P(C, R, 0), P(C, R, -12), P(C, 0, -12)], shade(floor, -.48));
+  s += poly([P(0, 0, 0), P(0, R, 0), P(0, R, WHT), P(0, 0, WHT)], shade(wall, -.13)) + poly([P(0, 0, 0), P(C, 0, 0), P(C, 0, WHT), P(0, 0, WHT)], wall);
+  s += poly([P(0, 0, 0), P(0, R, 0), P(0, R, 8), P(0, 0, 8)], shade(wall, -.42)) + poly([P(0, 0, 0), P(C, 0, 0), P(C, 0, 8), P(0, 0, 8)], shade(wall, -.34));
+  const winR = (a, b, z0, z1) => poly([P(a, 0, z0), P(b, 0, z0), P(b, 0, z1), P(a, 0, z1)], '#fff', EDGE) + poly([P(a + .07, 0, z0 + 5), P(b - .07, 0, z0 + 5), P(b - .07, 0, z1 - 5), P(a + .07, 0, z1 - 5)], '#bfe6ff') + `<line x1="${P((a + b) / 2, 0, z0 + 5)[0]}" y1="${P((a + b) / 2, 0, z0 + 5)[1]}" x2="${P((a + b) / 2, 0, z1 - 5)[0]}" y2="${P((a + b) / 2, 0, z1 - 5)[1]}" stroke="#fff" stroke-width="3"/>`;
+  const winL = (a, b, z0, z1) => poly([P(0, a, z0), P(0, b, z0), P(0, b, z1), P(0, a, z1)], '#f3f3f3', EDGE) + poly([P(0, a + .07, z0 + 5), P(0, b - .07, z0 + 5), P(0, b - .07, z1 - 5), P(0, a + .07, z1 - 5)], '#a9dbfb');
+  for (let i = 0; i < h.size; i++) { const c = C * (i + 1) / (h.size + 1); s += winR(c - .55, c + .55, 46, 98); }
+  s += winL(R * .3 - .5, R * .3 + .5, 46, 98);
+  if (!RF) s += poly([P(0, R - 1.3, 0), P(0, R - .35, 0), P(0, R - .35, 84), P(0, R - 1.3, 84)], '#8a5a2b', EDGE) + `<circle cx="${P(0, R - .5, 40)[0]}" cy="${P(0, R - .5, 40)[1]}" r="3" fill="#ffd23f"/>`;
+  s += `<polyline points="${pts([P(0, R, WHT), P(0, 0, WHT), P(C, 0, WHT)])}" fill="none" stroke="${shade(wall, -.45)}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><line x1="${P(0, 0)[0]}" y1="${P(0, 0)[1]}" x2="${P(0, 0, WHT)[0]}" y2="${P(0, 0, WHT)[1]}" stroke="${shade(wall, -.3)}" stroke-width="2"/>`;
+  for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) s += `<polygon class="tile" data-x="${x}" data-y="${y}" points="${pts([P(x, y), P(x + 1, y), P(x + 1, y + 1), P(x, y + 1)])}" fill="${(x + y) % 2 ? floor : shade(floor, -.07)}" stroke="rgba(70,40,15,.1)"/>`;
+  const list = h.items.filter(it => onF(it) && it.x < C && it.y < R).map(it => ({ it, inf: itemInfo(it.k) })).filter(o => o.inf);
+  for (const o of list.filter(o => isWallArt(o.it, o.inf))) s += `<g class="it" data-i="${h.items.indexOf(o.it)}" data-x="${o.it.x}" data-y="${o.it.y}" data-d="-1">${drawItem(o.it, o.inf)}</g>`;
+  const flat = list.filter(o => o.it.k === 'f:rug'), rest = list.filter(o => !isWallArt(o.it, o.inf) && o.it.k !== 'f:rug').sort((a, b) => (a.it.x + a.it.y) - (b.it.x + b.it.y) || a.it.x - b.it.x);
+  for (const o of flat) s += `<g class="it" data-i="${h.items.indexOf(o.it)}" data-x="${o.it.x}" data-y="${o.it.y}" data-d="-1">${drawItem(o.it, o.inf)}</g>`;
+  if (H.floors > 1) rest.push({ stairs: true, it: { x: C - 1, y: 0 } }), rest.sort((a, b) => (a.it.x + a.it.y) - (b.it.x + b.it.y) || a.it.x - b.it.x);
+  for (const o of rest) s += o.stairs ? `<g class="it" data-stairs="1" data-x="${C - 1}" data-y="0" data-d="${C - 1}">${drawStairs(C - 1, H.floors)}</g>` : `<g class="it" data-i="${h.items.indexOf(o.it)}" data-x="${o.it.x}" data-y="${o.it.y}" data-d="${o.it.x + o.it.y}">${litGlow(o.it)}${drawItem(o.it, o.inf)}</g>`;
+  if (mode === 'visit') {
+    if (kidPos.x >= C || kidPos.y >= R || blockedAt(h, kidPos.x, kidPos.y)) kidPos = freeStart(h, C, R);
+    const p = P(kidPos.x + .5, kidPos.y + .5);
+    s += `<g id="kidG" style="transform:translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)"><ellipse rx="15" ry="7" fill="rgba(70,40,15,.24)"/><text class="kt" y="5" font-size="46" text-anchor="middle">🧒</text></g>`;
+  }
+  $('room').innerHTML = s + '</svg>';
+  $('room').classList.toggle('decoing', mode === 'deco');
+  if (mode === 'deco') dragify($('roomSvg'), '.it[data-i]', houseDrop);
+  if (mode === 'visit') sortKid();
+  $('modeDeco').className = 'btn small' + (mode === 'deco' ? '' : ' ghost'); $('modeVisit').className = 'btn small' + (mode === 'visit' ? '' : ' ghost');
+  $('decoBar').hidden = mode !== 'deco';
+  $('roomTip').textContent = mode === 'visit' ? '點地板走過去；點家具，小朋友會走過去用它，還會說英文句子' : sel === 'rm' ? '點要拿走的東西' : sel ? '點地板把它放上去' : '按住房間裡的東西拖一拖可以換位置；從下面選一樣東西再點地板可以擺新的';
+  renderPal();
+  $('wallSw').innerHTML = WALLS.map(c => `<button class="sw" style="background:${c}" data-wall="${c}" aria-pressed="${c === h.wall}" aria-label="牆壁顏色"></button>`).join('');
+  $('floorSw').innerHTML = FLOORS.map(c => `<button class="sw" style="background:${c}" data-floor="${c}" aria-pressed="${c === h.floor}" aria-label="地板顏色"></button>`).join('');
+}
+function blockedAt(h, x, y) { return h.items.some(it => onF(it) && it.x === x && it.y === y && !walkable(it)); }
+function drawStairs(x, n) {
+  let s = ''; const up = RF < n - 1;
+  for (let k = 4; k >= 0; k--) s += box(x + .08, x + .92, 1 - (k + 1) * .2, 1 - k * .2, 0, (k + 1) * 20, '#c98d55', { t: '#e0aa70' });
+  const a = P(x + .92, .9, 30), b = P(x + .92, .1, 112);
+  s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#6b4423" stroke-width="4" stroke-linecap="round"/>`;
+  const t = P(x + .5, .5, 112); s += `<text x="${t[0]}" y="${t[1]}" font-size="22" text-anchor="middle">${up ? '⬆️' : '⬇️'}</text>`;
+  return s;
+}
+function goFloor(n) { const w = world(), h = w.houses[RH]; RF = n; S.ok(); toast(`到 ${n + 1} 樓了`); if (mode === 'visit') kidPos = { x: HOUSE[h.size].cols - 1, y: 0 }; walking++; renderRoom(); }
+$('floorBtns').onclick = e => { const b = e.target.closest('[data-floorto]'); if (b && +b.dataset.floorto !== RF) goFloor(+b.dataset.floorto); };
+function freeStart(h, C, R) {
+  const tries = [[0, R - 1], [1, R - 1], [0, R - 2], [1, R - 2]]; for (const [x, y] of tries) if (x < C && y >= 0 && !blockedAt(h, x, y)) return { x, y };
+  for (let y = R - 1; y >= 0; y--) for (let x = 0; x < C; x++) if (!blockedAt(h, x, y)) return { x, y };
+  return { x: 0, y: R - 1 };
+}
+function sortKid() {
+  const g = $('kidG'); if (!g) return; const svg = g.parentNode, d = kidPos.x + kidPos.y;
+  const after = [...svg.querySelectorAll('.it')].find(e => +e.dataset.d > d || (+e.dataset.d === d && +e.dataset.x > kidPos.x));
+  if (after) { if (g.nextSibling !== after) svg.insertBefore(g, after); } else if (svg.lastChild !== g) svg.appendChild(g);
+  void getComputedStyle(g).transform;
+}
+function route(h, C, R, from, goals) {
+  const key = (x, y) => x + ',' + y, prev = { [key(from.x, from.y)]: null }, q = [from], goal = new Set(goals.map(g => key(g.x, g.y)));
+  while (q.length) {
+    const c = q.shift(); if (goal.has(key(c.x, c.y))) { const path = []; let k = key(c.x, c.y); while (prev[k]) { const [x, y] = k.split(',').map(Number); path.unshift({ x, y }); k = prev[k]; } return path; }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = c.x + dx, ny = c.y + dy, k = key(nx, ny); if (nx < 0 || ny < 0 || nx >= C || ny >= R || k in prev || blockedAt(h, nx, ny)) continue; prev[k] = key(c.x, c.y); q.push({ x: nx, y: ny }); }
+  }
+  return null;
+}
+function walk(path, done) {
+  const my = ++walking; let i = 0;
+  const step = () => {
+    if (my !== walking) return; const g = $('kidG'); if (!g) return;
+    sortKid(); if (i >= path.length) { done && done(); return; }
+    kidPos = path[i++]; const p = P(kidPos.x + .5, kidPos.y + .5); g.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`; setTimeout(step, 270);
+  };
+  step();
+}
+function bounceAt(x, y) { const el = $('room').querySelector(`.it[data-x="${x}"][data-y="${y}"]`); if (el) { el.classList.remove('bounce'); void el.getBoundingClientRect(); el.classList.add('bounce'); } }
+function renderPal() {
+  const b = bag(), w = world(), used = placedCounts();
+  $('palTabs').innerHTML = [['f', '🛋️ 家具'], ['t', '👑 寶藏'], ['c', '🧺 收成'], ['d', '🍽️ 料理'], ['p', '🐾 寵物'], ['s', '🛍️ 買的'], ['a', '🖼️ 我的畫']].map(([k, n]) => `<button data-tab="${k}" aria-pressed="${k === palTab}">${n}</button>`).join('');
+  let items = [];
+  if (palTab === 'f') items = FURN.map(f => ({ k: 'f:' + f[0], e: f[1], n: f[2] }));
+  if (palTab === 't') items = TREASURES.filter(t => b.tr[t[0]]).map(t => ({ k: 't:' + t[0], e: t[1], n: t[2] }));
+  if (palTab === 'c') items = CROPS.filter(c => w.basket[c[0]]).map(c => ({ k: 'c:' + c[0], e: c[1], n: c[2] })).concat(PRODUCTS.filter(p => w.pantry[p[0]]).map(p => ({ k: 'g:' + p[0], e: p[1], n: p[2] })));
+  if (palTab === 'd') items = RECIPES.filter(r => w.dishes[r[0]]).map(r => ({ k: 'd:' + r[0], e: r[1], n: r[2] }));
+  if (palTab === 'p') items = w.animals.filter(a => find(ANIMALS, a.k)[4] === 'pet').map(a => { const A = find(ANIMALS, a.k); return { k: 'p:' + a.id, e: A[1], n: A[2] }; });
+  if (palTab === 's') items = THINGS.filter(t => w.things[t[0]]).map(t => ({ k: 's:' + t[0], e: t[1], n: t[2] }));
+  if (palTab === 'a') items = arts().slice(-12).reverse().map(a => ({ k: 'a:' + a.id, img: a.img, n: '我的畫' }));
+  items.forEach(it => { const own = ownOf(it.k); if (own !== Infinity) it.left = own - (used[it.k] || 0); });
+  const empty = { t: '還沒有寶藏，去開寶箱吧', c: '菜籃是空的，去農場採收吧', d: '還沒有料理，去廚房做做看', p: '還沒有寵物，去牧場或小鎮寵物店看看', s: '還沒有買東西，去小鎮的商店逛逛吧', a: '畫冊是空的，去畫一張吧' }[palTab];
+  $('pal').innerHTML = `<button data-k="rm" aria-pressed="${sel === 'rm'}">🧹<small>拿走</small></button>` + (items.length ? items.map(it => `<button data-k="${esc(it.k)}" aria-pressed="${sel === it.k}" ${it.left != null && it.left <= 0 ? 'disabled style="opacity:.4"' : ''}>${it.img ? `<img src="${esc(it.img)}" alt="">` : it.e}<small>${it.n}</small>${it.left != null ? `<span class="n">${Math.max(0, it.left)}</span>` : ''}</button>`).join('') : `<span style="align-self:center;font-weight:700;color:var(--soft);padding:0 8px">${empty}</span>`);
+}
+$('palTabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { palTab = b.dataset.tab; sel = null; renderRoom(); } };
+$('pal').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; S.tap(); sel = sel === b.dataset.k ? null : b.dataset.k; renderRoom(); };
+$('wallSw').onclick = e => { const b = e.target.closest('[data-wall]'); if (!b) return; const w = world(); w.houses[RH].wall = b.dataset.wall; saveWorld(w); renderRoom(); };
+$('floorSw').onclick = e => { const b = e.target.closest('[data-floor]'); if (!b) return; const w = world(); w.houses[RH].floor = b.dataset.floor; saveWorld(w); renderRoom(); };
+$('modeDeco').onclick = () => { mode = 'deco'; walking++; renderRoom(); };
+$('modeVisit').onclick = () => { mode = 'visit'; sel = null; const w = world(), h = w.houses[RH], H = HOUSE[h.size]; kidPos = freeStart(h, H.cols, H.rows); renderRoom(); toast('點家具，小朋友會走過去玩，還會說英文'); };
+$('roomBack').onclick = () => { walking++; $('say').hidden = true; $('townView').hidden = false; $('roomView').hidden = true; renderTown(); };
+$('room').onclick = e => {
+  if (Date.now() < noClick) return;
+  const c = e.target.closest('[data-x]'); if (!c) return; const x = +c.dataset.x, y = +c.dataset.y;
+  const w = world(), h = w.houses[RH], H = HOUSE[h.size], at = h.items.findIndex(it => onF(it) && it.x === x && it.y === y && !(it.k === 'f:rug' && h.items.some(o => o !== it && onF(o) && o.x === x && o.y === y)));
+  if (isStairs(h, x, y)) {
+    const next = RF < H.floors - 1 ? RF + 1 : RF - 1;
+    if (mode === 'visit') { const p = route(h, H.cols, H.rows, kidPos, [{ x, y }]); S.tap(); $('say').hidden = true; walk(p || [], () => goFloor(next)); }
+    else if (sel && sel !== 'rm') { S.no(); toast('這裡是樓梯，換一個地方擺'); }
+    else goFloor(next);
+    return;
+  }
+  if (mode === 'visit') {
+    const it = at >= 0 ? h.items[at] : null;
+    if (!it || walkable(it) && it.k[0] !== 'a') {
+      const p = route(h, H.cols, H.rows, kidPos, [{ x, y }]); S.tap(); $('say').hidden = true;
+      walk(p || [{ x, y }], it ? () => { bounceAt(x, y); playWith(it, x, y); } : null); return;
+    }
+    const near = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].map(([dx, dy]) => ({ x: x + dx, y: y + dy })).filter(p => p.x >= 0 && p.y >= 0 && p.x < H.cols && p.y < H.rows && !blockedAt(h, p.x, p.y));
+    const here = near.some(p => p.x === kidPos.x && p.y === kidPos.y) || (kidPos.x === x && kidPos.y === y);
+    const path = here ? [] : (near.length ? route(h, H.cols, H.rows, kidPos, near) : null);
+    S.tap(); $('say').hidden = true;
+    walk(path || [], () => { bounceAt(x, y); playWith(it, x, y); });
+    return;
+  }
+  if (sel === 'rm') { if (at >= 0) { h.items.splice(at, 1); saveWorld(w); S.tap(); renderRoom(); } return; }
+  if (!sel) { if (at >= 0) { bounceAt(x, y); teach(itemInfo(h.items[at].k)); } else toast('先從下面選一樣東西'); return; }
+  const own = ownOf(sel); if (own !== Infinity && (placedCounts()[sel] || 0) - (at >= 0 && h.items[at].k === sel ? 1 : 0) >= own) { S.no(); return toast('這個已經擺完了'); }
+  if (sel[0] === 'p') { for (const hh of w.houses) hh.items = hh.items.filter(it => it.k !== sel); }
+  const j = h.items.findIndex(it => onF(it) && it.x === x && it.y === y && (sel === 'f:rug' ? it.k === 'f:rug' : it.k !== 'f:rug')); if (j >= 0) h.items.splice(j, 1);
+  h.items.push(RF ? { k: sel, x, y, f: RF } : { k: sel, x, y }); saveWorld(w); S.tap(); renderRoom(); bounceAt(x, y);
+};
+
+/* --- 房子裡可以玩：小朋友走過去用家具，還會說英文句子 --- */
+const PLAY = { bed: ['💤', '在床上睡覺', 'Sleep in the bed', 30], sofa: ['😌', '坐在沙發上', 'Sit on the sofa', 24], chair: ['🪑', '坐在椅子上', 'Sit on the chair', 26], lamp: ['💡', '打開檯燈', 'Turn on the lamp'], tv: ['📺', '看電視', 'Watch TV'], piano: ['🎵', '彈鋼琴', 'Play the piano'], books: ['📖', '看書', 'Read a book'], plant: ['💧', '幫盆栽澆水', 'Water the plant'], bear: ['💕', '抱抱小熊', 'Hug the teddy bear'], bath: ['🫧', '洗澡', 'Take a bath', 22], clock: ['⏰', '看時鐘', 'Look at the clock'], mirror: ['✨', '照鏡子', 'Look in the mirror'], table: ['😋', '在桌子吃飯', 'Eat at the table'], rug: ['🤸', '在地毯上打滾', 'Roll on the rug', 2], fish: ['🫧', '餵小魚', 'Feed the fish'], balloon: ['🎈', '玩氣球', 'Play with the balloon'], cake: ['🕯️', '吹蠟燭', 'Blow out the candles'], gift: ['🎉', '打開禮物', 'Open the gift'] };
+const LIT = new Set(), litKey = (x, y) => RH + ':' + RF + ':' + x + ',' + y;
+function litGlow(it) { if (it.k !== 'f:lamp' || !LIT.has(litKey(it.x, it.y))) return ''; const p = P(it.x + .5, it.y + .5), t = P(it.x + .5, it.y + .5, 62); return `<ellipse class="lit-glow" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" rx="${TW * 1.3}" ry="${TH * 1.3}" fill="rgba(255,226,110,.35)"/><circle class="lit-glow" cx="${t[0].toFixed(1)}" cy="${t[1].toFixed(1)}" r="26" fill="rgba(255,240,150,.45)"/>`; }
+function roomFx(txt, x, y, z = 0) {
+  const svg = $('roomSvg'), room = $('room'); if (!svg) return; const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect(), R0 = room.getBoundingClientRect(), p = P(x, y, z);
+  const s = document.createElement('span'); s.className = 'rfx'; s.textContent = txt; s.style.left = (r.left - R0.left + p[0] / vb.width * r.width) + 'px'; s.style.top = (r.top - R0.top + p[1] / vb.height * r.height) + 'px'; room.appendChild(s); setTimeout(() => s.remove(), 1600);
+}
+async function playWith(it, x, y) {
+  const id = it.k.slice(2), pl = it.k[0] === 'f' && PLAY[id];
+  if (!pl) { teach(itemInfo(it.k)); return; }
+  const my = walking, off = id === 'lamp' && LIT.has(litKey(x, y)), key = off ? 'lampoff' : id, [fx, zh, en, seat] = off ? ['🌙', '關掉檯燈', 'Turn off the lamp'] : pl;
+  teach({ e: fx, n: zh, en, sor: 'do_' + key });
+  const g = $('kidG'), svg = $('roomSvg'), el = svg && svg.querySelector(`.it[data-x="${x}"][data-y="${y}"]:not([data-d="-1"])`) || svg && svg.querySelector(`.it[data-x="${x}"][data-y="${y}"]`);
+  const alive = () => my === walking && $('kidG') === g;
+  if (id === 'lamp') { if (off) LIT.delete(litKey(x, y)); else LIT.add(litKey(x, y)); renderRoom(); S.ok(); return roomFx(fx, x + .5, y + .5, 80); }
+  if (!g) return; g.classList.add('act');
+  if (seat != null) { const p = P(x + .5, y + .5, seat); svg.appendChild(g); g.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`; }
+  if (id === 'piano') beep([[523, .22], [587, .22], [659, .22], [523, .22], [659, .22], [698, .22], [784, .45]]);
+  if (id === 'tv' && el) el.classList.add('flick');
+  if (['gift', 'balloon'].includes(id)) confetti([fx, '✨', '⭐']);
+  if (id === 'cake') { roomFx('🕯️', x + .5, y + .5, 50); await wait(900); if (!alive()) return; roomFx('💨', x + .5, y + .5, 50); await wait(500); confetti(['🎂', '🎉', '✨']); }
+  for (let n = 0; n < 3; n++) { if (!alive()) return; roomFx(fx, x + .5 + (n - 1) * .25, y + .5, 60 + n * 8); await wait(650); }
+  if (!alive()) { if (el) el.classList.remove('flick'); return; }
+  g.classList.remove('act'); if (el) el.classList.remove('flick');
+  if (seat != null) { const p = P(kidPos.x + .5, kidPos.y + .5); g.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`; sortKid(); }
+  S.ok();
+}
+function houseDrop(g, dx, dy) {
+  const w = world(), h = w.houses[RH], H = HOUSE[h.size], it = h.items[+g.dataset.i]; if (!it) return renderRoom();
+  const c = P(it.x + .5, it.y + .5), t = tileAt(c[0] + dx, c[1] + dy);
+  if (t.x < 0 || t.y < 0 || t.x >= H.cols || t.y >= H.rows) { S.no(); toast('要放在房間的地板上喔'); return renderRoom(); }
+  if (isStairs(h, t.x, t.y)) { S.no(); toast('這裡是樓梯，換一個地方擺'); return renderRoom(); }
+  const rug = it.k === 'f:rug', other = h.items.find(o => o !== it && onF(o) && o.x === t.x && o.y === t.y && (o.k === 'f:rug') === rug);
+  if (other) { other.x = it.x; other.y = it.y; }
+  const lk = litKey(it.x, it.y); if (LIT.has(lk)) { LIT.delete(lk); LIT.add(litKey(t.x, t.y)); }
+  it.x = t.x; it.y = t.y; saveWorld(w); S.tap(); renderRoom(); bounceAt(t.x, t.y);
+}
+
+/* ===== 農夫市集：農場的東西可以賣、可以買 ===== */
+const SELLP = { carrot: 10, cabbage: 10, tomato: 12, berry: 15, corn: 12, eggplant: 12, pumpkin: 20, melon: 25, cucumber: 10, onion: 10, broccoli: 12, potato: 12, egg: 10, duckegg: 12, gooseegg: 15, milk: 12, honey: 20, meat: 15, chicken: 17, salmon: 20, sausage: 15, shrimp: 20, rice: 10, noodles: 10, cheese: 15, butter: 12 };
+const dishPrice = r => Math.round(Object.entries(r[4]).reduce((t, [k, n]) => t + (SELLP[k] || 10) * n, 0) * 1.5 / 5) * 5;
+const MARKET_BUY = CROPS.map(c => c[0]).concat(['egg', 'duckegg', 'gooseegg', 'milk', 'honey']);
+let mktTab = 'sell';
+function openMarket(keep) {
+  const w = world(), c = coins();
+  const sell = CROPS.filter(x => w.basket[x[0]] > 0).map(x => ({ k: 'c:' + x[0], e: x[1], n: x[2], en: EN[x[0]], left: w.basket[x[0]], p: SELLP[x[0]] || 10 }))
+    .concat(PRODUCTS.filter(x => w.pantry[x[0]] > 0).map(x => ({ k: 'g:' + x[0], e: x[1], n: x[2], en: EN[x[0]], left: w.pantry[x[0]], p: SELLP[x[0]] || 10 })))
+    .concat(RECIPES.filter(r => w.dishes[r[0]] > 0).map(r => ({ k: 'd:' + r[0], e: r[1], n: r[2], en: r[3], left: w.dishes[r[0]], p: dishPrice(r) })));
+  const buy = MARKET_BUY.map(k => { const C = find(CROPS, k), x = C || find(PRODUCTS, k); return { k: (C ? 'c:' : 'g:') + k, e: x[1], n: x[2], en: EN[k], p: (SELLP[k] || 10) * 2, left: (C ? w.basket[k] : w.pantry[k]) || 0 }; });
+  const card = (it, sl) => `<div class="good"><button class="pic" data-say="${it.k.slice(2)}" data-en="${esc(it.en)}" data-zh="${esc(it.n)}" data-e="${it.e}" aria-label="聽英文">${it.e}</button><strong>${it.n}</strong><span class="en">${esc(it.en)}</span><span class="have">有 ${it.left}</span>`
+    + (sl ? `<button class="btn small green" data-sell="${it.k}">賣 1 個 +${it.p} 💰</button>${it.left > 1 ? `<button class="btn small ghost" data-sellall="${it.k}">全部賣 +${it.p * it.left} 💰</button>` : ''}` : `<button class="btn small" data-mbuy="${it.k}" ${c >= it.p ? '' : 'disabled'}>💰 ${it.p} 買</button>`) + '</div>';
+  showPlace(placeHead('🧺', '農夫市集', 'Farmers market', 'market') + `<p class="lead">把田地種的菜、牧場的蛋和牛奶、廚房做的料理拿來賣，換金幣！也可以用金幣買食材。你有 💰 ${c} 金幣。</p>`
+    + `<div class="tabs mtabs"><button data-mtab="sell" aria-pressed="${mktTab === 'sell'}">💰 賣東西 Sell</button><button data-mtab="buy" aria-pressed="${mktTab === 'buy'}">🛒 買東西 Buy</button></div>`
+    + (mktTab === 'sell' ? (sell.length ? `<div class="goods">${sell.map(x => card(x, 1)).join('')}</div>` : '<div class="card" style="font-weight:700;text-align:center">還沒有東西可以賣。去田地種菜、到牧場拿蛋和牛奶，或在廚房做料理吧！</div>') : `<div class="goods">${buy.map(x => card(x, 0)).join('')}</div>`)
+    + '<p class="lead" style="margin-top:12px">賣的價錢是買的一半。料理賣得比食材貴，做成料理再賣最划算！</p>', keep);
+}
+function marketDo(b) {
+  if (b.dataset.mtab) { S.tap(); mktTab = b.dataset.mtab; openMarket(true); const s2 = mktTab === 'sell'; return teach({ e: s2 ? '💰' : '🛒', n: s2 ? '賣' : '買', en: s2 ? 'Sell' : 'Buy', sor: mktTab }); }
+  const w = world();
+  if (b.dataset.sell || b.dataset.sellall) {
+    const k = b.dataset.sell || b.dataset.sellall, t = k[0], id = k.slice(2), store = t === 'c' ? w.basket : t === 'g' ? w.pantry : w.dishes, have = store[id] || 0; if (!have) return;
+    const r = t === 'd' && find(RECIPES, id), p = r ? dishPrice(r) : (SELLP[id] || 10), n = b.dataset.sellall ? have : 1;
+    store[id] = have - n; saveWorld(w); addLed('sell', { coin: p * n }, id); S.win(); confetti(['💰', '🪙', '✨']); toast(`賣了 ${n} 個，拿到 ${p * n} 金幣！`); openMarket(true);
+    return teach({ e: '💰', n: '賣', en: 'Sell', sor: 'sell' });
+  }
+  if (b.dataset.mbuy) {
+    const k = b.dataset.mbuy, t = k[0], id = k.slice(2), p = (SELLP[id] || 10) * 2;
+    if (coins() < p) { S.no(); return toast(`還需要 ${p - coins()} 金幣`); }
+    addLed('market', { coin: -p }, id); const store = t === 'c' ? w.basket : w.pantry; store[id] = (store[id] || 0) + 1; saveWorld(w); S.ok(); toast('買到了！'); openMarket(true); return teach(itemInfo(k));
+  }
+}
+
+/* ===== 英文小老師：中文、英文、美式發音、SOR 雙語音標 ===== */
+let VO = null;
+function pickVoice() { try { const vs = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang)); VO = vs.find(v => /Samantha|Ava|Allison|Aria|Jenny|Google US English/i.test(v.name)) || vs[0] || null; } catch (e) {} }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+/* 美式英文發音：先播預先錄好的 mp3（手機也能播），播不出來才改用瀏覽器語音 */
+const AU = new Audio(); AU.preload = 'auto'; let auOK = false;
+function unlockAudio() { if (auOK) return; auOK = true; try { AU.src = 'audio/silence.mp3'; const p = AU.play(); if (p) p.catch(() => (auOK = false)); } catch (e) { auOK = false; } }
+document.addEventListener('pointerdown', unlockAudio, true); document.addEventListener('touchend', unlockAudio, true);
+/* 預覽頁檔案數有上限，所以發音打包成幾個檔，開頁就先在背景載好；正式網站沒有打包檔時直接用 audio/ 裡的 mp3 */
+const AUP = { n: 0, url: {} };
+function auPack(k) { let h = 0; for (const c of k) h = (h + c.charCodeAt(0)) % AUP.n; return h; }
+(function loadAudioPacks() {
+  if (!window.fetch || !window.atob) return;
+  for (let i = 0; i < AUP.n; i++) fetch('audio-pack/p' + i + '.json').then(r => r.ok ? r.json() : null).then(j => {
+    if (!j) return;
+    for (const k in j) { try { const b = atob(j[k]), u = new Uint8Array(b.length); for (let x = 0; x < b.length; x++) u[x] = b.charCodeAt(x); AUP.url[k] = URL.createObjectURL(new Blob([u], { type: 'audio/mpeg' })); } catch (e) {} }
+  }).catch(() => {});
+})();
+function ttsSpeak(t) { if (!t || !('speechSynthesis' in window)) return false; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; if (VO) u.voice = VO; u.rate = .85; window.__utt = u; setTimeout(() => { speechSynthesis.resume(); speechSynthesis.speak(u); }, 60); return true; } catch (e) { return false; } }
+function speak(t, key) {
+  if (!t) return;
+  if (!key) { ttsSpeak(t); return; }
+  try {
+    AU.pause(); AU.src = AUP.url[key] || ('audio/' + key + '.mp3'); AU.currentTime = 0;
+    const p = AU.play(); if (p) p.catch(() => { if (!ttsSpeak(t)) toast('聽不到聲音？請把手機音量調大，或關掉靜音'); });
+  } catch (e) { ttsSpeak(t); }
+}
+function teach(inf) {
+  if (!inf) return; const s = $('say');
+  s.innerHTML = `<button class="x" aria-label="關掉">✕</button><div class="e">${inf.img ? `<img src="${esc(inf.img)}" alt="">` : inf.e}</div><div class="w"><div class="zh">${esc(inf.n)}</div><div class="en">${esc(inf.en || '')}</div></div>`
+    + (inf.en ? '<button class="sp" aria-label="再聽一次英文">🔊</button>' : '')
+    + (SOR_ON && inf.sor && !NOSOR.has(inf.sor) ? `<figure><img src="sor/${esc(inf.sor)}.png" alt="${esc(inf.en)} 的 SOR 雙語音標" onerror="this.parentNode.remove()"><figcaption>SOR 雙語音標</figcaption></figure>` : '');
+  s.hidden = false; speak(inf.en, inf.sor); clearTimeout(teach.t); teach.t = setTimeout(() => (s.hidden = true), 9000);
+  s.querySelector('.x').onclick = () => { s.hidden = true; try { speechSynthesis.cancel(); } catch (e) {} };
+  const sp = s.querySelector('.sp'); if (sp) sp.onclick = () => speak(inf.en, inf.sor);
+}
+
+/* ===== 農場：田地、牧場、廚房 ===== */
+let seedFor = null, farmTab = 'field', feedFor = null;
+function renderFarmTab() {
+  $('farmTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ft === farmTab));
+  ['field', 'ranch', 'kitchen'].forEach(t => ($('f-' + t).hidden = t !== farmTab));
+  if (farmTab === 'field') renderFarm(); if (farmTab === 'ranch') renderRanch(); if (farmTab === 'kitchen') renderKitchen();
+}
+$('farmTabs').onclick = e => { const b = e.target.closest('[data-ft]'); if (!b) return; S.tap(); farmTab = b.dataset.ft; feedFor = null; $('feedBox').hidden = true; $('say').hidden = true; renderFarmTab(); };
+const setHTML = (id, html) => { if ($(id).innerHTML !== html) $(id).innerHTML = html; };
+const fmtLeft = ms => { const s = Math.ceil(ms / 1000); return s >= 60 ? Math.ceil(s / 60) + ' 分鐘' : s + ' 秒'; };
+function renderFarm() {
+  const w = world(), b = bag(), now = Date.now();
+  let html = w.plots.map((p, i) => {
+    if (!p.crop) return `<button class="plot" data-p="${i}" aria-label="空的田">🟫<span class="tag">點我種東西</span></button>`;
+    const c = find(CROPS, p.crop), dur = c[3] * 1000;
+    if (!p.at) return `<button class="plot" data-p="${i}" aria-label="要澆水">🌱<span class="drop">💧</span><span class="tag">點我澆水</span></button>`;
+    const k = Math.min(1, (now - p.at) / dur);
+    if (k >= 1) return `<button class="plot ready" data-p="${i}" aria-label="可以採收">${c[1]}<span class="tag">可以採收了！</span></button>`;
+    return `<button class="plot" data-p="${i}" aria-label="長大中">${k < .5 ? '🌿' : '🪴'}<span class="ring"><i style="width:${k * 100}%"></i></span><span class="tag">${c[2]} ${fmtLeft(dur - (now - p.at))}</span></button>`;
+  }).join('');
+  if (w.plots.length < MAX_PLOTS) html += `<button class="plot buy" data-buy="1" ${b.gold >= PLOT_PRICE ? '' : 'style="opacity:.6"'}>➕ 蓋一塊田<br>要 ${PLOT_PRICE} 塊黃金</button>`;
+  if (!w.plots.length && b.gold < PLOT_PRICE) html += `<div style="grid-column:1/-1;font-weight:700;text-align:center">還沒有黃金喔。打開寶箱就能拿到黃金！</div>`;
+  setHTML('farm', html);
+  setHTML('basket', CROPS.filter(c => w.basket[c[0]]).map(c => `<span>${c[1]} ${c[2]} ×${w.basket[c[0]]}</span>`).join('') || '<span>還是空的</span>');
+}
+$('seeds').innerHTML = CROPS.map(c => `<button data-seed="${c[0]}"><b>${c[1]}</b>${c[2]}<br><small>${c[3] >= 60 ? c[3] / 60 + ' 分鐘' : c[3] + ' 秒'}長大</small></button>`).join('');
+$('farm').onclick = async e => {
+  const t = e.target.closest('button'); if (!t) return; const w = world();
+  if (t.dataset.buy) {
+    if (bag().gold < PLOT_PRICE) { S.no(); return toast(`需要 ${PLOT_PRICE} 塊黃金，去開寶箱拿吧`); }
+    addLed('plot', { gold: -PLOT_PRICE }); w.plots.push({ id: uid('p'), crop: null, at: null }); saveWorld(w); S.ok(); renderFarm(); return;
+  }
+  const i = +t.dataset.p, p = w.plots[i]; if (!p) return;
+  if (!p.crop) { seedFor = i; $('seedBox').hidden = false; $('seedBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); S.tap(); return; }
+  if (!p.at) { p.at = Date.now(); saveWorld(w); S.ok(); toast('澆好水了，等它慢慢長大'); renderFarm(); return; }
+  const c = find(CROPS, p.crop);
+  if (Date.now() - p.at >= c[3] * 1000) {
+    const n = rnd(1, 3); w.basket[p.crop] = (w.basket[p.crop] || 0) + n; p.crop = null; p.at = null; saveWorld(w); S.win(); confetti([c[1]]); toast(`採收了 ${n} 個${c[2]}！放進菜籃了`); renderFarm();
+    teach(itemInfo('c:' + c[0]));
+  } else toast('還在長大，再等一下下');
+};
+$('seeds').onclick = e => {
+  const b = e.target.closest('[data-seed]'); if (!b || seedFor == null) return; const w = world(), p = w.plots[seedFor];
+  if (p && !p.crop) { p.crop = b.dataset.seed; p.at = null; saveWorld(w); S.ok(); toast('種好了！記得幫它澆水 💧'); }
+  seedFor = null; $('seedBox').hidden = true; renderFarm();
+};
+
+/* --- 牧場 --- */
+const prodName = k => (find(PRODUCTS, k) || [])[2] || '';
+const eatsVeg = A => A[4] === 'farm' || PRPETS.includes(A[0]) || A[0] === 'pony';
+const prodVerb = A => ({ milk: '產牛奶', honey: '做蜂蜜' })[A[5]] || '生' + prodName(A[5]);
+function foodsFor(A, w) {
+  if (eatsVeg(A)) return CROPS.filter(c => w.basket[c[0]] > 0).map(c => ({ k: 'c:' + c[0], e: c[1], n: c[2], left: w.basket[c[0]] }))
+    .concat(A[4] === 'pet' ? HAMS.filter(x => x[5] === 'hf').concat(THINGS.filter(x => HAMFRUIT.includes(x[0]))).filter(x => w.things[x[0]] > 0).map(x => ({ k: 's:' + x[0], e: x[1], n: x[2], left: w.things[x[0]] })) : []);
+  return PRODUCTS.filter(p => w.pantry[p[0]] > 0).map(p => ({ k: 'g:' + p[0], e: p[1], n: p[2], left: w.pantry[p[0]] }))
+    .concat(RECIPES.filter(r => w.dishes[r[0]] > 0).map(r => ({ k: 'd:' + r[0], e: r[1], n: r[2], left: w.dishes[r[0]] })))
+    .concat(THINGS.filter(x => x[5] === 'sf' && w.things[x[0]] > 0).map(x => ({ k: 's:' + x[0], e: x[1], n: x[2], left: w.things[x[0]] })));
+}
+function renderRanch() {
+  const w = world(), now = Date.now(), c = coins();
+  let html = w.animals.map((a, i) => {
+    const A = find(ANIMALS, a.k); if (!A) return '';
+    if (A[4] === 'farm') {
+      const dur = A[6] * 60000; let st, bar = '', btn = '';
+      if (!a.fedAt) { st = '肚子餓了，想吃蔬菜'; btn = `<button class="btn small green" data-feed="${i}">🥕 餵食</button>`; }
+      else {
+        const k = Math.min(1, (now - a.fedAt) / dur);
+        if (k >= 1) { st = `${prodName(A[5])}好了！`; btn = `<button class="btn small" data-get="${i}">${find(PRODUCTS, A[5])[1]} 拿${prodName(A[5])}</button>`; }
+        else { st = `吃飽了，${fmtLeft(dur - (now - a.fedAt))}後${prodVerb(A)}`; bar = `<div class="meter"><i style="width:${k * 100}%"></i></div>`; }
+      }
+      return `<div class="pen" data-i="${i}"><button class="ani" data-pet="${i}" aria-label="${A[2]}">${A[1]}</button><span class="st">${A[2]}</span><span style="font-size:14px;font-weight:700">${st}</span>${bar}${btn}</div>`;
+    }
+    const happy = a.joy && now - a.joy < JOY_MS, home = w.houses.findIndex(h => h.items.some(it => it.k === 'p:' + a.id));
+    return `<div class="pen pet" data-i="${i}"><button class="ani" data-pet="${i}" aria-label="${A[2]}">${A[1]}</button><span class="st">${A[2]}${happy ? ' 💕' : ''}</span><span style="font-size:14px;font-weight:700">${happy ? '好開心！' : '想吃點心'}${home >= 0 ? '・住在' + HOUSE[w.houses[home].size].n : ''}</span><button class="btn small green" data-feed="${i}">${eatsVeg(A) ? '🥕' : '🍖'} 給點心</button></div>`;
+  }).join('');
+  if (!w.animals.length) html = '<div class="card" style="grid-column:1/-1;font-weight:700;text-align:center">還沒有動物。到下面的動物商店買第一隻吧！</div>';
+  setHTML('pens', html);
+  const full = w.animals.length >= MAX_ANIMALS;
+  setHTML('shop', ANIMALS.map(A => `<button data-buya="${A[0]}" ${c >= A[3] && !full ? '' : 'disabled'}><b>${A[1]}</b>${A[2]}<br>💰 ${A[3]}<br><small>${A[4] === 'farm' ? '吃蔬菜，會' + prodVerb(A) : eatsVeg(A) ? '寵物，吃蔬菜和水果' : '寵物，吃肉、蛋、牛奶或料理'}</small></button>`).join('') + (full ? `<div style="grid-column:1/-1;font-weight:700">牧場最多 ${MAX_ANIMALS} 隻動物喔</div>` : ''));
+}
+function hearts(i, e = '💕') { const pen = $('pens').querySelector(`.pen[data-i="${i}"]`); if (!pen) return; const h = document.createElement('span'); h.className = 'heart'; h.textContent = e; pen.appendChild(h); setTimeout(() => h.remove(), 1000); const a = pen.querySelector('.ani'); if (a) { a.classList.remove('bounce'); void a.offsetWidth; a.classList.add('bounce'); } }
+$('pens').onclick = e => {
+  const t = e.target.closest('button'); if (!t) return; const w = world();
+  if (t.dataset.pet != null) { const i = +t.dataset.pet, A = find(ANIMALS, w.animals[i].k); S.tap(); hearts(i); teach({ e: A[1], n: A[2], en: A[7], sor: A[0] }); return; }
+  if (t.dataset.get != null) {
+    const i = +t.dataset.get, a = w.animals[i], A = find(ANIMALS, a.k), n = A[5] === 'milk' ? 2 : 1;
+    w.pantry[A[5]] = (w.pantry[A[5]] || 0) + n; a.fedAt = null; saveWorld(w); S.win(); confetti([find(PRODUCTS, A[5])[1]]); toast(`拿到 ${n} 份${prodName(A[5])}！放進廚房了`); renderRanch(); teach(itemInfo('g:' + A[5])); return;
+  }
+  if (t.dataset.feed != null) {
+    const i = +t.dataset.feed, A = find(ANIMALS, w.animals[i].k), list = foodsFor(A, w);
+    feedFor = i; $('feedTitle').textContent = `要給${A[2]}吃什麼呢？`;
+    $('foods').innerHTML = list.length ? list.map(f => `<button data-food="${esc(f.k)}"><b>${f.e}</b>${f.n} ×${f.left}</button>`).join('') : `<span style="font-weight:700;color:var(--soft)">${eatsVeg(A) ? (A[4] === 'pet' ? '還沒有牠吃的東西，去田地種菜，或去小鎮寵物店買葵花子、乾草' : '菜籃沒有蔬菜，先去田地種一些吧') : '還沒有點心。去廚房做料理，或去小鎮的肉舖、麵包店買'}</span>`;
+    $('feedBox').hidden = false; $('feedBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); S.tap();
+  }
+};
+$('foods').onclick = e => {
+  const b = e.target.closest('[data-food]'); if (!b || feedFor == null) return; const w = world(), a = w.animals[feedFor]; if (!a) return;
+  const k = b.dataset.food, t = k[0], id = k.slice(2), store = t === 'c' ? w.basket : t === 'g' ? w.pantry : t === 's' ? w.things : w.dishes;
+  if (!(store[id] > 0)) return; store[id]--; const A = find(ANIMALS, a.k);
+  if (A[4] === 'farm') a.fedAt = Date.now(); else a.joy = Date.now();
+  saveWorld(w); S.ok(); const i = feedFor; feedFor = null; $('feedBox').hidden = true; renderRanch(); hearts(i, A[4] === 'farm' ? '😋' : '💕');
+  toast(A[4] === 'farm' ? `${A[2]}吃飽了！等一下就會${prodVerb(A)}` : `${A[2]}好開心！`);
+};
+$('shop').onclick = e => { const b = e.target.closest('[data-buya]'); if (b) buyAnimal(b.dataset.buya); };
+async function buyAnimal(k) {
+  const A = find(ANIMALS, k), w = world();
+  if (w.animals.length >= MAX_ANIMALS) return toast(`牧場最多 ${MAX_ANIMALS} 隻動物`);
+  if (coins() < A[3]) { S.no(); return toast(`還需要 ${A[3] - coins()} 金幣，去學習遊戲賺金幣吧`); }
+  if (await dialog(`<div class="big">${A[1]}</div><p>要用 ${A[3]} 金幣買一隻${A[2]}嗎？</p>`, [['買下來', 'blue'], ['先不要', 'ghost']]) !== 0) return;
+  const id = uid('an'); addLed('animal', { coin: -A[3] }, id); const w2 = world(); w2.animals.push({ id, k: A[0], fedAt: null, joy: 0 }); saveWorld(w2);
+  S.win(); confetti([A[1], '✨']); if (!$('f-ranch').hidden) renderRanch(); teach({ e: A[1], n: A[2], en: A[7], sor: A[0] });
+}
+
+/* --- 廚房 --- */
+const have = (w, k) => (find(CROPS, k) ? w.basket[k] : w.pantry[k]) || 0;
+const ingE = k => (find(CROPS, k) || find(PRODUCTS, k) || [])[1] || '', ingN = k => (find(CROPS, k) || find(PRODUCTS, k) || [])[2] || k;
+function renderKitchen() {
+  const w = world();
+  setHTML('pantry', CROPS.filter(c => w.basket[c[0]]).map(c => `<span>${c[1]} ${c[2]} ×${w.basket[c[0]]}</span>`).concat(PRODUCTS.filter(p => w.pantry[p[0]]).map(p => `<span>${p[1]} ${p[2]} ×${w.pantry[p[0]]}</span>`)).join('') || '<span>還沒有食材。先去田地採收、到牧場拿蛋和牛奶</span>');
+  setHTML('recipes', RECIPES.map(r => { const ok = Object.entries(r[4]).every(([k, n]) => have(w, k) >= n); return `<div class="rec"><b>${r[1]}</b><strong>${r[2]}</strong><span style="font:600 15px Fredoka;color:var(--soft)">${r[3]}</span><div class="need">${Object.entries(r[4]).map(([k, n]) => `<span class="${have(w, k) >= n ? '' : 'miss'}">${ingE(k)}${ingN(k)}×${n}</span>`).join('')}</div><button class="btn small" data-cook="${r[0]}" ${ok ? '' : 'disabled'}>🍳 做料理</button></div>`; }).join(''));
+  setHTML('dishes', RECIPES.filter(r => w.dishes[r[0]]).map(r => `<span>${r[1]} ${r[2]} ×${w.dishes[r[0]]}</span>`).join('') || '<span>還沒有，做一道看看吧</span>');
+  $('buyMeat').disabled = coins() < MEAT_PRICE;
+}
+$('recipes').onclick = async e => {
+  const b = e.target.closest('[data-cook]'); if (!b) return; const r = find(RECIPES, b.dataset.cook), w = world();
+  if (!Object.entries(r[4]).every(([k, n]) => have(w, k) >= n)) return toast('食材還不夠');
+  for (const [k, n] of Object.entries(r[4])) { if (find(CROPS, k)) w.basket[k] -= n; else w.pantry[k] -= n; }
+  w.dishes[r[0]] = (w.dishes[r[0]] || 0) + 1; saveWorld(w);
+  $('dlgCard').innerHTML = `<div class="pot">🍲</div><p>${r[2]}，煮呀煮…</p>`; $('dlg').hidden = false; S.tap();
+  await new Promise(res => setTimeout(res, 1500)); $('dlg').hidden = true;
+  S.win(); confetti([r[1], '✨']); toast(`${r[2]}做好了！可以擺進房子或餵貓咪狗狗`); renderKitchen(); teach(itemInfo('d:' + r[0]));
+};
+$('buyMeat').onclick = async () => {
+  if (coins() < MEAT_PRICE) { S.no(); return toast(`需要 ${MEAT_PRICE} 金幣`); }
+  addLed('market', { coin: -MEAT_PRICE }); const w = world(); w.pantry.meat = (w.pantry.meat || 0) + 1; saveWorld(w); S.ok(); renderKitchen(); teach(itemInfo('g:meat'));
+};
+
+/* ===== 大人說明 ===== */
+$('homeBtn').onclick = () => { S.tap(); let same = false; try { same = window.parent !== window && window.parent.location.origin === location.origin; } catch (e) {} if (same) window.parent.postMessage({ type: 'kg-home' }, location.origin); else location.href = '../../index.html'; };
+$('adultBtn').onclick = async () => {
+  const r = await dialog(`<div class="adultbox"><h2 style="font-size:22px">大人說明</h2>
+    <p style="font-size:15px;font-weight:500;margin:4px 0">金幣和學習樂園共用。登入的話，金幣、寶石、黃金、房子和農場會跟著帳號；畫好的圖太大，只存在這台裝置。</p>
+    <h3>遊戲規則</h3>
+    <ul><li>畫好按「放進畫冊」才算一張，太空白的不算。</li><li>每 10 張畫一個寶箱：50～100 金幣、3～6 寶石、2～4 黃金、1 個寶藏。</li><li>300 金幣做一張拼圖，可選 4、9、16 片，做好以後一直能玩。</li><li>小鎮是一張大地圖：18 塊空地可以蓋房子，還有學校、公園、寵物房、農夫市集和 14 家商店（蔬果店、肉舖、藥局、麵包店、文具店、玩具店、花店、寵物店、書店、冰淇淋店、服飾店、運動用品店、樂器行、超市）。商店的東西 5～300 金幣，寵物店的寵物和牧場同價。買的蔬果進菜籃、肉蛋奶和米麵起司進廚房，其他東西在房子的「🛍️ 買的」裡擺放。藥局只賣 OK 繃、牙刷、肥皂這類生活用品。學校是英文小教室，每個字都能聽發音。</li><li>房子最多 18 間；小 10、中 15、大 20 寶石，也能補差價升級。小房子 1 層樓、中房子 2 層樓、大房子 3 層樓，點樓梯或上面的樓層按鈕上下樓。家具免費擺。</li><li>一塊田 2 塊黃金，最多 12 塊。作物 1～3 分鐘就長大，採收放進菜籃，可以擺進房子。採收不給金幣，金幣還是靠學習遊戲賺。</li><li>動物：雞、鴨、三線鼠、烏龜 1000，鵝、兔子、蜜蜂 1200，刺蝟 1300，貓咪、狗狗、鸚鵡 1500，牛 2000，小馬 2500 金幣，牧場最多 20 隻。餵蔬菜後 1～2 分鐘生蛋、產牛奶或做蜂蜜。肉在小鎮肉舖或廚房用 30 金幣買，不從自己的動物來。</li><li>寵物房是立體的玻璃屋：三線鼠、兔子、刺蝟、烏龜、鸚鵡住在裡面。用品按住可以拖到別的格子；點用品，選好的寵物會跑過去玩（15 種用品 25～150 金幣）。牆壁和地板有 5 種顏色可以換。</li><li>農夫市集：菜、蛋、牛奶、蜂蜜、料理都能賣，賣價是買價的一半（菜 10～25、蛋奶 10～20、料理 35～70 金幣）；也能買菜和蛋奶。</li><li>佈置房子時，按住家具拖一拖就能換位置（拖到別的東西上會交換）。按「參觀」，點家具小朋友會走過去用它：睡床、彈鋼琴、開檯燈、看電視…，會念一句美式英文；點其他東西會念單字。</li></ul></div>`, [['關閉', '']]);
+  paintBar(); show(location.hash.slice(1) || 'draw');
+};
+
+document.querySelectorAll('.goMarket').forEach(b => (b.onclick = () => { S.tap(); show('house'); mktTab = 'sell'; openMarket(); }));
+window.addEventListener('storage', paintBar);
+paintBar(); show(location.hash.slice(1) || 'draw');
+if (!LSok) toast('這個瀏覽器不能存檔，關掉頁面後會重來');
+}
+</script>
+</body>
+</html>

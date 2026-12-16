@@ -147,6 +147,71 @@
   const api = { PRICE, AGES, emptyChild, merge, totals, kgCoins, phCoins, readLocal, adoptLegacy, absorbLocal, writeLocal, clone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CoinSync = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+/* 畫畫小鎮（畫圖、拼圖、寶箱、房子、農場）的存檔，接在 coin-sync/sync-core.js 後面載入。
+   沿用同一個孩子帳號、同一套合併規則：
+   - 金幣還是 kg_coins。花金幣（例如 300 做拼圖）和寶箱給的金幣，記在 kg_ledger，雲端合併後不會「退回」也不會重複。
+   - 寶石、黃金、寶藏只存在 kg_ledger：每筆有獨一無二的 id，合併取聯集，餘額 = 全部加總。
+   - 畫了幾張（kg_art_n）：每台電腦各自累計，合併取最大值再加總，用來算寶箱。
+   - 房子、農場（kg_world）：整份最後寫入的為準。
+   - 畫作圖片本身（kg_art）太大，只留在這台電腦，不上雲端。 */
+(function (root) {
+  const C = root.CoinSync || (typeof require !== 'undefined' ? require('../coin-sync/sync-core.js') : null);
+  const num = v => (typeof v === 'number' && isFinite(v) ? Math.trunc(v) : 0);
+  const pos = v => Math.max(0, num(v));
+  const base = { merge: C.merge, readLocal: C.readLocal, adoptLegacy: C.adoptLegacy, absorbLocal: C.absorbLocal, writeLocal: C.writeLocal, emptyChild: C.emptyChild, kgCoins: C.kgCoins, totals: C.totals };
+  const lastWrite = (a, b) => (!a ? b : !b ? a : (b.t || 0) > (a.t || 0) ? b : a);
+  const ledSum = (led, key) => { let s = 0; for (const id in led || {}) s += num(((led[id] || {}).d || {})[key]); return s; };
+  const coinOf = led => ledSum(led, 'coin');
+  const artTotal = c => { let s = 0; for (const d in c.dev || {}) s += pos(c.dev[d].art); return s; };
+
+  function bag(led) {
+    const b = { gem: 0, gold: 0, tr: {} };
+    for (const id in led || {}) { const d = (led[id] || {}).d || {}; for (const k in d) { if (k === 'gem' || k === 'gold') b[k] += num(d[k]); else if (k.startsWith('tr:')) b.tr[k.slice(3)] = (b.tr[k.slice(3)] || 0) + num(d[k]); } }
+    b.gem = Math.max(0, b.gem); b.gold = Math.max(0, b.gold); return b;
+  }
+
+  C.emptyChild = (id, name, emoji) => Object.assign(base.emptyChild(id, name, emoji), { led: {}, world: null });
+  C.merge = (a, b) => {
+    const c = base.merge(a, b); if (!a || !b) return Object.assign({ led: {}, world: null }, c);
+    c.led = Object.assign({}, a.led || {}, b.led || {});
+    c.world = lastWrite(a.world, b.world) || null;
+    for (const d in c.dev) c.dev[d].art = Math.max(pos(((a.dev || {})[d] || {}).art), pos(((b.dev || {})[d] || {}).art));
+    return c;
+  };
+  C.kgCoins = c => { const spent = Object.values(c.kg.open).filter(v => v === 'coin').length * C.PRICE; let s = 0; for (const d in c.dev) s += pos(c.dev[d].kgLegacy) + pos(c.dev[d].kgEarn); return Math.max(0, s - spent + coinOf(c.led)); };
+  C.totals = c => { const t = base.totals(c); t.kg = C.kgCoins(c); t.bag = bag(c.led); t.art = artTotal(c); return t; };
+  C.readLocal = ls => {
+    const j = (k, d) => { try { const v = ls.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+    const L = base.readLocal(ls); L.led = j('kg_ledger', {}) || {}; L.art = pos(j('kg_art_n', 0)); L.world = j('kg_world', null); return L;
+  };
+  C.adoptLegacy = (c, dev, L, t) => {
+    const done = c && c.dev && c.dev[dev] && c.dev[dev].legacyDone;
+    const coinLed = coinOf(L.led || {}); // kg_coins 已經包含帳本的金幣，舊金幣要扣掉，帳本另外算
+    const out = base.adoptLegacy(c, dev, Object.assign({}, L, { kgCoins: pos(L.kgCoins - coinLed) }), t);
+    if (done) return out;
+    out.led = Object.assign({}, out.led || {}, L.led || {});
+    out.dev[dev].art = Math.max(pos(out.dev[dev].art), pos(L.art));
+    out.world = lastWrite(out.world, L.world) || null; return out;
+  };
+  C.absorbLocal = (c, dev, before, now, t) => {
+    const newLed = {}; for (const id in now.led || {}) if (!(before.led || {})[id]) newLed[id] = now.led[id];
+    const adj = Object.assign({}, now, { kgCoins: now.kgCoins - coinOf(newLed) }); // 帳本裡的金幣變化不算「賺的」
+    const out = base.absorbLocal(c, dev, before, adj, t);
+    out.led = Object.assign({}, out.led || {}, newLed);
+    const dv = out.dev[dev]; dv.art = pos(dv.art) + Math.max(0, pos(now.art) - pos(before.art));
+    if (JSON.stringify(now.world) !== JSON.stringify(before.world)) out.world = lastWrite(out.world, now.world) || null;
+    return out;
+  };
+  C.writeLocal = (ls, c) => {
+    base.writeLocal(ls, c); const s = (k, v) => ls.setItem(k, JSON.stringify(v));
+    s('kg_coins', C.kgCoins(c)); s('kg_ledger', c.led || {}); s('kg_art_n', artTotal(c)); s('kg_bag', bag(c.led));
+    if (c.world) s('kg_world', c.world);
+    return C.readLocal(ls);
+  };
+  C.bag = bag; C.artTotal = artTotal;
+  C.TOWN_KEYS = ['kg_ledger', 'kg_art_n', 'kg_world', 'kg_bag', 'kg_art'];
+  if (typeof module !== 'undefined' && module.exports) module.exports = C;
+})(typeof window !== 'undefined' ? window : globalThis);
 /* ---------- 金幣雲端存檔：登入畫面與同步（Firebase 版） ----------
    放在 /kids-games/cloud/cloud.js，學習遊戲樂園首頁、Phonics 首頁和繪本頁在自己的程式「之前」載入。
    沒有設定 window.CLOUD_CONFIG（Firebase 設定）時什麼都不做，遊戲照舊只存在這台電腦。
@@ -162,7 +227,7 @@
   const LS = localStorage;
   const j = (k, d) => { try { const v = LS.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const w = (k, v) => { try { v == null ? LS.removeItem(k) : LS.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const GAME_KEYS = ['kg_coins', 'kg_open', 'kg_open_how', 'kg_stickers', 'kg_best', 'phx2', 'pb_books'];
+  const GAME_KEYS = ['kg_coins', 'kg_open', 'kg_open_how', 'kg_stickers', 'kg_best', 'phx2', 'pb_books', 'kg_ledger', 'kg_art_n', 'kg_world', 'kg_bag']; // 後四個是畫畫小鎮（畫作圖片 kg_art 太大，只留本機）
   const dev = j('cloud_dev', null) || (() => { const d = 'd' + Math.random().toString(36).slice(2, 10); w('cloud_dev', d); return d; })();
   const docKey = id => 'cloud_doc_' + id;
   const kidId = () => j('cloud_kid', null);
