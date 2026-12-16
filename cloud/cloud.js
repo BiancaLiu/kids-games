@@ -465,14 +465,26 @@
     $('x').onclick = close; $('re').onclick = () => openPanel();
     $('out').onclick = async () => { await fb.auth.signOut(fb.au); user = null; meErr = false; setStatus(null); close(); };
   }
+  function signInErr(e) {
+    const c = (e && e.code || '').replace('auth/', '');
+    if (c === 'popup-blocked') return '瀏覽器把 Google 登入視窗擋住了。請點網址列最右邊「已封鎖彈出式視窗」的小圖示，選「一律允許」，再按一次「家長用 Google 登入」。';
+    if (c === 'popup-closed-by-user' || c === 'cancelled-popup-request' || c === 'user-cancelled') return 'Google 視窗被關掉了，還沒登入。再按一次，在 Google 視窗裡點家長的帳號就好。';
+    if (c === 'network-request-failed') return '連不上網路，請確認有網路後再按一次。';
+    if (c === 'unauthorized-domain') return 'Firebase 還沒把這個網址加進「已授權網域」。';
+    if (c === 'web-storage-unsupported' || c === 'operation-not-supported-in-this-environment') return '這個瀏覽器不讓網頁記住登入（可能是無痕視窗，或封鎖了 Cookie）。請用一般的 Chrome 或 Edge 視窗再試。';
+    return '沒有登入成功，請再按一次。（代碼：' + (c || '不明') + '）';
+  }
   function signInView(msg) {
     show(`<h2>這台還沒登入</h2><p>每台電腦、手機都要由家長用 Google 登入一次（在手機登入過，這台也要登入一次）。登入後會記住，孩子選自己的名字，右上角就會顯示名字和金幣。</p>
       <p class="mut">只會存孩子的暱稱、圖案、金幣、打開的遊戲和貼紙，不需要孩子的 email。</p><p class="err">${esc(msg || '')}</p>
       <div class="row"><button class="g" id="go">家長用 Google 登入</button><button class="w" id="x">先不用</button></div>`);
     $('x').onclick = close;
-    $('go').onclick = async () => {
-      try { await fb.auth.setPersistence(fb.au, fb.auth.browserLocalPersistence); await fb.auth.signInWithPopup(fb.au, new fb.auth.GoogleAuthProvider()); user = fb.au.currentUser; openPanel(); }
-      catch (e) { if (e && /operation-not-supported|popup-blocked/.test(e.code || '') && fb.auth.signInWithRedirect) { try { return await fb.auth.signInWithRedirect(fb.au, new fb.auth.GoogleAuthProvider()); } catch (e2) {} } signInView(e && e.code === 'auth/popup-blocked' ? '登入視窗被擋住了，請允許這個網站跳出視窗後再按一次。' : e && e.code === 'auth/unauthorized-domain' ? 'Firebase 還沒把這個網址加進「已授權網域」。' : '沒有登入成功，請再試一次。'); }
+    $('go').onclick = () => {
+      // 直接在按下去的當下開 Google 視窗（先 await 別的事，瀏覽器會把視窗擋掉）；不再自動改用「整頁跳轉」，那在新版 Chrome／Edge 會默默登入失敗
+      const p = fb.auth.signInWithPopup(fb.au, new fb.auth.GoogleAuthProvider());
+      show(`<h2>登入中…</h2><p>請在跳出來的 Google 視窗選家長的帳號。</p><p class="mut">沒看到 Google 視窗？它可能在這個視窗後面，或被瀏覽器擋住了（網址列最右邊會出現一個被擋的小圖示）。</p><div class="row"><button class="w" id="x">取消</button></div>`);
+      $('x').onclick = close;
+      p.then(() => { user = fb.au.currentUser; openPanel(); }).catch(e => signInView(signInErr(e)));
     };
   }
   function waitView() {
