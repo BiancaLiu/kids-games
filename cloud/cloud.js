@@ -228,7 +228,8 @@
 (function () {
   const C = window.CoinSync, CFG = window.CLOUD_CONFIG;
   if (!C || !CFG || !CFG.apiKey) return;
-  if (window.top !== window || window.KG_ADMIN) return; // 在樂園的框框裡打開的遊戲，由外面的樂園負責同步
+  if (window.KG_ADMIN) return;
+  const INFRAME = window.top !== window; // 在樂園的框框裡打開的遊戲：由外面的樂園負責同步，這裡只在右上角顯示是誰在玩
   const VER = '13.4.0', FB = `https://www.gstatic.com/firebasejs/${VER}/`;
   const LS = localStorage;
   const j = (k, d) => { try { const v = LS.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -242,6 +243,26 @@
     C.AGES.some(a => L.ph[a] && (L.ph[a].coins || L.ph[a].un.length || L.ph[a].st.length));
   const rawGame = () => Object.fromEntries(GAME_KEYS.map(k => [k, LS.getItem(k)]));
   const putRaw = r => GAME_KEYS.forEach(k => { try { r[k] == null ? LS.removeItem(k) : LS.setItem(k, r[k]); } catch (e) {} });
+
+  const coinTotal = () => { const ph = j('phx2', {}) || {}; return (+j('kg_coins', 0) || 0) + C.AGES.reduce((n, a) => n + (+(ph[a] && ph[a].coins) || 0), 0); }; // 跟畫畫小鎮同一套：樂園＋Phonics
+  if (INFRAME) { // 遊戲頁在樂園框框裡：放了 <span id="kg-cloud-slot"> 才顯示，只讀這台存的資料，點了打開外面樂園的帳號畫面
+    const mini = () => {
+      const slot = document.getElementById('kg-cloud-slot'); if (!slot) return;
+      const h = document.createElement('span'); h.id = 'kg-cloud'; slot.appendChild(h); const r = h.attachShadow({ mode: 'open' });
+      r.innerHTML = `<style>:host{all:initial}button{font-family:"Noto Sans TC",system-ui,sans-serif;display:inline-flex;flex-direction:column;align-items:flex-end;justify-content:center;line-height:1.25;min-height:42px;max-width:min(62vw,300px);padding:4px 12px;border-radius:18px;border:2px solid #2f9a3c;background:#fff;color:#1d2a1a;font-size:15px;font-weight:700;cursor:pointer;text-align:right}span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.l2{font-size:12px;font-weight:500;color:#5b6656}button:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}</style><button type="button" id="b"></button>`;
+      const b = r.getElementById('b'), e = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+      const paint = () => {
+        const kids = j('cloud_kids', []) || [], id = kidId(), k = kids.find(x => x.id === id) || (id && j(docKey(id), null)), acct = j('cloud_acct', '');
+        const t = k ? `${k.emoji || ''} ${k.name || ''}　💰 ${coinTotal()}` : '👤 登入存金幣', t2 = k ? (acct || '還沒登入 Google') : acct;
+        b.innerHTML = `<span>${e(t)}</span>${t2 ? `<span class="l2">${e(t2)}</span>` : ''}`;
+        b.setAttribute('aria-label', k ? `現在是 ${k.name} 在玩，有 ${coinTotal()} 個金幣${acct ? '，登入的帳號是 ' + acct : ''}。按這裡看帳號或換人` : '登入，讓金幣在每台電腦都能用');
+      };
+      b.onclick = () => { try { window.top.KGCloud.open(); } catch (er) {} };
+      paint(); window.addEventListener('storage', paint); setInterval(paint, 1500);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mini); else mini();
+    return;
+  }
 
   /* 1) 一載入就先做（同步、在遊戲程式之前）：把上次之後在這台玩的變化記進孩子的資料，再寫回最新的數字 */
   function settle(doc) {
@@ -396,7 +417,7 @@
     pill();
   }
   function coinsNow() { // 跟畫畫小鎮同一套算法：樂園金幣 kg_coins ＋ Phonics 各年齡金幣加總
-    const ph = j('phx2', {}) || {}; return `💰 ${(+j('kg_coins', 0) || 0) + C.AGES.reduce((n, a) => n + (+(ph[a] && ph[a].coins) || 0), 0)}`;
+    return `💰 ${coinTotal()}`;
   }
   function pill() {
     if (!root) return; const p = root.getElementById('pill');
@@ -513,7 +534,7 @@
   const soon = () => { clearTimeout(tm); tm = setTimeout(syncNow, 3000); };
   function start() {
     mount();
-    authReady = loadFb().then(() => new Promise(res => { let first = true; fb.auth.onAuthStateChanged(fb.au, u => { user = u; if (!u) setStatus(null); pill(); if (first) { first = false; res(); } }); }))
+    authReady = loadFb().then(() => new Promise(res => { let first = true; fb.auth.onAuthStateChanged(fb.au, u => { user = u; w('cloud_acct', u ? (u.email || u.displayName || '') : null); if (!u) setStatus(null); pill(); if (first) { first = false; res(); } }); }))
       .then(async () => {
         if (!user) return;
         try { await checkMe(); } catch (e) { meErr = true; pill(); return; }
