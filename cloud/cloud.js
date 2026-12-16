@@ -364,14 +364,18 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function setState(s) { state = s; pill(); }
   function mount() {
-    host = document.createElement('div'); host.id = 'kg-cloud'; document.body.appendChild(host);
+    const slot = document.getElementById('kg-cloud-slot'); // 頁面右上角留的位置；沒有就固定在右上角
+    host = document.createElement('div'); host.id = 'kg-cloud'; (slot || document.body).appendChild(host);
     root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>
       :host{all:initial}*{box-sizing:border-box;font-family:"Noto Sans TC",system-ui,sans-serif}
       .pill.hot{background:#ffcf3a !important;border-color:#c98a00;color:#1d2a1a !important;animation:kgpulse 1.6s ease-in-out 3}
       @keyframes kgpulse{50%{transform:scale(1.08)}}@media (prefers-reduced-motion:reduce){.pill.hot{animation:none}}
       .who{font-size:14px;color:#5b6656;margin:0 0 8px}
-      .pill{position:fixed;left:12px;bottom:12px;z-index:2147483000;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid #2f9a3c;background:#fff;color:#1d2a1a;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:pointer}
+      .pill{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:2147483000;min-height:44px;padding:5px 14px;border-radius:18px;border:2px solid #2f9a3c;background:#fff;color:#1d2a1a;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:pointer;display:inline-flex;flex-direction:column;align-items:flex-end;justify-content:center;line-height:1.25;max-width:min(62vw,300px);text-align:right}
+      .pill.inl{position:static;box-shadow:none;font-size:15px;min-height:42px;padding:4px 12px}
+      .pill span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .pill .l2{font-size:12px;font-weight:500;color:#5b6656}
       .wrap{position:fixed;inset:0;z-index:2147483001;background:rgba(20,30,15,.45);display:flex;align-items:center;justify-content:center;padding:16px}
       .box{background:#fffaf0;color:#1d2a1a;border-radius:24px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
       h2{margin:0 0 6px;font-size:24px}p{margin:6px 0 12px;line-height:1.55}.mut{color:#5b6656;font-size:14px}
@@ -385,25 +389,32 @@
       .emo{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.emo button{font-size:24px;padding:4px 8px;background:#fff;border:2px solid #e2dac4}.emo button[aria-pressed=true]{border-color:#2f9a3c;background:#eef8ea}
       .err{color:#b3261e;min-height:1.4em;margin:6px 0 0}
       .adm{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:14px;border:2px solid #e2dac4;color:inherit;font-weight:700;text-decoration:none}
-      @media (prefers-color-scheme:dark){.box{background:#1f2419;color:#f1f5ea}.mut{color:#b7c2b0}.kid{background:#1c2a19;border-color:#343b2c;color:#f1f5ea}.pill{background:#1f2419;color:#f1f5ea}.pill.hot{background:#ffcf3a;color:#1d2a1a}.who{color:#b7c2b0}input,.emo button{background:#14170f;color:#f1f5ea;border-color:#343b2c}button.w{color:#f1f5ea;border-color:#343b2c}}
+      @media (prefers-color-scheme:dark){.box{background:#1f2419;color:#f1f5ea}.mut{color:#b7c2b0}.kid{background:#1c2a19;border-color:#343b2c;color:#f1f5ea}.pill{background:#1f2419;color:#f1f5ea}.pill .l2{color:#b7c2b0}.pill.hot{background:#ffcf3a;color:#1d2a1a}.who{color:#b7c2b0}input,.emo button{background:#14170f;color:#f1f5ea;border-color:#343b2c}button.w{color:#f1f5ea;border-color:#343b2c}}
     </style><button class="pill" id="pill" type="button"></button><div id="pane"></div>`;
     root.getElementById('pill').onclick = () => openPanel();
+    if (slot) root.getElementById('pill').classList.add('inl');
     pill();
+  }
+  const PH_SITE = /phonics/.test(location.pathname); // Phonics 單字樂園和繪本頁顯示 Phonics 金幣
+  function coinsNow() { // 這台現在的金幣（Phonics 不分年齡，加總）
+    if (!PH_SITE) return `💰 ${+j('kg_coins', 0) || 0}`;
+    const ph = j('phx2', {}) || {}; return `🪙 ${C.AGES.reduce((n, a) => n + (+(ph[a] && ph[a].coins) || 0), 0)}`;
   }
   function pill() {
     if (!root) return; const p = root.getElementById('pill');
     const kids = j('cloud_kids', []), k = kids.find(x => x.id === kidId()), doc = kidId() && j(docKey(kidId()), null);
     const who = k || doc;
     const mark = state === 'sync' ? '⏳' : state === 'offline' ? '📴' : state === 'err' ? '⚠️' : '☁️';
-    let t, a, hot = false;
-    if (who) { t = `${who.emoji} ${who.name} 在玩 ${mark}`; a = `現在是 ${who.name} 在玩，金幣會存進 ${who.name} 的帳號。按這裡看金幣或換人`; }
+    const acct = user ? (user.email || user.displayName || '') : '';
+    let t, a, hot = false, t2 = acct;
+    if (who) { const c = coinsNow(); t = `${who.emoji} ${who.name}　${c} ${mark}`; t2 = acct || '還沒登入 Google'; a = `現在是 ${who.name} 在玩，有 ${c.slice(2)} 個金幣${acct ? `，登入的帳號是 ${acct}` : '，還沒登入 Google'}。按這裡看金幣或換人`; }
     else if (!user) { t = '👤 登入存金幣'; a = '登入，讓金幣在每台電腦都能用'; }
     else if (meErr) { t = '⚠️ 還不能存金幣'; a = '已經登入，但還不能存金幣，按這裡看原因'; hot = true; }
     else if (!status) { t = '☁️ 連線中…'; a = '正在確認帳號'; }
     else if (status === 'pending') { t = '⏳ 等待核准'; a = '已經登入，等管理者核准'; }
     else if (status === 'blocked') { t = '🚫 帳號沒有開放'; a = '這個帳號目前沒有開放'; }
     else { t = '👉 選誰在玩'; a = '已經登入，請選誰在玩，金幣才會存進那個孩子的帳號'; hot = true; }
-    p.textContent = t; p.setAttribute('aria-label', a); p.classList.toggle('hot', hot);
+    p.innerHTML = `<span class="l1">${esc(t)}</span>${t2 ? `<span class="l2">${esc(t2)}</span>` : ''}`; p.setAttribute('aria-label', a + (acct && !who ? `（${acct}）` : '')); p.classList.toggle('hot', hot);
   }
   function show(html) { panelOpen = true; root.getElementById('pane').innerHTML = `<div class="wrap" role="dialog" aria-modal="true"><div class="box">${html}</div></div>`; const f = root.querySelector('.box button, .box input'); if (f) f.focus(); }
   function close() { panelOpen = false; root.getElementById('pane').innerHTML = ''; root.getElementById('pill').focus(); }
@@ -511,7 +522,9 @@
         if (kidId()) return syncNow(true);
         if (status === 'approved' && !panelOpen) { let seen; try { seen = sessionStorage.getItem('kg_cloud_asked'); sessionStorage.setItem('kg_cloud_asked', '1'); } catch (e) {} if (!seen) openPanel(); } // 登入了還沒選孩子：打開一次「誰在玩？」
       }).catch(() => setState('offline'));
-    window.addEventListener('storage', e => { if (GAME_KEYS.includes(e.key)) soon(); }); // 樂園框框裡的遊戲寫了金幣
+    window.addEventListener('storage', e => { if (GAME_KEYS.includes(e.key)) { soon(); pill(); } }); // 樂園框框裡的遊戲寫了金幣
+    window.addEventListener('cloud-updated', () => pill());
+    let lastC = coinsNow(); setInterval(() => { const c = coinsNow(); if (c !== lastC) { lastC = c; pill(); } }, 1500); // 同一頁的遊戲加減金幣時，右上角跟著變
     setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 30000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncNow(true); });
     window.addEventListener('online', () => syncNow());
