@@ -253,9 +253,9 @@
       const b = r.getElementById('b'), e = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
       const paint = () => {
         const kids = j('cloud_kids', []) || [], id = kidId(), k = kids.find(x => x.id === id) || (id && j(docKey(id), null)), acct = j('cloud_acct', '');
-        const t = k ? `${k.emoji || ''} ${k.name || ''}　💰 ${coinTotal()}` : '👤 登入存金幣', t2 = k ? (acct || '還沒登入 Google') : acct;
+        const t = k ? `${k.emoji || ''} ${k.name || ''}　💰 ${coinTotal()}` : '👤 登入選孩子', t2 = k ? (acct || '還沒登入 Google') : acct;
         b.innerHTML = `<span>${e(t)}</span>${t2 ? `<span class="l2">${e(t2)}</span>` : ''}`;
-        b.setAttribute('aria-label', k ? `現在是 ${k.name} 在玩，有 ${coinTotal()} 個金幣${acct ? '，登入的帳號是 ' + acct : ''}。按這裡看帳號或換人` : '登入，讓金幣在每台電腦都能用');
+        b.setAttribute('aria-label', k ? `現在是 ${k.name} 在玩，有 ${coinTotal()} 個金幣${acct ? '，登入的帳號是 ' + acct : ''}。按這裡看帳號或換人` : '這台還沒登入。家長按這裡用 Google 登入，就能選孩子、存金幣');
       };
       b.onclick = () => { try { window.top.KGCloud.open(); } catch (er) {} };
       paint(); window.addEventListener('storage', paint); setInterval(paint, 1500);
@@ -436,7 +436,7 @@
     const acct = user ? (user.email || user.displayName || '') : '';
     let t, a, hot = false, t2 = acct;
     if (who) { const c = coinsNow(); t = `${who.emoji} ${who.name}　${c} ${mark}`; t2 = acct || '還沒登入 Google'; a = `現在是 ${who.name} 在玩，有 ${c.slice(2)} 個金幣${acct ? `，登入的帳號是 ${acct}` : '，還沒登入 Google'}。按這裡看金幣或換人`; }
-    else if (!user) { t = '👤 登入存金幣'; a = '登入，讓金幣在每台電腦都能用'; }
+    else if (!user) { t = '👤 登入選孩子'; a = '這台還沒登入。家長按這裡用 Google 登入，就能選孩子、存金幣'; }
     else if (meErr) { t = '⚠️ 還不能存金幣'; a = '已經登入，但還不能存金幣，按這裡看原因'; hot = true; }
     else if (!status) { t = '☁️ 連線中…'; a = '正在確認帳號'; }
     else if (status === 'pending') { t = '⏳ 等待核准'; a = '已經登入，等管理者核准'; }
@@ -466,7 +466,7 @@
     $('out').onclick = async () => { await fb.auth.signOut(fb.au); user = null; meErr = false; setStatus(null); close(); };
   }
   function signInView(msg) {
-    show(`<h2>讓金幣跟著孩子走</h2><p>請家長用 Google 登入一次，之後孩子在這台電腦選自己的名字，就能接著累積金幣。</p>
+    show(`<h2>這台還沒登入</h2><p>每台電腦、手機都要由家長用 Google 登入一次（在手機登入過，這台也要登入一次）。登入後會記住，孩子選自己的名字，右上角就會顯示名字和金幣。</p>
       <p class="mut">只會存孩子的暱稱、圖案、金幣、打開的遊戲和貼紙，不需要孩子的 email。</p><p class="err">${esc(msg || '')}</p>
       <div class="row"><button class="g" id="go">家長用 Google 登入</button><button class="w" id="x">先不用</button></div>`);
     $('x').onclick = close;
