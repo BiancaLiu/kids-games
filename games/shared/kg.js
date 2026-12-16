@@ -51,7 +51,7 @@ window.KG = (() => {
     if (!synth) return null;
     const vs = synth.getVoices(), base = lang.split('-')[0];
     const L = v => v.lang.replace('_', '-');
-    const tiers = lang === 'en-US' ? [v => L(v) === 'en-US', v => /^en-CA/i.test(L(v)), v => /^en/i.test(L(v))]
+    const tiers = lang === 'en-US' ? [v => L(v) === 'en-US'] // 牛津美式：只用美國英語聲音；沒有就交給裝置預設的 en-US，不改用英國、澳洲聲音
       : lang === 'zh-TW' ? [v => L(v) === 'zh-TW', v => /zh-Hant/i.test(L(v)) && !/HK|MO/i.test(L(v)), v => L(v) === 'zh-CN', v => /^zh/i.test(L(v)) && !/HK|yue/i.test(L(v))] : [v => L(v) === lang, v => L(v).startsWith(base)];
     const score = v => (NICE.test(v.name) ? 4 : 0) + (LIKE[lang] && LIKE[lang].test(v.name) ? 2 : 0) + (/compact|eloquence|espeak/i.test(v.name) ? -5 : 0);
     for (const f of tiers) { const c = vs.filter(f); if (c.length) return c.sort((x, y) => score(y) - score(x))[0]; }

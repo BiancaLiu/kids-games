@@ -179,7 +179,11 @@
     return c;
   };
   C.kgCoins = c => { const spent = Object.values(c.kg.open).filter(v => v === 'coin').length * C.PRICE; let s = 0; for (const d in c.dev) s += pos(c.dev[d].kgLegacy) + pos(c.dev[d].kgEarn); return Math.max(0, s - spent + coinOf(c.led)); };
-  C.totals = c => { const t = base.totals(c); t.kg = C.kgCoins(c); t.bag = bag(c.led); t.art = artTotal(c); return t; };
+  // Phonics 金幣搬進畫畫小鎮：帳本記 { coin:+N, 'ph:<年齡>': -N }，Phonics 那個年齡的餘額要扣掉
+  const phAdj = (c, a) => Math.max(0, base.totals(c).ph[a] + ledSum(c.led, 'ph:' + a));
+  C.phCoins = (c, a) => phAdj(c, a);
+  C.totals = c => { const t = base.totals(c); for (const a of C.AGES) t.ph[a] = phAdj(c, a); t.kg = C.kgCoins(c); t.bag = bag(c.led); t.art = artTotal(c); return t; };
+  const phBack = (L, led) => { const ph = {}; for (const a in L.ph || {}) ph[a] = Object.assign({}, L.ph[a], { coins: num(L.ph[a].coins) - ledSum(led, 'ph:' + a) }); return ph; };
   C.readLocal = ls => {
     const j = (k, d) => { try { const v = ls.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
     const L = base.readLocal(ls); L.led = j('kg_ledger', {}) || {}; L.art = pos(j('kg_art_n', 0)); L.world = j('kg_world', null); return L;
@@ -187,7 +191,7 @@
   C.adoptLegacy = (c, dev, L, t) => {
     const done = c && c.dev && c.dev[dev] && c.dev[dev].legacyDone;
     const coinLed = coinOf(L.led || {}); // kg_coins 已經包含帳本的金幣，舊金幣要扣掉，帳本另外算
-    const out = base.adoptLegacy(c, dev, Object.assign({}, L, { kgCoins: pos(L.kgCoins - coinLed) }), t);
+    const out = base.adoptLegacy(c, dev, Object.assign({}, L, { kgCoins: pos(L.kgCoins - coinLed), ph: phBack(L, L.led || {}) }), t);
     if (done) return out;
     out.led = Object.assign({}, out.led || {}, L.led || {});
     out.dev[dev].art = Math.max(pos(out.dev[dev].art), pos(L.art));
@@ -195,7 +199,7 @@
   };
   C.absorbLocal = (c, dev, before, now, t) => {
     const newLed = {}; for (const id in now.led || {}) if (!(before.led || {})[id]) newLed[id] = now.led[id];
-    const adj = Object.assign({}, now, { kgCoins: now.kgCoins - coinOf(newLed) }); // 帳本裡的金幣變化不算「賺的」
+    const adj = Object.assign({}, now, { kgCoins: now.kgCoins - coinOf(newLed), ph: phBack(now, newLed) }); // 帳本裡的金幣變化不算「賺的」；搬走的 Phonics 金幣也不算「花掉」
     const out = base.absorbLocal(c, dev, before, adj, t);
     out.led = Object.assign({}, out.led || {}, newLed);
     const dv = out.dev[dev]; dv.art = pos(dv.art) + Math.max(0, pos(now.art) - pos(before.art));
@@ -206,6 +210,8 @@
     base.writeLocal(ls, c); const s = (k, v) => ls.setItem(k, JSON.stringify(v));
     s('kg_coins', C.kgCoins(c)); s('kg_ledger', c.led || {}); s('kg_art_n', artTotal(c)); s('kg_bag', bag(c.led));
     if (c.world) s('kg_world', c.world);
+    const T = C.totals(c); let phx = {}; try { phx = JSON.parse(ls.getItem('phx2') || '{}') || {}; } catch (e) {}
+    for (const a of C.AGES) { phx[a] = phx[a] || {}; phx[a].coins = T.ph[a]; } s('phx2', phx);
     return C.readLocal(ls);
   };
   C.bag = bag; C.artTotal = artTotal;
@@ -250,7 +256,7 @@
   settle();
 
   /* 2) Firebase（之後才載入；沒網路也不影響遊戲） */
-  let fb = null, user = null, state = 'idle', status = j('cloud_status', null), admin = false;
+  let fb = null, user = null, state = 'idle', status = j('cloud_status', null), admin = false, meErr = false;
   async function loadFb() {
     if (fb) return fb;
     if (window.__KG_FB_MOCK) return (fb = await window.__KG_FB_MOCK(CFG)); // 測試用
@@ -272,14 +278,14 @@
       try { await fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db, 'users'), fb.fs.limit(1))); admin = true;
         if (status !== 'approved') { await fb.fs.setDoc(meRef(), { ...info, status: 'approved', created: now }); setStatus('approved'); } } catch (e) {}
     }
-    return status;
+    meErr = false; pill(); return status;
   }
   let lastLog = 0;
   function log(kind) { // 使用紀錄：誰、什麼時候、哪個孩子、金幣多少（給管理頁看）
     if (!user || status !== 'approved') return;
     const d = kidId() && j(docKey(kidId()), null), T = d ? C.totals(d) : { kg: 0, ph: {} };
     if (kind === 'sync') { if (Date.now() - lastLog < 600000) return; lastLog = Date.now(); }
-    return fb.fs.addDoc(fb.fs.collection(fb.db, 'users', user.uid, 'log'), { t: Date.now(), kind, kid: d ? `${d.emoji || ''} ${d.name || ''}`.trim() : '', kg: T.kg, ph: T.ph }).catch(() => {});
+    return fb.fs.addDoc(fb.fs.collection(fb.db, 'users', user.uid, 'log'), { t: Date.now(), kind, kid: d ? `${d.emoji || ''} ${d.name || ''}`.trim() : '', kg: T.kg, ph: T.ph, phAll: C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0) }).catch(() => {});
   }
   const pack = d => ({ data: JSON.stringify(d), name: d.name, emoji: d.emoji, pin: !!d.pin, updated: Date.now() });
 
@@ -362,6 +368,9 @@
     root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>
       :host{all:initial}*{box-sizing:border-box;font-family:"Noto Sans TC",system-ui,sans-serif}
+      .pill.hot{background:#ffcf3a !important;border-color:#c98a00;color:#1d2a1a !important;animation:kgpulse 1.6s ease-in-out 3}
+      @keyframes kgpulse{50%{transform:scale(1.08)}}@media (prefers-reduced-motion:reduce){.pill.hot{animation:none}}
+      .who{font-size:14px;color:#5b6656;margin:0 0 8px}
       .pill{position:fixed;left:12px;bottom:12px;z-index:2147483000;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid #2f9a3c;background:#fff;color:#1d2a1a;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:pointer}
       .wrap{position:fixed;inset:0;z-index:2147483001;background:rgba(20,30,15,.45);display:flex;align-items:center;justify-content:center;padding:16px}
       .box{background:#fffaf0;color:#1d2a1a;border-radius:24px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
@@ -376,7 +385,7 @@
       .emo{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.emo button{font-size:24px;padding:4px 8px;background:#fff;border:2px solid #e2dac4}.emo button[aria-pressed=true]{border-color:#2f9a3c;background:#eef8ea}
       .err{color:#b3261e;min-height:1.4em;margin:6px 0 0}
       .adm{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:14px;border:2px solid #e2dac4;color:inherit;font-weight:700;text-decoration:none}
-      @media (prefers-color-scheme:dark){.box{background:#1f2419;color:#f1f5ea}.mut{color:#b7c2b0}.kid{background:#1c2a19;border-color:#343b2c;color:#f1f5ea}.pill{background:#1f2419;color:#f1f5ea}input,.emo button{background:#14170f;color:#f1f5ea;border-color:#343b2c}button.w{color:#f1f5ea;border-color:#343b2c}}
+      @media (prefers-color-scheme:dark){.box{background:#1f2419;color:#f1f5ea}.mut{color:#b7c2b0}.kid{background:#1c2a19;border-color:#343b2c;color:#f1f5ea}.pill{background:#1f2419;color:#f1f5ea}.pill.hot{background:#ffcf3a;color:#1d2a1a}.who{color:#b7c2b0}input,.emo button{background:#14170f;color:#f1f5ea;border-color:#343b2c}button.w{color:#f1f5ea;border-color:#343b2c}}
     </style><button class="pill" id="pill" type="button"></button><div id="pane"></div>`;
     root.getElementById('pill').onclick = () => openPanel();
     pill();
@@ -386,8 +395,15 @@
     const kids = j('cloud_kids', []), k = kids.find(x => x.id === kidId()), doc = kidId() && j(docKey(kidId()), null);
     const who = k || doc;
     const mark = state === 'sync' ? '⏳' : state === 'offline' ? '📴' : state === 'err' ? '⚠️' : '☁️';
-    p.textContent = who ? `${who.emoji} ${who.name} ${mark}` : status === 'pending' && user ? '⏳ 等待核准' : '👤 登入存金幣';
-    p.setAttribute('aria-label', who ? `${who.name}，金幣存檔狀態，按這裡換人` : '登入，讓金幣在每台電腦都能用');
+    let t, a, hot = false;
+    if (who) { t = `${who.emoji} ${who.name} 在玩 ${mark}`; a = `現在是 ${who.name} 在玩，金幣會存進 ${who.name} 的帳號。按這裡看金幣或換人`; }
+    else if (!user) { t = '👤 登入存金幣'; a = '登入，讓金幣在每台電腦都能用'; }
+    else if (meErr) { t = '⚠️ 還不能存金幣'; a = '已經登入，但還不能存金幣，按這裡看原因'; hot = true; }
+    else if (!status) { t = '☁️ 連線中…'; a = '正在確認帳號'; }
+    else if (status === 'pending') { t = '⏳ 等待核准'; a = '已經登入，等管理者核准'; }
+    else if (status === 'blocked') { t = '🚫 帳號沒有開放'; a = '這個帳號目前沒有開放'; }
+    else { t = '👉 選誰在玩'; a = '已經登入，請選誰在玩，金幣才會存進那個孩子的帳號'; hot = true; }
+    p.textContent = t; p.setAttribute('aria-label', a); p.classList.toggle('hot', hot);
   }
   function show(html) { panelOpen = true; root.getElementById('pane').innerHTML = `<div class="wrap" role="dialog" aria-modal="true"><div class="box">${html}</div></div>`; const f = root.querySelector('.box button, .box input'); if (f) f.focus(); }
   function close() { panelOpen = false; root.getElementById('pane').innerHTML = ''; root.getElementById('pill').focus(); }
@@ -396,10 +412,19 @@
     show(`<p>連線中…</p>`);
     try { await loadFb(); await authReady; } catch (e) { return show(`<h2>現在連不上</h2><p>可能沒有網路。遊戲照常可以玩，金幣先存在這台電腦，連上網路後會自動存進帳號。</p><div class="row"><button class="g" id="x">好</button></div>`), $('x').onclick = close; }
     if (!user) return signInView();
-    try { await checkMe(); } catch (e) { return show(`<h2>現在連不上</h2><p>可能沒有網路，或是 Firebase 規則還沒換好。遊戲照常可以玩。</p><div class="row"><button class="g" id="x">好</button></div>`), $('x').onclick = close; }
+    try { await checkMe(); } catch (e) { meErr = true; pill(); return errView(e); }
     if (status !== 'approved') return waitView();
     if (kidId()) return kidView();
     return pickView();
+  }
+  const whoLine = () => `<p class="who">登入的家長：${esc(user.email || user.displayName || '')}</p>`;
+  function errView(e) {
+    const offline = navigator.onLine === false, denied = e && /permission/i.test((e.code || '') + (e.message || ''));
+    show(`<h2>還不能存金幣</h2>${whoLine()}<p>${offline ? '現在沒有網路。' : denied ? 'Firebase 拒絕讀寫：多半是 Firestore 的規則還沒換成新的那一段。' : '連不上 Firebase，請稍後再試。'}</p>
+      <p class="mut">遊戲照常可以玩，金幣先存在這台電腦。${denied ? '換好規則後，按「再試一次」。' : ''}</p>
+      <div class="row"><button class="g" id="re">再試一次</button><button class="w" id="out">登出</button><button class="w" id="x">關閉</button></div>`);
+    $('x').onclick = close; $('re').onclick = () => openPanel();
+    $('out').onclick = async () => { await fb.auth.signOut(fb.au); user = null; meErr = false; setStatus(null); close(); };
   }
   function signInView(msg) {
     show(`<h2>讓金幣跟著孩子走</h2><p>請家長用 Google 登入一次，之後孩子在這台電腦選自己的名字，就能接著累積金幣。</p>
@@ -413,7 +438,7 @@
   }
   function waitView() {
     const blocked = status === 'blocked';
-    show(`<h2>${blocked ? '這個帳號目前沒有開放' : '等待核准'}</h2><p>${blocked ? '請找管理者確認。' : `已經登入 ${esc(user.email || '')}，要等管理者核准後，金幣才會存進帳號。遊戲照常可以玩，金幣先存在這台電腦。`}</p>
+    show(`<h2>${blocked ? '這個帳號目前沒有開放' : '等待核准'}</h2><p>${blocked ? '請找管理者確認。' : `已經登入 ${esc(user.email || '')}，要等管理者核准後，金幣才會存進帳號。遊戲照常可以玩，金幣先存在這台電腦。`}</p>${blocked ? '' : '<p class="mut">如果你就是管理者，請確認 Firestore 規則裡寫的 email 就是上面這個帳號。</p>'}
       <div class="row">${blocked ? '' : '<button class="g" id="re">再檢查一次</button>'}<button class="w" id="out">登出</button><button class="w" id="x">關閉</button></div>`);
     $('x').onclick = close; if ($('re')) $('re').onclick = () => openPanel();
     $('out').onclick = async () => { await fb.auth.signOut(fb.au); user = null; setStatus(null); close(); };
@@ -421,7 +446,8 @@
   async function pickView(msg) {
     show(`<p>讀取中…</p>`);
     let kids; try { kids = await listKids(); } catch (e) { return show(`<h2>讀不到孩子名單</h2><p>請確認 Firestore 規則已經發布。</p><div class="row"><button class="g" id="x">好</button></div>`), $('x').onclick = close; }
-    show(`<h2>誰在玩？</h2><p class="err">${esc(msg || '')}</p><div class="kids">${kids.map(k => `<button class="kid" data-id="${esc(k.id)}"><b>${esc(k.emoji)}</b>${esc(k.name)}${k.pin ? ' 🔑' : ''}</button>`).join('') || '<p class="mut">還沒有孩子，先新增一個。</p>'}</div>
+    if (!kids.length) return addView('', true);
+    show(`<h2>誰在玩？</h2>${whoLine()}<p class="mut">點自己的名字，金幣就會存進自己的帳號。</p><p class="err">${esc(msg || '')}</p><div class="kids">${kids.map(k => `<button class="kid" data-id="${esc(k.id)}"><b>${esc(k.emoji)}</b>${esc(k.name)}${k.pin ? ' 🔑' : ''}</button>`).join('') || '<p class="mut">還沒有孩子，先新增一個。</p>'}</div>
       <div class="row"><button class="w" id="add">＋ 新增孩子</button><button class="w" id="out">家長登出</button>${admin ? '<a class="adm" id="adm" href="/kids-games/admin.html">管理頁</a>' : ''}<button class="w" id="x">關閉</button></div>`);
     $('x').onclick = close; $('add').onclick = addView;
     $('out').onclick = async () => { await fb.auth.signOut(fb.au); user = null; setStatus(null); w('cloud_kids', null); close(); pill(); };
@@ -441,31 +467,33 @@
     const L = C.readLocal(LS);
     if (kidId() || !hasStuff(L)) return chooseKid(k.id, false).catch(() => pickView('沒有存成功，請再試一次。'));
     const g = L.kgOpen.length + C.AGES.reduce((n, a) => n + L.ph[a].un.length, 0);
-    const ph = C.AGES.filter(a => L.ph[a].coins).map(a => `Phonics ${a} 歲 ${L.ph[a].coins} 個`).join('、');
-    show(`<h2>這台電腦原本有金幣</h2><p>學習遊戲樂園 ${L.kgCoins} 個金幣${ph ? '、' + esc(ph) : ''}${g ? `，還有 ${g} 款已打開的遊戲` : ''}。</p>
+    const phN = C.AGES.reduce((n, a) => n + (L.ph[a].coins || 0), 0); // 金幣不分年齡，Phonics 合成一個數字
+    show(`<h2>這台電腦原本有金幣</h2><p>學習遊戲樂園 ${L.kgCoins} 個金幣${phN ? `、Phonics ${phN} 個金幣` : ''}${g ? `，還有 ${g} 款已打開的遊戲` : ''}。</p>
       <p>要放進 <b>${esc(k.emoji)} ${esc(k.name)}</b> 的帳號嗎？這些只能給一個孩子。</p>
       <div class="row"><button class="g" id="yes">放進來</button><button class="w" id="no">先不要</button></div>`);
     const go = take => { root.querySelectorAll('.box button').forEach(b => b.disabled = true); chooseKid(k.id, take).catch(() => pickView('沒有存成功，請再試一次。')); };
     $('yes').onclick = () => go(true); $('no').onclick = () => go(false);
   }
-  function addView(msg) {
+  function addView(msg, first) {
     let emo = EMO[j('cloud_kids', []).length % EMO.length];
-    show(`<h2>新增孩子</h2><p class="mut">用暱稱就好，不用真名。</p><input id="nm" maxlength="12" placeholder="暱稱，例如 小美" aria-label="暱稱">
+    show(`<h2>${first ? '先新增第一個孩子' : '新增孩子'}</h2>${first ? whoLine() + '<p>登入好了！幫在玩的孩子建一個名字，金幣就會存在他的帳號裡。</p>' : ''}<p class="mut">用暱稱就好，不用真名。</p><input id="nm" maxlength="12" placeholder="暱稱，例如 小美" aria-label="暱稱">
       <div class="emo" role="group" aria-label="選一個圖案">${EMO.map(e => `<button type="button" aria-pressed="${e === emo}" data-e="${e}">${e}</button>`).join('')}</div>
       <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 位數密碼（可以不設）" aria-label="4 位數密碼，可以不設" autocomplete="off"><p class="err">${esc(msg || '')}</p>
       <div class="row"><button class="g" id="ok">新增</button><button class="w" id="bk">回上一步</button></div>`);
     root.querySelectorAll('.emo button').forEach(b => b.onclick = () => { emo = b.dataset.e; root.querySelectorAll('.emo button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-    $('bk').onclick = () => pickView();
+    $('bk').textContent = first ? '先不用' : '回上一步'; $('bk').onclick = () => first ? close() : pickView();
     $('ok').onclick = async () => {
       const n = $('nm').value.trim(), p = $('pin').value.trim();
       if (!n) return addView('請先打暱稱。'); if (p && !/^\d{4}$/.test(p)) return addView('密碼要剛好 4 個數字，或是空著。');
-      try { await addKid(n, emo, p); pickView(); } catch (e) { addView('沒有新增成功，請再試一次。'); }
+      let id; try { id = await addKid(n, emo, p); } catch (e) { return addView('沒有新增成功，請再試一次。', first); }
+      if (kidId()) return pickView();
+      guestView({ id, name: n, emoji: emo }); // 新增好直接用這個孩子玩（有舊金幣會先問要不要放進來）
     };
   }
   function kidView() {
     const d = j(docKey(kidId()), {}), T = C.totals(d);
     const msg = state === 'offline' ? '現在沒有網路，金幣先存在這台電腦，連上後會自動存進帳號。' : state === 'err' ? '剛剛沒有存成功，會再自動試。' : '金幣已經存進帳號。';
-    show(`<h2>${esc(d.emoji || '')} ${esc(d.name || '')}</h2><p>學習遊戲樂園 💰 ${T.kg}${C.AGES.filter(a => T.ph[a]).map(a => `　Phonics ${a} 歲 🪙 ${T.ph[a]}`).join('')}</p><p class="mut">${msg}</p>
+    show(`<h2>現在是 ${esc(d.emoji || '')} ${esc(d.name || '')} 在玩</h2>${user ? whoLine() : ''}<p>學習遊戲樂園 💰 ${T.kg}　Phonics 🪙 ${C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}</p><p class="mut">${msg}</p>
       <div class="row"><button class="g" id="sy">現在存一次</button><button class="w" id="sw">換人</button><button class="w" id="x">關閉</button></div>`);
     $('x').onclick = close; $('sy').onclick = async () => { await syncNow(true); kidView(); };
     $('sw').onclick = async () => { show('<p>存檔中…</p>'); try { await leaveKid(); } catch (e) { kidView(); } };
@@ -477,7 +505,12 @@
   function start() {
     mount();
     authReady = loadFb().then(() => new Promise(res => { let first = true; fb.auth.onAuthStateChanged(fb.au, u => { user = u; if (!u) setStatus(null); pill(); if (first) { first = false; res(); } }); }))
-      .then(async () => { if (user) { await checkMe().catch(() => {}); if (kidId()) syncNow(true); } }).catch(() => setState('offline'));
+      .then(async () => {
+        if (!user) return;
+        try { await checkMe(); } catch (e) { meErr = true; pill(); return; }
+        if (kidId()) return syncNow(true);
+        if (status === 'approved' && !panelOpen) { let seen; try { seen = sessionStorage.getItem('kg_cloud_asked'); sessionStorage.setItem('kg_cloud_asked', '1'); } catch (e) {} if (!seen) openPanel(); } // 登入了還沒選孩子：打開一次「誰在玩？」
+      }).catch(() => setState('offline'));
     window.addEventListener('storage', e => { if (GAME_KEYS.includes(e.key)) soon(); }); // 樂園框框裡的遊戲寫了金幣
     setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 30000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncNow(true); });

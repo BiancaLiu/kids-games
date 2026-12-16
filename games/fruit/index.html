@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>水果咻咻切｜學習遊戲樂園</title>
+<style>
+:root{--bg:#fff7e6;--ink:#2b2118;--sun:#ff8a3d;--leaf:#3fa34d;--sky:#3a7bd5;--line:#f0dcc0}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:#fff;box-shadow:0 2px 10px rgba(120,80,20,.08);z-index:5;flex-wrap:wrap}
+h1{margin:0;font-size:22px;flex:1;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:4px;background:#fff3dc;border-radius:999px;padding:4px 12px;font-weight:900;min-height:40px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:8px 22px;font-weight:900;font-size:18px;min-height:52px;background:var(--sun);color:#fff;box-shadow:0 4px 0 #d8661c}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #d8661c}
+.btn.blue{background:var(--sky);box-shadow:0 4px 0 #24569e}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+main{flex:1;position:relative;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;background:linear-gradient(#bfe6ff,#e9f7ff 55%,#c9ecb8 55.2%,#a7d98f)}
+.screen{position:absolute;inset:0;overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--bg);z-index:3}
+.screen[hidden]{display:none}
+.lead{margin:0;text-align:center;color:#6b5a45}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;width:100%;max-width:900px}
+.mode{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:24px;padding:16px 12px;box-shadow:0 6px 0 var(--line);border:2px solid var(--line);text-align:center}
+.mode b{font-size:46px;line-height:1.1}.mode strong{font-size:21px}.mode span{font-size:15px;color:#6b5a45}
+.seg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.seg button{border-radius:999px;padding:6px 16px;background:#fff;border:2px solid var(--line);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:100%;max-width:900px}
+.card{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:20px;padding:10px 6px;border:2px solid var(--line)}
+.card b{font-size:48px;line-height:1.15}.card .en{font-weight:900;font-size:19px;font-family:"Fredoka",system-ui,sans-serif}.card .zh{font-size:15px;color:#6b5a45}
+.card.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.12)}}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:10px;pointer-events:none;z-index:2}
+#hud>*{pointer-events:auto}
+#ask{background:#fff;border-radius:20px;padding:6px 14px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;max-width:70%}
+#ask .word{font-size:30px;font-family:"Fredoka",system-ui,sans-serif;color:#c0392b}
+#ask[hidden]{display:none}
+.stat{background:rgba(255,255,255,.9);border-radius:16px;padding:4px 12px;font-weight:900;font-size:18px}
+#tip{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:999px;padding:6px 16px;font-weight:700;z-index:2;pointer-events:none;white-space:nowrap}
+.end b{font-size:64px}
+.stars{font-size:44px;letter-spacing:6px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b2118;color:#fff;padding:8px 18px;border-radius:999px;z-index:9;font-weight:700}
+#toast[hidden]{display:none}
+@media (max-width:520px){h1{font-size:19px}#ask{font-size:17px}#ask .word{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍉 水果咻咻切</h1>
+  <span class="pill" title="金幣">💰 <b id="coin">0</b></span>
+  <button class="pill" id="mute" aria-pressed="false" aria-label="聲音開關">🔊</button>
+  <button class="pill" id="homeBtn" type="button">🎮 樂園</button>
+</header>
+<main>
+  <canvas id="cv" aria-label="水果飛上來，用手指或滑鼠劃過去切開"></canvas>
+  <div id="hud">
+    <div id="ask" hidden></div>
+    <div class="stat" id="stat"></div>
+  </div>
+  <div id="tip" hidden>用手指劃過水果，就能切開！點一下也可以喔</div>
+
+  <section class="screen" id="menu">
+    <p class="lead">水果會飛上來，用手指（或滑鼠）劃過去把它切開，一邊切一邊學英文！</p>
+    <div class="modes">
+      <button class="mode" data-mode="learn"><b>🔤</b><strong>先學單字</strong><span>點水果，聽美式英文怎麼念</span></button>
+      <button class="mode" data-mode="free"><b>🍉</b><strong>自由切</strong><span>60 秒，切越多越好，每切一個聽一次英文</span></button>
+      <button class="mode" data-mode="listen"><b>👂</b><strong>聽一聽再切</strong><span>聽英文，切對的水果（10 題）</span></button>
+      <button class="mode" data-mode="read"><b>📖</b><strong>看字再切</strong><span>看英文字，切對的水果（10 題）</span></button>
+    </div>
+    <div class="seg" role="group" aria-label="速度"><span>速度：</span><button data-spd="slow" aria-pressed="true">🐢 慢慢來</button><button data-spd="fast" aria-pressed="false">🐇 快一點</button></div>
+  </section>
+
+  <section class="screen" id="learn" hidden>
+    <div class="seg"><button class="btn ghost" id="learnBack">⬅️ 回選單</button></div>
+    <p class="lead">點一下水果，聽英文（牛津美式發音）</p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="screen end" id="end" hidden></section>
+</main>
+<div id="toast" hidden></div>
+
+<script>
+{
+/* ===== 存檔：和學習遊戲樂園同一個金幣 kg_coins ===== */
+let LSok = true; const mem = {};
+try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); } catch (e) { LSok = false; }
+const get = (k, d) => { try { const v = LSok ? localStorage.getItem(k) : mem[k]; return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const put = (k, v) => { const s = JSON.stringify(v); try { LSok ? localStorage.setItem(k, s) : (mem[k] = s); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const paintCoins = () => ($('coin').textContent = get('kg_coins', 0));
+paintCoins();
+let toastT; const toast = m => { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2200); };
+
+/* [代號（也是聲音檔名）, 圖, 中文, 英文, 果汁顏色] */
+const FRUITS = [
+  ['apple', '🍎', '蘋果', 'Apple', '#e53935'], ['greenapple', '🍏', '青蘋果', 'Green apple', '#8bc34a'], ['banana', '🍌', '香蕉', 'Banana', '#ffe066'],
+  ['orange', '🍊', '橘子', 'Orange', '#ff9800'], ['lemon', '🍋', '檸檬', 'Lemon', '#ffeb3b'], ['grapes', '🍇', '葡萄', 'Grapes', '#8e44ad'],
+  ['berry', '🍓', '草莓', 'Strawberry', '#e91e63'], ['melon', '🍉', '西瓜', 'Watermelon', '#ff5470'], ['cantaloupe', '🍈', '哈密瓜', 'Cantaloupe', '#c5e17a'],
+  ['cherries', '🍒', '櫻桃', 'Cherries', '#c2185b'], ['peach', '🍑', '桃子', 'Peach', '#ffab91'], ['pear', '🍐', '梨子', 'Pear', '#d4e157'],
+  ['pineapple', '🍍', '鳳梨', 'Pineapple', '#ffd54f'], ['mango', '🥭', '芒果', 'Mango', '#ffb300'], ['coconut', '🥥', '椰子', 'Coconut', '#f5f5f5'],
+  ['kiwi', '🥝', '奇異果', 'Kiwi', '#7cb342'], ['blueberry', '🫐', '藍莓', 'Blueberry', '#3f51b5'], ['tomato', '🍅', '番茄', 'Tomato', '#f44336']
+];
+
+/* ===== 聲音：事先錄好的美式英文 mp3（Kokoro af_heart）。iPad 要先點一下才能播，所以第一次點畫面就解鎖 ===== */
+let muted = get('fr_mute', false), auOK = false, AC = null;
+const AU = new Audio(); AU.preload = 'auto'; AU.setAttribute('playsinline', '');
+AU.addEventListener('playing', () => (auOK = true));
+function unlockAudio() {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {}
+  if (auOK || !AU.paused) return;
+  try { AU.src = 'audio/silence.mp3'; const p = AU.play(); if (p) p.catch(() => {}); } catch (e) {}
+}
+['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, unlockAudio, true));
+const clips = {}; // 先載好，切的時候馬上有聲音
+function preload(keys) { if (!window.fetch) return; keys.forEach(k => { if (clips[k]) return; clips[k] = 'audio/' + k + '.mp3'; fetch(clips[k]).then(r => r.ok ? r.blob() : null).then(b => { if (b) clips[k] = URL.createObjectURL(b); }).catch(() => {}); }); }
+preload(['silence', 'ready', 'great', 'oops', 'timeup'].concat(FRUITS.map(f => f[0])));
+function say(key) {
+  if (muted) return;
+  try { AU.pause(); AU.src = clips[key] || ('audio/' + key + '.mp3'); AU.currentTime = 0; const p = AU.play(); if (p) p.catch(() => {}); } catch (e) {}
+}
+function fx(type) { // 切開、答錯的小音效
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime;
+    if (type === 'slice') {
+      const n = AC.createBufferSource(), b = AC.createBuffer(1, AC.sampleRate * .18, AC.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(1800, t); f.frequency.exponentialRampToValueAtTime(600, t + .18);
+      const g = AC.createGain(); g.gain.value = .35; n.buffer = b; n.connect(f).connect(g).connect(AC.destination); n.start(t);
+    } else {
+      const notes = type === 'win' ? [[523, .1], [659, .1], [784, .1], [1047, .25]] : type === 'no' ? [[300, .12], [220, .2]] : [[660, .08]];
+      let tt = t; for (const [fq, du] of notes) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = fq; g.gain.setValueAtTime(.18, tt); g.gain.exponentialRampToValueAtTime(.001, tt + du); o.connect(g).connect(AC.destination); o.start(tt); o.stop(tt + du); tt += du * .85; }
+    }
+  } catch (e) {}
+}
+const paintMute = () => { $('mute').textContent = muted ? '🔇' : '🔊'; $('mute').setAttribute('aria-pressed', muted); };
+paintMute();
+$('mute').onclick = () => { muted = !muted; put('fr_mute', muted); paintMute(); if (muted) AU.pause(); };
+
+/* 回學習遊戲樂園（在樂園裡面就請樂園關掉這個遊戲） */
+let inHub = false; try { inHub = window.parent !== window && window.parent.location.origin === location.origin; } catch (e) {}
+if (!inHub && !/\/kids-games\//.test(location.pathname)) $('homeBtn').hidden = true; // 單獨的預覽頁沒有樂園可以回去
+$('homeBtn').onclick = () => { stop(); if (inHub) window.parent.postMessage({ type: 'kg-home' }, location.origin); else location.href = '../../index.html'; };
+
+/* ===== 畫布 ===== */
+const cv = $('cv'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function fit() { DPR = Math.min(2, window.devicePixelRatio || 1); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cx.setTransform(DPR, 0, 0, DPR, 0, 0); sprites = {}; }
+window.addEventListener('resize', fit);
+let sprites = {};
+const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+function sprite(f, r) { // 把水果先畫在小畫布上，切開時再分成兩半
+  const key = f[0] + '@' + Math.round(r); if (sprites[key]) return sprites[key];
+  const c = document.createElement('canvas'), s = Math.ceil(r * 2.4 * DPR); c.width = c.height = s;
+  const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${Math.round(r * 2 * DPR)}px ${EMOJI_FONT}`; g.fillText(f[1], s / 2, s / 2 + r * .12 * DPR);
+  return (sprites[key] = c);
+}
+
+/* ===== 遊戲狀態 ===== */
+let mode = null, spd = get('fr_spd', 'slow'), run = false, last = 0, raf = 0;
+let fruits = [], halves = [], drops = [], labels = [], trail = [];
+let score = 0, timeLeft = 0, spawnT = 0, combo = 0;
+let Q = null; // 題目：{ list, i, target, firstTry, ok, wrongs }
+const G = () => (spd === 'fast' ? 1050 : 720) * Math.max(.75, Math.min(1.25, H / 700));
+const R = () => Math.max(34, Math.min(58, Math.min(W, H) * .075));
+
+function launch(f, isTarget, delay) {
+  const r = R(), x = rnd(W * .15, W * .85), peak = rnd(H * .42, H * .72), g = G();
+  const vy = -Math.sqrt(2 * g * peak), t = 2 * -vy / g, vx = (rnd(W * .25, W * .75) - x) / t;
+  fruits.push({ f, x, y: H + r, vx, vy, r, rot: rnd(-.5, .5), vr: rnd(-2, 2), cut: false, target: !!isTarget, wait: delay || 0 });
+}
+function wave() {
+  if (mode === 'free') { const n = Math.random() < .3 ? 3 : Math.random() < .6 ? 2 : 1; for (let i = 0; i < n; i++) launch(pick(FRUITS), false, i * .18); return; }
+  const others = shuffle(FRUITS.filter(f => f !== Q.target)).slice(0, Q.i < 4 ? 2 : 3);
+  shuffle([Q.target].concat(others)).forEach((f, i) => launch(f, f === Q.target, i * .25));
+}
+
+/* ===== 切：手指劃過的線碰到水果就切開；點一下水果也算 ===== */
+let down = false, lastPt = null, tapAt = null;
+const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+cv.addEventListener('pointerdown', e => { if (!run) return; down = true; lastPt = pt(e); tapAt = { p: lastPt, t: performance.now() }; trail = [{ p: lastPt, t: performance.now() }]; try { cv.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); });
+cv.addEventListener('pointermove', e => {
+  if (!down || !run) return; const p = pt(e); const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  const pts = ev.length ? ev.map(pt) : [p];
+  for (const q of pts) { if (Math.hypot(q[0] - lastPt[0], q[1] - lastPt[1]) > 2) { sliceSeg(lastPt, q); trail.push({ p: q, t: performance.now() }); lastPt = q; } }
+  e.preventDefault();
+});
+const up = e => {
+  if (!down) return; down = false;
+  if (tapAt && performance.now() - tapAt.t < 350 && trail.length <= 2) { // 點一下：切點到的那一個
+    const [x, y] = tapAt.p; const f = fruits.slice().reverse().find(o => !o.cut && !o.wait && Math.hypot(o.x - x, o.y - y) < o.r * 1.15);
+    if (f) cut(f, Math.PI / 2 + rnd(-.3, .3));
+  }
+  tapAt = null;
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { down = false; tapAt = null; });
+cv.addEventListener('touchmove', e => e.preventDefault(), { passive: false }); // iPad：在遊戲畫面上劃不會捲動頁面
+cv.addEventListener('touchstart', e => { if (run) e.preventDefault(); }, { passive: false });
+function sliceSeg(a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1;
+  for (const f of fruits) {
+    if (f.cut || f.wait) continue;
+    const t = Math.max(0, Math.min(1, ((f.x - a[0]) * dx + (f.y - a[1]) * dy) / L2));
+    if (Math.hypot(a[0] + t * dx - f.x, a[1] + t * dy - f.y) < f.r * .95) { cut(f, Math.atan2(dy, dx)); if (Q && Q.lock) break; }
+  }
+}
+function cut(f, ang) {
+  if (Q && Q.lock) return;
+  f.cut = true; fx('slice');
+  const sp = 160, nx = -Math.sin(ang), ny = Math.cos(ang);
+  for (const s of [1, -1]) halves.push({ f, x: f.x, y: f.y, r: f.r, ang, side: s, vx: f.vx * .5 + nx * sp * s, vy: Math.min(f.vy, 0) * .3 + ny * sp * s - 120, rot: f.rot, vr: f.vr + s * 2.5, life: 1.6 });
+  for (let i = 0; i < 14; i++) { const a = rnd(0, Math.PI * 2), v = rnd(60, 320); drops.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, c: f.f[4], r: rnd(3, 7), life: rnd(.5, 1) }); }
+  if (mode === 'free') {
+    combo++; score += 1; say(f.f[0]); label(f, `${f.f[3]}  ${f.f[2]}`);
+  } else if (f.target) {
+    Q.lock = true; Q.ok += Q.wrongs === 0 ? 1 : 0; score++;
+    say(f.f[0]); fx('win'); label(f, `${f.f[3]}  ${f.f[2]}`, '#2e7d32');
+    setTimeout(() => say('great'), 900);
+    setTimeout(nextQ, 1900);
+  } else {
+    Q.wrongs++; fx('no'); label(f, `這是 ${f.f[3]}（${f.f[2]}）`, '#c0392b');
+    setTimeout(() => say(f.f[0]), 150);
+    if (Q.wrongs >= 2) setTimeout(() => { if (!Q.lock) { say(mode === 'listen' ? 'cut_' + Q.target[0] : Q.target[0]); toast(`要找 ${Q.target[1]} ${Q.target[2]}`); } }, 1400);
+  }
+  paintStat();
+}
+function label(f, text, color) { labels.push({ x: Math.max(80, Math.min(W - 80, f.x)), y: Math.max(70, f.y - f.r - 10), text, color: color || '#2b2118', life: 1.6 }); }
+
+/* ===== 畫面更新 ===== */
+function step(now) {
+  if (!run) return; raf = requestAnimationFrame(step);
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; const g = G();
+  if (mode === 'free') {
+    timeLeft -= dt; if (timeLeft <= 0) return finish();
+    spawnT -= dt; if (spawnT <= 0) { wave(); spawnT = spd === 'fast' ? rnd(.8, 1.2) : rnd(1.1, 1.6); }
+  } else if (Q && !Q.lock && !fruits.some(f => f.target && !f.cut)) { // 對的水果掉下去了：同一題再丟一次
+    spawnT -= dt; if (spawnT <= 0) { wave(); spawnT = .6; }
+  }
+  for (const f of fruits) { if (f.wait > 0) { f.wait -= dt; if (f.wait > 0) continue; f.wait = 0; } f.vy += g * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; }
+  fruits = fruits.filter(f => !f.cut && !(f.vy > 0 && f.y > H + f.r * 1.5));
+  for (const h of halves) { h.vy += g * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.rot += h.vr * dt; h.life -= dt; }
+  halves = halves.filter(h => h.life > 0 && h.y < H + h.r * 2);
+  for (const d of drops) { d.vy += g * .6 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt; }
+  drops = drops.filter(d => d.life > 0);
+  for (const l of labels) { l.y -= 30 * dt; l.life -= dt; }
+  labels = labels.filter(l => l.life > 0);
+  trail = trail.filter(t => now - t.t < 160);
+  draw(now); if (mode === 'free') paintStat();
+}
+function draw(now) {
+  cx.clearRect(0, 0, W, H);
+  for (const d of drops) { cx.globalAlpha = Math.max(0, d.life); cx.fillStyle = d.c; cx.beginPath(); cx.arc(d.x, d.y, d.r, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  for (const f of fruits) { if (f.wait > 0) continue; const s = sprite(f.f, f.r), z = s.width / DPR; cx.save(); cx.translate(f.x, f.y); cx.rotate(f.rot); cx.drawImage(s, -z / 2, -z / 2, z, z); cx.restore(); }
+  for (const h of halves) { // 半邊：沿著刀的方向切一半
+    const s = sprite(h.f, h.r), z = s.width / DPR;
+    cx.save(); cx.globalAlpha = Math.min(1, h.life * 1.5); cx.translate(h.x, h.y); cx.rotate(h.rot);
+    cx.save(); cx.rotate(h.ang - h.f.rot0 || h.ang); cx.beginPath(); cx.rect(-z, h.side > 0 ? 0 : -z, z * 2, z); cx.restore(); cx.clip();
+    cx.drawImage(s, -z / 2, -z / 2, z, z); cx.restore();
+  }
+  if (trail.length > 1) { // 刀光
+    cx.lineCap = 'round'; cx.lineJoin = 'round';
+    for (let i = 1; i < trail.length; i++) { const a = trail[i - 1], b = trail[i], k = i / trail.length; cx.strokeStyle = `rgba(255,255,255,${.35 + .6 * k})`; cx.lineWidth = 3 + 9 * k; cx.beginPath(); cx.moveTo(a.p[0], a.p[1]); cx.lineTo(b.p[0], b.p[1]); cx.stroke(); }
+  }
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  for (const l of labels) { cx.globalAlpha = Math.min(1, l.life * 1.4); cx.font = '900 24px "Noto Sans TC","PingFang TC",system-ui,sans-serif'; cx.lineWidth = 6; cx.strokeStyle = '#fff'; cx.strokeText(l.text, l.x, l.y); cx.fillStyle = l.color; cx.fillText(l.text, l.x, l.y); }
+  cx.globalAlpha = 1;
+}
+function paintStat() {
+  $('stat').textContent = mode === 'free' ? `🔪 ${score}　⏱️ ${Math.max(0, Math.ceil(timeLeft))}` : Q ? `第 ${Math.min(Q.i + 1, Q.list.length)} / ${Q.list.length} 題` : '';
+}
+
+/* ===== 題目 ===== */
+function showAsk() {
+  const a = $('ask'), t = Q.target; a.hidden = false;
+  a.innerHTML = mode === 'listen'
+    ? `👂 聽一聽，切哪一個？<button class="btn blue" id="rep" aria-label="再聽一次" style="min-height:44px;padding:4px 14px">🔊</button>`
+    : `切 <span class="word" lang="en-US">${t[3]}</span><button class="btn blue" id="rep" aria-label="聽英文" style="min-height:44px;padding:4px 14px">🔊</button>`;
+  $('rep').onclick = () => say(mode === 'listen' ? 'cut_' + t[0] : t[0]);
+}
+function nextQ() {
+  if (!run) return;
+  Q.i++; Q.lock = false; Q.wrongs = 0;
+  if (Q.i >= Q.list.length) return finish();
+  Q.target = Q.list[Q.i]; preload(['cut_' + Q.target[0]]);
+  showAsk(); paintStat();
+  say(mode === 'listen' ? 'cut_' + Q.target[0] : Q.target[0]);
+  spawnT = .7;
+}
+
+/* ===== 開始、結束 ===== */
+function screen(id) { ['menu', 'learn', 'end'].forEach(s => ($(s).hidden = s !== id)); }
+function start(m) {
+  mode = m; screen(null); fit();
+  fruits = []; halves = []; drops = []; labels = []; trail = []; score = 0; combo = 0;
+  $('ask').hidden = true; $('tip').hidden = false; setTimeout(() => ($('tip').hidden = true), 3500);
+  if (m === 'free') { timeLeft = 60; spawnT = 1.2; Q = null; say('ready'); }
+  else { Q = { list: shuffle(FRUITS).slice(0, 10), i: -1, ok: 0, wrongs: 0, lock: false }; Q.list.forEach(f => preload(['cut_' + f[0]])); setTimeout(nextQ, 300); }
+  run = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(step); paintStat();
+}
+function stop() { run = false; cancelAnimationFrame(raf); down = false; }
+function finish() {
+  stop(); $('ask').hidden = true; $('stat').textContent = '';
+  let gain, stars, msg;
+  if (mode === 'free') { gain = Math.min(20, Math.floor(score / 3)); stars = score >= 40 ? 3 : score >= 20 ? 2 : 1; msg = `你切了 <b style="font-size:inherit">${score}</b> 個水果！`; say('timeup'); }
+  else { const ok = Q.ok; gain = ok * 2 + (Q.list.length - ok); stars = ok >= 9 ? 3 : ok >= 6 ? 2 : 1; msg = `第一次就切對 ${ok} / ${Q.list.length} 題`; setTimeout(() => say('great'), 200); }
+  put('kg_coins', get('kg_coins', 0) + gain); paintCoins(); fx('win');
+  const best = get('kg_best', {}) || {}; const id = 'fruit-' + mode; if (!best[id] || stars > best[id]) { best[id] = stars; put('kg_best', best); }
+  $('end').innerHTML = `<b>${stars === 3 ? '🏆' : stars === 2 ? '🎉' : '👍'}</b><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p class="lead" style="font-size:20px;color:var(--ink)">${msg}</p><p class="lead" style="font-size:22px;font-weight:900;color:var(--ink)">得到 💰 ${gain} 金幣</p>
+    <div class="seg"><button class="btn" id="again">再玩一次</button><button class="btn ghost" id="toMenu">換玩法</button></div>`;
+  screen('end'); $('again').onclick = () => start(mode); $('toMenu').onclick = () => screen('menu');
+  draw(performance.now());
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && run) { stop(); screen('menu'); toast('先暫停了，選一個玩法再開始'); } });
+
+/* ===== 選單 ===== */
+document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => { spd = b.dataset.spd; put('fr_spd', spd); document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', x.dataset.spd === spd)); fx('tap'); });
+document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', x.dataset.spd === spd));
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { fx('tap'); if (b.dataset.mode === 'learn') { screen('learn'); renderCards(); } else start(b.dataset.mode); });
+function renderCards() {
+  $('cards').innerHTML = FRUITS.map(f => `<button class="card" data-k="${f[0]}"><b>${f[1]}</b><span class="en" lang="en-US">${f[3]}</span><span class="zh">${f[2]}</span></button>`).join('');
+}
+$('cards').onclick = e => { const b = e.target.closest('.card'); if (!b) return; say(b.dataset.k); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
+$('learnBack').onclick = () => screen('menu');
+fit(); screen('menu');
+window.__fruit = { FRUITS, state: () => ({ run, mode, score, fruits: fruits.map(f => ({ k: f.f[0], x: f.x, y: f.y, r: f.r, target: f.target, wait: f.wait })), q: Q && { i: Q.i, ok: Q.ok, target: Q.target && Q.target[0], lock: Q.lock } }), finish: () => { if (mode === 'free') timeLeft = 0; }, tapTarget: (wrong) => { const f = fruits.find(o => !o.cut && !o.wait && o.y < H * .8 && (wrong ? !o.target : o.target)); if (f) cut(f, Math.PI / 2); return !!f; } };
+}
+</script>
+</body>
+</html>

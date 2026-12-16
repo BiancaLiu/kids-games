@@ -12,6 +12,9 @@
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img,svg{-webkit-user-drag:none;-webkit-touch-callout:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans TC","Fredoka",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
 :focus-visible{outline:3px solid #3aa8f0;outline-offset:3px;border-radius:12px}
@@ -81,6 +84,11 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
 #chest.open .lid{transform:rotate(-24deg) translate(-22px,-30px)}
 #chest.shake{animation:shake .45s}
 @keyframes shake{20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+.buyrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:14px auto 0;max-width:720px}
+.buybox{flex:1 1 260px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.buybox span{font-size:15px;color:#7a6a55}
+.phxl{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.phxl .btn{justify-content:space-between}
 .loot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .loot div{background:#fff;border-radius:18px;padding:8px 14px;font-weight:900;font-size:20px;box-shadow:0 4px 12px rgba(120,80,20,.12);animation:pop .5s backwards}
 @keyframes pop{from{transform:scale(.2) translateY(40px);opacity:0}}
@@ -318,14 +326,14 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
     <div class="colors" id="colors"></div>
     <div class="stamps" id="stamps" hidden></div>
     <div class="row" style="justify-content:center;margin-top:16px"><button class="btn green" id="done">✅ 畫好了，放進畫冊</button></div>
-    <div class="chestline card" style="margin-top:14px"><span style="font-size:30px">🎁</span><div style="flex:1"><div id="chestTxt" style="font-weight:700"></div><div class="meter"><i id="chestBar"></i></div></div></div>
+    <div class="chestline card" style="margin-top:14px"><span style="font-size:30px">🎁</span><div style="flex:1"><div id="chestTxt" style="font-weight:700"></div><div class="meter"><i id="chestBar"></i></div></div><button class="btn small blue" data-learn>📚 去學英文賺金幣</button></div>
   </section>
 
   <!-- 拼圖 -->
   <section id="v-puzzle" hidden>
     <div id="pzList">
       <h2>🧩 我的畫冊</h2>
-      <p class="lead">用 300 金幣，可以把自己的畫做成拼圖，以後隨時都能再玩。</p>
+      <p class="lead">每一張畫都可以免費做成拼圖，隨時都能玩。</p>
       <div class="gallery" id="gal"></div>
     </div>
     <div id="pzPlay" hidden>
@@ -355,7 +363,11 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
         </g>
       </svg>
     </div>
-    <div class="row" style="justify-content:center"><button class="btn" id="openChest">打開寶箱</button></div>
+    <div class="row" style="justify-content:center"><button class="btn" id="buyChest">換一個寶箱</button><button class="btn ghost" id="openChest">打開寶箱</button></div>
+    <div class="buyrow">
+      <div class="card buybox"><b>📚 學英文賺金幣</b><span>玩學習遊戲樂園、切水果、Phonics 單字樂園，都能賺金幣</span><button class="btn small blue" data-learn>去學英文</button></div>
+      <div class="card buybox"><b>🔤 Phonics 單字樂園的金幣</b><span>可以全部搬到畫畫小鎮來用，1 個換 1 個</span><button class="btn small blue" id="phxBtn">看看我有幾個</button></div>
+    </div>
     <div class="loot" id="loot"></div>
     <h2 style="margin-top:22px">👑 我的寶藏</h2>
     <p class="lead">寶藏可以擺進房子裡，當成最特別的裝飾。</p>
@@ -443,7 +455,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-const PUZZLE_PRICE = 300, PER_CHEST = 10, PLOT_PRICE = 2, MAX_PLOTS = 12, MAX_HOUSES = 18;
+const PUZZLE_PRICE = 0, CHEST_PRICE = 100, PER_CHEST = 10, PLOT_PRICE = 2, MAX_PLOTS = 12, MAX_HOUSES = 18;
 const HOUSE = [null, { n: '小房子', price: 10, cols: 5, rows: 4, floors: 1, w: 66 }, { n: '中房子', price: 15, cols: 7, rows: 5, floors: 2, w: 84 }, { n: '大房子', price: 20, cols: 9, rows: 6, floors: 3, w: 100 }];
 const TREASURES = [['crown', '👑', '皇冠'], ['map', '🗺️', '藏寶圖'], ['vase', '🏺', '古董花瓶'], ['ring', '💍', '鑽石戒指'], ['compass', '🧭', '指南針'], ['ball', '🔮', '水晶球'], ['shell', '🐚', '珍珠貝殼'], ['key', '🗝️', '金鑰匙'], ['trophy', '🏆', '金獎盃'], ['bone', '🦴', '恐龍化石']];
 const CROPS = [['carrot', '🥕', '紅蘿蔔', 60], ['cabbage', '🥬', '高麗菜', 60], ['tomato', '🍅', '番茄', 90], ['berry', '🍓', '草莓', 90], ['corn', '🌽', '玉米', 120], ['eggplant', '🍆', '茄子', 120], ['pumpkin', '🎃', '南瓜', 180], ['melon', '🍉', '西瓜', 180], ['cucumber', '🥒', '小黃瓜', 90], ['onion', '🧅', '洋蔥', 90], ['broccoli', '🥦', '花椰菜', 120], ['potato', '🥔', '馬鈴薯', 150]];
@@ -470,10 +482,22 @@ function addLed(why, d, ref) {
   put('kg_ledger', L); if (d.coin) put('kg_coins', Math.max(0, get('kg_coins', 0) + d.coin)); put('kg_bag', bag()); paintBar();
 }
 const coins = () => get('kg_coins', 0);
-const arts = () => get('kg_art', []) || [];
+/* 畫好的圖：先放 localStorage（kg_art）；放不下的放進 IndexedDB（空間大很多），舊的圖一張都不刪 */
+const IMG = {};
+const artsRaw = () => get('kg_art', []) || [];
+const arts = () => artsRaw().map(a => (a.img ? a : Object.assign({}, a, { img: IMG[a.id] || '' })));
+const ArtDB = (() => {
+  let db = null;
+  const open = () => db || (db = new Promise((res, rej) => { try { const r = indexedDB.open('kg_art_db', 1); r.onupgradeneeded = () => r.result.createObjectStore('art'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }));
+  const tx = (mode, fn) => open().then(d => new Promise((res, rej) => { const t = d.transaction('art', mode), st = t.objectStore('art'); const out = fn(st); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }));
+  return { put: (id, img) => tx('readwrite', st => st.put(img, id)), all: () => open().then(d => new Promise((res, rej) => { const o = {}, q = d.transaction('art').objectStore('art').openCursor(); q.onsuccess = () => { const c = q.result; if (c) { o[c.key] = c.value; c.continue(); } else res(o); }; q.onerror = () => rej(q.error); })) };
+})();
+const artsReady = ArtDB.all().then(o => { Object.assign(IMG, o); }).catch(() => {});
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {} // 請瀏覽器不要自動清掉這個網站的資料
 const artN = () => get('kg_art_n', 0);
 const chestsOpened = () => Object.values(ledger()).filter(e => e.why === 'chest').length;
-const chestsReady = () => Math.max(0, Math.floor(artN() / PER_CHEST) - chestsOpened());
+const chestsBought = () => Object.values(ledger()).filter(e => e.why === 'chestbuy').length;
+const chestsReady = () => Math.max(0, Math.floor(artN() / PER_CHEST) + chestsBought() - chestsOpened());
 const puzzles = () => new Set(Object.values(ledger()).filter(e => e.why === 'puzzle').map(e => e.ref));
 function world() { const w = get('kg_world', null) || {}; w.houses = w.houses || []; w.plots = w.plots || []; w.basket = w.basket || {}; w.animals = w.animals || []; w.pantry = w.pantry || {}; w.dishes = w.dishes || {}; w.things = w.things || {}; return w; }
 function saveWorld(w) { w.t = Date.now(); put('kg_world', w); }
@@ -481,10 +505,12 @@ function saveWorld(w) { w.t = Date.now(); put('kg_world', w); }
 function paintBar() {
   const b = bag(); $('hCoin').textContent = coins(); $('hGem').textContent = b.gem; $('hGold').textContent = b.gold;
   $('hTr').textContent = Object.values(b.tr).reduce((a, n) => a + n, 0);
-  const n = artN() % PER_CHEST, ready = chestsReady();
-  $('chestTxt').textContent = ready ? `有 ${ready} 個寶箱在等你打開喔！` : `再畫 ${PER_CHEST - n} 張，就能得到一個寶箱！（已經畫了 ${artN()} 張）`;
-  $('chestBar').style.width = (ready ? 100 : n / PER_CHEST * 100) + '%';
-  $('nav').querySelector('[data-v=chest] i').textContent = ready ? '✨' : '🎁';
+  const ready = chestsReady(), c = coins(), can = c >= CHEST_PRICE;
+  $('chestTxt').textContent = ready ? `有 ${ready} 個寶箱在等你打開喔！` : can ? `你有 ${c} 金幣，可以換一個寶箱了！` : `再賺 ${CHEST_PRICE - c} 金幣，就能換一個寶箱！`;
+  $('chestBar').style.width = (ready || can ? 100 : c / CHEST_PRICE * 100) + '%';
+  $('nav').querySelector('[data-v=chest] i').textContent = ready || can ? '✨' : '🎁';
+  if (can && paintBar.can === false) { toast('🎉 金幣夠換寶箱了！'); try { confetti(['💰', '🎁', '✨']); } catch (e) {} }
+  paintBar.can = can;
 }
 
 /* ===== 小工具：聲音、提示、對話框、彩帶 ===== */
@@ -568,18 +594,17 @@ function flood(x, y, hex) {
 }
 function inked() { const d = cx.getImageData(0, 0, W, H).data; let n = 0; for (let i = 0; i < d.length; i += 16) if (d[i] + d[i + 1] + d[i + 2] < 735) n++; return n; }
 function thumb() { const c = document.createElement('canvas'); c.width = 640; c.height = 480; c.getContext('2d').drawImage(cv, 0, 0, 640, 480); return c.toDataURL('image/jpeg', .8); }
-function saveArt(rec) {
-  const list = arts(); list.push(rec);
-  while (!put('kg_art', list)) { // 這台電腦的空間滿了：先拿掉最舊、還沒做成拼圖的畫
-    const owned = puzzles(), i = list.findIndex(a => !owned.has(a.id) && a !== rec);
-    if (i < 0) return false; list.splice(i, 1);
-  }
-  return true;
+async function saveArt(rec) {
+  const list = artsRaw();
+  if (put('kg_art', list.concat([rec]))) return true;
+  // localStorage 滿了：圖片放進 IndexedDB，清單只記編號（舊的圖都不刪）
+  try { await ArtDB.put(rec.id, rec.img); IMG[rec.id] = rec.img; } catch (e) { return false; }
+  return put('kg_art', list.concat([{ id: rec.id, t: rec.t, db: 1 }]));
 }
 $('done').onclick = async () => {
   if (inked() < 600) { S.no(); toast('再多畫一點點，就可以放進畫冊喔！'); return; }
   const rec = { id: uid('a'), t: Date.now(), img: thumb() };
-  if (!saveArt(rec)) { toast('這台電腦的畫冊滿了，先把一些畫做成拼圖再畫喔'); return; }
+  if (!(await saveArt(rec))) { toast('這台裝置的空間滿了，這張先存不進去。請大人清出一點空間再試'); return; }
   const before = chestsReady(); put('kg_art_n', artN() + 1); paintBar(); S.ok();
   const got = chestsReady() > before;
   const r = await dialog(`<div class="big">${got ? '🎁' : '🖼️'}</div><p>${got ? '哇！你畫滿 10 張了，得到一個寶箱！' : '好漂亮！這張畫放進畫冊了。'}</p>`, got ? [['去開寶箱', ''], ['再畫一張', 'ghost']] : [['再畫一張', ''], ['看我的畫冊', 'ghost']]);
@@ -589,13 +614,12 @@ $('done').onclick = async () => {
 
 /* ===== 畫冊和拼圖 ===== */
 function renderGallery() {
-  const list = arts().slice().reverse(), own = puzzles(), c = coins();
+  const list = arts().slice().reverse(), own = puzzles();
   if (!list.length) { $('gal').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>🎨</b>畫冊還是空的。先去「畫圖」畫一張吧！</div>'; return; }
   $('gal').innerHTML = list.map(a => {
     const has = own.has(a.id);
     const btn = has ? `<button class="btn blue" data-play="${esc(a.id)}">🧩 玩拼圖</button>`
-      : c >= PUZZLE_PRICE ? `<button class="btn" data-buy="${esc(a.id)}">做成拼圖 💰${PUZZLE_PRICE}</button>`
-      : `<button class="btn ghost" disabled>還差 ${PUZZLE_PRICE - c} 金幣</button>`;
+      : `<button class="btn" data-buy="${esc(a.id)}">🧩 做成拼圖</button>`;
     return `<div class="art"><img src="${esc(a.img)}" alt="我的畫">${btn}</div>`;
   }).join('');
 }
@@ -604,10 +628,7 @@ $('gal').onclick = async e => {
   if (b.dataset.play) return startPuzzle(b.dataset.play);
   if (b.dataset.buy) {
     const a = arts().find(x => x.id === b.dataset.buy); if (!a) return;
-    const r = await dialog(`<img src="${esc(a.img)}" alt="" style="width:70%;border-radius:12px;border:3px solid var(--line)"><p>要用 ${PUZZLE_PRICE} 金幣把這張畫做成拼圖嗎？</p>`, [['好，做成拼圖', ''], ['先不要', 'ghost']]);
-    if (r !== 0) return;
-    if (coins() < PUZZLE_PRICE) { S.no(); toast('金幣不夠喔'); return renderGallery(); }
-    addLed('puzzle', { coin: -PUZZLE_PRICE }, a.id); S.win(); confetti(['🧩', '✨', '⭐']); startPuzzle(a.id);
+    addLed('puzzle', {}, a.id); S.win(); confetti(['🧩', '✨', '⭐']); startPuzzle(a.id);
   }
 };
 let PZ = null;
@@ -658,16 +679,17 @@ $('pz').addEventListener('pointerup', drop); $('pz').addEventListener('pointerca
 
 /* ===== 寶箱 ===== */
 function renderChest() {
-  const ready = chestsReady(), n = artN() % PER_CHEST;
-  $('chestLead').textContent = ready ? `有 ${ready} 個寶箱！點一下寶箱打開它。` : `每畫 10 張畫，就能得到一個寶箱。再畫 ${PER_CHEST - n} 張就有囉！`;
-  $('openChest').disabled = !ready; $('openChest').textContent = ready ? '打開寶箱' : `再畫 ${PER_CHEST - n} 張`;
+  const ready = chestsReady(), c = coins();
+  $('chestLead').textContent = ready ? `有 ${ready} 個寶箱！點一下寶箱打開它。` : `用學習賺來的金幣換寶箱：${CHEST_PRICE} 金幣換一個。` + (c >= CHEST_PRICE ? '你的金幣夠了！' : `再賺 ${CHEST_PRICE - c} 金幣就可以換！`);
+  $('openChest').hidden = !ready;
+  $('buyChest').textContent = c >= CHEST_PRICE ? `💰 ${CHEST_PRICE} 金幣換一個寶箱` : `還差 ${CHEST_PRICE - c} 金幣`; $('buyChest').classList.toggle('ghost', c < CHEST_PRICE);
   $('chest').classList.remove('open'); $('glowIn').setAttribute('opacity', 0); $('chest').style.opacity = ready ? 1 : .55;
   const b = bag();
   $('trs').innerHTML = TREASURES.map(([k, e, name]) => `<div class="${b.tr[k] ? '' : 'no'}"><b>${b.tr[k] ? e : '❔'}</b>${b.tr[k] ? name + (b.tr[k] > 1 ? ' ×' + b.tr[k] : '') : '還沒找到'}</div>`).join('');
 }
 let opening = false;
 async function openChest() {
-  if (opening || !chestsReady()) { if (!chestsReady()) { S.no(); toast('先去畫圖，畫滿 10 張就有寶箱'); } return; }
+  if (opening || !chestsReady()) { if (!opening) { if (coins() >= CHEST_PRICE) return $('buyChest').onclick(); S.no(); toast(`再賺 ${CHEST_PRICE - coins()} 金幣就能換寶箱喔`); } return; }
   opening = true; $('loot').innerHTML = ''; const ch = $('chest');
   for (let i = 0; i < 3; i++) { ch.classList.remove('shake'); void ch.getBoundingClientRect(); ch.classList.add('shake'); beep([[300 + i * 120, .1]]); await new Promise(r => setTimeout(r, 450)); }
   ch.classList.add('open'); $('glowIn').setAttribute('opacity', 1);
@@ -678,6 +700,39 @@ async function openChest() {
   setTimeout(() => { opening = false; const keep = $('loot').innerHTML; renderChest(); $('loot').innerHTML = keep; if (chestsReady()) toast('還有寶箱可以開喔！'); }, 1600);
 }
 $('chest').onclick = openChest; $('openChest').onclick = openChest;
+$('buyChest').onclick = async () => {
+  S.tap(); if (opening) return;
+  if (coins() < CHEST_PRICE) { S.no(); toast(`還差 ${CHEST_PRICE - coins()} 金幣喔`); return; }
+  const r = await dialog(`<div class="big">🎁</div><p>要用 ${CHEST_PRICE} 金幣換一個寶箱嗎？</p>`, [['好，換一個', ''], ['先不要', 'ghost']]);
+  if (r !== 0) return;
+  if (coins() < CHEST_PRICE) { S.no(); toast('金幣不夠喔'); return renderChest(); }
+  addLed('chestbuy', { coin: -CHEST_PRICE }); S.ok(); renderChest(); openChest(); // 換到就馬上打開，比較有成就感
+};
+/* 回學習遊戲樂園去學英文賺金幣 */
+document.querySelectorAll('[data-learn]').forEach(b => (b.onclick = () => {
+  S.tap(); let same = false; try { same = window.parent !== window && window.parent.location.origin === location.origin; } catch (e) {}
+  if (same) window.parent.postMessage({ type: 'kg-home' }, location.origin);
+  else if (/\/kids-games\//.test(location.pathname)) location.href = '../../index.html';
+  else toast('正式網站上，這個按鈕會回到學習遊戲樂園');
+}));
+/* ===== Phonics 單字樂園的金幣搬過來（每個年齡各自一份，1 個換 1 個） ===== */
+const PH_AGES = ['6', '8', '11', '12'];
+const phx = () => get('phx2', {}) || {};
+const phCoins = a => Math.max(0, Math.trunc(+((phx()[a] || {}).coins) || 0));
+async function phxDialog() {
+  S.tap();
+  const n = PH_AGES.reduce((t, a) => t + phCoins(a), 0);
+  if (!n) { await dialog('<div class="big">🔤</div><p>這台電腦的 Phonics 單字樂園還沒有金幣。<br>去 Phonics 玩一玩、存金幣，再回來搬喔！</p>', [['知道了', '']]); return; }
+  const ok = await dialog(`<div class="big">🔤➡️💰</div><p>Phonics 單字樂園有 <b>${n}</b> 個金幣，要全部搬到畫畫小鎮嗎？<br><small>搬過來以後，Phonics 那邊就用掉了。</small></p>`, [['好，全部搬過來', ''], ['先不要', 'ghost']]);
+  if (ok !== 0) return;
+  const P = phx(), d = { coin: 0 };
+  for (const a of PH_AGES) { const m = phCoins(a); if (m > 0) { P[a].coins = 0; d.coin += m; d['ph:' + a] = -m; } }
+  if (!d.coin) return; put('phx2', P);
+  addLed('phx', d); S.win(); confetti(['💰', '🔤', '✨']); toast(`搬過來 ${d.coin} 個金幣！`);
+  if (!$('v-chest').hidden) renderChest();
+}
+$('phxBtn').onclick = phxDialog;
+{ const pill = $('hCoin').parentElement; pill.setAttribute('role', 'button'); pill.style.cursor = 'pointer'; pill.onclick = phxDialog; }
 
 /* ===== 房子 ===== */
 const WALLS = ['#ffd9a8', '#ffc4d6', '#c9e8ff', '#d4f5c9', '#e6d6ff', '#fff3a6'], FLOORS = ['#e9c48f', '#c99868', '#f4ede0', '#a7c7a0'];
@@ -866,7 +921,8 @@ function dragify(svg, sel, onDrop) {
     if (!d.on && Math.hypot(dx, dy) > 8) { d.on = true; d.g.classList.add('dragging'); try { svg.setPointerCapture(d.id); } catch (er) {} svg.appendChild(d.g); }
     if (d.on) { const p = svgPt(svg, e); d.g.setAttribute('transform', `translate(${(p[0] - d.p0[0]).toFixed(1)} ${(p[1] - d.p0[1]).toFixed(1)})`); e.preventDefault(); }
   });
-  svg.addEventListener('touchmove', e => { if (d && d.on) e.preventDefault(); }, { passive: false });
+  // iPad：手指按在東西上就先擋住捲動，不然 Safari 會先捲畫面、拖不動
+  svg.addEventListener('touchmove', e => { if (d) e.preventDefault(); }, { passive: false });
   const end = e => { if (!d) return; const D = d; d = null; if (!D.on) return; noClick = Date.now() + 450; const p = svgPt(svg, e); onDrop(D.g, p[0] - D.p0[0], p[1] - D.p0[1]); };
   svg.addEventListener('pointerup', end);
   svg.addEventListener('pointercancel', () => { if (d && d.on) { noClick = Date.now() + 450; d.g.removeAttribute('transform'); } d = null; });
@@ -1346,9 +1402,14 @@ let VO = null;
 function pickVoice() { try { const vs = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang)); VO = vs.find(v => /Samantha|Ava|Allison|Aria|Jenny|Google US English/i.test(v.name)) || vs[0] || null; } catch (e) {} }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 /* 美式英文發音：先播預先錄好的 mp3（手機也能播），播不出來才改用瀏覽器語音 */
-const AU = new Audio(); AU.preload = 'auto'; let auOK = false;
-function unlockAudio() { if (auOK) return; auOK = true; try { AU.src = 'audio/silence.mp3'; const p = AU.play(); if (p) p.catch(() => (auOK = false)); } catch (e) { auOK = false; } }
-document.addEventListener('pointerdown', unlockAudio, true); document.addEventListener('touchend', unlockAudio, true);
+const AU = new Audio(); AU.preload = 'auto'; AU.setAttribute('playsinline', ''); let auOK = false;
+AU.addEventListener('playing', () => (auOK = true)); // 真的播出聲音才算解鎖（iPad 第一下常常被擋）
+function unlockAudio() {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {}
+  if (auOK || !AU.paused) return;
+  try { AU.src = 'audio/silence.mp3'; const p = AU.play(); if (p) p.catch(() => {}); } catch (e) {}
+}
+['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, unlockAudio, true));
 /* 預覽頁檔案數有上限，所以發音打包成幾個檔，開頁就先在背景載好；正式網站沒有打包檔時直接用 audio/ 裡的 mp3 */
 const AUP = { n: 0, url: {} };
 function auPack(k) { let h = 0; for (const c of k) h = (h + c.charCodeAt(0)) % AUP.n; return h; }
@@ -1518,16 +1579,17 @@ $('buyMeat').onclick = async () => {
 /* ===== 大人說明 ===== */
 $('homeBtn').onclick = () => { S.tap(); let same = false; try { same = window.parent !== window && window.parent.location.origin === location.origin; } catch (e) {} if (same) window.parent.postMessage({ type: 'kg-home' }, location.origin); else location.href = '../../index.html'; };
 $('adultBtn').onclick = async () => {
-  const r = await dialog(`<div class="adultbox"><h2 style="font-size:22px">大人說明</h2>
+  await dialog(`<div class="adultbox"><h2 style="font-size:22px">大人說明</h2>
     <p style="font-size:15px;font-weight:500;margin:4px 0">金幣和學習樂園共用。登入的話，金幣、寶石、黃金、房子和農場會跟著帳號；畫好的圖太大，只存在這台裝置。</p>
     <h3>遊戲規則</h3>
-    <ul><li>畫好按「放進畫冊」才算一張，太空白的不算。</li><li>每 10 張畫一個寶箱：50～100 金幣、3～6 寶石、2～4 黃金、1 個寶藏。</li><li>300 金幣做一張拼圖，可選 4、9、16 片，做好以後一直能玩。</li><li>小鎮是一張大地圖：18 塊空地可以蓋房子，還有學校、公園、寵物房、農夫市集和 14 家商店（蔬果店、肉舖、藥局、麵包店、文具店、玩具店、花店、寵物店、書店、冰淇淋店、服飾店、運動用品店、樂器行、超市）。商店的東西 5～300 金幣，寵物店的寵物和牧場同價。買的蔬果進菜籃、肉蛋奶和米麵起司進廚房，其他東西在房子的「🛍️ 買的」裡擺放。藥局只賣 OK 繃、牙刷、肥皂這類生活用品。學校是英文小教室，每個字都能聽發音。</li><li>房子最多 18 間；小 10、中 15、大 20 寶石，也能補差價升級。小房子 1 層樓、中房子 2 層樓、大房子 3 層樓，點樓梯或上面的樓層按鈕上下樓。家具免費擺。</li><li>一塊田 2 塊黃金，最多 12 塊。作物 1～3 分鐘就長大，採收放進菜籃，可以擺進房子。採收不給金幣，金幣還是靠學習遊戲賺。</li><li>動物：雞、鴨、三線鼠、烏龜 1000，鵝、兔子、蜜蜂 1200，刺蝟 1300，貓咪、狗狗、鸚鵡 1500，牛 2000，小馬 2500 金幣，牧場最多 20 隻。餵蔬菜後 1～2 分鐘生蛋、產牛奶或做蜂蜜。肉在小鎮肉舖或廚房用 30 金幣買，不從自己的動物來。</li><li>寵物房是立體的玻璃屋：三線鼠、兔子、刺蝟、烏龜、鸚鵡住在裡面。用品按住可以拖到別的格子；點用品，選好的寵物會跑過去玩（15 種用品 25～150 金幣）。牆壁和地板有 5 種顏色可以換。</li><li>農夫市集：菜、蛋、牛奶、蜂蜜、料理都能賣，賣價是買價的一半（菜 10～25、蛋奶 10～20、料理 35～70 金幣）；也能買菜和蛋奶。</li><li>佈置房子時，按住家具拖一拖就能換位置（拖到別的東西上會交換）。按「參觀」，點家具小朋友會走過去用它：睡床、彈鋼琴、開檯燈、看電視…，會念一句美式英文；點其他東西會念單字。</li></ul></div>`, [['關閉', '']]);
+    <ul><li>畫好按「放進畫冊」才算一張，太空白的不算。</li><li>每個寶箱有 50～100 金幣、3～6 寶石、2～4 黃金、1 個寶藏。每畫滿 10 張也會送一個驚喜寶箱。</li><li>每張畫都可以免費做成拼圖，可選 4、9、16 片。</li><li>寶箱主要用學習賺來的金幣換：100 金幣換一個，換到馬上打開。</li><li>Phonics 單字樂園的金幣可以全部搬過來用（不分年齡）：點寶箱頁或上面的 💰，1 個換 1 個。</li><li>小鎮是一張大地圖：18 塊空地可以蓋房子，還有學校、公園、寵物房、農夫市集和 14 家商店（蔬果店、肉舖、藥局、麵包店、文具店、玩具店、花店、寵物店、書店、冰淇淋店、服飾店、運動用品店、樂器行、超市）。商店的東西 5～300 金幣，寵物店的寵物和牧場同價。買的蔬果進菜籃、肉蛋奶和米麵起司進廚房，其他東西在房子的「🛍️ 買的」裡擺放。藥局只賣 OK 繃、牙刷、肥皂這類生活用品。學校是英文小教室，每個字都能聽發音。</li><li>房子最多 18 間；小 10、中 15、大 20 寶石，也能補差價升級。小房子 1 層樓、中房子 2 層樓、大房子 3 層樓，點樓梯或上面的樓層按鈕上下樓。家具免費擺。</li><li>一塊田 2 塊黃金，最多 12 塊。試玩版作物 1～3 分鐘就長大，採收放進菜籃，可以擺進房子。採收不給金幣，金幣還是靠學習遊戲賺。</li><li>動物：雞、鴨、三線鼠、烏龜 1000，鵝、兔子、蜜蜂 1200，刺蝟 1300，貓咪、狗狗、鸚鵡 1500，牛 2000，小馬 2500 金幣，牧場最多 20 隻。餵蔬菜後 1～2 分鐘生蛋、產牛奶或做蜂蜜。肉在小鎮肉舖或廚房用 30 金幣買，不從自己的動物來。</li><li>寵物房是立體的玻璃屋：三線鼠、兔子、刺蝟、烏龜、鸚鵡住在裡面。用品按住可以拖到別的格子；點用品，選好的寵物會跑過去玩（15 種用品 25～150 金幣）。牆壁和地板有 5 種顏色可以換。</li><li>農夫市集：菜、蛋、牛奶、蜂蜜、料理都能賣，賣價是買價的一半（菜 10～25、蛋奶 10～20、料理 35～70 金幣）；也能買菜和蛋奶。</li><li>佈置房子時，按住家具拖一拖就能換位置（拖到別的東西上會交換）。按「參觀」，點家具小朋友會走過去用它：睡床、彈鋼琴、開檯燈、看電視…，會念一句美式英文並顯示 SOR 雙語音標；點其他東西會念單字。</li></ul></div>`, [['關閉', '']]);
   paintBar(); show(location.hash.slice(1) || 'draw');
 };
 
 document.querySelectorAll('.goMarket').forEach(b => (b.onclick = () => { S.tap(); show('house'); mktTab = 'sell'; openMarket(); }));
 window.addEventListener('storage', paintBar);
 paintBar(); show(location.hash.slice(1) || 'draw');
+artsReady.then(() => { if (Object.keys(IMG).length && !$('v-puzzle').hidden && !$('pzList').hidden) renderGallery(); });
 if (!LSok) toast('這個瀏覽器不能存檔，關掉頁面後會重來');
 }
 </script>
