@@ -66,7 +66,7 @@
   function phCoins(c, a) {
     let s = 0; for (const d in c.dev) { const p = (c.dev[d].ph || {})[a]; if (p) s += num(p.legacy) + num(p.earn); }
     const spent = Object.values((c.ph[a] || {}).open || {}).filter(v => v === 'coin').length * PRICE;
-    return Math.max(0, s - spent);
+    return s - spent; // 先不擋負數：別的年齡或樂園搬來的錢記在帳本，加上去才是餘額（畫面上的數字最後才擋負數）
   }
   function totals(c) { const o = { kg: kgCoins(c), ph: {} }; for (const a of AGES) o.ph[a] = phCoins(c, a); return o; }
 
