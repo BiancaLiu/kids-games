@@ -92,3 +92,6 @@ main.kg{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;
 /* 矮螢幕（小手機橫放、320×568）：縮小裝飾，讓一題不用捲動 */
 @media(max-height:640px){.kg-talk svg{width:46px;height:42px}.kg-say{font-size:17px;padding:8px 12px}.kg-hero{font-size:56px}.kg-dots{margin:0 0 6px}main.kg{padding-top:8px}.kg-play{gap:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 右上角：誰在玩、金幣、登入的 Google 帳號（cloud.js 畫在這裡）；窄螢幕自動換到第二行 */
+.kg-bar{flex-wrap:wrap;row-gap:6px}
+#kg-cloud-slot{min-width:0;display:flex;margin-left:auto}

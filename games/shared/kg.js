@@ -8,6 +8,8 @@ window.KG = (() => {
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
   const $ = (s, r = document) => r.querySelector(s);
+  /* 金幣是同一個錢包：學習遊戲樂園（kg_coins）＋ Phonics 單字樂園和繪本（phx2 各年齡加起來），和畫畫小鎮、水果咻咻切算法一樣；賺的加進 kg_coins */
+  const allCoins = () => { const P = store.get('phx2', {}) || {}; return Math.max(0, Math.trunc(+store.get('kg_coins', 0) || 0)) + ['6', '8', '11', '12'].reduce((t, a) => t + Math.max(0, Math.trunc(+((P[a] || {}).coins) || 0)), 0); };
   const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html) e.innerHTML = html; return e; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -105,7 +107,8 @@ window.KG = (() => {
         <h1>${esc(cfg.title)}</h1>
         ${cfg.english === false ? '' : `<button class="kg-pill kg-enbtn" id="kgEn" type="button" aria-pressed="${enOn()}" aria-label="英文開關">EN</button>`}
         <button class="kg-pill" id="kgVoice" type="button" aria-pressed="${store.get('kg_voice', true)}" aria-label="朗讀開關">${store.get('kg_voice', true) ? '🔊' : '🔇'}</button>
-        <span class="kg-pill kg-coins" aria-label="金幣">💰 <b id="kgCoins">${store.get('kg_coins', 0)}</b></span>
+        <span class="kg-pill kg-coins" aria-label="金幣">💰 <b id="kgCoins">${allCoins()}</b></span>
+        <span id="kg-cloud-slot"></span>
       </header>
       <main class="kg">
         <div class="kg-talk" id="kgTalk">${PHONI}<p class="kg-say" id="kgSay" aria-live="polite"></p></div>
@@ -206,7 +209,7 @@ window.KG = (() => {
     const total = qs.length, ratio = firstOK / total;
     const stars = ratio >= .9 ? 3 : ratio >= .6 ? 2 : 1;
     const gain = firstOK * 2 + (total - firstOK);
-    store.set('kg_coins', store.get('kg_coins', 0) + gain); ui.coins.textContent = store.get('kg_coins', 0);
+    store.set('kg_coins', store.get('kg_coins', 0) + gain); ui.coins.textContent = allCoins();
     const best = store.get('kg_best', {}); if (!best[cfg.id] || stars > best[cfg.id]) { best[cfg.id] = stars; store.set('kg_best', best); }
     let sticker = '';
     if (stars === 3) { const have = store.get('kg_stickers', []); const left = STICKERS.filter(s => !have.includes(s)); sticker = left.length ? pick(left) : pick(STICKERS); if (!have.includes(sticker)) { have.push(sticker); store.set('kg_stickers', have); } }

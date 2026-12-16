@@ -15,6 +15,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 button:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
 header{display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:#fff;box-shadow:0 2px 10px rgba(120,80,20,.08);z-index:5;flex-wrap:wrap}
 h1{margin:0;font-size:22px;flex:1;white-space:nowrap}
+#kg-cloud-slot{min-width:0;display:flex;margin-left:auto}
 .pill{display:inline-flex;align-items:center;gap:4px;background:#fff3dc;border-radius:999px;padding:4px 12px;font-weight:900;min-height:40px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:8px 22px;font-weight:900;font-size:18px;min-height:52px;background:var(--sun);color:#fff;box-shadow:0 4px 0 #d8661c}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #d8661c}
@@ -29,8 +30,8 @@ main{flex:1;position:relative;min-height:0}
 .mode{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:24px;padding:16px 12px;box-shadow:0 6px 0 var(--line);border:2px solid var(--line);text-align:center}
 .mode b{font-size:46px;line-height:1.1}.mode strong{font-size:21px}.mode span{font-size:15px;color:#6b5a45}
 .seg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
-.seg button{border-radius:999px;padding:6px 16px;background:#fff;border:2px solid var(--line);font-weight:700}
-.seg button[aria-pressed=true]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.seg button:not(.btn){border-radius:999px;padding:6px 16px;background:#fff;border:2px solid var(--line);font-weight:700}
+.seg button:not(.btn)[aria-pressed=true]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:100%;max-width:900px}
 .card{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:20px;padding:10px 6px;border:2px solid var(--line)}
 .card b{font-size:48px;line-height:1.15}.card .en{font-weight:900;font-size:19px;font-family:"Fredoka",system-ui,sans-serif}.card .zh{font-size:15px;color:#6b5a45}
@@ -41,7 +42,7 @@ main{flex:1;position:relative;min-height:0}
 #ask{background:#fff;border-radius:20px;padding:6px 14px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;max-width:70%}
 #ask .word{font-size:30px;font-family:"Fredoka",system-ui,sans-serif;color:#c0392b}
 #ask[hidden]{display:none}
-.stat{background:rgba(255,255,255,.9);border-radius:16px;padding:4px 12px;font-weight:900;font-size:18px}
+.stat{background:rgba(255,255,255,.9);border-radius:16px;padding:4px 12px;font-weight:900;font-size:18px;white-space:nowrap;flex:none}
 #tip{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:999px;padding:6px 16px;font-weight:700;z-index:2;pointer-events:none;white-space:nowrap}
 .end b{font-size:64px}
 .stars{font-size:44px;letter-spacing:6px}
@@ -49,13 +50,15 @@ main{flex:1;position:relative;min-height:0}
 #toast[hidden]{display:none}
 @media (max-width:520px){h1{font-size:19px}#ask{font-size:17px}#ask .word{font-size:24px}}
 </style>
+<script src="../../cloud/config.js"></script><script src="../../cloud/cloud.js"></script>
 </head>
 <body>
 <header>
-  <h1>🍉 水果咻咻切</h1>
-  <span class="pill" title="金幣">💰 <b id="coin">0</b></span>
-  <button class="pill" id="mute" aria-pressed="false" aria-label="聲音開關">🔊</button>
   <button class="pill" id="homeBtn" type="button">🎮 樂園</button>
+  <h1>🍉 水果咻咻切</h1>
+  <span class="pill" title="金幣（學習遊戲樂園＋Phonics 單字樂園和繪本，加起來一起用）">💰 <b id="coin">0</b></span>
+  <button class="pill" id="mute" aria-pressed="false" aria-label="聲音開關">🔊</button>
+  <span id="kg-cloud-slot"></span>
 </header>
 <main>
   <canvas id="cv" aria-label="水果飛上來，用手指或滑鼠劃過去切開"></canvas>
@@ -97,7 +100,11 @@ const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const paintCoins = () => ($('coin').textContent = get('kg_coins', 0));
+/* 金幣是同一個錢包：顯示學習遊戲樂園（kg_coins）＋ Phonics 單字樂園和繪本（phx2 各年齡加起來），和畫畫小鎮、樂園算法一樣；賺的加進 kg_coins */
+const phTotal = () => { const P = get('phx2', {}) || {}; return ['6', '8', '11', '12'].reduce((t, a) => t + Math.max(0, Math.trunc(+((P[a] || {}).coins) || 0)), 0); };
+const paintCoins = () => ($('coin').textContent = Math.max(0, Math.trunc(+get('kg_coins', 0) || 0)) + phTotal());
+window.addEventListener('storage', e => { if (!e.key || e.key === 'kg_coins' || e.key === 'phx2') paintCoins(); });
+window.addEventListener('cloud-updated', paintCoins);
 paintCoins();
 let toastT; const toast = m => { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2200); };
 
@@ -181,6 +188,7 @@ function launch(f, isTarget, delay) {
 }
 function wave() {
   if (mode === 'free') { const n = Math.random() < .3 ? 3 : Math.random() < .6 ? 2 : 1; for (let i = 0; i < n; i++) launch(pick(FRUITS), false, i * .18); return; }
+  if (!Q || !Q.target) return; // 題目還沒出好，先不丟
   const others = shuffle(FRUITS.filter(f => f !== Q.target)).slice(0, Q.i < 4 ? 2 : 3);
   shuffle([Q.target].concat(others)).forEach((f, i) => launch(f, f === Q.target, i * .25));
 }
@@ -218,7 +226,7 @@ function cut(f, ang) {
   if (Q && Q.lock) return;
   f.cut = true; fx('slice');
   const sp = 160, nx = -Math.sin(ang), ny = Math.cos(ang);
-  for (const s of [1, -1]) halves.push({ f, x: f.x, y: f.y, r: f.r, ang, side: s, vx: f.vx * .5 + nx * sp * s, vy: Math.min(f.vy, 0) * .3 + ny * sp * s - 120, rot: f.rot, vr: f.vr + s * 2.5, life: 1.6 });
+  for (const s of [1, -1]) halves.push({ f: f.f, x: f.x, y: f.y, r: f.r, ang, side: s, vx: f.vx * .5 + nx * sp * s, vy: Math.min(f.vy, 0) * .3 + ny * sp * s - 120, rot: f.rot, vr: f.vr + s * 2.5, life: 1.6 });
   for (let i = 0; i < 14; i++) { const a = rnd(0, Math.PI * 2), v = rnd(60, 320); drops.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, c: f.f[4], r: rnd(3, 7), life: rnd(.5, 1) }); }
   if (mode === 'free') {
     combo++; score += 1; say(f.f[0]); label(f, `${f.f[3]}  ${f.f[2]}`);
@@ -243,7 +251,7 @@ function step(now) {
   if (mode === 'free') {
     timeLeft -= dt; if (timeLeft <= 0) return finish();
     spawnT -= dt; if (spawnT <= 0) { wave(); spawnT = spd === 'fast' ? rnd(.8, 1.2) : rnd(1.1, 1.6); }
-  } else if (Q && !Q.lock && !fruits.some(f => f.target && !f.cut)) { // 對的水果掉下去了：同一題再丟一次
+  } else if (Q && Q.target && !Q.lock && !fruits.some(f => f.target && !f.cut)) { // 對的水果掉下去了：同一題再丟一次
     spawnT -= dt; if (spawnT <= 0) { wave(); spawnT = .6; }
   }
   for (const f of fruits) { if (f.wait > 0) { f.wait -= dt; if (f.wait > 0) continue; f.wait = 0; } f.vy += g * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; }
@@ -265,7 +273,7 @@ function draw(now) {
   for (const h of halves) { // 半邊：沿著刀的方向切一半
     const s = sprite(h.f, h.r), z = s.width / DPR;
     cx.save(); cx.globalAlpha = Math.min(1, h.life * 1.5); cx.translate(h.x, h.y); cx.rotate(h.rot);
-    cx.save(); cx.rotate(h.ang - h.f.rot0 || h.ang); cx.beginPath(); cx.rect(-z, h.side > 0 ? 0 : -z, z * 2, z); cx.restore(); cx.clip();
+    cx.save(); cx.rotate(h.ang); cx.beginPath(); cx.rect(-z, h.side > 0 ? 0 : -z, z * 2, z); cx.restore(); cx.clip();
     cx.drawImage(s, -z / 2, -z / 2, z, z); cx.restore();
   }
   if (trail.length > 1) { // 刀光
