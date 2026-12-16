@@ -231,6 +231,7 @@
   if (window.KG_ADMIN) return;
   const INFRAME = window.top !== window; // 在樂園的框框裡打開的遊戲：由外面的樂園負責同步，這裡只在右上角顯示是誰在玩
   const VER = '13.4.0', FB = `https://www.gstatic.com/firebasejs/${VER}/`;
+  const WAIT = (() => { try { return new URL('wait.html', document.currentScript.src).href; } catch (e) { return '/kids-games/cloud/wait.html'; } })(); // 按登入時先開的「正在打開 Google 登入…」小頁
   const LS = localStorage;
   const j = (k, d) => { try { const v = LS.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const w = (k, v) => { try { v == null ? LS.removeItem(k) : LS.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -465,23 +466,45 @@
     $('x').onclick = close; $('re').onclick = () => openPanel();
     $('out').onclick = async () => { await fb.auth.signOut(fb.au); user = null; meErr = false; setStatus(null); close(); };
   }
+  let warm = null, blockedOnce = 0; // 先把 Google 登入需要的小框框準備好：Safari（iPad、iPhone、Mac）只要按下去和開視窗之間要等東西，就會把視窗擋掉
+  function warmUp() {
+    if (!warm) warm = Promise.race([
+      Promise.resolve(fb.auth.getRedirectResult ? fb.auth.getRedirectResult(fb.au) : null).catch(() => null),
+      new Promise(r => setTimeout(r, 8000))
+    ]).then(() => true);
+    return warm;
+  }
   function signInErr(e) {
     const c = (e && e.code || '').replace('auth/', '');
-    if (c === 'popup-blocked') return '瀏覽器把 Google 登入視窗擋住了。請點網址列最右邊「已封鎖彈出式視窗」的小圖示，選「一律允許」，再按一次「家長用 Google 登入」。';
+    if (c === 'popup-blocked') return blockedOnce++ ? '瀏覽器還是把 Google 登入視窗擋住了。iPad／iPhone：到「設定」→「Safari」把「阻擋彈出式視窗」關掉；電腦：點網址列最右邊被擋的小圖示，選「一律允許」。再回來按一次。' : '瀏覽器把 Google 登入視窗擋住了，現在已經準備好，請再按一次「家長用 Google 登入」。';
     if (c === 'popup-closed-by-user' || c === 'cancelled-popup-request' || c === 'user-cancelled') return 'Google 視窗被關掉了，還沒登入。再按一次，在 Google 視窗裡點家長的帳號就好。';
     if (c === 'network-request-failed') return '連不上網路，請確認有網路後再按一次。';
     if (c === 'unauthorized-domain') return 'Firebase 還沒把這個網址加進「已授權網域」。';
     if (c === 'web-storage-unsupported' || c === 'operation-not-supported-in-this-environment') return '這個瀏覽器不讓網頁記住登入（可能是無痕視窗，或封鎖了 Cookie）。請用一般的 Chrome 或 Edge 視窗再試。';
     return '沒有登入成功，請再按一次。（代碼：' + (c || '不明') + '）';
   }
+  function preOpen() {
+    if (navigator.standalone) return null; // 加到主畫面的 iPhone 小程式：Firebase 用自己的方法開
+    let w = null;
+    const W = 480, H = 640, L = Math.max(((screen.availWidth || W) - W) / 2, 0), T = Math.max(((screen.availHeight || H) - H) / 2, 0);
+    try { w = window.open(WAIT, 'kg_google_signin', `width=${W},height=${H},left=${L},top=${T},location=yes,resizable=yes,scrollbars=yes,status=yes`); } catch (e) { w = null; }
+    return w;
+  }
   function signInView(msg) {
     show(`<h2>這台還沒登入</h2><p>每台電腦、手機都要由家長用 Google 登入一次（在手機登入過，這台也要登入一次）。登入後會記住，孩子選自己的名字，右上角就會顯示名字和金幣。</p>
       <p class="mut">只會存孩子的暱稱、圖案、金幣、打開的遊戲和貼紙，不需要孩子的 email。</p><p class="err">${esc(msg || '')}</p>
       <div class="row"><button class="g" id="go">家長用 Google 登入</button><button class="w" id="x">先不用</button></div>`);
     $('x').onclick = close;
+    let ready = false; const go = $('go');
+    warmUp().then(() => { ready = true; if (go.isConnected) { go.disabled = false; go.textContent = '家長用 Google 登入'; } });
+    if (!ready) { go.disabled = true; go.textContent = '準備登入中…'; }
     $('go').onclick = () => {
-      // 直接在按下去的當下開 Google 視窗（先 await 別的事，瀏覽器會把視窗擋掉）；不再自動改用「整頁跳轉」，那在新版 Chrome／Edge 會默默登入失敗
-      const p = fb.auth.signInWithPopup(fb.au, new fb.auth.GoogleAuthProvider());
+      // 按下去的當下先自己開一個空白視窗（這一步瀏覽器一定允許），等 Firebase 要開 Google 登入時，把它導到這個視窗。
+      // Firebase 開視窗前要先等幾件事，iPad／iPhone 的 Safari 等不了就會擋掉；借用先開好的視窗就不會被擋。不改用「整頁跳轉」，那在 Safari、新版 Chrome 會默默登入失敗
+      const pre = preOpen(), realOpen = window.open;
+      if (pre) window.open = function (url) { window.open = realOpen; try { pre.location.replace(url); } catch (e) { pre.location.href = url; } return pre; };
+      let p; try { p = fb.auth.signInWithPopup(fb.au, new fb.auth.GoogleAuthProvider()); } catch (e) { p = Promise.reject(e); }
+      p.then(() => {}, () => { try { if (pre && !pre.closed) pre.close(); } catch (e) {} }).then(() => { if (window.open !== realOpen) window.open = realOpen; });
       show(`<h2>登入中…</h2><p>請在跳出來的 Google 視窗選家長的帳號。</p><p class="mut">沒看到 Google 視窗？它可能在這個視窗後面，或被瀏覽器擋住了（網址列最右邊會出現一個被擋的小圖示）。</p><div class="row"><button class="w" id="x">取消</button></div>`);
       $('x').onclick = close;
       p.then(() => { user = fb.au.currentUser; openPanel(); }).catch(e => signInView(signInErr(e)));
@@ -557,7 +580,7 @@
     mount();
     authReady = loadFb().then(() => new Promise(res => { let first = true; fb.auth.onAuthStateChanged(fb.au, u => { user = u; w('cloud_acct', u ? (u.email || u.displayName || '') : null); if (!u) setStatus(null); pill(); if (first) { first = false; res(); } }); }))
       .then(async () => {
-        if (!user) return;
+        if (!user) { warmUp(); return; } // 還沒登入：先把 Google 登入準備好，按下去才不會被 Safari 擋
         try { await checkMe(); } catch (e) { meErr = true; pill(); return; }
         if (kidId()) return syncNow(true);
         if (status === 'approved' && !panelOpen) { let seen; try { seen = sessionStorage.getItem('kg_cloud_asked'); sessionStorage.setItem('kg_cloud_asked', '1'); } catch (e) {} if (!seen) openPanel(); } // 登入了還沒選孩子：打開一次「誰在玩？」
