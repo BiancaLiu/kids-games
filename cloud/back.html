@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>登入完成，回到遊戲…</title>
+<style>body{font-family:"Noto Sans TC",system-ui,sans-serif;background:#fffaf0;color:#1d2a1a;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;text-align:center;padding:20px}a{color:#1f6f2a}</style>
+</head><body><div><h1 style="font-size:22px">登入完成，回到遊戲…</h1><p><a id="b" href="/kids-games/">如果沒有自動回去，請按這裡</a></p></div>
+<script>
+/* Google 整頁登入完送回這裡（網址 # 後面帶著身分證明）。只交給同一個網站的雲端存檔程式，然後回到原本那一頁。 */
+(function () {
+  var p = new URLSearchParams(location.hash.slice(1)), req = null, back = '/kids-games/';
+  try { req = JSON.parse(localStorage.getItem('kg_g_req')); } catch (e) {}
+  try { var u = new URL(req && req.back, location.href); if (u.origin === location.origin) back = u.href; } catch (e) {}
+  if (req && p.get('state') && p.get('state') === req.st) {
+    try { localStorage.setItem('kg_g_back', JSON.stringify({ t: Date.now(), id_token: p.get('id_token'), error: p.get('error') })); } catch (e) {}
+  }
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  document.getElementById('b').href = back;
+  location.replace(back);
+})();
+</script></body></html>
