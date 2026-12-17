@@ -254,7 +254,7 @@
       const b = r.getElementById('b'), e = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
       const paint = () => {
         const kids = j('cloud_kids', []) || [], id = kidId(), k = kids.find(x => x.id === id) || (id && j(docKey(id), null)), acct = j('cloud_acct', '');
-        const t = k ? `${k.emoji || ''} ${k.name || ''}　💰 ${coinTotal()}` : '👤 登入選孩子', t2 = k ? (acct || '還沒登入 Google') : acct;
+        const t = k ? `${k.emoji || ''} ${k.name || ''}　💰 ${coinTotal()}` : '👤 Sign in', t2 = k ? (acct || 'Not signed in 還沒登入 Google') : (acct || '登入選孩子');
         b.innerHTML = `<span>${e(t)}</span>${t2 ? `<span class="l2">${e(t2)}</span>` : ''}`;
         b.setAttribute('aria-label', k ? `現在是 ${k.name} 在玩，有 ${coinTotal()} 個金幣${acct ? '，登入的帳號是 ' + acct : ''}。按這裡看帳號或換人` : '這台還沒登入。家長按這裡用 Google 登入，就能選孩子、存金幣');
       };
@@ -436,13 +436,13 @@
     const mark = state === 'sync' ? '⏳' : state === 'offline' ? '📴' : state === 'err' ? '⚠️' : '☁️';
     const acct = user ? (user.email || user.displayName || '') : '';
     let t, a, hot = false, t2 = acct;
-    if (who) { const c = coinsNow(); t = `${who.emoji} ${who.name}　${c} ${mark}`; t2 = acct || '還沒登入 Google'; a = `現在是 ${who.name} 在玩，有 ${c.slice(2)} 個金幣${acct ? `，登入的帳號是 ${acct}` : '，還沒登入 Google'}。按這裡看金幣或換人`; }
-    else if (!user) { t = '👤 登入選孩子'; a = '這台還沒登入。家長按這裡用 Google 登入，就能選孩子、存金幣'; }
-    else if (meErr) { t = '⚠️ 還不能存金幣'; a = '已經登入，但還不能存金幣，按這裡看原因'; hot = true; }
-    else if (!status) { t = '☁️ 連線中…'; a = '正在確認帳號'; }
-    else if (status === 'pending') { t = '⏳ 等待核准'; a = '已經登入，等管理者核准'; }
-    else if (status === 'blocked') { t = '🚫 帳號沒有開放'; a = '這個帳號目前沒有開放'; }
-    else { t = '👉 選誰在玩'; a = '已經登入，請選誰在玩，金幣才會存進那個孩子的帳號'; hot = true; }
+    if (who) { const c = coinsNow(); t = `${who.emoji} ${who.name}　${c} ${mark}`; t2 = acct || 'Not signed in 還沒登入 Google'; a = `現在是 ${who.name} 在玩，有 ${c.slice(2)} 個金幣${acct ? `，登入的帳號是 ${acct}` : '，還沒登入 Google'}。按這裡看金幣或換人`; }
+    else if (!user) { t = '👤 Sign in'; t2 = '登入選孩子'; a = '這台還沒登入。家長按這裡用 Google 登入，就能選孩子、存金幣'; }
+    else if (meErr) { t = '⚠️ Can’t save yet 還不能存金幣'; a = '已經登入，但還不能存金幣，按這裡看原因'; hot = true; }
+    else if (!status) { t = '☁️ Connecting… 連線中'; a = '正在確認帳號'; }
+    else if (status === 'pending') { t = '⏳ Waiting 等待核准'; a = '已經登入，等管理者核准'; }
+    else if (status === 'blocked') { t = '🚫 Not open 帳號沒有開放'; a = '這個帳號目前沒有開放'; }
+    else { t = '👉 Who’s playing? 選誰在玩'; a = '已經登入，請選誰在玩，金幣才會存進那個孩子的帳號'; hot = true; }
     p.innerHTML = `<span class="l1">${esc(t)}</span>${t2 ? `<span class="l2">${esc(t2)}</span>` : ''}`; p.setAttribute('aria-label', a + (acct && !who ? `（${acct}）` : '')); p.classList.toggle('hot', hot);
   }
   function show(html) { panelOpen = true; root.getElementById('pane').innerHTML = `<div class="wrap" role="dialog" aria-modal="true"><div class="box">${html}</div></div>`; const f = root.querySelector('.box button, .box input'); if (f) f.focus(); }
