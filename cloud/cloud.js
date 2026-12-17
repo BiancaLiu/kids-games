@@ -235,6 +235,8 @@
   const BACK = CFG.googleBack || 'https://biancaliu.github.io/kids-games/cloud/back.html'; // 整頁登入完 Google 送回來的小頁（要先在 Google Cloud 主控台登記這個網址）
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPad 的 Safari 會假裝是 Mac
   const WAIT = (() => { try { return new URL('wait.html', document.currentScript.src).href; } catch (e) { return '/kids-games/cloud/wait.html'; } })(); // 按登入時先開的「正在打開 Google 登入…」小頁
+  const BOBA = `<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='15' cy='17' r='9' fill='%23cfc6b8'/%3E%3Ccircle cx='49' cy='17' r='9' fill='%23cfc6b8'/%3E%3Ccircle cx='15' cy='17' r='5' fill='%23f3a9b6'/%3E%3Ccircle cx='49' cy='17' r='5' fill='%23f3a9b6'/%3E%3Cellipse cx='32' cy='37' rx='26' ry='23' fill='%23cfc6b8'/%3E%3Cellipse cx='32' cy='46' rx='15' ry='11' fill='%23fbf7f0'/%3E%3Cpath d='M32 15 Q34.5 22 32 30' stroke='%236b6258' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='22' cy='35' r='3.8' fill='%232b2620'/%3E%3Ccircle cx='42' cy='35' r='3.8' fill='%232b2620'/%3E%3Ccircle cx='23.3' cy='33.7' r='1.3' fill='%23fff'/%3E%3Ccircle cx='43.3' cy='33.7' r='1.3' fill='%23fff'/%3E%3Cellipse cx='14.5' cy='43' rx='4.5' ry='2.8' fill='%23f6a6b6' opacity='.75'/%3E%3Cellipse cx='49.5' cy='43' rx='4.5' ry='2.8' fill='%23f6a6b6' opacity='.75'/%3E%3Cellipse cx='32' cy='42' rx='3' ry='2.2' fill='%23e2778c'/%3E%3Cpath d='M28.5 46 Q32 49 32 44.5 Q32 49 35.5 46' stroke='%236b4f45' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M26 43 H16 M26 45 L17 48 M38 43 H48 M38 45 L47 48' stroke='%238a8073' stroke-width='.9' opacity='.7'/%3E%3C/svg%3E" alt="粉圓" style="width:1.25em;height:1.25em;vertical-align:-.28em">`; // 三線鼠粉圓頭像（孩子圖案選 🐹 時用這張圖）
+  const avh = (h) => String(h).replace(/🐹/g, BOBA); // 已經轉義過的字裡，把 🐹 換成粉圓的圖
   const LS = localStorage;
   const j = (k, d) => { try { const v = LS.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const w = (k, v) => { try { v == null ? LS.removeItem(k) : LS.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -258,7 +260,7 @@
       const paint = () => {
         const kids = j('cloud_kids', []) || [], id = kidId(), k = kids.find(x => x.id === id) || (id && j(docKey(id), null)), acct = j('cloud_acct', '');
         const t = k ? `${k.emoji || ''} ${k.name || ''}　💰 ${coinTotal()}` : '👤 Sign in', t2 = k ? (acct || 'Not signed in 還沒登入 Google') : (acct || '登入選孩子');
-        b.innerHTML = `<span>${e(t)}</span>${t2 ? `<span class="l2">${e(t2)}</span>` : ''}`;
+        b.innerHTML = `<span>${avh(e(t))}</span>${t2 ? `<span class="l2">${e(t2)}</span>` : ''}`;
         b.setAttribute('aria-label', k ? `現在是 ${k.name} 在玩，有 ${coinTotal()} 個金幣${acct ? '，登入的帳號是 ' + acct : ''}。按這裡看帳號或換人` : '這台還沒登入。家長按這裡用 Google 登入，就能選孩子、存金幣');
       };
       b.onclick = () => { try { window.top.KGCloud.open(); } catch (er) {} };
@@ -384,7 +386,7 @@
   async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return btoa(String.fromCharCode(...new Uint8Array(b))); }
 
   /* 4) 畫面：左下角一顆小按鈕，按了打開面板（用 shadow DOM，不影響遊戲的樣式） */
-  const EMO = ['🐰', '🦖', '🐼', '🦊', '🐳', '🦄', '🐯', '🐸', '🐧', '🦁'];
+  const EMO = ['🐰', '🦖', '🐼', '🦊', '🐳', '🦄', '🐯', '🐸', '🐧', '🦁', '🐹']; // 🐹 畫成繪本裡的三線鼠粉圓（Boba）
   let host, root, panelOpen = false;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function setState(s) { state = s; pill(); }
@@ -446,7 +448,7 @@
     else if (status === 'pending') { t = '⏳ Waiting 等待核准'; a = '已經登入，等管理者核准'; }
     else if (status === 'blocked') { t = '🚫 Not open 帳號沒有開放'; a = '這個帳號目前沒有開放'; }
     else { t = '👉 Who’s playing? 選誰在玩'; a = '已經登入，請選誰在玩，金幣才會存進那個孩子的帳號'; hot = true; }
-    p.innerHTML = `<span class="l1">${esc(t)}</span>${t2 ? `<span class="l2">${esc(t2)}</span>` : ''}`; p.setAttribute('aria-label', a + (acct && !who ? `（${acct}）` : '')); p.classList.toggle('hot', hot);
+    p.innerHTML = `<span class="l1">${avh(esc(t))}</span>${t2 ? `<span class="l2">${esc(t2)}</span>` : ''}`; p.setAttribute('aria-label', a + (acct && !who ? `（${acct}）` : '')); p.classList.toggle('hot', hot);
   }
   function show(html) { panelOpen = true; root.getElementById('pane').innerHTML = `<div class="wrap" role="dialog" aria-modal="true"><div class="box">${html}</div></div>`; const f = root.querySelector('.box button, .box input'); if (f) f.focus(); }
   function close() { panelOpen = false; root.getElementById('pane').innerHTML = ''; root.getElementById('pill').focus(); }
@@ -557,14 +559,14 @@
     show(`<p>讀取中…</p>`);
     let kids; try { kids = await listKids(); } catch (e) { return show(`<h2>讀不到孩子名單</h2><p>請確認 Firestore 規則已經發布。</p><div class="row"><button class="g" id="x">好</button></div>`), $('x').onclick = close; }
     if (!kids.length) return addView('', true);
-    show(`<h2>誰在玩？</h2>${whoLine()}<p class="mut">點自己的名字，金幣就會存進自己的帳號。</p><p class="err">${esc(msg || '')}</p><div class="kids">${kids.map(k => `<button class="kid" data-id="${esc(k.id)}"><b>${esc(k.emoji)}</b>${esc(k.name)}${k.pin ? ' 🔑' : ''}</button>`).join('') || '<p class="mut">還沒有孩子，先新增一個。</p>'}</div>
+    show(`<h2>誰在玩？</h2>${whoLine()}<p class="mut">點自己的名字，金幣就會存進自己的帳號。</p><p class="err">${esc(msg || '')}</p><div class="kids">${kids.map(k => `<button class="kid" data-id="${esc(k.id)}"><b>${avh(esc(k.emoji))}</b>${esc(k.name)}${k.pin ? ' 🔑' : ''}</button>`).join('') || '<p class="mut">還沒有孩子，先新增一個。</p>'}</div>
       <div class="row"><button class="w" id="add">＋ 新增孩子</button><button class="w" id="out">家長登出</button>${admin ? '<a class="adm" id="adm" href="/kids-games/admin.html">管理頁</a>' : ''}<button class="w" id="x">關閉</button></div>`);
-    $('x').onclick = close; $('add').onclick = addView;
+    $('x').onclick = close; $('add').onclick = () => addView(); // 不能直接給 addView：點擊事件會被當成紅字訊息
     $('out').onclick = async () => { await fb.auth.signOut(fb.au); user = null; setStatus(null); w('cloud_kids', null); close(); pill(); };
     root.querySelectorAll('.kid').forEach(b => b.onclick = () => { const k = kids.find(x => x.id === b.dataset.id); k.pin ? pinView(k) : guestView(k); });
   }
   function pinView(k, msg) {
-    show(`<h2>${esc(k.emoji)} ${esc(k.name)}</h2><p>請輸入 4 位數密碼</p><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="4 位數密碼"><p class="err">${esc(msg || '')}</p>
+    show(`<h2>${avh(esc(k.emoji))} ${esc(k.name)}</h2><p>請輸入 4 位數密碼</p><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="4 位數密碼"><p class="err">${esc(msg || '')}</p>
       <div class="row"><button class="g" id="ok">好了</button><button class="w" id="bk">回上一步</button></div>`);
     $('bk').onclick = () => pickView();
     $('ok').onclick = async () => {
@@ -579,7 +581,7 @@
     const g = L.kgOpen.length + C.AGES.reduce((n, a) => n + L.ph[a].un.length, 0);
     const phN = C.AGES.reduce((n, a) => n + (L.ph[a].coins || 0), 0); // 金幣不分年齡，Phonics 合成一個數字
     show(`<h2>這台電腦原本有金幣</h2><p>學習遊戲樂園 ${L.kgCoins} 個金幣${phN ? `、Phonics ${phN} 個金幣` : ''}${g ? `，還有 ${g} 款已打開的遊戲` : ''}。</p>
-      <p>要放進 <b>${esc(k.emoji)} ${esc(k.name)}</b> 的帳號嗎？這些只能給一個孩子。</p>
+      <p>要放進 <b>${avh(esc(k.emoji))} ${esc(k.name)}</b> 的帳號嗎？這些只能給一個孩子。</p>
       <div class="row"><button class="g" id="yes">放進來</button><button class="w" id="no">先不要</button></div>`);
     const go = take => { root.querySelectorAll('.box button').forEach(b => b.disabled = true); chooseKid(k.id, take).catch(() => pickView('沒有存成功，請再試一次。')); };
     $('yes').onclick = () => go(true); $('no').onclick = () => go(false);
@@ -587,7 +589,7 @@
   function addView(msg, first) {
     let emo = EMO[j('cloud_kids', []).length % EMO.length];
     show(`<h2>${first ? '先新增第一個孩子' : '新增孩子'}</h2>${first ? whoLine() + '<p>登入好了！幫在玩的孩子建一個名字，金幣就會存在他的帳號裡。</p>' : ''}<p class="mut">用暱稱就好，不用真名。</p><input id="nm" maxlength="12" placeholder="暱稱，例如 小美" aria-label="暱稱">
-      <div class="emo" role="group" aria-label="選一個圖案">${EMO.map(e => `<button type="button" aria-pressed="${e === emo}" data-e="${e}">${e}</button>`).join('')}</div>
+      <div class="emo" role="group" aria-label="選一個圖案">${EMO.map(e => `<button type="button" aria-pressed="${e === emo}" data-e="${e}" aria-label="${e === '🐹' ? '三線鼠粉圓' : e}">${avh(e)}</button>`).join('')}</div>
       <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 位數密碼（可以不設）" aria-label="4 位數密碼，可以不設" autocomplete="off"><p class="err">${esc(msg || '')}</p>
       <div class="row"><button class="g" id="ok">新增</button><button class="w" id="bk">回上一步</button></div>`);
     root.querySelectorAll('.emo button').forEach(b => b.onclick = () => { emo = b.dataset.e; root.querySelectorAll('.emo button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
@@ -603,7 +605,7 @@
   function kidView() {
     const d = j(docKey(kidId()), {}), T = C.totals(d);
     const msg = state === 'offline' ? '現在沒有網路，金幣先存在這台電腦，連上後會自動存進帳號。' : state === 'err' ? '剛剛沒有存成功，會再自動試。' : '金幣已經存進帳號。';
-    show(`<h2>現在是 ${esc(d.emoji || '')} ${esc(d.name || '')} 在玩</h2>${user ? whoLine() : ''}<p>金幣總共 💰 ${T.kg + C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}（學習遊戲樂園 ${T.kg}、Phonics ${C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}）</p><p class="mut">${msg}</p>
+    show(`<h2>現在是 ${avh(esc(d.emoji || ''))} ${esc(d.name || '')} 在玩</h2>${user ? whoLine() : ''}<p>金幣總共 💰 ${T.kg + C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}（學習遊戲樂園 ${T.kg}、Phonics ${C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}）</p><p class="mut">${msg}</p>
       <div class="row"><button class="g" id="sy">現在存一次</button><button class="w" id="sw">換人／新增孩子</button><button class="w" id="x">關閉</button></div>`);
     $('x').onclick = close; $('sy').onclick = async () => { await syncNow(true); kidView(); };
     $('sw').onclick = async () => { show('<p>存檔中…</p>'); try { await leaveKid(); } catch (e) { kidView(); } };
