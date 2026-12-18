@@ -7,5 +7,7 @@ window.CLOUD_CONFIG = {
   projectId: "kids-games-coins",
   storageBucket: "kids-games-coins.firebasestorage.app",
   messagingSenderId: "1063654454158",
-  appId: "1:1063654454158:web:1a6c69337dfcb1ea30aadf"
+  appId: "1:1063654454158:web:1a6c69337dfcb1ea30aadf",
+  // 寄信通知：家長自己的 Google 小程式（有人申請時寄給管理者，核准時寄給申請的人）
+  notifyUrl: "https://script.google.com/macros/s/AKfycbzUNRMDPS2EXFbXkpTZ1b_IAFTcJLyG1-kro7oosVqOoaOOlMHLO0f4OxlnoqOVcxYNaA/exec"
 };
