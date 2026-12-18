@@ -284,6 +284,10 @@ const SUB={
 };
 /* 遊戲清單：url 是遊戲原本的網址，舊網址照常可以直接打開 */
 const GAMES=[
+  {id:"arttown",top:1,s:"en",g:"6～12 歲",t:"畫畫小鎮",u:"games/art-town/",art:["🖍️","🏡","🐹"],nw:1,lock:1,
+   d:"在白板上畫畫，把自己的畫免費做成拼圖；用學英文賺的金幣換寶箱，用寶石蓋房子、用黃金種田、養小動物，點東西就聽美式英文。",m:["畫畫做拼圖","蓋房子佈置","種田養動物"],k:"英文 english 畫畫 美術 拼圖 寶箱 房子 農場 寵物 三線鼠 商店 單字 new"},
+  {id:"fruit",top:1,s:"en",g:"6～12 歲",t:"水果咻咻切",u:"games/fruit/",art:["🍉","🔪","🍓"],nw:1,lock:1,
+   d:"聽美式英文，用手指切開對的水果！認識 36 種水果的英文，切對了還能賺金幣。",m:["認識水果","聽英文切","看英文切"],k:"英文 english 水果 fruit 切水果 單字 聽力 new"},
   {id:"phonics",s:"en",g:"6～12 歲",t:"Phonics 單字樂園",u:"/phonics-word-game/",art:["🐣","🔤","🚀"],
    d:"跟著 Phoni 聽發音、拼單字！泡泡、火箭、翻翻樂多種玩法，答對收集金幣和貼紙。也有 Our World 課本單字。",m:["泡泡抓抓樂","拼字火箭","60 秒挑戰","單字卡"],k:"英文 english phonics our world 自然發音 單字 拼字"},
   {id:"shengzi",s:"zh",g:"小一～小六",t:"國語生字闖關",u:"/chinese-shengzi-game/?sub=zh",art:["✏️",{t:"字"},"📖"],
@@ -319,10 +323,6 @@ const GAMES=[
    d:"看情境選出最安全的做法：過馬路、在家裡、遇到地震和火災該怎麼辦。",m:["交通安全","居家安全","防災演練"],k:"健康 安全 交通 居家 防災 地震 火災 new"},
   {id:"mood",s:"zo",g:"小一～小三",t:"心情氣象台",u:"games/mood/",art:["☀️","🌧️","⛈️"],nw:1,lock:1,
    d:"心情就像天氣！看看發生了什麼事，說出自己和別人的心情，再想想怎麼好好照顧它。",m:["我的心情","別人的心情","照顧心情"],k:"綜合 心情 情緒 天氣 好朋友 new"},
-  {id:"arttown",s:"en",g:"6～12 歲",t:"畫畫小鎮",u:"games/art-town/",art:["🖍️","🏡","🐹"],nw:1,lock:1,
-   d:"在白板上畫畫，把自己的畫免費做成拼圖；用學英文賺的金幣換寶箱，用寶石蓋房子、用黃金種田、養小動物，點東西就聽美式英文。",m:["畫畫做拼圖","蓋房子佈置","種田養動物"],k:"英文 english 畫畫 美術 拼圖 寶箱 房子 農場 寵物 三線鼠 商店 單字 new"},
-  {id:"fruit",s:"en",g:"6～12 歲",t:"水果咻咻切",u:"games/fruit/",art:["🍉","🔪","🍓"],nw:1,lock:1,
-   d:"聽美式英文，用手指切開對的水果！認識 36 種水果的英文，切對了還能賺金幣。",m:["認識水果","聽英文切","看英文切"],k:"英文 english 水果 fruit 切水果 單字 聽力 new"}
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -362,7 +362,7 @@ document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea|select/
 /* 遊戲卡片 */
 function art(a){return a.map(x=>typeof x==="string"?`<span>${x}</span>`:`<span class="tx${x.en?" en":""}">${esc(x.t)}</span>`).join("")}
 function draw(){const q=$("q").value.trim().toLowerCase();
-  const L=GAMES.filter(g=>(filter==="all"||g.s===filter)&&(!q||(g.t+g.d+g.k+SUB[g.s].n+g.m.join("")).toLowerCase().includes(q))).sort((a,b)=>isOpen(b)-isOpen(a));
+  const L=GAMES.filter(g=>(filter==="all"||g.s===filter)&&(!q||(g.t+g.d+g.k+SUB[g.s].n+g.m.join("")).toLowerCase().includes(q))).sort((a,b)=>((b.top||0)-(a.top||0))||(isOpen(b)-isOpen(a)));
   const can=coins()>=PRICE;wallet();
   $("count").textContent=(filter==="all"?"全部遊戲":SUB[filter].n+"遊戲")+`共 ${L.length} 個`+(q?`（搜尋「${$("q").value.trim()}」）`:"");
   $("grid").innerHTML=L.length?L.map(g=>!isOpen(g)?`<li><button type="button" class="card lock${can?" can":""}" data-buy="${g.id}" style="--c:var(--${g.s})" aria-label="${esc(g.t)}（${SUB[g.s].n}，${esc(g.g)}）還沒打開，用 ${PRICE} 個金幣兌換">
