@@ -4,96 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>管理頁｜學習遊戲樂園</title>
-<style>
-  :root{--bg:#fffaf0;--fg:#1d2a1a;--mut:#5b6656;--card:#fff;--line:#e2dac4;--ok:#2f9a3c;--warn:#a15c00;--bad:#b3261e}
-  @media (prefers-color-scheme:dark){:root{--bg:#14170f;--fg:#f1f5ea;--mut:#b7c2b0;--card:#1f2419;--line:#343b2c;--ok:#5cc46a;--warn:#e8a64a;--bad:#ff8a80}}
-  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif}
-  main{max-width:860px;margin:0 auto;padding:20px 16px 60px}h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:24px 0 8px}
-  .mut{color:var(--mut);font-size:14px}a{color:inherit}
-  button{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--fg);padding:6px 14px;cursor:pointer}
-  button.g{background:var(--ok);border-color:var(--ok);color:#fff}button:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
-  .u{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
-  .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.who b{font-size:18px}
-  .badge{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;border:2px solid currentColor;margin-left:6px}
-  .pending{color:var(--warn)}.approved{color:var(--ok)}.blocked{color:var(--bad)}
-  .row{display:flex;flex-wrap:wrap;gap:8px}
-  table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
-  .err{color:var(--bad)}
-</style>
-<script src="cloud/config.js"></script>
-<script>window.KG_ADMIN = true;</script>
-<script src="cloud/cloud.js"></script>
+<title>管理｜學習遊戲樂園</title>
+<script>location.replace('/kids-games/#kg-admin');</script>
 </head>
-<body>
-<main>
-  <h1>學習遊戲樂園・管理頁</h1>
-  <p class="mut">核准誰可以把金幣存進帳號，並看每個帳號的孩子、金幣和使用紀錄。只有管理者的 Google 帳號打得開資料。</p>
-  <div id="app" aria-live="polite"><p>載入中…</p></div>
-</main>
-<script type="module">
-const CFG = window.CLOUD_CONFIG, C = window.CoinSync, app = document.getElementById('app');
-const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const when = t => t ? new Date(t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
-const STATUS = { pending: '等待核准', approved: '已核准', blocked: '已停用' };
-const BOBA = `<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='15' cy='17' r='9' fill='%23cfc6b8'/%3E%3Ccircle cx='49' cy='17' r='9' fill='%23cfc6b8'/%3E%3Ccircle cx='15' cy='17' r='5' fill='%23f3a9b6'/%3E%3Ccircle cx='49' cy='17' r='5' fill='%23f3a9b6'/%3E%3Cellipse cx='32' cy='37' rx='26' ry='23' fill='%23cfc6b8'/%3E%3Cellipse cx='32' cy='46' rx='15' ry='11' fill='%23fbf7f0'/%3E%3Cpath d='M32 15 Q34.5 22 32 30' stroke='%236b6258' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='22' cy='35' r='3.8' fill='%232b2620'/%3E%3Ccircle cx='42' cy='35' r='3.8' fill='%232b2620'/%3E%3Ccircle cx='23.3' cy='33.7' r='1.3' fill='%23fff'/%3E%3Ccircle cx='43.3' cy='33.7' r='1.3' fill='%23fff'/%3E%3Cellipse cx='14.5' cy='43' rx='4.5' ry='2.8' fill='%23f6a6b6' opacity='.75'/%3E%3Cellipse cx='49.5' cy='43' rx='4.5' ry='2.8' fill='%23f6a6b6' opacity='.75'/%3E%3Cellipse cx='32' cy='42' rx='3' ry='2.2' fill='%23e2778c'/%3E%3Cpath d='M28.5 46 Q32 49 32 44.5 Q32 49 35.5 46' stroke='%236b4f45' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M26 43 H16 M26 45 L17 48 M38 43 H48 M38 45 L47 48' stroke='%238a8073' stroke-width='.9' opacity='.7'/%3E%3C/svg%3E" alt="粉圓" style="width:1.25em;height:1.25em;vertical-align:-.28em">`; // 三線鼠粉圓頭像（孩子圖案選 🐹 時用這張圖）
-const avh = h => String(h).replace(/🐹/g, BOBA);
-const KIND = { kid: '選了孩子', sync: '玩遊戲、存了金幣', signin: '登入' };
-const coins = (kg, ph) => `樂園 💰 ${kg || 0}、Phonics 🪙 ${Object.values(ph || {}).reduce((n, v) => n + (+v || 0), 0)}`; // 金幣不分年齡
-let fb;
-async function load() {
-  if (window.__KG_FB_MOCK) return (fb = await window.__KG_FB_MOCK(CFG));
-  const [a, auth, fs] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]);
-  const ap = a.initializeApp(CFG); fb = { auth, fs, au: auth.getAuth(ap), db: fs.getFirestore(ap) };
-}
-function signIn(msg) {
-  app.innerHTML = `<p>請用管理者的 Google 帳號登入。</p><p class="err">${esc(msg || '')}</p><button class="g" id="go">用 Google 登入</button>`;
-  document.getElementById('go').onclick = async () => {
-    try { await fb.auth.setPersistence(fb.au, fb.auth.browserLocalPersistence); await fb.auth.signInWithPopup(fb.au, new fb.auth.GoogleAuthProvider()); }
-    catch (e) { signIn(e && e.code === 'auth/popup-blocked' ? '登入視窗被擋住了，請允許這個網站跳出視窗後再按一次。' : '沒有登入成功，請再試一次。'); }
-  };
-}
-async function list(msg) {
-  const { fs, db } = fb;
-  let users;
-  try { users = (await fs.getDocs(fs.collection(db, 'users'))).docs.map(d => ({ id: d.id, ...d.data() })); }
-  catch (e) { app.innerHTML = `<p class="err">${esc(fb.au.currentUser.email)} 不是管理者，或 Firebase 規則還沒換成新的。</p><button id="out">登出</button>`; document.getElementById('out').onclick = () => fb.auth.signOut(fb.au); return; }
-  const order = { pending: 0, approved: 1, blocked: 2 };
-  users.sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3) || (b.lastSeen || 0) - (a.lastSeen || 0));
-  const np = users.filter(u => u.status === 'pending').length;
-  app.innerHTML = `<div class="top"><p>你是 ${esc(fb.au.currentUser.email)}。${np ? `<b>${np} 個帳號等你核准。</b>` : '沒有等待核准的帳號。'}</p><div class="row"><button id="rf">重新整理</button><button id="out">登出</button></div></div>
-    <p class="err">${esc(msg || '')}</p>
-    ${users.map(u => `<section class="u" data-id="${esc(u.id)}">
-      <div class="top"><div class="who"><b>${esc(u.name || '（沒有名字）')}</b><span class="badge ${esc(u.status)}">${STATUS[u.status] || esc(u.status)}</span><br><span class="mut">${esc(u.email)}・第一次登入 ${when(u.created)}・最近 ${when(u.lastSeen)}</span></div>
-      <div class="row">${u.status !== 'approved' ? `<button class="g" data-set="approved">核准</button>` : ''}${u.status === 'approved' && u.id !== fb.au.currentUser.uid ? `<button data-set="blocked">停用</button>` : ''}<button data-more>看孩子和紀錄</button></div></div>
-      <div class="more"></div></section>`).join('')}`;
-  document.getElementById('rf').onclick = () => list();
-  document.getElementById('out').onclick = () => fb.auth.signOut(fb.au);
-  app.querySelectorAll('.u').forEach(sec => {
-    const u = users.find(x => x.id === sec.dataset.id);
-    sec.querySelectorAll('[data-set]').forEach(b => b.onclick = async () => {
-      b.disabled = true;
-      try { const { id, ...data } = u; await fs.setDoc(fs.doc(db, 'users', u.id), { ...data, status: b.dataset.set }); list(); }
-      catch (e) { list('沒有改成功，請再試一次。'); }
-    });
-    sec.querySelector('[data-more]').onclick = () => more(u, sec.querySelector('.more'));
-  });
-}
-async function more(u, box) {
-  const { fs, db } = fb; box.innerHTML = '<p class="mut">讀取中…</p>';
-  try {
-    const kids = (await fs.getDocs(fs.collection(db, 'users', u.id, 'kids'))).docs.map(d => { const x = JSON.parse(d.data().data); return { x, T: C ? C.totals(x) : { kg: 0, ph: {} } }; });
-    const logs = (await fs.getDocs(fs.query(fs.collection(db, 'users', u.id, 'log'), fs.orderBy('t', 'desc'), fs.limit(30)))).docs.map(d => d.data()).sort((a, b) => b.t - a.t);
-    box.innerHTML = `<h2>孩子</h2>${kids.length ? `<table><tr><th>孩子</th><th>金幣</th><th>打開的遊戲</th></tr>${kids.map(({ x, T }) => `<tr><td>${avh(esc(x.emoji))} ${esc(x.name)}${x.pin ? ' 🔑' : ''}</td><td>${coins(T.kg, T.ph)}</td><td>${Object.keys((x.kg && x.kg.open) || {}).length}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有孩子。</p>'}
-      <h2>最近的使用紀錄</h2>${logs.length ? `<table><tr><th>時間</th><th>做了什麼</th><th>孩子</th><th>當時金幣</th></tr>${logs.map(l => `<tr><td>${when(l.t)}</td><td>${KIND[l.kind] || esc(l.kind)}</td><td>${avh(esc(l.kid))}</td><td>${coins(l.kg, l.ph)}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有紀錄。</p>'}`;
-  } catch (e) { box.innerHTML = '<p class="err">讀不到這個帳號的資料，請確認 Firebase 規則已經換成新的。</p>'; }
-}
-(async () => {
-  if (!CFG || !CFG.apiKey) { app.innerHTML = '<p class="err">還沒有放 Firebase 設定。</p>'; return; }
-  try { await load(); } catch (e) { app.innerHTML = '<p class="err">連不上 Firebase，請確認有網路。</p>'; return; }
-  fb.auth.onAuthStateChanged(fb.au, u => u ? list() : signIn());
-})();
-</script>
+<body style="font:16px/1.6 system-ui,sans-serif;padding:24px">
+<p>管理已經搬到樂園首頁：登入後按右上角，再按「管理」。</p>
+<p><a href="/kids-games/#kg-admin">到樂園首頁</a></p>
 </body>
 </html>
