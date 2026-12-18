@@ -274,7 +274,7 @@ function label(f, text, color) { labels.push({ x: Math.max(80, Math.min(W - 80, 
 
 /* ===== 畫面更新 ===== */
 function step(now) {
-  if (!run || !Q) return; raf = requestAnimationFrame(step);
+  if (!run || (mode !== 'free' && !Q)) return; raf = requestAnimationFrame(step);
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; const g = G();
   if (mode === 'free') {
     timeLeft -= dt; if (timeLeft <= 0) return finish();
