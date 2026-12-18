@@ -31,6 +31,7 @@ main{flex:1;position:relative;min-height:0}
 .mode b{font-size:46px;line-height:1.1}.mode strong{font-size:21px}.mode span{font-size:15px;color:#6b5a45}
 .seg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
 .seg button:not(.btn){border-radius:999px;padding:6px 16px;background:#fff;border:2px solid var(--line);font-weight:700}
+.card.on{outline:4px solid #ffb020;transform:scale(1.06);box-shadow:0 6px 18px rgba(255,160,0,.45)}
 .seg button:not(.btn)[aria-pressed=true]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:100%;max-width:900px}
 .card{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:20px;padding:10px 6px;border:2px solid var(--line)}
@@ -80,7 +81,7 @@ main{flex:1;position:relative;min-height:0}
   </section>
 
   <section class="screen" id="learn" hidden>
-    <div class="seg"><button class="btn ghost" id="learnBack">⬅️ 回選單</button></div>
+    <div class="seg"><button class="btn ghost" id="learnBack">⬅️ 回選單</button><button class="btn" id="readAll">🔊 一鍵念全部英文</button></div>
     <p class="lead">點一下水果或蔬菜，聽英文（牛津美式發音）</p>
     <div class="seg" role="group" aria-label="要看哪些水果"><button data-tab="all" aria-pressed="true">🧺 全部 59 種</button><button data-tab="fruit" aria-pressed="false">🍎 水果 36 種</button><button data-tab="new" aria-pressed="false">🥕 蔬菜和農作物 23 種</button></div>
     <div class="cards" id="cards"></div>
@@ -273,7 +274,7 @@ function label(f, text, color) { labels.push({ x: Math.max(80, Math.min(W - 80, 
 
 /* ===== 畫面更新 ===== */
 function step(now) {
-  if (!run) return; raf = requestAnimationFrame(step);
+  if (!run || !Q) return; raf = requestAnimationFrame(step);
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; const g = G();
   if (mode === 'free') {
     timeLeft -= dt; if (timeLeft <= 0) return finish();
@@ -364,14 +365,34 @@ document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => { spd = b
 document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', x.dataset.spd === spd));
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { fx('tap'); if (b.dataset.mode === 'learn') { screen('learn'); renderCards(); } else start(b.dataset.mode); });
 let learnTab = 'all';
-document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { learnTab = b.dataset.tab; fx('tap'); renderCards(); });
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { raStop(); learnTab = b.dataset.tab; fx('tap'); renderCards(); });
 function renderCards() {
   const list = learnTab === 'new' ? FRUITS.slice(VEG_FROM) : learnTab === 'fruit' ? FRUITS.slice(0, VEG_FROM) : FRUITS;
   document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tab === learnTab));
   $('cards').innerHTML = list.map((f, i) => `<button class="card" data-k="${f[0]}">${FRUITS.indexOf(f) >= VEG_FROM && learnTab !== 'new' ? '<i class="nw">新</i>' : ''}<b>${pic(f)}</b><span class="en" lang="en-US">${f[3]}</span><span class="zh">${f[2]}</span></button>`).join('');
 }
-$('cards').onclick = e => { const b = e.target.closest('.card'); if (!b) return; say(b.dataset.k); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
-$('learnBack').onclick = () => screen('menu');
+/* 一鍵念全部：照目前分頁的順序一個一個念，念到的卡片會亮起來 */
+let raQ = null;
+function raStop() { if (!raQ) return; raQ = null; AU.onended = null; AU.onerror = null; clearTimeout(raT); document.querySelectorAll('.card.on').forEach(c => c.classList.remove('on')); $('readAll').textContent = '🔊 一鍵念全部英文'; }
+let raT = 0;
+function raNext() {
+  if (!raQ) return;
+  document.querySelectorAll('.card.on').forEach(c => c.classList.remove('on'));
+  if (!raQ.length) { raStop(); toast('全部念完了！'); return; }
+  const k = raQ.shift(), c = document.querySelector('.card[data-k="' + k + '"]');
+  if (c) { c.classList.add('on'); c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  const go = () => { clearTimeout(raT); raT = setTimeout(raNext, 450); };
+  AU.onended = go; AU.onerror = go; clearTimeout(raT); raT = setTimeout(raNext, 6000); // 萬一沒有聲音也會往下念
+  say(k);
+}
+$('readAll').onclick = () => {
+  if (raQ) { raStop(); AU.pause(); return; }
+  if (muted) { toast('先把右上角的喇叭打開 🔊'); return; }
+  raQ = [...document.querySelectorAll('#cards .card')].map(c => c.dataset.k);
+  $('readAll').textContent = '⏹ 停下來'; raNext();
+};
+$('cards').onclick = e => { const b = e.target.closest('.card'); if (!b) return; raStop(); say(b.dataset.k); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
+$('learnBack').onclick = () => { raStop(); AU.pause(); screen('menu'); };
 fit(); screen('menu');
 window.__fruit = { FRUITS, ink: k => { const c = sprite(FRUITS.find(x => x[0] === k), 40), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) n++; return n / (c.width * c.height); }, state: () => ({ run, mode, score, fruits: fruits.map(f => ({ k: f.f[0], x: f.x, y: f.y, r: f.r, target: f.target, wait: f.wait })), q: Q && { i: Q.i, ok: Q.ok, target: Q.target && Q.target[0], lock: Q.lock } }), finish: () => { if (mode === 'free') timeLeft = 0; }, tapTarget: (wrong) => { const f = fruits.find(o => !o.cut && !o.wait && o.y < H * .8 && (wrong ? !o.target : o.target)); if (f) cut(f, Math.PI / 2); return !!f; } };
 }
