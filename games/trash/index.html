@@ -40,10 +40,12 @@ const ITEMS = [
   ['寶特瓶', '🍶', 'r', '倒乾淨後壓扁回收', 0, 'plastic bottle'], ['鋁罐', '🥫', 'r', '飲料喝完沖一沖再回收', 0, 'can'], ['舊報紙', '🗞️', 'r', '乾淨的紙可以回收', 0, 'newspaper'], ['紙箱', '📦', 'r', '拆開壓平再回收', 0, 'cardboard box'], ['玻璃瓶', '🍾', 'r', '玻璃可以熔化再做新瓶子', 0, 'glass bottle'],
   ['香蕉皮', '🍌', 'k', '果皮是廚餘', 0, 'banana peel'], ['吃剩的飯', '🍚', 'k', '吃剩的食物是廚餘', 0, 'leftover rice'], ['菜葉', '🥬', 'k', '菜葉是廚餘', 0, 'vegetable leaves'], ['西瓜皮', '🍉', 'k', '果皮是廚餘', 0, 'watermelon rind'],
   ['用過的衛生紙', '🧻', 'g', '髒了的衛生紙不能回收', 0, 'used tissue'], ['破掉的鉛筆', '✏️', 'g', '不能再用、也不能回收', 0, 'broken pencil'], ['舊牙刷', '🪥', 'g', '牙刷是一般垃圾', 0, 'old toothbrush'],
-  ['鋁箔包', '🧃', 'r', '喝完把吸管抽出來，壓扁回收', 1, 'juice box'], ['塑膠杯', '🥤', 'r', '洗乾淨再回收', 1, 'plastic cup'], ['鐵罐', '🥫', 'r', '鐵罐沖乾淨可以回收', 1, 'tin can'],
+  ['鋁箔包', '🧃', 'r', '喝完把吸管抽出來，壓扁回收', 1, 'juice box'], ['塑膠杯', '🧋', 'r', '洗乾淨再回收', 1, 'plastic cup'], ['鐵罐', '🥫', 'r', '鐵罐沖乾淨可以回收', 1, 'tin can'],
   ['蘋果核', '🍎', 'k', '水果吃剩的部分是廚餘', 1, 'apple core'], ['茶葉渣', '🍵', 'k', '泡過的茶葉是廚餘', 1, 'tea leaves'], ['蛋殼', '🥚', 'k', '蛋殼是廚餘', 1, 'eggshells'],
   ['OK 繃', '🩹', 'g', '用過的 OK 繃是一般垃圾', 1, 'used bandage'], ['免洗筷', '🥢', 'g', '用過的免洗筷是一般垃圾', 1, 'disposable chopsticks'], ['糖果紙', '🍬', 'g', '小小的包裝紙沾了糖，是一般垃圾', 1, 'candy wrapper'],
-  ['沾滿油的紙餐盒', '🍱', 'g', '很油很髒、洗不乾淨就是一般垃圾', 2, 'greasy lunch box'], ['吸管', '🥤', 'g', '吸管太小不好回收，是一般垃圾', 2, 'straw'],
+  ['吃完的紙餐盒', '🍱', 'r', '剩菜倒進廚餘、用水沖一沖，紙餐盒就是可以回收的紙容器', 2, 'paper lunch box'], ['吸管', '🥤', 'g', '吸管太小不好回收，是一般垃圾', 2, 'straw'],
+  ['用過的油膩餐巾紙', '🧻', 'g', '紙巾沾了油、擦過嘴，不能回收，是一般垃圾', 2, 'greasy napkin'], ['喝完的紙杯', '☕', 'r', '倒乾淨、沖一沖，紙杯是可以回收的紙容器', 2, 'paper cup'],
+  ['保麗龍碗', '🍜', 'r', '洗乾淨、擦乾的保麗龍可以回收', 2, 'foam bowl'], ['芒果皮', '🥭', 'k', '果皮是廚餘', 2, 'mango peel'],
   ['乾淨的影印紙', '📄', 'r', '乾淨的紙可以回收', 2, 'clean paper'], ['擦過鼻涕的紙巾', '🤧', 'g', '紙沾了髒東西就不能回收', 2, 'dirty tissue'],
   ['橘子皮', '🍊', 'k', '果皮是廚餘', 2, 'orange peel'], ['洗乾淨的牛奶瓶', '🥛', 'r', '洗乾淨的瓶子可以回收', 2, 'clean milk bottle']
 ].map(([n, e, c, d, lv, en]) => ({ n, e, c, d, lv, en }));
@@ -62,7 +64,7 @@ KG.init({
     lvNow = lv;
     const by = l => KG.shuffle(ITEMS.filter(x => x.lv === l));
     const list = lv === 0 ? ['r', 'k', 'g'].map(c => by(0).find(x => x.c === c)).concat(by(0)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 8)
-      : lv === 1 ? by(1).slice(0, 5).concat(by(0).slice(0, 3)) : by(2).concat(by(1).slice(0, 2));
+      : lv === 1 ? by(1).slice(0, 5).concat(by(0).slice(0, 3)) : by(2).slice(0, 6).concat(by(1).slice(0, 2));
     return KG.shuffle(list);
   },
   praise: x => `答對了！${x.n}是${BIN[x.c].n}，${x.d}。`,

@@ -49,8 +49,10 @@ const ANI = [
   ['金魚', '🐟', 'fish', '住在水裡，用鰓呼吸，有鰭', 0, 'goldfish', '[ˈgold͵fɪʃ]'], ['熱帶魚', '🐠', 'fish', '身上有鱗片和鰭，用鰓呼吸', 0, 'tropical fish', '[ˈtrɑpɪkḷ fɪʃ]'], ['河豚', '🐡', 'fish', '生氣時會鼓成一顆球，用鰓呼吸', 0, 'puffer fish', '[ˈpʌfɚ fɪʃ]'],
   ['蜜蜂', '🐝', 'bug', '身體分三段，6 隻腳，會採花蜜', 0, 'bee', '[bi]'], ['蝴蝶', '🦋', 'bug', '有 6 隻腳，翅膀上有鱗粉', 0, 'butterfly', '[ˈbʌtɚ͵flaɪ]'], ['瓢蟲', '🐞', 'bug', '紅色背上有黑點，6 隻腳', 0, 'ladybug', '[ˈledɪ͵bʌg]'], ['螞蟻', '🐜', 'bug', '身體分頭、胸、腹，6 隻腳', 0, 'ant', '[ænt]'], ['蟋蟀', '🦗', 'bug', '會用翅膀摩擦發出聲音，6 隻腳', 0, 'cricket', '[ˈkrɪkɪt]'],
   ['烏龜', '🐢', 'rep', '有硬殼，用肺呼吸，在陸地上挖洞生蛋', 1, 'turtle', '[ˈtɝtḷ]'], ['蛇', '🐍', 'rep', '沒有腳，皮膚有鱗片', 1, 'snake', '[snek]'], ['蜥蜴', '🦎', 'rep', '皮膚有鱗片，用肺呼吸', 1, 'lizard', '[ˈlɪzɚd]'], ['鱷魚', '🐊', 'rep', '皮膚有硬硬的鱗片，生蛋', 1, 'crocodile', '[ˈkrɑkə͵daɪl]'], ['青蛙', '🐸', 'amp', '小時候是蝌蚪，在水裡用鰓呼吸', 1, 'frog', '[frɑg]'],
+  ['蟾蜍', '🐸', 'amp', '小時候是蝌蚪，用鰓呼吸；長大後到陸地上生活，在水裡生卵', 1, 'toad', '[tod]'],
   ['鯨魚', '🐳', 'mam', '住在海裡，但用肺呼吸，小鯨魚喝媽媽的奶', 2, 'whale', '[hwel]'], ['海豚', '🐬', 'mam', '要浮上水面換氣，媽媽餵奶', 2, 'dolphin', '[ˈdɑlfɪn]'], ['蝙蝠', '🦇', 'mam', '會飛，但身上有毛，媽媽餵奶', 2, 'bat', '[bæt]'],
-  ['企鵝', '🐧', 'bird', '不會飛，但全身有羽毛，生蛋', 2, 'penguin', '[ˈpɛngwɪn]'], ['鯊魚', '🦈', 'fish', '用鰓呼吸，有鰭', 2, 'shark', '[ʃɑrk]']
+  ['企鵝', '🐧', 'bird', '不會飛，但全身有羽毛，生蛋', 2, 'penguin', '[ˈpɛngwɪn]'], ['鯊魚', '🦈', 'fish', '用鰓呼吸，有鰭', 2, 'shark', '[ʃɑrk]'],
+  ['山椒魚', '🦎', 'amp', '名字有「魚」但不是魚，小時候用鰓呼吸，皮膚濕濕的，住在臺灣高山的溪流旁', 2, 'salamander', '[ˈsælə͵mændɚ]'], ['蠑螈', '🦎', 'amp', '長得像蜥蜴，但皮膚濕濕滑滑、沒有鱗片，在水裡生卵', 2, 'newt', '[nut]']
 ].filter(a => a[4] >= 0).map(([n, e, c, d, lv, en, ipa]) => ({ n, e, c, d, lv, en, ipa }));
 const an = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
 const enSay = a => `${an(a.en)[0].toUpperCase()}${an(a.en).slice(1)} is ${an(HOME[a.c].one)}.`;
@@ -88,8 +90,8 @@ KG.init({
     KG.talk(`${a.n}住在哪一個家？`, { en: a.en });
     const A = document.getElementById('kgArea');
     A.innerHTML = `<div class="stage">
-        <button type="button" class="ani" id="ani" data-pick aria-label="${a.n}：${a.d}。點我後再點一個家">
-          <span class="e" aria-hidden="true">${a.e}</span><b>${a.n}</b><span class="en" lang="en-US">${a.en} <i class="ipa">${a.ipa}</i></span><small>${a.d}</small></button>
+        <button type="button" class="ani" id="ani" data-pick aria-label="${a.n}，點我後再點一個家">
+          <span class="e" aria-hidden="true">${a.e}</span><b>${a.n}</b><span class="en" lang="en-US">${a.en} <i class="ipa">${a.ipa}</i></span><small id="trait" hidden></small></button>
         <p class="tip">把${a.n}拖到下面的家，或直接點一個家</p></div>
       <div class="homes${homes.length > 4 ? ' six' : ''}" id="homes">${homes.map(k => `<button type="button" class="den" data-drop data-k="${k}" style="--h:${HOME[k].h}"><span class="e" aria-hidden="true">${HOME[k].e}</span><b>${HOME[k].n}</b><span class="en" lang="en-US">${HOME[k].en}</span><span class="f">${HOME[k].f}</span></button>`).join('')}</div>`;
     const homesEl = document.getElementById('homes');
@@ -99,15 +101,17 @@ KG.init({
     homesEl.addEventListener('click', e => { const t = e.target.closest('[data-drop]'); if (!t) return; if (A.classList.contains('kg-picking')) return; choose(t); });
   }
 });
+/* 特徵說明一開始不顯示（不然就變成對文字），第二次答錯當提示、答對後才出現 */
+function showTrait() { const s = document.getElementById('trait'); if (s) { s.textContent = cur.d; s.hidden = false; } }
 function choose(t) {
   if (KG.locked) return;
   const A = document.getElementById('kgArea'); A.classList.remove('kg-picking');
   const ani = document.getElementById('ani'); ani.setAttribute('aria-pressed', 'false');
-  if (t.dataset.k === cur.c) { t.classList.add('right', 'pop'); return KG.right(); }
+  if (t.dataset.k === cur.c) { t.classList.add('right', 'pop'); showTrait(); return KG.right(); }
   const n = KG.wrong(t);
   const h = HOME[cur.c];
   if (n === 1) KG.talk(`${cur.n}不是${HOME[t.dataset.k].n}喔，再看看牠的特徵！`);
-  else if (n === 2) { KG.talk(`提示：${cur.d}。哪一個家的特徵跟牠一樣？`); }
+  else if (n === 2) { showTrait(); KG.talk(`提示：${cur.d}。哪一個家的特徵跟牠一樣？`); }
   else {
     KG.talk(`${cur.n}是${h.n}，因為${h.f}。`, { en: enSay(cur) });
     KG.hold();

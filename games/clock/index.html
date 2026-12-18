@@ -41,7 +41,8 @@ const labelRead = t => { const h = Math.floor(t / 60) % 12 || 12, m = t % 60; re
 /* 美式說法（和臺灣課本一樣）：three o'clock、three oh five、three fifteen、three thirty */
 const EN = ['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 const TENS = { 2: 'twenty', 3: 'thirty', 4: 'forty', 5: 'fifty' };
-const minWord = m => m < 10 ? 'oh ' + EN[m] : m < 13 ? EN[m] : m === 15 ? 'fifteen' : TENS[Math.floor(m / 10)] + (m % 10 ? '-' + EN[m % 10] : '');
+const TEEN = { 13: 'thirteen', 14: 'fourteen', 15: 'fifteen', 16: 'sixteen', 17: 'seventeen', 18: 'eighteen', 19: 'nineteen' };
+const minWord = m => m < 10 ? 'oh ' + EN[m] : m < 13 ? EN[m] : m < 20 ? TEEN[m] : TENS[Math.floor(m / 10)] + (m % 10 ? '-' + EN[m % 10] : '');
 const enTime = t => { const h = Math.floor(t / 60) % 12 || 12, m = t % 60; return m === 0 ? `${EN[h]} o'clock` : `${EN[h]} ${minWord(m)}`; };
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 let cur = 0, target = 0, step = 30, q = null, fm = 0, lastA = 0;
@@ -53,7 +54,7 @@ KG.init({
   levels: [
     { name: '小試身手', desc: '整點、半點' },
     { name: '進階', desc: '幾點幾分' },
-    { name: '挑戰', desc: '再過幾分鐘（3 年級）' }
+    { name: '挑戰', desc: '再過幾分鐘，每一分都要看（3 年級）' }
   ],
   make(lv) {
     const out = [], used = new Set();
@@ -61,9 +62,10 @@ KG.init({
       let t, ask, read, en, from = null;
       if (lv === 0) { t = R(1, 12) % 12 * 60 + (Math.random() < .5 ? 0 : 30); }
       else if (lv === 1) { t = R(0, 11) * 60 + R(1, 11) * 5; }
-      else { from = R(0, 11) * 60 + R(0, 9) * 5; const add = [10, 15, 20, 25, 30, 40][R(0, 5)]; t = (from + add) % 720; ask = `現在是 ${label(from)}，再過 ${add} 分鐘是幾點幾分？把時鐘撥到那個時間。`; en = `It's ${enTime(from)}. What time will it be in ${add} minutes?`; read = `現在是${labelRead(from)}，再過${add}分鐘，是幾點幾分？`; }
+      // 挑戰關：任何一分（0～59）都可能，短針位置會跟著分鐘慢慢走
+      else { from = R(0, 11) * 60 + R(0, 59); const add = [10, 15, 20, 25, 30, 40][R(0, 5)]; t = (from + add) % 720; ask = `現在是 ${label(from)}，再過 ${add} 分鐘是幾點幾分？把時鐘撥到那個時間。`; en = `It's ${enTime(from)}. What time will it be in ${add} minutes?`; read = `現在是${labelRead(from)}，再過${add}分鐘，是幾點幾分？`; }
       if (used.has(t)) continue; used.add(t);
-      out.push({ t, from, ask: ask || `請把時鐘撥到 ${label(t)}。`, read: read || `請把時鐘撥到${labelRead(t)}。`, en: from != null ? en : `Set the clock to ${enTime(t)}.`, step: lv === 0 ? 30 : 5 });
+      out.push({ t, from, ask: ask || `請把時鐘撥到 ${label(t)}。`, read: read || `請把時鐘撥到${labelRead(t)}。`, en: from != null ? en : `Set the clock to ${enTime(t)}.`, step: lv === 0 ? 30 : lv === 1 ? 5 : 1 });
     }
     return out;
   },
@@ -89,6 +91,7 @@ KG.init({
       <div class="nudge" role="group" aria-label="用按鈕撥時鐘">
         <button type="button" class="h" data-n="h-1">⟲ 短針<br>少 1 小時</button><button type="button" class="h" data-n="h1">短針 ⟳<br>多 1 小時</button>
         <button type="button" class="m" data-n="m-1">⟲ 長針<br>少 ${step} 分</button><button type="button" class="m" data-n="m1">長針 ⟳<br>多 ${step} 分</button>
+        ${step === 1 ? '<button type="button" class="m" data-n="m-5" style="grid-column:span 2">⟲ 長針 少 5 分</button><button type="button" class="m" data-n="m5" style="grid-column:span 2">長針 ⟳ 多 5 分</button>' : ''}
       </div>
       <p class="read" id="readout" aria-live="polite"></p>
       <button type="button" class="btn" id="ok">撥好了 ✓</button>`;
@@ -150,9 +153,11 @@ function check() {
   const h = hourName(Math.floor(target / 60)), m = target % 60;
   if (n === 1) KG.talk('差一點點，再試一次！', { speak: true });
   else if (n === 2) {
-    const mm = m === 0 ? '長針要指著 12' : `長針要指著 ${m / 5}（${m} 分）`;
+    // 不是 5 的倍數時，說長針在哪個數字後面第幾小格
+    const mk = Math.floor(m / 5) || 12, mr = m % 5;
+    const mm = m === 0 ? '長針要指著 12' : mr ? `長針要指在 ${mk} 後面第 ${mr} 小格（${m} 分）` : `長針要指著 ${m / 5}（${m} 分）`;
     const near = m === 0 ? `短針指著 ${h}` : m === 30 ? `短針在 ${h} 和 ${h % 12 + 1} 的正中間` : `短針過了 ${h}，還沒到 ${h % 12 + 1}`;
-    KG.talk(`提示：${near}，${mm}。`, { read: `提示：${near.replace(/ /g, '')}，${m === 0 ? '長針要指著十二' : '長針要指著' + (m / 5) + '，代表' + m + '分'}` });
+    KG.talk(`提示：${near}，${mm}。`, { read: `提示：${near.replace(/ /g, '')}，${m === 0 ? '長針要指著十二' : mr ? '長針要指在' + mk + '後面第' + mr + '小格，代表' + m + '分' : '長針要指著' + (m / 5) + '，代表' + m + '分'}` });
     document.getElementById('ringH').classList.add('on'); document.getElementById('ringM').classList.add('on');
   } else {
     KG.talk(`我們一起看看：${label(target)} 長這樣。`, { read: `我們一起看看，${labelRead(target)}長這樣。`, en: `This is ${enTime(target)}.` });

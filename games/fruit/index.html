@@ -324,7 +324,7 @@ function showAsk() {
   $('rep').onclick = () => say(mode === 'listen' ? 'cut_' + t[0] : t[0]);
 }
 function nextQ() {
-  if (!run) return;
+  if (!run || !Q) return;
   Q.i++; Q.lock = false; Q.wrongs = 0;
   if (Q.i >= Q.list.length) return finish();
   Q.target = Q.list[Q.i]; preload(['cut_' + Q.target[0]]);

@@ -39,9 +39,9 @@ const CN = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'
 const ONES = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 const num = n => n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '');
-/* 九九乘法口訣念法：二三得六、三三得九、五五二十五 */
+/* 九九乘法口訣念法：二三得六、三三得九、五五二十五；積是 10 要念「一十」（二五一十、五二一十） */
 const cnNum = n => n < 10 ? CN[n] : (n >= 20 ? CN[Math.floor(n / 10)] : '') + '十' + (n % 10 ? CN[n % 10] : '');
-const chant = (a, b) => a === 10 ? `十乘${CN[b]}是${cnNum(a * b)}` : `${CN[a]}${CN[b]}${a * b < 10 ? '得' : ''}${cnNum(a * b)}`;
+const chant = (a, b) => a === 10 ? `十乘${CN[b]}是${cnNum(a * b)}` : `${CN[a]}${CN[b]}${a * b < 10 ? '得' : ''}${a * b === 10 ? '一十' : cnNum(a * b)}`;
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 let lvNow = 0, cur = null, hp = 0;
 
@@ -87,13 +87,17 @@ function choose(b) {
   if (KG.locked) return;
   const A = document.getElementById('kgArea'), q = cur;
   if (+b.dataset.n === q.ans) {
-    b.classList.add('right'); hp--; document.getElementById('boom').classList.add('on'); document.getElementById('mon').classList.add('hit');
+    b.classList.add('right'); hp = Math.max(0, hp - 1); document.getElementById('boom').classList.add('on'); document.getElementById('mon').classList.add('hit');
     document.getElementById('chant').textContent = `${q.a} × ${q.b} = ${q.c}（${chant(q.a, q.b)}）`;
     return KG.right();
   }
   const n = KG.wrong(b);
   if (n === 1) KG.talk(`不是 ${b.dataset.n} 喔，怪獸還在！再想一想。`);
-  else if (n === 2) { KG.talk(`提示：${q.a} 個 ${q.b} 加起來，${Array(q.a).fill(q.b).join(' + ')}。`, { read: `提示：${q.a} 個 ${q.b} 加起來是多少？` }); }
+  else if (n === 2) {
+    // 找不見的數時，不能直接說出答案，改成一個一個數
+    if (q.miss === 'b') KG.talk(`提示：${q.a}、${q.a * 2}、${q.a * 3}… 數到 ${q.c} 是幾個 ${q.a}？`, { read: `提示：${q.a}、${q.a * 2}、${q.a * 3}，一直數到${q.c}，是幾個${q.a}？` });
+    else KG.talk(`提示：${q.a} 個 ${q.b} 加起來，${Array(q.a).fill(q.b).join(' + ')}。`, { read: `提示：${q.a} 個 ${q.b} 加起來是多少？` });
+  }
   else {
     KG.talk(`口訣是「${chant(q.a, q.b)}」，答案是 ${q.ans}。`);
     KG.hold();

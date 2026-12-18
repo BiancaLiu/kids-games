@@ -381,14 +381,22 @@ $("cont").onclick=e=>{e.preventDefault();open($("cont").dataset.id,true)};
 cont();
 
 /* 在同一頁全螢幕開遊戲；網址會變成 ?play=遊戲，按上一頁就回來 */
-const player=$("player"),frame=$("frame");let cur=null;
+/* 每次開遊戲都換一個新的 iframe：舊做法改 frame.src 會在瀏覽器的「上一頁」紀錄裡多一筆，
+   按「回樂園」時退回的是 iframe 的空白頁，畫面就變成一片白 */
+const player=$("player");let frame=$("frame"),cur=null,backT=0;
+function newFrame(url){const f=document.createElement("iframe");f.id="frame";f.title="遊戲";f.setAttribute("allow","autoplay; fullscreen; clipboard-write");
+  f.addEventListener("load",()=>{if(cur&&f===frame)$("loading").classList.add("off")});
+  /* 先設好網址再放進頁面，iframe 的第一次載入不會留下上一頁紀錄 */
+  f.src=url;frame.replaceWith(f);frame=f}
 function open(id,push){const g=GAMES.find(x=>x.id===id);if(!g)return;if(!isOpen(g)){if(!push&&history.state&&history.state.play)history.replaceState(null,"",location.pathname);buy(id);return}cur=g;store.set("kg_last",id);
   $("loading").classList.remove("off");$("loadT").textContent=g.t+" 載入中…";
-  frame.src=g.u;player.hidden=false;document.body.classList.add("playing");document.title=g.t+"｜學習遊戲樂園";
+  newFrame(g.u);player.hidden=false;document.body.classList.add("playing");document.title=g.t+"｜學習遊戲樂園";
   if(push)history.pushState({play:id},"","?play="+id);setTimeout(()=>{try{frame.focus()}catch(e){}},50)}
-function shut(){if(!cur)return;cur=null;player.hidden=true;frame.src="about:blank";document.body.classList.remove("playing");document.title="學習遊戲樂園";cont();draw()}
-function back(){if(history.state&&history.state.play)history.back();else{history.replaceState(null,"",location.pathname);shut()}}
-frame.addEventListener("load",()=>{if(cur)$("loading").classList.add("off")});
+function shut(){clearTimeout(backT);if(!cur)return;cur=null;player.hidden=true;{const f=document.createElement("iframe");f.id="frame";f.title="遊戲";frame.replaceWith(f);frame=f}document.body.classList.remove("playing");document.title="學習遊戲樂園";cont();draw()}
+function back(){if(history.state&&history.state.play){history.back();
+    /* 保險：萬一上一頁沒有回到樂園（例如遊戲裡自己換過頁），0.6 秒後直接關掉遊戲回首頁，不會停在白畫面 */
+    clearTimeout(backT);backT=setTimeout(()=>{if(cur){history.replaceState(null,"",location.pathname);shut()}},600)}
+  else{history.replaceState(null,"",location.pathname);shut()}}
 $("close").onclick=back;
 window.addEventListener("popstate",()=>{const id=new URLSearchParams(location.search).get("play");if(id&&GAMES.some(g=>g.id===id))open(id,false);else shut()});
 /* 遊戲裡按「🎮」會傳訊息回來 */

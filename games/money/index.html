@@ -35,9 +35,13 @@
 <script src="../shared/kg.js"></script>
 <script>
 {
-/* 商品、圖示、英文 */
-const ITEMS = [['鉛筆', '✏️', 'pencil'], ['蘋果', '🍎', 'apple'], ['果汁', '🧃', 'juice'], ['麵包', '🍞', 'bread'], ['冰淇淋', '🍦', 'ice cream'], ['貼紙', '⭐', 'stickers'],
-  ['氣球', '🎈', 'balloon'], ['飯糰', '🍙', 'rice ball'], ['牛奶', '🥛', 'milk'], ['香蕉', '🍌', 'banana'], ['橡皮擦', '🧽', 'eraser'], ['筆記本', '📒', 'notebook'], ['玩具車', '🚗', 'toy car'], ['小熊玩偶', '🧸', 'teddy bear']];
+/* 商品、圖示、英文、合理的價錢範圍（最低、最高，元） */
+const ITEMS = [['鉛筆', '✏️', 'pencil', 5, 15], ['蘋果', '🍎', 'apple', 10, 25], ['果汁', '🧃', 'juice', 10, 25], ['麵包', '🍞', 'bread', 15, 35], ['冰淇淋', '🍦', 'ice cream', 15, 30], ['貼紙', '⭐', 'stickers', 3, 15],
+  ['氣球', '🎈', 'balloon', 5, 20], ['飯糰', '🍙', 'rice ball', 20, 35], ['牛奶', '🥛', 'milk', 15, 30], ['香蕉', '🍌', 'banana', 5, 15], ['橡皮擦', '🧽', 'eraser', 3, 12], ['筆記本', '📒', 'notebook', 10, 30], ['玩具車', '🚗', 'toy car', 30, 89], ['小熊玩偶', '🧸', 'teddy bear', 50, 99]];
+/* 每個難度可以出的題：客人付多少（0 是拿出剛好的錢）、價錢最低、最高 */
+const PAY = [[[0, 3, 28]], [[10, 2, 9], [20, 2, 19], [50, 31, 49]], [[50, 5, 49], [100, 51, 99]]];
+/* 這個商品在這個難度可以出哪些題（價錢要落在商品合理範圍裡） */
+const opts = (lv, it) => PAY[lv].map(([paid, a, b]) => [paid, Math.max(a, it[3]), Math.min(b, it[4])]).filter(([, a, b]) => a <= b);
 const COINS = [1, 5, 10, 50];
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const ONES = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
@@ -59,16 +63,14 @@ KG.init({
   ],
   make(lv) {
     lvNow = lv;
-    return KG.shuffle(ITEMS).slice(0, 6).map(([n, e, en]) => {
-      if (lv === 0) { const p = R(3, 28); return { n, e, en, p, paid: 0, need: p }; }
-      const paid = lv === 1 ? KG.pick([10, 20, 50]) : KG.pick([50, 100]);
-      const p = lv === 1 ? R(Math.max(2, paid - 19), paid - 1) : R(Math.max(5, paid - 49), paid - 1);
-      return { n, e, en, p, paid, need: paid - p };
+    return KG.shuffle(ITEMS.filter(it => opts(lv, it).length)).slice(0, 6).map(it => {
+      const [n, e, en] = it, [paid, a, b] = KG.pick(opts(lv, it)), p = R(a, b);
+      return { n, e, en, p, paid, need: paid ? paid - p : p };
     });
   },
   praise: q => q.paid ? `答對了！${q.paid} 減 ${q.p} 等於 ${q.need}，找你 ${q.need} 元。` : `答對了！剛好 ${q.p} 元。`,
   praiseEn: q => q.paid ? `Here is your change: ${dol(q.need)}.` : `That's ${dol(q.p)}.`,
-  enDelay: 1800,
+  nextDelay: 1800,
   render(q) {
     cur = q; tray = [];
     const ask = q.paid ? `客人買${q.n} ${q.p} 元，付了 ${q.paid} 元，要找多少錢？` : `${q.n}一個 ${q.p} 元，請拿出剛好 ${q.p} 元。`;
@@ -85,6 +87,12 @@ KG.init({
     document.getElementById('done').onclick = check;
   }
 });
+/* 第二次的提示：照這個價錢真的需要的錢幣來說（只說用哪幾種，不說幾個） */
+function coinHint(n) {
+  const kinds = [...new Set(best(n))];
+  if (kinds.length === 1) { const c = kinds[0]; return n === c ? `提示：拿一個 ${c} 元就剛好！` : `提示：用 ${c} 元湊湊看，一個一個數到 ${n}。`; }
+  return `提示：先拿 ${kinds[0]} 元，再拿 ${kinds.slice(1).join(' 元和 ')} 元湊起來。`;
+}
 function draw() {
   const t = document.getElementById('tray');
   t.innerHTML = tray.map((c, i) => `<button type="button" class="coin c${c}" data-i="${i}" aria-label="拿回 ${c} 元">${c}</button>`).join('');
@@ -97,7 +105,7 @@ function check() {
   const n = KG.wrong(document.getElementById('tray'));
   const diff = s < q.need ? `還少 ${q.need - s} 元` : `多了 ${s - q.need} 元`;
   if (n === 1) KG.talk(`盤子裡是 ${s} 元，${diff}，再算算看！`);
-  else if (n === 2) KG.talk(q.paid ? `提示：${q.paid} 減 ${q.p} 是多少？先從大的錢幣拿。` : `提示：先拿 10 元，再拿 5 元和 1 元湊起來。`);
+  else if (n === 2) KG.talk(q.paid ? `提示：${q.paid} 減 ${q.p} 是多少？先從大的錢幣拿。` : coinHint(q.need));
   else {
     tray = best(q.need); draw();
     KG.talk(q.paid ? `${q.paid} 減 ${q.p} 等於 ${q.need}，像這樣找 ${q.need} 元。` : `${q.p} 元可以這樣拿：${tray.join('、')} 元。`);

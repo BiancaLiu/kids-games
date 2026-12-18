@@ -44,11 +44,13 @@ const F = [
   ['雞蛋', '🥚', 'pro', 0, 'eggs'], ['魚', '🐟', 'pro', 0, 'fish'], ['雞腿', '🍗', 'pro', 0, 'chicken leg'],
   ['花椰菜', '🥦', 'veg', 0, 'broccoli'], ['紅蘿蔔', '🥕', 'veg', 0, 'carrot'], ['青菜', '🥬', 'veg', 0, 'greens'],
   ['香蕉', '🍌', 'fruit', 0, 'banana'], ['蘋果', '🍎', 'fruit', 0, 'apple'], ['葡萄', '🍇', 'fruit', 0, 'grapes'], ['西瓜', '🍉', 'fruit', 0, 'watermelon'],
-  ['牛奶', '🥛', 'milk', 1, 'milk'], ['起司', '🧀', 'milk', 1, 'cheese'], ['優格', '🍦', 'milk', 1, 'yogurt'],
+  ['牛奶', '🥛', 'milk', 1, 'milk'], ['起司', '🧀', 'milk', 1, 'cheese'], ['優格', '🥣', 'milk', 1, 'yogurt'],
   ['花生', '🥜', 'nut', 1, 'peanuts'], ['核桃', '🌰', 'nut', 1, 'walnuts'], ['橄欖油', '🫒', 'nut', 1, 'olive oil'],
   ['地瓜', '🍠', 'grain', 2, 'sweet potato', '地瓜和飯一樣，是全穀雜糧類'], ['玉米', '🌽', 'grain', 2, 'corn', '玉米是全穀雜糧類，不是蔬菜'], ['馬鈴薯', '🥔', 'grain', 2, 'potato', '馬鈴薯是全穀雜糧類'],
   ['豆漿', '🥤', 'pro', 2, 'soy milk', '豆漿是黃豆做的，屬於豆魚蛋肉類，不是乳品'], ['豆腐', '🧈', 'pro', 2, 'tofu', '豆腐是黃豆做的，屬於豆魚蛋肉類'],
-  ['小番茄', '🍅', 'fruit', 2, 'cherry tomatoes', '小番茄算水果，大番茄才算蔬菜'], ['南瓜', '🎃', 'grain', 2, 'pumpkin', '南瓜比較像地瓜，是全穀雜糧類']
+  ['小番茄', '🍅', 'fruit', 2, 'cherry tomatoes', '小番茄算水果，大番茄才算蔬菜'], ['南瓜', '🎃', 'grain', 2, 'pumpkin', '南瓜比較像地瓜，是全穀雜糧類'],
+  ['紅豆', '🫘', 'grain', 2, 'red beans', '紅豆、綠豆的澱粉很多，跟飯一樣是全穀雜糧類，不是豆魚蛋肉類'], ['毛豆', '🫛', 'pro', 2, 'edamame', '毛豆是還沒長大的黃豆，屬於豆魚蛋肉類，不是蔬菜'],
+  ['酪梨', '🥑', 'nut', 2, 'avocado', '酪梨的油脂很多，屬於油脂與堅果種子類，不是水果'], ['香菇', '🍄', 'veg', 2, 'shiitake mushrooms', '香菇是菇類，屬於蔬菜類']
 ].map(([n, e, c, lv, en, d]) => ({ n, e, c, lv, en, d }));
 let lvNow = 0, cur = null;
 
