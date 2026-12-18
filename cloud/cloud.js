@@ -283,7 +283,7 @@
   settle();
 
   /* 2) Firebase（之後才載入；沒網路也不影響遊戲） */
-  let fb = null, user = null, state = 'idle', status = j('cloud_status', null), admin = false, meErr = false;
+  let fb = null, user = null, state = 'idle', status = j('cloud_status', null), admin = false, meErr = false, pendingN = 0;
   async function loadFb() {
     if (fb) return fb;
     if (window.__KG_FB_MOCK) return (fb = await window.__KG_FB_MOCK(CFG)); // 測試用
@@ -298,14 +298,27 @@
   const setStatus = v => { status = v; w('cloud_status', v); pill(); };
   async function checkMe() { // 第一次登入：建立帳號資料，狀態是「等待核准」；之後更新最後上線時間
     const s = await fb.fs.getDoc(meRef()), now = Date.now();
+    let isNew = false;
     const info = { email: user.email || '', name: user.displayName || '', lastSeen: now };
-    if (!s.exists()) { await fb.fs.setDoc(meRef(), { ...info, status: 'pending', created: now }); setStatus('pending'); }
+    if (!s.exists()) { await fb.fs.setDoc(meRef(), { ...info, status: 'pending', created: now }); setStatus('pending'); isNew = true; }
     else { const d = s.data(); setStatus(d.status); if (now - (d.lastSeen || 0) > 3600000) { fb.fs.setDoc(meRef(), { ...info, status: d.status, created: d.created || now }).catch(() => {}); if (d.status === 'approved') log('signin'); } }
     { // 管理者自己不用等：讀得到全部帳號名單的就是管理者
-      try { await fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db, 'users'), fb.fs.limit(1))); admin = true;
+      try { await fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db, 'users'), fb.fs.limit(1))); admin = true; countPending();
         if (status !== 'approved') { await fb.fs.setDoc(meRef(), { ...info, status: 'approved', created: now }); setStatus('approved'); } } catch (e) {}
     }
+    if (isNew && !admin) notify('apply', user.uid); // 管理者自己第一次登入不用寄
     meErr = false; pill(); return status;
+  }
+  async function notify(type, uid) { // 寄信（家長自己做的 Google Apps Script）：apply＝有人申請加入，寄給管理者；approved＝核准了，寄給申請的人
+    if (!CFG.notifyUrl || !/^https:\/\/script\.google\.com\//.test(CFG.notifyUrl) || !user) return;
+    try { const token = user.getIdToken ? await user.getIdToken() : ''; // 信箱和名字由那邊用這把鑰匙去 Firebase 讀，不信任這裡送的
+      await fetch(CFG.notifyUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ type, uid, token }) }); } catch (e) {}
+  }
+  let lastCount = 0;
+  async function countPending() { // 管理者：數有幾個帳號在等核准，右上角會提醒
+    if (!admin) return; lastCount = Date.now();
+    try { const s = await fb.fs.getDocs(fb.fs.collection(fb.db, 'users')); pendingN = s.docs.filter(d => d.data().status === 'pending').length; } catch (e) {}
+    pill(); return pendingN;
   }
   let lastLog = 0;
   function log(kind) { // 使用紀錄：誰、什麼時候、哪個孩子、金幣多少（給管理頁看）
@@ -422,6 +435,9 @@
       input{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid #e2dac4;padding:6px 12px;width:100%;background:#fff;color:#1d2a1a}
       .emo{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.emo button{font-size:24px;padding:4px 8px;background:#fff;border:2px solid #e2dac4}.emo button[aria-pressed=true]{border-color:#2f9a3c;background:#eef8ea}
       .err{color:#b3261e;min-height:1.4em;margin:6px 0 0}
+      .box.wide{max-width:760px}.u{border:2px solid #e2dac4;border-radius:16px;padding:12px;margin:10px 0}.u .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+      .st{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;border:2px solid currentColor;margin-left:6px}.st.pending{color:#a15c00}.st.approved{color:#2f9a3c}.st.blocked{color:#b3261e}
+      table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e2dac4;vertical-align:top}th{color:#5b6656;font-weight:600}h3{margin:12px 0 4px;font-size:17px}
       .adm{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:14px;border:2px solid #e2dac4;color:inherit;font-weight:700;text-decoration:none}
       @media (prefers-color-scheme:dark){.box{background:#1f2419;color:#f1f5ea}.mut{color:#b7c2b0}.kid{background:#1c2a19;border-color:#343b2c;color:#f1f5ea}.pill{background:#1f2419;color:#f1f5ea}.pill .l2{color:#b7c2b0}.pill.hot{background:#ffcf3a;color:#1d2a1a}.who{color:#b7c2b0}input,.emo button{background:#14170f;color:#f1f5ea;border-color:#343b2c}button.w{color:#f1f5ea;border-color:#343b2c}}
     </style>`;
@@ -448,9 +464,10 @@
     else if (status === 'pending') { t = '⏳ Waiting 等待核准'; a = '已經登入，等管理者核准'; }
     else if (status === 'blocked') { t = '🚫 Not open 帳號沒有開放'; a = '這個帳號目前沒有開放'; }
     else { t = '👉 Who’s playing? 選誰在玩'; a = '已經登入，請選誰在玩，金幣才會存進那個孩子的帳號'; hot = true; }
+    if (admin && pendingN) { t2 = `🔔 ${pendingN} 人申請加入`; a += `。有 ${pendingN} 個帳號申請加入，等你核准`; hot = true; }
     p.innerHTML = `<span class="l1">${avh(esc(t))}</span>${t2 ? `<span class="l2">${esc(t2)}</span>` : ''}`; p.setAttribute('aria-label', a + (acct && !who ? `（${acct}）` : '')); p.classList.toggle('hot', hot);
   }
-  function show(html) { panelOpen = true; root.getElementById('pane').innerHTML = `<div class="wrap" role="dialog" aria-modal="true"><div class="box">${html}</div></div>`; const f = root.querySelector('.box button, .box input'); if (f) f.focus(); }
+  function show(html, wide) { panelOpen = true; root.getElementById('pane').innerHTML = `<div class="wrap" role="dialog" aria-modal="true"><div class="box${wide ? ' wide' : ''}">${html}</div></div>`; const f = root.querySelector('.box button, .box input'); if (f) f.focus(); }
   function close() { panelOpen = false; root.getElementById('pane').innerHTML = ''; root.getElementById('pill').focus(); }
   const $ = id => root.getElementById(id);
   async function openPanel() {
@@ -459,6 +476,8 @@
     if (!user) return signInView();
     try { await checkMe(); } catch (e) { meErr = true; pill(); return errView(e); }
     if (status !== 'approved') return waitView();
+    if (admin && wantAdmin) { wantAdmin = false; return adminView(); }
+    if (admin) countPending();
     if (kidId()) return kidView();
     return pickView();
   }
@@ -560,8 +579,9 @@
     let kids; try { kids = await listKids(); } catch (e) { return show(`<h2>讀不到孩子名單</h2><p>請確認 Firestore 規則已經發布。</p><div class="row"><button class="g" id="x">好</button></div>`), $('x').onclick = close; }
     if (!kids.length) return addView('', true);
     show(`<h2>誰在玩？</h2>${whoLine()}<p class="mut">點自己的名字，金幣就會存進自己的帳號。</p><p class="err">${esc(msg || '')}</p><div class="kids">${kids.map(k => `<button class="kid" data-id="${esc(k.id)}"><b>${avh(esc(k.emoji))}</b>${esc(k.name)}${k.pin ? ' 🔑' : ''}</button>`).join('') || '<p class="mut">還沒有孩子，先新增一個。</p>'}</div>
-      <div class="row"><button class="w" id="add">＋ 新增孩子</button><button class="w" id="out">家長登出</button>${admin ? '<a class="adm" id="adm" href="/kids-games/admin.html">管理頁</a>' : ''}<button class="w" id="x">關閉</button></div>`);
+      <div class="row"><button class="w" id="add">＋ 新增孩子</button><button class="w" id="out">家長登出</button>${admBtn()}<button class="w" id="x">關閉</button></div>`);
     $('x').onclick = close; $('add').onclick = () => addView(); // 不能直接給 addView：點擊事件會被當成紅字訊息
+    if ($('adm')) $('adm').onclick = () => adminView();
     $('out').onclick = async () => { await fb.auth.signOut(fb.au); user = null; setStatus(null); w('cloud_kids', null); close(); pill(); };
     root.querySelectorAll('.kid').forEach(b => b.onclick = () => { const k = kids.find(x => x.id === b.dataset.id); k.pin ? pinView(k) : guestView(k); });
   }
@@ -602,17 +622,53 @@
       guestView({ id, name: n, emoji: emo }); // 新增好直接用這個孩子玩（有舊金幣會先問要不要放進來）
     };
   }
+  const admBtn = () => admin ? `<button class="w" id="adm">${pendingN ? `🔔 管理（${pendingN} 人申請）` : '管理'}</button>` : '';
+  const when = t => t ? new Date(t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+  const ST = { pending: '等待核准', approved: '已核准', blocked: '已停用' }, KIND = { kid: '選了孩子', sync: '玩遊戲、存了金幣', signin: '登入' };
+  const coinsTxt = (kg, ph) => `樂園 💰 ${kg || 0}、Phonics 🪙 ${Object.values(ph || {}).reduce((n, v) => n + (+v || 0), 0)}`;
+  async function adminView(msg) { // 管理：核准申請、停用帳號、看每個帳號的孩子和紀錄（都在同一頁）
+    show('<p>讀取中…</p>', true);
+    const { fs, db } = fb; let users;
+    try { users = (await fs.getDocs(fs.collection(db, 'users'))).docs.map(d => ({ id: d.id, ...d.data() })); }
+    catch (e) { return show(`<h2>管理</h2><p class="err">讀不到帳號名單，請確認有網路，或 Firebase 規則是新的。</p><div class="row"><button class="w" id="bk">回上一步</button></div>`, true), $('bk').onclick = () => openPanel(); }
+    const order = { pending: 0, approved: 1, blocked: 2 };
+    users.sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3) || (b.lastSeen || 0) - (a.lastSeen || 0));
+    pendingN = users.filter(u => u.status === 'pending').length; pill();
+    show(`<h2>管理</h2>${whoLine()}<p>${pendingN ? `<b>🔔 ${pendingN} 個帳號申請加入，等你核准。</b>` : '沒有等待核准的帳號。'}</p><p class="err">${esc(msg || '')}</p>
+      ${users.map(u => `<section class="u" data-id="${esc(u.id)}"><div class="top"><div><b>${esc(u.name || '（沒有名字）')}</b><span class="st ${esc(u.status)}">${ST[u.status] || esc(u.status)}</span><br><span class="mut">${esc(u.email)}・第一次登入 ${when(u.created)}・最近 ${when(u.lastSeen)}</span></div>
+        <div class="row">${u.status !== 'approved' ? '<button class="g" data-set="approved">核准</button>' : ''}${u.status === 'approved' && u.id !== user.uid ? '<button class="w" data-set="blocked">停用</button>' : ''}<button class="w" data-more>看孩子和紀錄</button></div></div><div class="more"></div></section>`).join('')}
+      <div class="row"><button class="w" id="rf">重新整理</button><button class="w" id="bk">回上一步</button><button class="w" id="x">關閉</button></div>`, true);
+    $('x').onclick = close; $('rf').onclick = () => adminView(); $('bk').onclick = () => kidId() ? kidView() : pickView();
+    root.querySelectorAll('.u').forEach(sec => {
+      const u = users.find(x => x.id === sec.dataset.id);
+      sec.querySelectorAll('[data-set]').forEach(b => b.onclick = async () => {
+        b.disabled = true; const { id, ...data } = u;
+        try { await fs.setDoc(fs.doc(db, 'users', u.id), { ...data, status: b.dataset.set }); if (b.dataset.set === 'approved' && u.status === 'pending') notify('approved', u.id); adminView(); } catch (e) { adminView('沒有改成功，請再試一次。'); }
+      });
+      sec.querySelector('[data-more]').onclick = () => adminMore(u, sec.querySelector('.more'));
+    });
+  }
+  async function adminMore(u, box) {
+    const { fs, db } = fb; box.innerHTML = '<p class="mut">讀取中…</p>';
+    try {
+      const kids = (await fs.getDocs(fs.collection(db, 'users', u.id, 'kids'))).docs.map(d => { const x = JSON.parse(d.data().data); return { x, T: C.totals(x) }; });
+      const logs = (await fs.getDocs(fs.query(fs.collection(db, 'users', u.id, 'log'), fs.orderBy('t', 'desc'), fs.limit(30)))).docs.map(d => d.data()).sort((a, b) => b.t - a.t);
+      box.innerHTML = `<h3>孩子</h3>${kids.length ? `<table><tr><th>孩子</th><th>金幣</th><th>打開的遊戲</th></tr>${kids.map(({ x, T }) => `<tr><td>${avh(esc(x.emoji))} ${esc(x.name)}${x.pin ? ' 🔑' : ''}</td><td>${coinsTxt(T.kg, T.ph)}</td><td>${Object.keys((x.kg && x.kg.open) || {}).length}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有孩子。</p>'}
+        <h3>最近的使用紀錄</h3>${logs.length ? `<table><tr><th>時間</th><th>做了什麼</th><th>孩子</th><th>當時金幣</th></tr>${logs.map(l => `<tr><td>${when(l.t)}</td><td>${KIND[l.kind] || esc(l.kind)}</td><td>${avh(esc(l.kid))}</td><td>${coinsTxt(l.kg, l.ph)}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有紀錄。</p>'}`;
+    } catch (e) { box.innerHTML = '<p class="err">讀不到這個帳號的資料，請再試一次。</p>'; }
+  }
   function kidView() {
     const d = j(docKey(kidId()), {}), T = C.totals(d);
     const msg = state === 'offline' ? '現在沒有網路，金幣先存在這台電腦，連上後會自動存進帳號。' : state === 'err' ? '剛剛沒有存成功，會再自動試。' : '金幣已經存進帳號。';
     show(`<h2>現在是 ${avh(esc(d.emoji || ''))} ${esc(d.name || '')} 在玩</h2>${user ? whoLine() : ''}<p>金幣總共 💰 ${T.kg + C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}（學習遊戲樂園 ${T.kg}、Phonics ${C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}）</p><p class="mut">${msg}</p>
-      <div class="row"><button class="g" id="sy">現在存一次</button><button class="w" id="sw">換人／新增孩子</button><button class="w" id="x">關閉</button></div>`);
+      <div class="row"><button class="g" id="sy">現在存一次</button><button class="w" id="sw">換人／新增孩子</button>${admBtn()}<button class="w" id="x">關閉</button></div>`);
+    if ($('adm')) $('adm').onclick = () => adminView();
     $('x').onclick = close; $('sy').onclick = async () => { await syncNow(true); kidView(); };
     $('sw').onclick = async () => { show('<p>存檔中…</p>'); try { await leaveKid(); } catch (e) { kidView(); } };
   }
 
   /* 5) 什麼時候存：打開時、遊戲寫入金幣後幾秒、每 30 秒、離開頁面時 */
-  let authReady, tm = null;
+  let authReady, tm = null, wantAdmin = /^#kg-admin$/.test(location.hash); // 舊的管理頁網址會帶 #kg-admin 過來
   const soon = () => { clearTimeout(tm); tm = setTimeout(syncNow, 3000); };
   function start() {
     mount();
@@ -625,13 +681,14 @@
           if (!IOS) warmUp(); return;
         }
         try { await checkMe(); } catch (e) { meErr = true; pill(); return; }
+        if (wantAdmin && admin && !panelOpen) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(openPanel); }
         if (kidId()) return syncNow(true);
         if (status === 'approved' && !panelOpen) { let seen; try { seen = sessionStorage.getItem('kg_cloud_asked'); sessionStorage.setItem('kg_cloud_asked', '1'); } catch (e) {} if (!seen) openPanel(); } // 登入了還沒選孩子：打開一次「誰在玩？」
       }).catch(() => setState('offline'));
     window.addEventListener('storage', e => { if (GAME_KEYS.includes(e.key)) { soon(); pill(); } }); // 樂園框框裡的遊戲寫了金幣
     window.addEventListener('cloud-updated', () => pill());
     let lastC = coinsNow(); setInterval(() => { const c = coinsNow(); if (c !== lastC) { lastC = c; pill(); } }, 1500); // 同一頁的遊戲加減金幣時，右上角跟著變
-    setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 30000);
+    setInterval(() => { if (document.visibilityState === 'visible') { syncNow(); if (admin && Date.now() - lastCount > 300000) countPending(); } }, 30000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncNow(true); });
     window.addEventListener('online', () => syncNow());
   }

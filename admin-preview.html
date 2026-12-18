@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>預覽：管理放在同一頁</title>
+<style>body{font-family:system-ui,sans-serif;background:#fff7e8;margin:0;padding:80px 20px;text-align:center;color:#553}</style>
+<script>window.CLOUD_CONFIG={apiKey:'preview'};
+// 預覽用的假雲端：不連真的 Firebase，重新整理就清空
+(function(){const db={};const acc={uid:'p',email:'parent@example.com',displayName:'家長'};let user=acc;
+window.__KG_RELOAD=()=>location.reload();
+try{const s=sessionStorage.getItem('apdb');if(s)Object.assign(db,JSON.parse(s))}catch(e){}
+const save=()=>sessionStorage.setItem('apdb',JSON.stringify(db));
+window.__KG_FB_MOCK=async()=>{let cb=null;const au={get currentUser(){return user}};
+ const auth={browserLocalPersistence:1,GoogleAuthProvider:function(){},setPersistence:async()=>{},signInWithPopup:async()=>{user=acc;cb&&cb(user)},
+  onAuthStateChanged:(a,f)=>{cb=f;setTimeout(()=>f(user),0)},signOut:async()=>{user=null;cb&&cb(null)}};
+ const fs={collection:(d,...p)=>({col:p.join('/')}),doc:(d,...p)=>({path:p.join('/'),id:p[p.length-1]}),query:c=>c,limit:()=>0,orderBy:()=>0,
+  getDocs:async c=>({docs:Object.keys(db).filter(k=>k.startsWith(c.col+'/')&&k.split('/').length===c.col.split('/').length+1).map(k=>({id:k.split('/').pop(),data:()=>db[k]}))}),
+  getDoc:async r=>({exists:()=>!!db[r.path],data:()=>db[r.path]}),
+  setDoc:async(r,v)=>{db[r.path]=JSON.parse(JSON.stringify(v));save()},
+  addDoc:async(c,v)=>{db[c.col+'/'+Math.random().toString(36).slice(2)]=v;save()},
+  runTransaction:async(d,fn)=>{let w=null;await fn({get:async r=>({exists:()=>!!db[r.path],data:()=>db[r.path]}),set:(r,v)=>{w=[r.path,v]}});if(w){db[w[0]]=JSON.parse(JSON.stringify(w[1]));save()}}};
+ db['users/p']=db['users/p']||{status:'approved',email:acc.email,name:'家長',created:Date.now()};if(!db['users/demo1'])db['users/demo1']={status:'pending',email:'grandma@example.com',name:'阿嬤',created:Date.now(),lastSeen:Date.now()};
+ return {auth,fs,au,db:{}};};})();
+</script>
+<script src="cloud/cloud.js"></script></head><body>
+<h1>預覽：管理放在同一頁＋有人申請會提醒</h1><p>這是假的雲端，不會存到真的帳號。右上角的鈴鐺表示有人申請加入。按右上角，再按「管理」，試試看核准。</p>
+<div id="kg-cloud-slot"></div></body></html>
