@@ -259,6 +259,7 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
 .seeds button{background:#fff;border-radius:16px;box-shadow:0 3px 0 var(--line);font-weight:700;font-size:14px;padding:6px 4px;line-height:1.3}
 .seeds button b{display:block;font-size:34px}
 .basket{display:flex;gap:8px;flex-wrap:wrap}
+.qtybar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#fff8e6;border:2px solid #ffd77a;border-radius:16px;padding:8px 10px;margin:0 0 12px}.qtybar .ql{font-weight:800;margin-right:4px}.qtybar button{border:2px solid #ffc24a;background:#fff;border-radius:12px;padding:4px 12px;font:inherit;font-weight:900;font-size:17px;line-height:1.1;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:52px}.qtybar button small{font-size:11px;color:#d9480f;font-weight:800}.qtybar button[aria-pressed=true]{background:#ffc24a;color:#3b2a00}.qtybar .qh{flex-basis:100%;font-weight:700;font-size:14px;color:var(--soft)}.dpick .qtybar{flex-basis:100%;margin:8px 0 0}.bulkhint{grid-column:1/-1;font-weight:700;font-size:14px;color:var(--soft);text-align:center;margin:8px 0 0}
 .basket span{background:#fff;border-radius:99px;padding:4px 12px;font-weight:900;box-shadow:0 2px 0 var(--line)}
 .pens{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .pen{position:relative;background:linear-gradient(#bfe6ff 0 34%,#9ad77a 34%);border-radius:22px;padding:10px 8px 8px;text-align:center;box-shadow:0 5px 0 #6bb54a;min-height:186px;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -563,14 +564,24 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
 .wsee{color:#fff;margin:6px 0 4px}.wsee .zh{color:#cfd8ff}.wslide{display:block;color:#fff;font-weight:700;margin-top:8px}.wslide .zh{color:#cfd8ff}.wslide input{width:100%;max-width:300px;display:block;margin:4px auto 0;accent-color:#ffd23f}
 .wsay{color:#ffd23f;font-weight:900;font-size:20px;margin:6px 0 0}
 /* 小鎮大地圖 */
-.tmapwrap{position:relative;isolation:isolate;border-radius:24px}
-.tmapwrap .town{background:transparent;background-image:none;padding:26px;gap:26px;cursor:pointer}
-.tmapwrap .cell{cursor:pointer}
-.troads{position:absolute;inset:0;z-index:-1;border-radius:24px;overflow:hidden}.troads svg{display:block}
+.tbox{position:relative;border-radius:22px;overflow:hidden;border:5px solid #7cc95b;background:#bfe3a0}
+.tview{position:relative;overflow:auto;height:calc(100svh - 250px);min-height:340px;max-height:1100px;touch-action:pan-x pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tsizer{position:relative;overflow:hidden}
+.tmapwrap{position:absolute;left:0;top:0;width:1200px;height:2000px;transform-origin:0 0;isolation:isolate;--k:1}
+.tmapwrap .town{position:absolute;inset:0;display:block;background:transparent;background-image:none;padding:0;border:0;border-radius:0;cursor:pointer}
+.tmapwrap .cell{position:absolute;width:112px;min-height:112px;transform:translate(-50%,-50%);cursor:pointer}
+.tbox.far .cell .tag{display:none}.tbox.far .cell b{font-size:62px}.tbox.far .cell.home svg{width:100%}.tbox.far .cell{justify-content:center}
+.troads{position:absolute;inset:0;z-index:-1}.troads svg{display:block}
+.tzoom{position:absolute;right:8px;top:8px;z-index:20;display:flex;flex-direction:column;gap:6px}
+.tzoom button{width:46px;height:46px;border:0;border-radius:14px;background:#fff;font-size:24px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:pointer;line-height:1}
+.tzoom button small{display:block;font-size:10px;font-weight:700}
+.tzhint{position:absolute;left:6px;bottom:6px;z-index:20;background:rgba(255,255,255,.88);border-radius:10px;padding:2px 7px;font-size:11px;font-weight:700;pointer-events:none;max-width:70%}
+.tzhint .zh{font-size:10px}
+.tnear .btn{font-size:14px;padding:6px 10px;line-height:1.2}
 .tlayer{position:absolute;inset:0;z-index:3;pointer-events:none}
 .tlayer>*{pointer-events:auto}
-.tkid,.tfriend{position:absolute;transform:translate(-50%,-78%);line-height:1;z-index:6;pointer-events:none;text-align:center}
-.tkid i,.tfriend i{display:block;font-style:normal;font-size:34px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.tkid,.tfriend{position:absolute;transform:translate(-50%,-78%);scale:var(--k);transform-origin:50% 78%;line-height:1;z-index:6;pointer-events:none;text-align:center}
+.tkid i,.tfriend i{display:block;font-style:normal;font-size:40px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
 .tkid.flip i,.tfriend.flip i{transform:scaleX(-1)}
 .tkid.walk i{animation:dhop .22s infinite alternate}.tkid.flip.walk i{animation-name:dhopf}
 .tkid em,.tfriend em{display:block;font-style:normal;font-size:11px;font-weight:800;background:#fff;border-radius:8px;padding:1px 5px;margin-top:-2px;white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.2)}
@@ -582,18 +593,18 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
 .tbub{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-6px) scale(.6);background:#fff;border:3px solid #333;border-radius:14px;padding:4px 9px;font-size:15px;font-weight:800;white-space:nowrap;opacity:0;transition:.18s;pointer-events:none;z-index:9;color:#222}
 .tbub small{display:block;font-size:12px;font-weight:700;color:#666}
 .tbub.on{opacity:1;transform:translate(-50%,-6px) scale(1)}
-.tsanta{position:absolute;transform:translate(-50%,-70%);border:0;background:none;padding:0;cursor:pointer;z-index:4;font-size:26px;line-height:1}
+.tsanta{position:absolute;transform:translate(-50%,-70%);scale:var(--k);border:0;background:none;padding:0;cursor:pointer;z-index:4;font-size:26px;line-height:1}
 .tsanta .tsl{width:1.9em;height:1.96em;vertical-align:bottom}
 .tsanta i{display:block;font-style:normal;white-space:nowrap;animation:sbob .5s infinite alternate}.tsanta.flip i{transform:scaleX(-1);animation-name:sbobf}
 @keyframes sbob{to{translate:0 -4px}}@keyframes sbobf{to{translate:0 -4px}}
-.tgift{position:absolute;transform:translate(-50%,-60%);border:0;background:none;padding:0;font-size:28px;cursor:pointer;z-index:4;animation:gbob 1s infinite alternate;filter:drop-shadow(0 0 6px #fff)}
+.tgift{position:absolute;transform:translate(-50%,-60%);scale:var(--k);border:0;background:none;padding:0;font-size:28px;cursor:pointer;z-index:4;animation:gbob 1s infinite alternate;filter:drop-shadow(0 0 6px #fff)}
 .tgift.drop{animation:gdrop .6s ease-out,gbob 1s .6s infinite alternate}
 @keyframes gbob{to{translate:0 -5px}}@keyframes gdrop{from{translate:0 -60px;opacity:0}}
-.tsnow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;display:none;border-radius:24px}
+.tsnow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;display:none}
 .xmas .tsnow{display:block}
 .tsnow i{position:absolute;top:-20px;color:#fff;font-style:normal;text-shadow:0 0 3px #9ab;animation:snowf linear infinite}
 @keyframes snowf{to{transform:translateY(2400px) translateX(30px)}}
-.tpad{position:sticky;bottom:8px;z-index:30;display:flex;gap:8px;align-items:flex-end;justify-content:space-between;margin-top:10px;pointer-events:none}
+.tpad{position:relative;z-index:30;display:flex;gap:8px;align-items:flex-end;justify-content:space-between;margin-top:10px;pointer-events:none}
 .tpad>*{pointer-events:auto}
 .tside{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
 .tnear{display:flex;flex-direction:column;gap:6px}.tnear .btn{box-shadow:0 3px 0 rgba(0,0,0,.25);text-align:left}
@@ -617,7 +628,7 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
 .prtab b{display:block;font-size:26px}.prtab .zb{font-size:11px}
 .prtab.on{border-color:#f0a33c;background:#fff4dd}.prtab.none{opacity:.6}
 .prname{margin:2px 0 4px}
-@media(max-width:520px){.tmapwrap .town{padding:18px;gap:18px}.dpad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);padding:4px;background:rgba(255,255,255,.55)}.dpad button{font-size:19px;opacity:.92}.tkid i,.tfriend i{font-size:28px}.tsanta{font-size:21px}.xban{font-size:16px}}
+@media(max-width:520px){.dpad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);padding:4px;background:rgba(255,255,255,.55)}.dpad button{font-size:19px;opacity:.92}.xban{font-size:16px}}
 .sseas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.sseas button{background:#fff;border:3px solid #5c6bc0;border-radius:14px;padding:6px 2px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center}.sseas button b{font-size:26px}.sseas button.on{background:#5c6bc0;color:#fff}.sseas button.on .zb{color:#e3e7ff}
 .ssky{position:relative;aspect-ratio:1/1;max-width:460px;margin:0 auto 8px;border-radius:18px;background:radial-gradient(ellipse at 50% 120%,#24357d,#0b1440 70%);overflow:hidden}.ssky svg{position:absolute;inset:0;width:100%;height:100%}
 .ssky .sl1{stroke:#ffd23f;stroke-width:.7;opacity:.9}.ssky .sl2{stroke:#9fb3ff;stroke-width:.45;stroke-dasharray:1.6 1.2;opacity:.8}
@@ -830,9 +841,9 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
   <section id="v-house">
     <div id="townView">
       <h2>🏡 My Town <span class="zh">我的小鎮</span></h2>
-      <p class="lead">Tap a place and you walk there. Use the arrows to walk, and listen: turn left, turn right! Build a house on an empty lot 🏗️ with gems, and shop with coins.<span class="zb">點地圖上的地方，你就會走過去；也可以按箭頭自己走，轉彎時會說英文「左轉、右轉」。點空地用寶石蓋房子，點商店用金幣買東西。</span><b id="townCount" style="display:block;margin-top:4px"></b></p>
+      <p class="lead">This is the whole town map. Tap ＋ or pinch to zoom in. Tap a place and you walk there. Use the arrows to walk, and listen: turn left, turn right! Build a house on an empty lot 🏗️ with gems, and shop with coins.<span class="zb">這是整個小鎮的地圖，按＋或用兩根手指可以放大。點地圖上的地方，你就會走過去；也可以按箭頭自己走，轉彎時會說英文「左轉、右轉」。點空地用寶石蓋房子，點商店用金幣買東西。</span><b id="townCount" style="display:block;margin-top:4px"></b></p>
       <div class="xban" id="xban" hidden></div>
-      <div class="tmapwrap" id="tmapwrap"><div class="troads" id="troads"></div><div class="town" id="town"></div><div class="tlayer" id="tlayer"></div><div class="tsnow" aria-hidden="true"><i style="left:0%;animation-delay:-0.0s;animation-duration:7s;font-size:10px">❄</i><i style="left:37%;animation-delay:-1.7s;animation-duration:10s;font-size:15px">❄</i><i style="left:74%;animation-delay:-3.4s;animation-duration:7s;font-size:11px">❄</i><i style="left:11%;animation-delay:-5.1s;animation-duration:10s;font-size:16px">❄</i><i style="left:48%;animation-delay:-6.8s;animation-duration:7s;font-size:12px">❄</i><i style="left:85%;animation-delay:-8.5s;animation-duration:10s;font-size:17px">❄</i><i style="left:22%;animation-delay:-1.2s;animation-duration:7s;font-size:13px">❄</i><i style="left:59%;animation-delay:-2.9s;animation-duration:10s;font-size:18px">❄</i><i style="left:96%;animation-delay:-4.6s;animation-duration:7s;font-size:14px">❄</i><i style="left:33%;animation-delay:-6.3s;animation-duration:10s;font-size:10px">❄</i><i style="left:70%;animation-delay:-8.0s;animation-duration:7s;font-size:15px">❄</i><i style="left:7%;animation-delay:-0.7s;animation-duration:10s;font-size:11px">❄</i><i style="left:44%;animation-delay:-2.4s;animation-duration:7s;font-size:16px">❄</i><i style="left:81%;animation-delay:-4.1s;animation-duration:10s;font-size:12px">❄</i><i style="left:18%;animation-delay:-5.8s;animation-duration:7s;font-size:17px">❄</i><i style="left:55%;animation-delay:-7.5s;animation-duration:10s;font-size:13px">❄</i><i style="left:92%;animation-delay:-0.2s;animation-duration:7s;font-size:18px">❄</i><i style="left:29%;animation-delay:-1.9s;animation-duration:10s;font-size:14px">❄</i></div></div>
+      <div class="tbox" id="tbox"><div class="tzoom" id="tzoom"><button data-z="in" aria-label="Zoom in">＋</button><button data-z="out" aria-label="Zoom out">－</button><button data-z="fit" id="tzfit" aria-label="Whole map" hidden>🗺️</button></div><div class="tview" id="tview"><div class="tsizer" id="tsizer"><div class="tmapwrap" id="tmapwrap"><div class="troads" id="troads"></div><div class="town" id="town"></div><div class="tlayer" id="tlayer"></div><div class="tsnow" aria-hidden="true"><i style="left:0%;animation-delay:-0.0s;animation-duration:7s;font-size:10px">❄</i><i style="left:37%;animation-delay:-1.7s;animation-duration:10s;font-size:15px">❄</i><i style="left:74%;animation-delay:-3.4s;animation-duration:7s;font-size:11px">❄</i><i style="left:11%;animation-delay:-5.1s;animation-duration:10s;font-size:16px">❄</i><i style="left:48%;animation-delay:-6.8s;animation-duration:7s;font-size:12px">❄</i><i style="left:85%;animation-delay:-8.5s;animation-duration:10s;font-size:17px">❄</i><i style="left:22%;animation-delay:-1.2s;animation-duration:7s;font-size:13px">❄</i><i style="left:59%;animation-delay:-2.9s;animation-duration:10s;font-size:18px">❄</i><i style="left:96%;animation-delay:-4.6s;animation-duration:7s;font-size:14px">❄</i><i style="left:33%;animation-delay:-6.3s;animation-duration:10s;font-size:10px">❄</i><i style="left:70%;animation-delay:-8.0s;animation-duration:7s;font-size:15px">❄</i><i style="left:7%;animation-delay:-0.7s;animation-duration:10s;font-size:11px">❄</i><i style="left:44%;animation-delay:-2.4s;animation-duration:7s;font-size:16px">❄</i><i style="left:81%;animation-delay:-4.1s;animation-duration:10s;font-size:12px">❄</i><i style="left:18%;animation-delay:-5.8s;animation-duration:7s;font-size:17px">❄</i><i style="left:55%;animation-delay:-7.5s;animation-duration:10s;font-size:13px">❄</i><i style="left:92%;animation-delay:-0.2s;animation-duration:7s;font-size:18px">❄</i><i style="left:29%;animation-delay:-1.9s;animation-duration:10s;font-size:14px">❄</i></div></div></div></div><p class="tzhint" id="tzhint">＋ Zoom in <span class="zh">按＋放大</span></p></div>
       <div class="tpad" id="tpad"><div class="tside"><p class="tfr" id="tfriends"></p><div class="tnear" id="tnear"></div></div><div class="dpad" role="group" aria-label="Walk"><button class="up" data-step="N" aria-label="Walk up">⬆️</button><button class="lf" data-step="W" aria-label="Walk left">⬅️</button><button class="rt" data-step="E" aria-label="Walk right">➡️</button><button class="dn" data-step="S" aria-label="Walk down">⬇️</button></div></div>
     </div>
     <div id="placeView" hidden></div>
@@ -1714,23 +1725,25 @@ function lotOf(w) {
   if (moved) saveWorld(w); return used;
 }
 function renderTown() {
+  buyQty = 1;
   stopRide(); const w = world(), b = bag(); lotOf(w);
   $('townView').hidden = false; $('placeView').hidden = true;
+  const pos = i => { const [x, y] = tmSlot(i); return `left:${x}px;top:${y}px;`; };
   $('town').innerHTML = TOWN.map((t, i) => {
     if (t === 'lot') {
       const hi = w.houses.findIndex(h => h.lot === i), h = w.houses[hi];
-      if (h) { const RD = h.ready && READY[h.ready]; return `<button class="cell home${RD ? ' ready' : ''}" data-house="${hi}" aria-label="${RD ? RD.en : HOUSE[h.size].en}">${houseSvg(h.size, h.wall || WALLS[0])}${RD ? `<i class="rdy">${RD.e}</i>` : ''}<span class="tag">${RD ? RD.en : HOUSE[h.size].en}<small class="zb">${RD ? RD.n : HOUSE[h.size].n}</small></span></button>`; }
-      return `<button class="cell lot" data-lot="${i}" aria-label="Empty lot"><b>🏗️</b><span class="tag">Empty lot<small class="zb">空地</small></span></button>`;
+      if (h) { const RD = h.ready && READY[h.ready]; return `<button class="cell home${RD ? ' ready' : ''}" style="${pos(i)}" data-house="${hi}" aria-label="${RD ? RD.en : HOUSE[h.size].en}">${houseSvg(h.size, h.wall || WALLS[0])}${RD ? `<i class="rdy">${RD.e}</i>` : ''}<span class="tag">${RD ? RD.en : HOUSE[h.size].en}<small class="zb">${RD ? RD.n : HOUSE[h.size].n}</small></span></button>`; }
+      return `<button class="cell lot" style="${pos(i)}" data-lot="${i}" aria-label="Empty lot"><b>🏗️</b><span class="tag">Empty lot<small class="zb">空地</small></span></button>`;
     }
-    const P = PLACES[t]; if (P) return `<button class="cell place" data-place="${t}" style="--c:${P[3]}"><b>${P[0]}</b><span class="tag">${P[2]}<small class="zb">${P[1]}</small></span></button>`;
-    const S2 = shopOf(t); return `<button class="cell shopb" data-shop="${t}" style="--c:${S2[4]}"><i class="awn"></i><b>${S2[1]}</b><span class="tag">${esc(S2[3])}<small class="zb">${S2[2]}</small></span></button>`;
+    const P = PLACES[t]; if (P) return `<button class="cell place" data-place="${t}" style="${pos(i)}--c:${P[3]}"><b>${P[0]}</b><span class="tag">${P[2]}<small class="zb">${P[1]}</small></span></button>`;
+    const S2 = shopOf(t); return `<button class="cell shopb" data-shop="${t}" style="${pos(i)}--c:${S2[4]}"><i class="awn"></i><b>${S2[1]}</b><span class="tag">${esc(S2[3])}<small class="zb">${S2[2]}</small></span></button>`;
   }).join('');
   $('townCount').innerHTML = `${w.houses.length} / ${MAX_HOUSES} houses <span class="zh">間房子</span>`;
   tmAfter();
 }
 $('town').onclick = e => {
   const t = e.target.closest('button.cell');
-  if (!t) { if (e.target.closest('#town')) { const r = $('tmapwrap').getBoundingClientRect(); tmGoPoint(e.clientX - r.left, e.clientY - r.top); } return; }
+  if (!t) { if (e.target.closest('#town')) { const r = $('tmapwrap').getBoundingClientRect(); tmGoPoint((e.clientX - r.left) / tmZ, (e.clientY - r.top) / tmZ); } return; }
   S.tap(); tmGoCell(t);
 };
 async function townAct(t) {
@@ -1777,10 +1790,15 @@ async function townAct(t) {
   if (t.dataset.place === 'make') { mkSel = null; return openMake(); }
   if (t.dataset.place === 'astro') { astroTab = 'solar'; astroSel = null; astroOrd = null; return openAstro(); }
 };
-/* ===== 小鎮大地圖：小朋友在路上走來走去，轉彎會說英文；聖誕節佈置、聖誕老公公送禮物；看到其他小朋友 ===== */
-const TM_C = 4, tmIsI = v => Math.abs(v - Math.round(v)) < 1e-6, tmR3 = v => Math.round(v * 1000) / 1000;
-let TMX = [], TMY = [], tmTok = 0, tmLastSay = 0, tmSantaRaf = 0, tmGifts = [], tmFriends = {}, tmPresUnsub = null, tmBot = null;
-let tmKid = Object.assign({ gx: .5, gy: 1, d: 'E' }, get('kg_tkid', null) || {});
+/* ===== 小鎮大地圖（城市版）：彎彎的街道、河和橋；可以縮放看整張地圖；點地方用頭像動物走過去，轉彎會說英文；聖誕老公公送禮物；看到其他小朋友 ===== */
+const TMW = 1200, TMH = 2000;
+const TJ = [[144,153],[576,111],[1056,181],[108,598],[396,500],[732,445],[1086,639],[264,903],[600,848],[948,959],[96,1279],[408,1265],[780,1307],[1116,1237],[216,1654],[564,1682],[924,1626],[132,1890],[600,1904],[1068,1863]];
+const TE = [[0,1,30],[1,2,-40],[3,4,-30],[4,5,40],[5,6,-30],[7,8,30],[8,9,-40],[10,11,-30],[11,12,40],[12,13,-30],[14,15,30],[15,16,-40],[17,18,-30],[18,19,30],[0,3,40],[1,4,-40],[2,6,-40],[3,7,-30],[4,8,40],[5,8,-30],[6,9,40],[7,11,-40],[8,12,30],[9,12,-30],[9,13,30],[10,14,-30],[11,15,40],[12,16,-40],[13,16,30],[14,17,-30],[15,18,30],[16,19,-40],[3,10,30],[6,13,-40],[7,10,-20]];
+const TSLOT = [[204,226,0],[832,981,6],[351,584,18],[505,572,3],[288,1596,10],[136,1697,29],[704,790,6],[1140,226,16],[918,218,1],[656,1383,8],[1137,1337,28],[391,969,5],[775,1702,11],[634,183,1],[484,1212,8],[109,1509,25],[944,462,4],[642,1731,11],[204,82,0],[193,1334,7],[576,700,18],[523,426,3],[277,1741,10],[1089,1721,31],[702,938,6],[1010,324,16],[218,623,2],[885,1347,9],[1068,1463,28],[458,813,5],[733,1832,13],[777,193,1],[510,1366,8],[247,1468,25],[913,610,4],[599,1593,11],[345,221,0],[290,1184,7],[1048,862,20],[816,401,4],[419,1757,10],[159,958,32],[843,830,6],[156,820,17],[174,485,2],[938,1185,9],[1011,1595,28],[535,943,5],[876,1822,13],[919,71,1],[620,1236,8],[385,1462,26],[320,830,5],[743,1561,11],[347,76,0],[331,1329,7],[61,1375,25],[786,545,4],[427,1613,10]]; // 第 i 格（TOWN[i]）蓋在地圖哪裡：[x, y, 門口在哪條路]
+const TTREE = [[85,44,0],[118,52,0],[487,45,0],[631,34,0],[775,36,0],[1031,36,1],[1095,30,1],[483,80,0],[999,76,0],[1136,138,0],[83,169,0],[28,226,0],[440,214,0],[27,331,1],[165,313,1],[208,314,1],[569,310,0],[162,370,0],[713,357,0],[1142,372,1],[23,398,0],[393,402,1],[617,402,0],[664,419,1],[18,457,0],[312,465,1],[40,497,0],[613,558,1],[1044,533,1],[594,606,0],[41,642,1],[17,695,0],[303,679,0],[723,674,0],[769,674,0],[818,688,0],[1002,674,0],[1138,672,0],[342,745,0],[867,739,0],[914,739,1],[944,783,0],[42,865,0],[27,909,1],[1050,1005,1],[40,1150,1],[985,1295,0],[765,1432,1],[28,1466,0],[536,1460,1],[917,1451,0],[28,1506,0],[619,1505,1],[1138,1599,1],[32,1657,1],[871,1707,0],[45,1751,1],[31,1780,0],[109,1801,0],[82,1837,1],[294,1829,1],[1000,1819,0],[33,1890,0],[1129,1866,1],[19,1924,0],[91,1923,0],[248,1934,0],[991,1933,0],[1042,1937,0],[1074,1912,1],[1125,1922,0],[214,1979,1],[250,1965,0],[361,1982,0],[406,1985,0],[446,1959,0],[595,1974,1],[628,1965,1],[705,1974,1],[766,1974,0],[812,1972,0],[863,1977,0],[913,1972,1],[1091,1983,1]];
+const TRIVER = [[0,1075],[240,1110],[500,1060],[750,1110],[990,1070],[1200,1095]], TLAKE = [300,360,80,55];
+const tmR3 = v => Math.round(v * 1000) / 1000;
+let tmTok = 0, tmLastSay = 0, tmSantaRaf = 0, tmGifts = [], tmFriends = {}, tmPresUnsub = null, tmBot = null, tmZ = 0, tmFit = true;
 const TM_DIR = { E: [1, 0], W: [-1, 0], S: [0, 1], N: [0, -1] };
 const TM_SAY = {
   left: ['Turn left!', '左轉！', 'tm_left'], right: ['Turn right!', '右轉！', 'tm_right'], back: ['Turn around!', '向後轉！', 'tm_back'], straight: ['Go straight!', '直直走！', 'tm_straight'],
@@ -1788,53 +1806,48 @@ const TM_SAY = {
   hoho: ['Ho ho ho! Merry Christmas!', '呵呵呵！聖誕快樂！', 'santa_hohoho'], gift: ['Merry Christmas! Here is a present for you.', '聖誕快樂！這是送你的禮物。', 'santa_gift'], nogift: ['Santa will bring more presents tomorrow.', '聖誕老公公明天會再送禮物喔', 'santa_tomorrow']
 };
 function isXmas() { const f = get('kg_xmas', ''); if (f === 'on') return true; if (f === 'off') return false; const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6); }
-const tmLerp = (A, v) => { const i = Math.max(0, Math.min(A.length - 2, Math.floor(v))); return A[i] + (v - i) * (A[i + 1] - A[i]); };
-const tmPx = p => [tmLerp(TMX, p.gx), tmLerp(TMY, p.gy)];
-const tmRows = () => TMY.length - 1;
-function tmUnLerp(A, px) { if (px <= A[0]) return 0; for (let i = 0; i < A.length - 1; i++) if (px <= A[i + 1]) return i + (px - A[i]) / (A[i + 1] - A[i]); return A.length - 1; }
-function tmLayout() {
-  const g = $('town'), cells = g && g.children; if (!cells || !cells.length || !g.offsetWidth) return false;
-  const C = TM_C, R = Math.ceil(cells.length / C), gap = parseFloat(getComputedStyle(g).columnGap) || 10;
-  TMX = []; TMY = [];
-  for (let j = 0; j < C; j++) TMX.push(cells[j].offsetLeft - gap / 2);
-  TMX.push(cells[C - 1].offsetLeft + cells[C - 1].offsetWidth + gap / 2);
-  for (let i = 0; i < R; i++) TMY.push(cells[i * C].offsetTop - gap / 2);
-  const last = cells[(R - 1) * C]; TMY.push(last.offsetTop + last.offsetHeight + gap / 2);
-  const wrap = $('tmapwrap'), W = wrap.offsetWidth, H = wrap.offsetHeight, rw = gap * .92, xm = isXmas();
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><rect width="${W}" height="${H}" rx="22" fill="${xm ? '#9aa3ae' : '#8d8f97'}"/>`;
-  for (const x of TMX) s += `<line x1="${x.toFixed(1)}" y1="${TMY[0]}" x2="${x.toFixed(1)}" y2="${TMY[R]}" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="9 9"/>`;
-  for (const y of TMY) s += `<line x1="${TMX[0]}" y1="${y.toFixed(1)}" x2="${TMX[C]}" y2="${y.toFixed(1)}" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="9 9"/>`;
-  for (const x of TMX) for (const y of TMY) s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(rw * .32).toFixed(1)}" fill="${xm ? '#b8c0ca' : '#9d9fa7'}"/>`;
-  if (xm) for (let n = 0; n < 160; n++) s += `<circle cx="${((n * 97) % 1000) / 1000 * W}" cy="${((n * 61) % 1000) / 1000 * H}" r="${1 + n % 3}" fill="#fff" opacity=".8"/>`;
-  $('troads').innerHTML = s + '</svg>';
-  return true;
+/* --- 路網：每條路是一條彎彎的曲線，路口把路接起來 --- */
+let TME = null, TADJ = null, TDOOR = [];
+function tmBuild() {
+  if (TME) return TME;
+  TME = TE.map(([a, b, bend]) => {
+    const A = TJ[a], B = TJ[b], mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy), c = [mx - dy / L * bend, my + dx / L * bend];
+    const n = Math.max(8, Math.ceil(L / 18)), p = [], cum = [0];
+    for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; p.push([u * u * A[0] + 2 * u * t * c[0] + t * t * B[0], u * u * A[1] + 2 * u * t * c[1] + t * t * B[1]]); }
+    for (let i = 1; i < p.length; i++) cum.push(cum[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    return { a, b, p, cum, len: cum[cum.length - 1] };
+  });
+  TADJ = TJ.map(() => []); TME.forEach((e, i) => { TADJ[e.a].push(i); TADJ[e.b].push(i); });
+  TDOOR = TSLOT.map(([x, y, e]) => ({ e, s: tmProj(TME[e], x, y)[1] }));
+  return TME;
 }
-const tmPlace = (el, p) => { if (!el) return; const [x, y] = tmPx(p); el.style.left = x.toFixed(1) + 'px'; el.style.top = y.toFixed(1) + 'px'; };
-function tmEnds(p) { if (tmIsI(p.gx) && tmIsI(p.gy)) return [[Math.round(p.gx), Math.round(p.gy)]]; if (tmIsI(p.gy)) return [[Math.floor(p.gx), Math.round(p.gy)], [Math.ceil(p.gx), Math.round(p.gy)]]; return [[Math.round(p.gx), Math.floor(p.gy)], [Math.round(p.gx), Math.ceil(p.gy)]]; }
-function tmPath(a, b) {
-  if ((tmIsI(a.gy) && tmIsI(b.gy) && Math.abs(a.gy - b.gy) < 1e-6) || (tmIsI(a.gx) && tmIsI(b.gx) && Math.abs(a.gx - b.gx) < 1e-6)) return [a, b];
-  const C = TM_C, R = tmRows(), K = (x, y) => x + ',' + y, dist = {}, prev = {}, todo = new Set();
-  for (const [x, y] of tmEnds(a)) { const d = Math.abs(x - a.gx) + Math.abs(y - a.gy); if (dist[K(x, y)] == null || d < dist[K(x, y)]) { dist[K(x, y)] = d; prev[K(x, y)] = 'A'; todo.add(K(x, y)); } }
-  while (todo.size) {
-    let u = null; for (const k of todo) if (u == null || dist[k] < dist[u]) u = k; todo.delete(u);
-    const [x, y] = u.split(',').map(Number);
-    for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
-      if (nx < 0 || ny < 0 || nx > C || ny > R) continue; const k = K(nx, ny), d = dist[u] + 1;
-      if (dist[k] == null || d < dist[k] - 1e-9) { dist[k] = d; prev[k] = u; todo.add(k); }
-    }
+function tmAt(e, s) { s = Math.max(0, Math.min(e.len, s)); let i = 1; while (i < e.cum.length - 1 && e.cum[i] < s) i++; const t = (s - e.cum[i - 1]) / (e.cum[i] - e.cum[i - 1] || 1), A = e.p[i - 1], B = e.p[i]; return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, Math.atan2(B[1] - A[1], B[0] - A[0])]; }
+function tmProj(e, x, y) { let best = [1e9, 0]; for (let i = 1; i < e.p.length; i++) { const A = e.p[i - 1], B = e.p[i], dx = B[0] - A[0], dy = B[1] - A[1], L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - A[0]) * dx + (y - A[1]) * dy) / L2)), d = Math.hypot(x - A[0] - dx * t, y - A[1] - dy * t); if (d < best[0]) best = [d, e.cum[i - 1] + t * Math.sqrt(L2)]; } return best; }
+function tmNearRoad(x, y) { tmBuild(); let best = null; TME.forEach((e, i) => { const [d, s] = tmProj(e, x, y); if (!best || d < best.d) best = { d, e: i, s }; }); return best; }
+const tmXY = p => (p.x != null ? [p.x, p.y] : tmAt(tmBuild()[p.e], p.s));
+const tmSlot = i => TSLOT[i] || [TMW / 2, TMH / 2, 0];
+function tmFixPos(p) { tmBuild(); if (!p || !(p.e >= 0 && p.e < TME.length) || !isFinite(p.s)) { const d = TDOOR[0]; return { e: d.e, s: d.s, d: 'S' }; } return { e: p.e, s: Math.max(0, Math.min(TME[p.e].len, p.s)), d: TM_DIR[p.d] ? p.d : 'S' }; }
+let tmKid = null;
+/* 從 A 走到 B：在路網上找最短的路（Dijkstra），回傳一段一段的路 */
+function tmRoute(A, B) {
+  const E = tmBuild();
+  if (A.e === B.e) return [{ e: A.e, s0: A.s, s1: B.s }];
+  const ea = E[A.e], eb = E[B.e], dist = TJ.map(() => Infinity), prev = TJ.map(() => null), done = TJ.map(() => false);
+  dist[ea.a] = A.s; prev[ea.a] = 'A'; if (ea.len - A.s < dist[ea.b]) { dist[ea.b] = ea.len - A.s; prev[ea.b] = 'A'; }
+  for (;;) {
+    let u = -1; for (let j = 0; j < TJ.length; j++) if (!done[j] && dist[j] < Infinity && (u < 0 || dist[j] < dist[u])) u = j; if (u < 0) break; done[u] = true;
+    for (const ei of TADJ[u]) { const e = E[ei], v = e.a === u ? e.b : e.a, d = dist[u] + e.len; if (d < dist[v] - 1e-6) { dist[v] = d; prev[v] = { j: u, e: ei }; } }
   }
-  let best = null, bd = Infinity; for (const [x, y] of tmEnds(b)) { const k = K(x, y), d = (dist[k] ?? Infinity) + Math.abs(x - b.gx) + Math.abs(y - b.gy); if (d < bd) { bd = d; best = k; } }
-  const out = [b]; let k = best; while (k && k !== 'A') { const [x, y] = k.split(',').map(Number); out.unshift({ gx: x, gy: y }); k = prev[k]; }
-  out.unshift(a); return out;
+  const ca = dist[eb.a] + B.s, cb = dist[eb.b] + eb.len - B.s, end = ca <= cb ? eb.a : eb.b;
+  const js = []; let k = end; while (k !== 'A' && k != null && typeof k === 'number') { js.unshift(k); const pv = prev[k]; k = pv === 'A' ? 'A' : pv && pv.j; }
+  const segs = [{ e: A.e, s0: A.s, s1: js[0] === ea.a ? 0 : ea.len }];
+  for (let i = 1; i < js.length; i++) { const pv = prev[js[i]], e = E[pv.e]; segs.push({ e: pv.e, s0: e.a === js[i - 1] ? 0 : e.len, s1: e.a === js[i - 1] ? e.len : 0 }); }
+  segs.push({ e: B.e, s0: end === eb.a ? 0 : eb.len, s1: B.s });
+  return segs.filter((g, i) => Math.abs(g.s1 - g.s0) > .5 || i === segs.length - 1);
 }
-function tmSimplify(pts) {
-  const o = [];
-  for (const p of pts) { const q = o[o.length - 1]; if (q && Math.abs(q.gx - p.gx) < 1e-6 && Math.abs(q.gy - p.gy) < 1e-6) continue; o.push(p); }
-  for (let i = o.length - 2; i > 0; i--) { const a = o[i - 1], b = o[i], c = o[i + 1]; if ((Math.abs(a.gx - b.gx) < 1e-6 && Math.abs(b.gx - c.gx) < 1e-6) || (Math.abs(a.gy - b.gy) < 1e-6 && Math.abs(b.gy - c.gy) < 1e-6)) o.splice(i, 1); }
-  return o;
-}
-const tmDirOf = (a, b) => Math.abs(b.gx - a.gx) > Math.abs(b.gy - a.gy) ? (b.gx > a.gx ? 'E' : 'W') : (b.gy > a.gy ? 'S' : 'N');
+const tmDirOfAng = an => { const c = Math.cos(an), s = Math.sin(an); return Math.abs(c) >= Math.abs(s) ? (c > 0 ? 'E' : 'W') : (s > 0 ? 'S' : 'N'); };
 function tmTurn(from, to) { if (!from || from === to) return 'straight'; const a = TM_DIR[from], b = TM_DIR[to]; if (a[0] * b[0] + a[1] * b[1] < 0) return 'back'; return a[0] * b[1] - a[1] * b[0] > 0 ? 'right' : 'left'; }
+function tmTurnAng(a1, a2) { let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; if (Math.abs(d) < .7) return 'straight'; if (Math.abs(d) > 2.5) return 'back'; return d > 0 ? 'right' : 'left'; }
 function tmBubble(el, en, zh, ms = 1700) {
   if (!el) return; let b = el.querySelector('.tbub'); if (!b) { b = document.createElement('span'); b.className = 'tbub'; el.appendChild(b); }
   b.innerHTML = `${esc(en)}${zh ? `<small>${esc(zh)}</small>` : ''}`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
@@ -1842,27 +1855,37 @@ function tmBubble(el, en, zh, ms = 1700) {
 }
 function tmSpeak(k, el) { const s = TM_SAY[k]; if (!s) return; tmLastSay = Date.now(); tmBubble(el || $('tkid'), s[0], s[1]); speak(s[0], s[2]); }
 function tmFace(el, d) { if (!el) return; el.classList.toggle('flip', d === 'E'); el.dataset.d = d; }
-function tmSaveKid() { tmKid = { gx: tmR3(tmKid.gx), gy: tmR3(tmKid.gy), d: tmKid.d }; put('kg_tkid', tmKid); tmPresSend(); tmNear(); }
+function tmSaveKid() { tmKid = { e: tmKid.e, s: tmR3(tmKid.s), d: tmKid.d }; put('kg_tkid2', tmKid); tmPresSend(); tmNear(); }
+const tmPlace = (el, p) => { if (!el) return; const [x, y] = tmXY(p); el.style.left = x.toFixed(1) + 'px'; el.style.top = y.toFixed(1) + 'px'; };
+/* 走路：比以前快很多（再遠也大約 2 秒走到），轉彎時說英文但不停下來 */
 async function tmWalk(target, sayTurns = true) {
-  const tok = ++tmTok, el = $('tkid'); if (!el || !tmLayout()) return false;
-  const pts = tmSimplify(tmPath(tmKid, target)); if (pts.length < 2) { tmSaveKid(); return tok === tmTok; }
-  const segs = []; let L = 0;
-  for (let i = 0; i < pts.length - 1; i++) { const a = tmPx(pts[i]), b = tmPx(pts[i + 1]), l = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push(l); L += l; }
-  const dur = Math.min(4200, Math.max(500, L / .2)), v = L / dur;
+  const tok = ++tmTok, el = $('tkid'); if (!el) return false; const E = tmBuild();
+  const segs = tmRoute(tmKid, target), L = segs.reduce((n, g) => n + Math.abs(g.s1 - g.s0), 0);
+  if (L < 2) { tmKid = { e: target.e, s: target.s, d: tmKid.d }; tmPlace(el, tmKid); tmSaveKid(); return tok === tmTok; }
+  const dur = Math.min(2300, Math.max(350, L / .75)), v = L / dur;
   el.classList.add('walk'); $('tnear').innerHTML = '';
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i], b = pts[i + 1], d = tmDirOf(a, b), turn = tmTurn(tmKid.d, d);
-    if (sayTurns && turn !== 'straight' && (i > 0 || turn !== 'back')) { el.classList.remove('walk'); tmSpeak(turn); await wait(520); if (tok !== tmTok) return false; el.classList.add('walk'); }
-    tmKid.d = d; tmFace(el, d);
-    const T = Math.max(60, segs[i] / v), t0 = performance.now();
-    const ok = await new Promise(res => { const step = now => { if (tok !== tmTok || !$('tkid')) return res(false); const t = Math.min(1, (now - t0) / T); tmKid.gx = a.gx + (b.gx - a.gx) * t; tmKid.gy = a.gy + (b.gy - a.gy) * t; tmPlace(el, tmKid); if (t < 1) requestAnimationFrame(step); else res(true); }; requestAnimationFrame(step); });
+  let lastAng = null;
+  for (let i = 0; i < segs.length; i++) {
+    const g = segs[i], e = E[g.e], len = Math.abs(g.s1 - g.s0); if (len < .5) continue;
+    const dir = g.s1 > g.s0 ? 1 : -1, ang0 = tmAt(e, g.s0 + dir * Math.min(12, len))[2] + (dir < 0 ? Math.PI : 0);
+    if (sayTurns && lastAng != null && Date.now() - tmLastSay > 1300) { const tn = tmTurnAng(lastAng, ang0); if (tn === 'left' || tn === 'right') tmSpeak(tn); }
+    const T = Math.max(40, len / v), t0 = performance.now();
+    const ok = await new Promise(res => {
+      const step = now => {
+        if (tok !== tmTok || !$('tkid')) return res(false);
+        const t = Math.min(1, (now - t0) / T), s = g.s0 + (g.s1 - g.s0) * t, at = tmAt(e, s), an = at[2] + (dir < 0 ? Math.PI : 0);
+        tmKid.e = g.e; tmKid.s = s; const d = tmDirOfAng(an); if (d !== tmKid.d) { tmKid.d = d; tmFace(el, d); }
+        el.style.left = at[0].toFixed(1) + 'px'; el.style.top = at[1].toFixed(1) + 'px'; tmFollow(at[0], at[1]);
+        if (t < 1) requestAnimationFrame(step); else res(true);
+      }; requestAnimationFrame(step);
+    });
     if (!ok) { el.classList.remove('walk'); tmSaveKid(); return false; }
-    tmKid.gx = b.gx; tmKid.gy = b.gy;
-    const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 150) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    lastAng = tmAt(e, g.s1 - dir * Math.min(12, len))[2] + (dir < 0 ? Math.PI : 0);
   }
+  tmKid.e = target.e; tmKid.s = target.s;
   el.classList.remove('walk'); tmSaveKid(); return true;
 }
-function tmDoorOf(i) { return { gx: i % TM_C + .5, gy: Math.floor(i / TM_C) + 1 }; }
+function tmDoorOf(i) { tmBuild(); const d = TDOOR[i] || TDOOR[0]; return { e: d.e, s: d.s }; }
 function tmCellName(t) { const tag = t.querySelector('.tag'); if (!tag) return ['', '']; const zh = tag.querySelector('.zb'); return [tag.firstChild ? tag.firstChild.textContent.trim() : '', zh ? zh.textContent.trim() : '']; }
 function tmCellKey(t) { if (t.dataset.shop) return 'shop_' + t.dataset.shop; if (t.dataset.place) return t.dataset.place; return ''; }
 async function tmGoCell(t) {
@@ -1870,43 +1893,101 @@ async function tmGoCell(t) {
   if (!await tmWalk(tmDoorOf(i))) return;
   const [en, zh] = tmCellName(t), key = tmCellKey(t); tmFace($('tkid'), 'S'); tmBubble($('tkid'), en, zh, 1200);
   if (key && (t.dataset.shop || t.dataset.place)) speak(en, key);
-  await wait(650); if ($('townView').hidden) return; townAct(t);
+  await wait(450); if ($('townView').hidden) return; townAct(t);
 }
 function tmGoPoint(x, y) {
-  if (!tmLayout()) return; const C = TM_C, R = tmRows();
-  let gx = tmUnLerp(TMX, x), gy = tmUnLerp(TMY, y);
-  const jx = Math.round(Math.max(0, Math.min(C, gx))), iy = Math.round(Math.max(0, Math.min(R, gy)));
-  const dv = Math.abs(x - TMX[jx]), dh = Math.abs(y - TMY[iy]);
-  if (dv < dh) { gx = jx; gy = Math.max(0, Math.min(R, gy)); } else { gy = iy; gx = Math.max(0, Math.min(C, gx)); }
-  const g = tmGifts.find(q => Math.abs(q.gx - gx) + Math.abs(q.gy - gy) < .35); if (g) return tmGetGift(g.id);
-  S.tap(); tmWalk({ gx: tmR3(gx), gy: tmR3(gy) });
+  const g = tmGifts.find(q => { const [gx, gy] = tmXY(q); return Math.hypot(gx - x, gy - y) < 40; }); if (g) return tmGetGift(g.id);
+  const r = tmNearRoad(x, y); if (!r || r.d > 160) return;
+  S.tap(); tmWalk({ e: r.e, s: r.s });
 }
+/* 箭頭：沿著路走到下一個門口或路口；在路口就選最接近箭頭方向的那條路 */
+function tmStops(ei) { const e = tmBuild()[ei], out = [0, e.len]; TDOOR.forEach((d, i) => { if (d.e === ei && i < $('town').children.length) out.push(d.s); }); return out.sort((a, b) => a - b); }
 async function tmStep(d) {
-  const el = $('tkid'); if (!el || !tmLayout()) return; const C = TM_C, R = tmRows(), k = tmKid;
-  let to = null;
-  if (d === 'E' || d === 'W') { if (!tmIsI(k.gy)) { S.no(); return tmSpeak('corner'); } const s = d === 'E' ? 1 : -1, n = s > 0 ? Math.floor(k.gx * 2 + 1e-6) / 2 + .5 : Math.ceil(k.gx * 2 - 1e-6) / 2 - .5; if (n < 0 || n > C) { S.no(); return tmSpeak('noroad'); } to = { gx: n, gy: Math.round(k.gy) }; }
-  else { if (!tmIsI(k.gx)) { S.no(); return tmSpeak('corner'); } const s = d === 'S' ? 1 : -1, n = s > 0 ? Math.floor(k.gy + 1e-6) + 1 : Math.ceil(k.gy - 1e-6) - 1; if (n < 0 || n > R) { S.no(); return tmSpeak('noroad'); } to = { gx: Math.round(k.gx), gy: n }; }
-  const turn = tmTurn(k.d, d); S.tap();
+  const el = $('tkid'); if (!el) return; const E = tmBuild(), k = tmKid, v = TM_DIR[d];
+  const opts = [], e0 = E[k.e];
+  const atJ = k.s < 3 ? e0.a : k.s > e0.len - 3 ? e0.b : -1;
+  const look = (ei, from, dir) => { const e = E[ei], a = tmAt(e, from + dir * Math.min(30, e.len))[2] + (dir < 0 ? Math.PI : 0); return [Math.cos(a) * v[0] + Math.sin(a) * v[1], a]; };
+  if (atJ >= 0) for (const ei of TADJ[atJ]) { const e = E[ei], from = e.a === atJ ? 0 : e.len, dir = from === 0 ? 1 : -1, [dot, a] = look(ei, from, dir); opts.push({ ei, from, dir, dot, a }); }
+  else for (const dir of [1, -1]) { const [dot, a] = look(k.e, k.s, dir); opts.push({ ei: k.e, from: k.s, dir, dot, a }); }
+  opts.sort((p, q) => q.dot - p.dot); const o = opts[0];
+  if (!o || o.dot < .3) { S.no(); return tmSpeak('noroad'); }
+  const st = tmStops(o.ei), to = o.dir > 0 ? st.find(s => s > o.from + 2) : [...st].reverse().find(s => s < o.from - 2);
+  if (to == null) { S.no(); return tmSpeak('noroad'); }
+  const nd = tmDirOfAng(o.a), turn = tmTurn(k.d, nd); S.tap();
   if (turn !== 'straight' || Date.now() - tmLastSay > 2500) tmSpeak(turn);
-  tmKid.d = d; tmFace(el, d); await tmWalk(to, false);
+  tmKid = { e: o.ei, s: o.from, d: nd }; tmFace(el, nd); await tmWalk({ e: o.ei, s: to }, false);
 }
 function tmNear() {
-  const box = $('tnear'); if (!box) return; const cells = [...$('town').children], k = tmKid, out = [];
-  if (tmIsI(k.gy)) cells.forEach((t, i) => { const dd = tmDoorOf(i); if (Math.abs(dd.gy - k.gy) < 1e-6 && Math.abs(dd.gx - k.gx) <= .5 + 1e-6) out.push([Math.abs(dd.gx - k.gx), i, t]); });
+  const box = $('tnear'); if (!box || !tmKid) return; const cells = [...$('town').children], [kx, ky] = tmXY(tmKid), out = [];
+  cells.forEach((t, i) => { const dd = TDOOR[i]; if (!dd) return; const [x, y] = tmXY(dd), d = Math.hypot(x - kx, y - ky); if (d < 75) out.push([d, i, t]); });
   out.sort((a, b) => a[0] - b[0]);
   box.innerHTML = out.slice(0, 2).map(([, i, t]) => { const [en, zh] = tmCellName(t), e = (t.querySelector('b') || {}).textContent || '🏠'; return `<button class="btn small" data-near="${i}">🚪 ${esc(e)} ${esc(en)} <span class="zh">${esc(zh)}</span></button>`; }).join('');
 }
+/* 走路的是自己的頭像動物（登入時選的那隻），沒有登入就用小狗 */
 function tmAvatar() {
-  const kids = get('cloud_kids', []) || [], id = get('cloud_kid', ''), k = kids.find(x => x.id === id);
-  const e = k && k.emoji ? k.emoji : '🧒'; return e === '🐹' ? '\uE0B0' : e;
+  const kids = get('cloud_kids', []) || [], id = get('cloud_kid', ''), k = (Array.isArray(kids) && kids.find(x => x && x.id === id)) || (id && get('cloud_doc_' + id, null));
+  const e = k && k.emoji ? String(k.emoji) : '🐶'; return e === '🐹' ? '\uE0B0' : e;
 }
+/* --- 畫地圖（地面、河、湖、橋、路、樹、廣場），只要畫一次 --- */
+function tmDrawMap() {
+  const E = tmBuild(), xm = isXmas(), P = pts => pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const rv = []; for (let i = 0; i < TRIVER.length - 1; i++) for (let k = 0; k < 12; k++) { const t = k / 12, a = TRIVER[i], b = TRIVER[i + 1], y = a[1] + (b[1] - a[1]) * t + Math.sin((a[0] + (b[0] - a[0]) * t) / 70) * 8; rv.push([a[0] + (b[0] - a[0]) * t, y]); } rv.push(TRIVER[TRIVER.length - 1]);
+  const nearR = (x, y) => rv.some(p => Math.hypot(p[0] - x, p[1] - y) < 50);
+  let s = `<svg viewBox="0 0 ${TMW} ${TMH}" width="${TMW}" height="${TMH}" aria-hidden="true"><rect width="${TMW}" height="${TMH}" fill="${xm ? '#eef4f8' : '#bfe3a0'}"/>`;
+  s += `<rect x="40" y="1180" width="300" height="250" rx="60" fill="${xm ? '#e3ecf2' : '#a9d68a'}" opacity=".7"/><rect x="760" y="40" width="380" height="220" rx="70" fill="${xm ? '#e3ecf2' : '#d4e9b5'}" opacity=".8"/>`;
+  s += `<polyline points="${P(rv)}" fill="none" stroke="#4fa9d8" stroke-width="92" stroke-linejoin="round"/><polyline points="${P(rv)}" fill="none" stroke="#7fd0f5" stroke-width="70" stroke-linejoin="round"/>`;
+  s += `<ellipse cx="${TLAKE[0]}" cy="${TLAKE[1]}" rx="${TLAKE[2] + 6}" ry="${TLAKE[3] + 6}" fill="#4fa9d8"/><ellipse cx="${TLAKE[0]}" cy="${TLAKE[1]}" rx="${TLAKE[2]}" ry="${TLAKE[3]}" fill="${xm ? '#cfe8f7' : '#7fd0f5'}"/><text x="${TLAKE[0] - 20}" y="${TLAKE[1] + 12}" font-size="30">🦆</text>`;
+  TSLOT.forEach(([x, y], i) => { if (i >= TOWN.length) return; const [dx, dy] = tmXY(TDOOR[i]); s += `<line x1="${dx.toFixed(1)}" y1="${dy.toFixed(1)}" x2="${x}" y2="${y}" stroke="#e9e1cc" stroke-width="18" stroke-linecap="round"/>`; });
+  for (const e of E) { const br = e.p.filter(p => nearR(p[0], p[1])); if (br.length > 1) s += `<polyline points="${P(br)}" fill="none" stroke="#8d6e63" stroke-width="64" stroke-linecap="butt"/>`; }
+  for (const e of E) s += `<polyline points="${P(e.p)}" fill="none" stroke="#e9e1cc" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>`;
+  for (const e of E) s += `<polyline points="${P(e.p)}" fill="none" stroke="${xm ? '#a7aeb8' : '#8d8f97'}" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>`;
+  for (const e of E) s += `<polyline points="${P(e.p)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-dasharray="14 12"/>`;
+  const pl = TJ[8]; s += `<circle cx="${pl[0]}" cy="${pl[1]}" r="52" fill="#e9e1cc"/><circle cx="${pl[0]}" cy="${pl[1]}" r="30" fill="#7fd0f5" stroke="#fff" stroke-width="5"/><text x="${pl[0] - 17}" y="${pl[1] + 11}" font-size="32">⛲</text>`;
+  TTREE.forEach(([x, y, k], n) => { s += `<text x="${x - 17}" y="${y + 14}" font-size="34">${xm && n % 3 === 0 ? '🎄' : k ? '🌲' : '🌳'}</text>`; });
+  if (xm) for (let n = 0; n < 260; n++) s += `<circle cx="${((n * 97) % 1000) / 1000 * TMW}" cy="${((n * 61) % 1000) / 1000 * TMH}" r="${1.5 + n % 3}" fill="#fff" opacity=".8"/>`;
+  $('troads').innerHTML = s + '</svg>';
+}
+/* --- 縮放：一開始看到整張地圖；＋－、兩根手指捏、或 Ctrl＋滾輪都可以放大縮小 --- */
+const tmFitZ = () => { const v = $('tview'); return v ? Math.min(v.clientWidth / TMW, v.clientHeight / TMH) : .3; };
+function tmZoom(z, cx, cy) {
+  const v = $('tview'), sz = $('tsizer'), w = $('tmapwrap'); if (!v || !sz) return; const f = tmFitZ();
+  z = Math.max(f, Math.min(1.4, z)); const old = tmZ || f;
+  if (cx == null) { cx = v.clientWidth / 2; cy = v.clientHeight / 2; }
+  const wx = (v.scrollLeft + cx) / old, wy = (v.scrollTop + cy) / old;
+  tmZ = z; tmFit = z <= f + 1e-3;
+  sz.style.width = (TMW * z) + 'px'; sz.style.height = (TMH * z) + 'px'; w.style.transform = `scale(${z})`;
+  const k = Math.max(1, Math.min(2.6, .62 / z)); w.style.setProperty('--k', k.toFixed(3));
+  $('tbox').classList.toggle('far', z < .5);
+  v.scrollLeft = wx * z - cx; v.scrollTop = wy * z - cy;
+  $('tzfit').hidden = tmFit; if ($('tzhint')) $('tzhint').hidden = !tmFit;
+}
+function tmFollow(x, y) {
+  const v = $('tview'); if (!v || tmFit) return; const z = tmZ, sx = x * z - v.scrollLeft, sy = y * z - v.scrollTop, m = .2;
+  if (sx < v.clientWidth * m || sx > v.clientWidth * (1 - m)) v.scrollLeft += (sx - v.clientWidth / 2) * .12;
+  if (sy < v.clientHeight * m || sy > v.clientHeight * (1 - m)) v.scrollTop += (sy - v.clientHeight / 2) * .12;
+}
+function tmCenterOn(x, y) { const v = $('tview'); if (!v) return; v.scrollLeft = x * tmZ - v.clientWidth / 2; v.scrollTop = y * tmZ - v.clientHeight / 2; }
+(function tmZoomUi() {
+  const v = $('tview'); if (!v) return; let pinch = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  v.addEventListener('touchstart', e => { if (e.touches.length === 2) { const r = v.getBoundingClientRect(); pinch = { d: dist(e.touches), z: tmZ, cx: (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, cy: (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top }; } }, { passive: true });
+  v.addEventListener('touchmove', e => { if (pinch && e.touches.length === 2) { e.preventDefault(); tmZoom(pinch.z * dist(e.touches) / pinch.d, pinch.cx, pinch.cy); } }, { passive: false });
+  v.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; });
+  v.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); const r = v.getBoundingClientRect(); tmZoom(tmZ * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  $('tzoom').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; S.tap();
+    if (b.dataset.z === 'in') { if (tmFit && tmKid) { const [x, y] = tmXY(tmKid); tmZoom(Math.max(tmZ * 1.6, .55)); tmCenterOn(x, y); } else tmZoom(tmZ * 1.4); }
+    else if (b.dataset.z === 'out') tmZoom(tmZ / 1.4); else tmZoom(0);
+  });
+})();
 function tmAfter() {
   const xm = isXmas(); $('v-house').classList.toggle('xmas', xm);
   $('xban').hidden = !xm;
   if (xm) { const d = new Date(), y = d.getMonth() === 11 ? d.getFullYear() : d.getFullYear() - 1, left = Math.ceil((new Date(y, 11, 25) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); $('xban').innerHTML = `🎄 Merry Christmas! <span class="zh">聖誕快樂！</span> ${left > 0 ? `<small>${left} day${left > 1 ? 's' : ''} to Christmas <span class="zh">再 ${left} 天就是聖誕節</span></small>` : ''}<small>🎅 Santa is giving presents on the street. Tap a 🎁! <span class="zh">聖誕老公公在街上送禮物，點 🎁 去拿！</span></small>`; }
+  tmBuild(); if (!tmKid) tmKid = tmFixPos(get('kg_tkid2', null));
+  tmDrawMap();
   requestAnimationFrame(() => {
-    if (!tmLayout()) return; const C = TM_C, R = tmRows();
-    tmKid.gx = Math.max(0, Math.min(C, tmKid.gx)); tmKid.gy = Math.max(0, Math.min(R, tmKid.gy)); if (!tmIsI(tmKid.gx) && !tmIsI(tmKid.gy)) tmKid.gy = Math.round(tmKid.gy);
+    tmZoom(tmFit ? 0 : tmZ); if (!tmFit && tmKid) { const [x, y] = tmXY(tmKid); tmCenterOn(x, y); }
     let lay = $('tlayer'); lay.querySelectorAll('.tkid,.tgift').forEach(x => x.remove());
     lay.insertAdjacentHTML('beforeend', `<span class="tkid" id="tkid"><i>${esc(tmAvatar())}</i><em>Me <span class="zh">我</span></em></span>`);
     tmPlace($('tkid'), tmKid); tmFace($('tkid'), tmKid.d); tmNear();
@@ -1914,7 +1995,7 @@ function tmAfter() {
     tmSantaStart(); tmPresStart();
   });
 }
-window.addEventListener('resize', () => { if (!$('townView') || $('townView').hidden || $('v-house').hidden) return; if (tmLayout()) { tmPlace($('tkid'), tmKid); tmGifts.forEach(g => tmPlace($('gift_' + g.id), g)); Object.values(tmFriends).forEach(f => tmPlace($('fr_' + f.cid), f)); } });
+window.addEventListener('resize', () => { if (!$('townView') || $('townView').hidden || $('v-house').hidden) return; tmZoom(tmFit ? 0 : tmZ); });
 $('tpad').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.step) return tmStep(b.dataset.step);
@@ -1926,38 +2007,42 @@ $('tlayer').addEventListener('click', e => {
   const f = e.target.closest('.tfriend'); if (f) { S.tap(); const fr = Object.values(tmFriends).find(x => x.cid === f.dataset.cid); tmBubble($('tkid'), `Hi, ${fr ? fr.name : 'friend'}!`, '嗨！'); speak('Hi, friend!', 'tm_hi'); tmPresSend('hi'); }
 });
 
-/* --- 聖誕老公公：坐雪橇沿著路一直繞，偶爾在路口放禮物 --- */
-const SANTA = { gx: 0, gy: 0, to: null, from: null, t: 0, last: 0, drop: 0 };
+/* --- 聖誕老公公：坐雪橇沿著彎彎的路一直繞，偶爾在路口放禮物 --- */
+const SANTA = { e: 0, s: 0, dir: 1, last: 0, drop: 0 };
 function tmSantaStart() {
   cancelAnimationFrame(tmSantaRaf); const lay = $('tlayer'); if (!lay) return;
   if (!isXmas()) { lay.querySelectorAll('.tsanta,.tgift').forEach(x => x.remove()); tmGifts = []; return; }
   if (!$('tsanta')) lay.insertAdjacentHTML('beforeend', '<button class="tsanta" id="tsanta" aria-label="Santa Claus"><i>🦌🦌<svg class="tsl" viewBox="0 -10 64 66" aria-hidden="true"><path d="M6 22q0-12 9-12t9 12z" fill="#8d6e63"/>' + xSanta(36, 34, 40) + '<path d="M8 22h42q8 0 8 10v6H14q-6 0-6-8z" fill="#c62828" stroke="#ffd740" stroke-width="2"/><path d="M16 38v6M46 38v6" stroke="#ffd740" stroke-width="3"/><path d="M4 46h52q8 0 8-8" fill="none" stroke="#ffd740" stroke-width="3" stroke-linecap="round"/></svg></i></button>');
-  SANTA.last = performance.now(); SANTA.drop = SANTA.drop || performance.now() + 6000;
+  const E = tmBuild(); SANTA.last = performance.now(); SANTA.drop = SANTA.drop || performance.now() + 6000;
   const tick = now => {
     const el = $('tsanta'); if (!el || $('townView').hidden || $('v-house').hidden) return;
-    const dt = Math.min(100, now - SANTA.last); SANTA.last = now;
-    if (!SANTA.to) { const C = TM_C, R = tmRows(), x = Math.round(SANTA.gx), y = Math.round(SANTA.gy), opts = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(([a, b]) => a >= 0 && b >= 0 && a <= C && b <= R && !(SANTA.from && a === SANTA.from[0] && b === SANTA.from[1])); const n = opts[Math.floor(Math.random() * opts.length)]; SANTA.from = [x, y]; SANTA.to = n; SANTA.t = 0; if (n[0] !== x) el.classList.toggle('flip', n[0] > x); }
-    const a = tmPx({ gx: SANTA.from[0], gy: SANTA.from[1] }), b = tmPx({ gx: SANTA.to[0], gy: SANTA.to[1] }), len = Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1]));
-    SANTA.t = Math.min(1, SANTA.t + dt * .085 / len);
-    SANTA.gx = SANTA.from[0] + (SANTA.to[0] - SANTA.from[0]) * SANTA.t; SANTA.gy = SANTA.from[1] + (SANTA.to[1] - SANTA.from[1]) * SANTA.t; tmPlace(el, SANTA);
-    if (SANTA.t >= 1) { SANTA.gx = SANTA.to[0]; SANTA.gy = SANTA.to[1]; SANTA.to = null; if (now > SANTA.drop) { SANTA.drop = now + 18000; tmDropGift(); } }
+    const dt = Math.min(100, now - SANTA.last); SANTA.last = now; let e = E[SANTA.e];
+    SANTA.s += SANTA.dir * dt * .09;
+    if (SANTA.s <= 0 || SANTA.s >= e.len) {
+      const j = SANTA.s <= 0 ? e.a : e.b, opts = TADJ[j].filter(i => i !== SANTA.e), ni = opts.length ? opts[Math.floor(Math.random() * opts.length)] : SANTA.e, ne = E[ni];
+      if (now > SANTA.drop) { SANTA.drop = now + 18000; tmDropGift({ e: SANTA.e, s: SANTA.s <= 0 ? 0 : e.len }); }
+      SANTA.e = ni; SANTA.dir = ne.a === j ? 1 : -1; SANTA.s = SANTA.dir > 0 ? 0 : ne.len; e = ne;
+    }
+    const at = tmAt(e, SANTA.s); el.style.left = at[0].toFixed(1) + 'px'; el.style.top = at[1].toFixed(1) + 'px';
+    el.classList.toggle('flip', Math.cos(at[2]) * SANTA.dir > 0);
     tmSantaRaf = requestAnimationFrame(tick);
   };
   tmSantaRaf = requestAnimationFrame(tick);
 }
 const santaDay = () => { const s = get('kg_santa', {}); return s.day === todayKey() ? s.n || 0 : 0; };
 const SANTA_MAX = 5;
-function tmDropGift() {
+function tmDropGift(p) {
   if (tmGifts.length >= 3 || santaDay() + tmGifts.length >= SANTA_MAX) return;
-  if (Math.abs(SANTA.gx - tmKid.gx) + Math.abs(SANTA.gy - tmKid.gy) < .3) return;
-  const g = { id: uid('g'), gx: Math.round(SANTA.gx), gy: Math.round(SANTA.gy) }; if (tmGifts.some(q => q.gx === g.gx && q.gy === g.gy)) return;
+  const [x, y] = tmXY(p), [kx, ky] = tmXY(tmKid); if (Math.hypot(x - kx, y - ky) < 30) return;
+  if (tmGifts.some(q => { const [a, b] = tmXY(q); return Math.hypot(a - x, b - y) < 30; })) return;
+  const g = { id: uid('g'), e: p.e, s: p.s };
   tmGifts.push(g); tmDrawGift(g); const el = $('gift_' + g.id); if (el) el.classList.add('drop');
 }
 function tmDrawGift(g) { const lay = $('tlayer'); if (!lay || $('gift_' + g.id)) return tmPlace($('gift_' + g.id), g); lay.insertAdjacentHTML('beforeend', `<button class="tgift" id="gift_${g.id}" data-id="${g.id}" aria-label="Present">🎁</button>`); tmPlace($('gift_' + g.id), g); }
 let tmGiftBusy = false;
 async function tmGetGift(id) {
   const g = tmGifts.find(q => q.id === id); if (!g || tmGiftBusy) return; S.tap();
-  if (!await tmWalk({ gx: g.gx, gy: g.gy })) return;
+  if (!await tmWalk({ e: g.e, s: g.s })) return;
   if (!tmGifts.includes(g)) return; tmGiftBusy = true;
   tmGifts = tmGifts.filter(q => q !== g); const el = $('gift_' + id); if (el) el.remove();
   if (santaDay() >= SANTA_MAX) { tmGiftBusy = false; return tmSpeak('nogift'); }
@@ -1975,7 +2060,7 @@ async function tmGetGift(id) {
 function tmPresApi() { if (tmBot) return tmBot; try { const T = window.KGCloud && window.KGCloud.town; return T && T.me() ? T : null; } catch (e) { return null; } }
 let tmPresT = 0, tmPresQ = null;
 function tmPresSend(say) {
-  const T = tmPresApi(); if (!T) return; const p = { gx: tmKid.gx, gy: tmKid.gy, d: tmKid.d, say: say || '' };
+  const T = tmPresApi(); if (!T || !tmKid) return; const [x, y] = tmXY(tmKid), p = { gx: x / 100, gy: y / 100, d: tmKid.d, say: say || '' }; // 位置用「世界座標 ÷ 100」送出
   const go = () => { tmPresT = Date.now(); tmPresQ = null; try { T.move(p); } catch (e) {} };
   clearTimeout(tmPresQ); if (say || Date.now() - tmPresT > 1000) go(); else tmPresQ = setTimeout(go, 1000);
 }
@@ -1987,7 +2072,7 @@ function tmPresStart() {
     if (!list) return; const now = Date.now(), seen = new Set();
     for (const p of list) {
       if (!p || p.id === me.pid || now - (p.t || 0) > 180000) continue; const cid = String(p.id).replace(/[^a-z0-9]/gi, '').slice(-24); seen.add(cid);
-      const old = tmFriends[cid], f = { cid, name: String(p.name || 'Friend').slice(0, 20), emoji: String(p.emoji || '🧒').slice(0, 8).replace('🐹', '\uE0B0'), gx: +p.gx || 0, gy: +p.gy || 0, d: p.d || 'S', say: p.say || '', st: p.t || 0 };
+      const old = tmFriends[cid], f = { cid, name: String(p.name || 'Friend').slice(0, 20), emoji: String(p.emoji || '🐶').slice(0, 8).replace('🐹', '\uE0B0'), x: Math.max(0, Math.min(TMW, (+p.gx || 0) * 100)), y: Math.max(0, Math.min(TMH, (+p.gy || 0) * 100)), d: p.d || 'S', say: p.say || '', st: p.t || 0 };
       tmFriends[cid] = f; tmDrawFriend(f, old);
     }
     for (const cid of Object.keys(tmFriends)) if (!seen.has(cid)) { const el = $('fr_' + cid); if (el) el.remove(); delete tmFriends[cid]; }
@@ -1996,7 +2081,7 @@ function tmPresStart() {
   setInterval(() => { if (!$('v-house').hidden && !$('townView').hidden) tmPresSend(); }, 60000);
 }
 function tmDrawFriend(f, old) {
-  const lay = $('tlayer'); if (!lay || !TMX.length) return; let el = $('fr_' + f.cid);
+  const lay = $('tlayer'); if (!lay) return; let el = $('fr_' + f.cid);
   if (!el) { lay.insertAdjacentHTML('beforeend', `<button class="tfriend" id="fr_${f.cid}" data-cid="${f.cid}" aria-label="${esc(f.name)}"><i>${esc(f.emoji)}</i><em>${esc(f.name)}</em></button>`); el = $('fr_' + f.cid); el.style.transition = 'none'; tmPlace(el, f); void el.offsetWidth; el.style.transition = ''; }
   else tmPlace(el, f);
   el.classList.toggle('flip', f.d === 'E');
@@ -2004,19 +2089,34 @@ function tmDrawFriend(f, old) {
 }
 /* 大人試玩：假裝有一個朋友在玩（不用登入） */
 function tmStartBot() {
-  const list = [{ id: 'bot_1', name: '小美', emoji: '🐰', gx: 2, gy: 3, d: 'S', say: '', t: Date.now() }]; let cb = null;
+  const list = [{ id: 'bot_1', name: '小美', emoji: '🐰', gx: 6, gy: 8, d: 'S', say: '', t: Date.now() }]; let cb = null;
   tmBot = { me: () => ({ pid: 'me_local' }), join: f => { cb = f; f(list); return () => {}; }, move: p => { if (p.say === 'hi') setTimeout(() => { list[0].say = 'hi'; list[0].t = Date.now(); cb && cb(list); }, 900); } };
-  setInterval(() => { const b = list[0], C = TM_C, R = Math.max(1, tmRows()); if (Math.random() < .5) b.gx = rnd(0, C), b.gy = Math.random() < .5 ? rnd(0, R) : b.gy; else b.gy = rnd(0, R); if (!tmIsI(b.gx) && !tmIsI(b.gy)) b.gy = Math.round(b.gy); b.d = ['E', 'W', 'S', 'N'][rnd(0, 3)]; b.say = ''; b.t = Date.now(); cb && cb(list); }, 3500);
+  setInterval(() => { const b = list[0], E = tmBuild(), e = E[rnd(0, E.length - 1)], at = tmAt(e, Math.random() * e.len); b.gx = at[0] / 100; b.gy = at[1] / 100; b.d = ['E', 'W', 'S', 'N'][rnd(0, 3)]; b.say = ''; b.t = Date.now(); cb && cb(list); }, 3500);
   if (tmPresUnsub) { try { tmPresUnsub(); } catch (e) {} tmPresUnsub = null; }
 }
 
+
 function placeHead(e, zh, en, key) { return `<div class="row" style="margin-bottom:10px"><button class="btn ghost small" id="placeBack">⬅️ Town <span class="zh">回小鎮</span></button><strong style="font-size:22px">${e} ${esc(en)} <span class="zh">${zh}</span></strong><button class="btn ghost small" data-say="${key}" data-en="${esc(en)}" data-zh="${esc(zh)}" data-e="${e}" aria-label="Listen">🔊</button></div>`; }
 function showPlace(html, keep) { $('townView').hidden = true; $('placeView').hidden = false; $('placeView').innerHTML = html; if (!keep) window.scrollTo(0, 0); }
+// 買越多越便宜（種子和商店都一樣）：[幾個以上, 打幾 % off]
+const BULK = [[50, 30], [30, 25], [20, 20], [10, 15], [5, 10]];
+const bulkOff = n => (BULK.find(b => n >= b[0]) || [0, 0])[1];
+const bulkTot = (p, n) => Math.max(1, Math.round(p * n * (100 - bulkOff(n)) / 100));
+const zheZh = off => { const z = 100 - off; return z % 10 ? z + ' 折' : z / 10 + ' 折'; }; // 10% off = 9 折
+const BULK_EN = 'Buy more, save more! 5 or more: 10% off. 10 or more: 15% off. 20 or more: 20% off. 30 or more: 25% off. 50: 30% off.';
+const BULK_ZH = u => `買越多越便宜：5 ${u}以上打 9 折，10 ${u}以上 85 折，20 ${u}以上 8 折，30 ${u}以上 75 折，50 ${u} 7 折。`;
+let buyQty = 1;
+const stackable = it => it[5] !== 'h' && it[5] !== 'a';
+function qtyBar(where) {
+  return `<div class="qtybar" data-qw="${where}"><span class="ql"><b>How many?</b> <span class="zh">要買幾個？</span></span>${[1, 5, 10, 20].map(n => `<button data-bq="${n}" data-bqw="${where}" aria-pressed="${n === buyQty}">${n}${bulkOff(n) ? `<small>${bulkOff(n)}% off</small>` : ''}</button>`).join('')}<span class="qh">Buy more, save more!<span class="zb">買越多越便宜：5 個以上打 9 折，10 個以上 85 折，20 個以上 8 折</span></span></div>`;
+}
+const savedMsg = (n, p, tot) => (n > 1 && p * n > tot ? ` You saved ${p * n - tot} coins!|` : '|');
 let curShop = null;
 function ownCount(it) { const w = world(), k = it[0]; if (it[5] === 'c') return w.basket[k] || 0; if (it[5] === 'g') return w.pantry[k] || 0; if (it[5] === 'a') return w.animals.filter(a => a.k === k).length; return (w.things || {})[k] || 0; }
 function openShop(id, keep) {
-  curShop = id; const S2 = shopOf(id), c = coins();
-  showPlace(placeHead(S2[1], S2[2], S2[3], 'shop_' + id) + `<p class="lead">Buy things with coins. Tap a picture to hear the English. You have 💰 ${c} coins.<span class="zb">用金幣買東西。點商品圖或名字可以聽英文。你有 ${c} 金幣。</span></p><div class="goods">${S2[5].map(it => `<div class="good"><button class="pic" data-say="${it[0]}" data-en="${esc(it[3])}" data-zh="${esc(it[2])}" data-e="${it[1]}" aria-label="Listen">${it[1]}</button><strong>${esc(it[3])}</strong><span class="en">${it[2]}</span><span class="have">You have ${ownCount(it)} <span class="zh">已經有</span></span>${it[5] === 'h' && ownCount(it) ? '<button class="btn small ghost" disabled>✅ Got it <span class="zh">有了</span></button>' : `<button class="btn small" data-buy="${it[0]}" ${c >= it[4] ? '' : 'disabled'}>💰 ${it[4]} Buy <span class="zh">買</span></button>`}</div>`).join('')}</div>${id === 'petshop' ? '<p style="text-align:center;margin-top:12px"><button class="btn green" id="goPetRoom">🐹 Go to the pet room <span class="zb">去寵物房看三線鼠</span></button></p>' : ''}`
+  if (!keep || curShop !== id) buyQty = 1; curShop = id; const S2 = shopOf(id), c = coins(), many = S2[5].some(stackable);
+  const qOf = it => (stackable(it) ? buyQty : 1), tOf = it => bulkTot(it[4], qOf(it));
+  showPlace(placeHead(S2[1], S2[2], S2[3], 'shop_' + id) + `<p class="lead">Buy things with coins. Tap a picture to hear the English. You have 💰 ${c} coins.<span class="zb">用金幣買東西。點商品圖或名字可以聽英文。你有 ${c} 金幣。</span></p>${many ? qtyBar('shop') : ''}<div class="goods">${S2[5].map(it => `<div class="good"><button class="pic" data-say="${it[0]}" data-en="${esc(it[3])}" data-zh="${esc(it[2])}" data-e="${it[1]}" aria-label="Listen">${it[1]}</button><strong>${esc(it[3])}</strong><span class="en">${it[2]}</span><span class="have">You have ${ownCount(it)} <span class="zh">已經有</span></span>${it[5] === 'h' && ownCount(it) ? '<button class="btn small ghost" disabled>✅ Got it <span class="zh">有了</span></button>' : `<button class="btn small" data-buy="${it[0]}" ${c >= tOf(it) ? '' : 'disabled'}>💰 ${tOf(it)} Buy${qOf(it) > 1 ? ' ×' + qOf(it) : ''} <span class="zh">買${qOf(it) > 1 ? ' ' + qOf(it) + ' 個' : ''}</span></button>`}</div>`).join('')}</div>${id === 'petshop' ? '<p style="text-align:center;margin-top:12px"><button class="btn green" id="goPetRoom">🐹 Go to the pet room <span class="zb">去寵物房看三線鼠</span></button></p>' : ''}`
     + `<p class="lead" style="margin-top:12px">${{ cars: `Your new ride parks in your house under “🛍️ Bought”. Tap a car to hear its name, and tap a card below to learn what it does.<span class="zb">買的車會停在房子的「🛍️ 買的」裡。點車子聽名字，點下面的卡片學它是做什麼用的。</span>`, fruit: `Vegetables go in your farm basket for cooking or feeding animals. Fruit can go in your house or feed your pets.<span class="zb">蔬菜會放進農場的菜籃，可以做料理或餵動物；水果可以擺進房子，也可以餵寵物。</span>`, meat: `Meat, eggs and milk go to your kitchen for cooking.<span class="zb">買的肉、蛋、牛奶會放進廚房，可以做料理。</span>`, petshop: `New pets live at your ranch, and can move into your house. Hamsters, rabbits, hedgehogs, turtles and parrots play in the pet room. Their food and toys go there too.<span class="zb">買的寵物會住進牧場，也可以搬進房子。三線鼠、兔子、刺蝟、烏龜、鸚鵡會到小鎮的寵物房玩，吃的、喝的、玩的東西也會放進寵物房。</span>`, super: `Rice, noodles, cheese, butter and honey go to your kitchen. Juice and tea can go in your house.<span class="zb">米、麵條、起司、奶油、蜂蜜會放進廚房做料理；果汁和茶可以擺進房子。</span>`, bakery: `Snacks can go in your house, or feed your cats and dogs.<span class="zb">點心可以擺進房子，也可以餵貓咪狗狗。</span>`, icecream: `Snacks can go in your house, or feed your cats and dogs.<span class="zb">點心可以擺進房子，也可以餵貓咪狗狗。</span>` }[id] || `Find what you bought in your house under “🛍️ Bought” and put it in a room.<span class="zb">買的東西可以在房子的「🛍️ 買的」裡找到，擺進房間。</span>`}</p>`, keep);
   if (id === 'cars') carFacts();
   if (id !== 'snack') tkMount(id);
@@ -2025,10 +2125,11 @@ async function buyShopItem(k) {
   const S2 = shopOf(curShop), it = S2[5].find(x => x[0] === k); if (!it) return;
   if (it[5] === 'a') { await buyAnimal(k); return openShop(curShop, true); }
   if (it[5] === 'h' && ownCount(it)) return toast(`You already have this.|已經有${it[2]}了`);
-  if (coins() < it[4]) { S.no(); return toast(`You need ${it[4] - coins()} more coins. Play learning games to earn coins!|還需要 ${it[4] - coins()} 金幣，去學習遊戲賺金幣吧`); }
-  addLed('shop', { coin: -it[4] }, k); const w = world();
-  if (it[5] === 'c') w.basket[k] = (w.basket[k] || 0) + 1; else if (it[5] === 'g') w.pantry[k] = (w.pantry[k] || 0) + 1; else { w.things = w.things || {}; w.things[k] = (w.things[k] || 0) + 1; if (it[5] === 'h') { w.petroom = w.petroom || []; if (!w.petroom.includes(k)) w.petroom.push(k); } }
-  saveWorld(w); S.ok(); confetti([it[1], '✨']); toast(`You bought: ${it[3]}!|買到${it[2]}了！`); if (curShop === 'snack') openFunPark(true); else openShop(curShop, true); teach({ e: it[1], n: it[2], en: it[3], sor: k });
+  const n = stackable(it) ? buyQty : 1, tot = bulkTot(it[4], n);
+  if (coins() < tot) { S.no(); return toast(`You need ${tot - coins()} more coins. Play learning games to earn coins!|還需要 ${tot - coins()} 金幣，去學習遊戲賺金幣吧`); }
+  addLed('shop', { coin: -tot }, k); const w = world();
+  if (it[5] === 'c') w.basket[k] = (w.basket[k] || 0) + n; else if (it[5] === 'g') w.pantry[k] = (w.pantry[k] || 0) + n; else { w.things = w.things || {}; w.things[k] = (w.things[k] || 0) + n; if (it[5] === 'h') prAddGear(w, k); }
+  saveWorld(w); S.ok(); confetti([it[1], '✨']); toast(`You bought ${n > 1 ? n + ' × ' : ''}${it[3]}!${savedMsg(n, it[4], tot)}買到${n > 1 ? ' ' + n + ' 個' : ''}${it[2]}了！${n > 1 && it[4] * n > tot ? `省了 ${it[4] * n - tot} 金幣` : ''}${it[5] === 'h' ? `已經放進${prRoomName(w)}` : ''}`); if (curShop === 'snack') openFunPark(true); else openShop(curShop, true); teach({ e: it[1], n: it[2], en: it[3], sor: k });
 }
 function schoolLibraryHtml() {
   const groups = [['🛋️ Furniture 家具', FURN.map(f => [f[0], f[1], f[2], EN[f[0]]])], ['👑 Treasures 寶藏', TREASURES.map(t => [t[0], t[1], t[2], EN[t[0]]])], ['🥕 Fruits & veggies 蔬果', CROPS.map(c => [c[0], c[1], c[2], EN[c[0]]])], ['🐔 Animals 動物', ANIMALS.map(a => [a[0], a[1], a[2], a[7]])], ['🥚 Ingredients 食材', PRODUCTS.map(p => [p[0], p[1], p[2], EN[p[0]]])], ['🍳 Dishes 料理', RECIPES.map(r => [r[0], r[1], r[2], r[3]])], ['🛍️ Shop items 商店的東西', THINGS.map(t => [t[0], t[1], t[2], t[3]])], ['🎮 Play at home 在房子裡玩', Object.entries(PLAY).map(([k, p]) => ['do_' + k, p[0], p[1], p[2]]).concat([['do_lampoff', '🌙', '關掉檯燈', 'Turn off the lamp']])], ['🐹 Pet room 寵物房', HAMS.map(t => [t[0], t[1], t[2], t[3]]).concat(Object.entries(ACTS).map(([k, a]) => [k, a[0], a[1], a[2]]))], ['🏥 Hospital 醫院', DEPTS.map(d => [d[0], d[1], d[2], d[3]]).concat(HWORDS)], ['🫀 Body 身體', ORGANS.map(o => [o[0], ORG_ICON(o[0]), o[1], o[2]]).concat(BODYP.map(p => [p[0], p[1], p[2], p[3]]))], ['💼 Business 做生意', BIZ_WORDS.concat(Object.entries(WEATHER).map(([k, v]) => ['w_' + k, v[0], v[1], v[2]])).concat(BIZ_TYPES.map(t => ['bz_' + t, BIZ[t][0], BIZ[t][1], BIZ[t][2]])).concat(BIZ_TITLES.map(t => ['bt_' + t[3].replace(/ /g, '').toLowerCase(), t[1], t[2], t[3]]))], ['🏙️ Town 小鎮', [['school', '🏫', '學校', 'School'], ['park', '🌳', '公園', 'Park'], ['petroom', '🐹', '寵物房', 'Pet room'], ['market', '🧺', '農夫市集', 'Farmers market'], ['hospital', '🏥', '醫院', 'Hospital'], ['myshop', '💼', '我的店', 'My shop'], ['sell', '💰', '賣', 'Sell'], ['buy', '🛒', '買', 'Buy']].concat([['dept', '🏬', '百貨公司', 'Department store'], ['funpark', '🎢', '兒童遊樂園', 'Amusement park'], ['astro', '🔭', '天文館', 'Planetarium']]).concat(SHOPS.filter(s => !s[6]).map(s => ['shop_' + s[0], s[1], s[2], s[3]])).concat(PARK)], ['🏬 Department store 百貨公司', DEPT.map(f => ['fl_' + f[0], '🛗', f[1] + ' ' + f[3], f[1] + ', ' + f[2]]).concat(DEPT.flatMap(f => f[5].map(x => ['ds_' + x[0], x[1], x[3], x[2]]))).concat(DSEE).concat(DEPT.flatMap(f => f[5].filter(x => x[4] === 'food').flatMap(x => x[5])).filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i))], ['🎢 Amusement park 遊樂園', RIDES.map(r => ['ride_' + r[0], r[1], r[2], r[3]]).concat(FUNSEE).concat(CAROUSEL).concat(SKY)], ['🔭 Planetarium 天文館', PLANETS.map(p => ['sp_' + p[0], pEmo(p[0]), p[1], p[2]]).concat([['sp_moon', '🌙', '月亮', 'Moon']]).concat(MOONS).concat(CONS.map(c => [c[0], '✨', c[1], c[2]])).concat(SPACEW)], ['🏭 Tech park 科技園區', TC.map(c => ['tc_' + c[0], c[1], c[3], c[2]]).concat(TC.flatMap(c => c[9].map((j, i) => ['tcj_' + c[0] + '_' + i, j[0], j[2], j[1]]))).filter((x, i, a) => a.findIndex(y => y[3] === x[3]) === i).concat(TC_ALL.map((j, i) => ['tcg_' + i, j[0], j[2], j[1]]))], ['🎄 Christmas 聖誕節', shopOf('xmas')[5].map(i => [i[0], i[1], i[2], i[3]])], ['🚶 Walking words 走路的英文', Object.values(TM_SAY).slice(0, 6).map(x => [x[2], x[0].includes('left') ? '⬅️' : x[0].includes('right') ? '➡️' : x[0].includes('around') ? '🔄' : x[0].includes('straight') ? '⬆️' : '🚧', x[1], x[0]])]];
@@ -2620,7 +2721,8 @@ function schoolClick(e) {
 }
 
 $('placeView').onclick = e => {
-  { const tb = e.target.closest('button'); if (tb && tb.dataset.cfact) return carFactClick(tb); if (tb && tkClick(tb)) return; }
+  { const tb = e.target.closest('button'); if (tb && tb.dataset.cfact) return carFactClick(tb); if (tb && tkClick(tb)) return;
+    if (tb && tb.dataset.bq) { S.tap(); buyQty = +tb.dataset.bq; const q = tb.dataset.bqw; if (q === 'dept') showPick(deptPick, true); else if (q === 'mkt') openMarket(true); else if (curShop === 'snack') openFunPark(true); else openShop(curShop, true); return; } }
   if (schoolClick(e)) return;
   if (funClick(e)) return;
   const hz = e.target.closest('[data-org],[data-htab],#bqAgain'); if (hz && hospClick(hz)) return;
@@ -2667,12 +2769,12 @@ const TXT_EN = {
   bones: 'Bones hold up your body and protect your brain and heart. Grown-ups have about 206 bones.',
   muscles: 'Muscles pull your bones so you can run, jump and hold things. Your heart is a muscle too!',
   blood: 'Blood flows in your body and carries oxygen and food everywhere.',
-  bz_juice: 'Sells best on hot days. Few customers on cold or rainy days. Juice spoils at the end of the day.',
-  bz_snack: 'People buy snacks in any weather. Half of the leftovers go stale the next day.',
-  bz_ice: 'The hotter, the better! Almost nobody buys on cold days. Leftovers melt.',
-  bz_rain: 'Sells a lot on rainy days, but not on sunny days. Rain gear never spoils, so you can keep it.',
-  bz_veg: 'You can sell vegetables from your own field for free, or buy more from the supplier. Half spoil the next day.',
-  bz_farm: 'Sell eggs, milk, wool and honey from your ranch. Your own products cost nothing. Wool and honey never spoil, but milk must sell the same day.'
+  bz_juice: 'Sells best on hot days. Few customers on cold or rainy days. Anything left stays in your shop for next time.',
+  bz_snack: 'People buy snacks in any weather. Anything left stays in your shop for next time.',
+  bz_ice: 'The hotter, the better! Almost nobody buys on cold days. Anything left stays in your shop for next time.',
+  bz_rain: 'Sells a lot on rainy days, but not on sunny days. Anything left stays in your shop for next time.',
+  bz_veg: 'You can sell vegetables from your own field for free, or buy more from the supplier. Anything left stays in your shop for next time.',
+  bz_farm: 'Sell eggs, milk, wool and honey from your ranch. Your own products cost nothing. Anything left stays in your shop for next time.'
 };
 /* ===== 醫院：各科別和認識身體 ===== */
 // 科別：[代號, 圖, 中文, 英文, 介紹, 相關的字]
@@ -2784,16 +2886,16 @@ function hospClick(b) {
 /* ===== 我的店：學做生意（進貨、訂價、客人、天氣、利潤、廣告、幫手、評價、借錢、開分店） ===== */
 // 商品：[代號, 圖, 中文, 英文, 成本, 客人覺得合理的價錢, 放久會怎樣（p 當天壞掉、h 壞一半、k 不會壞）, 自己的哪裡有（basket / pantry）]
 const BIZ = {
-  juice: ['🧃', '果汁攤', 'Juice stand', 150, 10, [['orangejuice', '🍊', '柳橙汁', 'Orange juice', 3, 7, 'p'], ['lemonade', '🍋', '檸檬汁', 'Lemonade', 2, 6, 'p'], ['applejuice', '🧃', '蘋果汁', 'Apple juice', 3, 7, 'p'], ['watermelonjuice', '🍉', '西瓜汁', 'Watermelon juice', 4, 9, 'p']], { hot: 1.7, sunny: 1.2, cloudy: 1, rainy: .5, cold: .4 }, '熱天很好賣，冷天和下雨天客人少。果汁放不久，賣不完當天就壞掉。'],
-  snack: ['🍪', '點心攤', 'Snack stall', 150, 10, [['cookie', '🍪', '餅乾', 'Cookie', 2, 5, 'h'], ['donut', '🍩', '甜甜圈', 'Donut', 3, 7, 'h'], ['cupcake', '🧁', '杯子蛋糕', 'Cupcake', 4, 9, 'h'], ['pretzel', '🥨', '蝴蝶餅', 'Pretzel', 2, 5, 'h']], { hot: .9, sunny: 1.1, cloudy: 1, rainy: .8, cold: 1.2 }, '什麼天氣都有人買。點心放到隔天，有一半會不新鮮要丟掉。'],
-  ice: ['🍦', '冰品車', 'Ice cream truck', 200, 10, [['icecream', '🍦', '冰淇淋', 'Ice cream', 3, 8, 'p'], ['shavedice', '🍧', '刨冰', 'Shaved ice', 3, 8, 'p'], ['sundae', '🍨', '聖代', 'Sundae', 5, 12, 'p']], { hot: 2, sunny: 1.3, cloudy: .8, rainy: .3, cold: .2 }, '越熱越好賣，冷天幾乎沒人買。冰品賣不完會融化。'],
-  rain: ['☂️', '雨具小舖', 'Rain gear shop', 200, 10, [['umbrella', '☂️', '雨傘', 'Umbrella', 12, 25, 'k'], ['raincoat', '🧥', '雨衣', 'Raincoat', 10, 22, 'k'], ['boots', '👢', '雨鞋', 'Boots', 15, 30, 'k']], { hot: .2, sunny: .3, cloudy: .8, rainy: 2.4, cold: .7 }, '下雨天大賣，晴天幾乎沒人買。雨具不會壞，賣不完可以留到下次。'],
-  veg: ['🥕', '蔬菜攤', 'Vegetable stand', 150, 10, [['carrot', '🥕', '紅蘿蔔', 'Carrot', 2, 5, 'h', 'basket'], ['cabbage', '🥬', '高麗菜', 'Cabbage', 2, 5, 'h', 'basket'], ['tomato', '🍅', '番茄', 'Tomato', 3, 6, 'h', 'basket'], ['corn', '🌽', '玉米', 'Corn', 3, 6, 'h', 'basket']], { hot: 1, sunny: 1, cloudy: 1, rainy: .8, cold: 1 }, '可以把自己田裡種的菜拿來賣，不用花錢進貨；不夠再向批發商買。蔬菜放到隔天會壞一半。'],
-  farm: ['🥚', '農產品攤', 'Farm stand', 200, 10, [['egg', '🥚', '雞蛋', 'Egg', 4, 9, 'h', 'pantry'], ['duckegg', '🥚', '鴨蛋', 'Duck egg', 5, 11, 'h', 'pantry'], ['milk', '🥛', '牛奶', 'Milk', 5, 11, 'p', 'pantry'], ['goatmilk', '🥛', '羊奶', 'Goat milk', 6, 13, 'p', 'pantry'], ['wool', '🧶', '羊毛', 'Wool', 8, 18, 'k', 'pantry'], ['honey', '🍯', '蜂蜜', 'Honey', 8, 18, 'k', 'pantry']], { hot: 1, sunny: 1.1, cloudy: 1, rainy: .8, cold: 1.1 }, '把牧場的雞、鴨、牛、羊、蜜蜂生產的東西拿來賣，自己生產的不用成本。羊毛和蜂蜜不會壞，牛奶要當天賣完。']
+  juice: ['🧃', '果汁攤', 'Juice stand', 150, 10, [['orangejuice', '🍊', '柳橙汁', 'Orange juice', 3, 7, 'p'], ['lemonade', '🍋', '檸檬汁', 'Lemonade', 2, 6, 'p'], ['applejuice', '🧃', '蘋果汁', 'Apple juice', 3, 7, 'p'], ['watermelonjuice', '🍉', '西瓜汁', 'Watermelon juice', 4, 9, 'p']], { hot: 1.7, sunny: 1.2, cloudy: 1, rainy: .5, cold: .4 }, '熱天很好賣，冷天和下雨天客人少。賣不完的會留在店裡，下次再賣。'],
+  snack: ['🍪', '點心攤', 'Snack stall', 150, 10, [['cookie', '🍪', '餅乾', 'Cookie', 2, 5, 'h'], ['donut', '🍩', '甜甜圈', 'Donut', 3, 7, 'h'], ['cupcake', '🧁', '杯子蛋糕', 'Cupcake', 4, 9, 'h'], ['pretzel', '🥨', '蝴蝶餅', 'Pretzel', 2, 5, 'h']], { hot: .9, sunny: 1.1, cloudy: 1, rainy: .8, cold: 1.2 }, '什麼天氣都有人買。賣不完的會留在店裡，下次再賣。'],
+  ice: ['🍦', '冰品車', 'Ice cream truck', 200, 10, [['icecream', '🍦', '冰淇淋', 'Ice cream', 3, 8, 'p'], ['shavedice', '🍧', '刨冰', 'Shaved ice', 3, 8, 'p'], ['sundae', '🍨', '聖代', 'Sundae', 5, 12, 'p']], { hot: 2, sunny: 1.3, cloudy: .8, rainy: .3, cold: .2 }, '越熱越好賣，冷天幾乎沒人買。賣不完的會留在店裡，下次再賣。'],
+  rain: ['☂️', '雨具小舖', 'Rain gear shop', 200, 10, [['umbrella', '☂️', '雨傘', 'Umbrella', 12, 25, 'k'], ['raincoat', '🧥', '雨衣', 'Raincoat', 10, 22, 'k'], ['boots', '👢', '雨鞋', 'Boots', 15, 30, 'k']], { hot: .2, sunny: .3, cloudy: .8, rainy: 2.4, cold: .7 }, '下雨天大賣，晴天幾乎沒人買。賣不完的會留在店裡，下次再賣。'],
+  veg: ['🥕', '蔬菜攤', 'Vegetable stand', 150, 10, [['carrot', '🥕', '紅蘿蔔', 'Carrot', 2, 5, 'h', 'basket'], ['cabbage', '🥬', '高麗菜', 'Cabbage', 2, 5, 'h', 'basket'], ['tomato', '🍅', '番茄', 'Tomato', 3, 6, 'h', 'basket'], ['corn', '🌽', '玉米', 'Corn', 3, 6, 'h', 'basket']], { hot: 1, sunny: 1, cloudy: 1, rainy: .8, cold: 1 }, '可以把自己田裡種的菜拿來賣，不用花錢進貨；不夠再向批發商買。賣不完的會留在店裡，下次再賣。'],
+  farm: ['🥚', '農產品攤', 'Farm stand', 200, 10, [['egg', '🥚', '雞蛋', 'Egg', 4, 9, 'h', 'pantry'], ['duckegg', '🥚', '鴨蛋', 'Duck egg', 5, 11, 'h', 'pantry'], ['milk', '🥛', '牛奶', 'Milk', 5, 11, 'p', 'pantry'], ['goatmilk', '🥛', '羊奶', 'Goat milk', 6, 13, 'p', 'pantry'], ['wool', '🧶', '羊毛', 'Wool', 8, 18, 'k', 'pantry'], ['honey', '🍯', '蜂蜜', 'Honey', 8, 18, 'k', 'pantry']], { hot: 1, sunny: 1.1, cloudy: 1, rainy: .8, cold: 1.1 }, '把牧場的雞、鴨、牛、羊、蜜蜂生產的東西拿來賣，自己生產的不用成本。賣不完的會留在店裡，下次再賣。']
 };
 const BIZ_TYPES = Object.keys(BIZ);
 const WEATHER = { hot: ['🥵', '很熱', 'Hot'], sunny: ['☀️', '晴天', 'Sunny'], cloudy: ['☁️', '陰天', 'Cloudy'], rainy: ['🌧️', '下雨', 'Rainy'], cold: ['🥶', '很冷', 'Cold'] };
-const BIZ_WORDS = [['biz_price', '💲', '價錢', 'Price'], ['biz_cost', '📦', '成本', 'Cost'], ['biz_revenue', '💵', '營收', 'Revenue'], ['biz_profit', '📈', '利潤', 'Profit'], ['biz_customer', '🙋', '客人', 'Customer'], ['biz_rent', '🏠', '租金', 'Rent'], ['biz_inventory', '🗃️', '庫存', 'Inventory'], ['biz_supplier', '🚚', '批發商', 'Supplier'], ['biz_soldout', '🚫', '賣完了', 'Sold out'], ['biz_spoiled', '🗑️', '壞掉了', 'Spoiled'], ['biz_ad', '📣', '廣告', 'Advertisement'], ['biz_helper', '🧑‍🍳', '幫手', 'Helper'], ['biz_wage', '💰', '薪水', 'Wage'], ['biz_review', '⭐', '評價', 'Review'], ['biz_competitor', '🦊', '對手', 'Competitor'], ['biz_bank', '🏦', '銀行', 'Bank'], ['biz_loan', '🤝', '借款', 'Loan'], ['biz_interest', '💹', '利息', 'Interest'], ['biz_boss', '🧑‍💼', '老闆', 'Boss'], ['biz_open', '🟢', '營業中', 'Open'], ['biz_closed', '🔴', '休息中', 'Closed'], ['biz_discount', '🏷️', '打折', 'Discount'], ['biz_deposit', '📥', '存錢', 'Deposit'], ['biz_withdraw', '📤', '領錢', 'Withdraw'], ['biz_savings', '🐷', '存款', 'Savings'], ['biz_balance', '⚖️', '餘額', 'Balance'], ['biz_passbook', '📒', '存摺', 'Passbook']];
+const BIZ_WORDS = [['biz_price', '💲', '價錢', 'Price'], ['biz_cost', '📦', '成本', 'Cost'], ['biz_revenue', '💵', '營收', 'Revenue'], ['biz_profit', '📈', '利潤', 'Profit'], ['biz_customer', '🙋', '客人', 'Customer'], ['biz_rent', '🏠', '租金', 'Rent'], ['biz_inventory', '🗃️', '庫存', 'Inventory'], ['biz_supplier', '🚚', '批發商', 'Supplier'], ['biz_soldout', '🚫', '賣完了', 'Sold out'], ['biz_ad', '📣', '廣告', 'Advertisement'], ['biz_helper', '🧑‍🍳', '幫手', 'Helper'], ['biz_wage', '💰', '薪水', 'Wage'], ['biz_review', '⭐', '評價', 'Review'], ['biz_competitor', '🦊', '對手', 'Competitor'], ['biz_bank', '🏦', '銀行', 'Bank'], ['biz_loan', '🤝', '借款', 'Loan'], ['biz_interest', '💹', '利息', 'Interest'], ['biz_boss', '🧑‍💼', '老闆', 'Boss'], ['biz_open', '🟢', '營業中', 'Open'], ['biz_closed', '🔴', '休息中', 'Closed'], ['biz_discount', '🏷️', '打折', 'Discount'], ['biz_deposit', '📥', '存錢', 'Deposit'], ['biz_withdraw', '📤', '領錢', 'Withdraw'], ['biz_savings', '🐷', '存款', 'Savings'], ['biz_balance', '⚖️', '餘額', 'Balance'], ['biz_passbook', '📒', '存摺', 'Passbook']];
 const BIZ_RUNS = 5, BIZ_MAXSHOP = 3, BIZ_SIGN = [0, 100, 200], AD_COST = 20, HELPER_WAGE = 15, LOAN_RATE = .1, LOAN_DAYS = 3;
 const BIZ_CUST = ['🐶', '🐱', '🐰', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐹', '🦉'];
 const BIZ_GOALS = [['open', '開第一家店', s => s.shops.length >= 1, 'Open your first shop'], ['sold10', '賣出 10 個東西', s => (s.sold || 0) >= 10, 'Sell 10 things'], ['profit', '第一次賺錢（利潤比 0 多）', s => (s.best || 0) > 0, 'Make a profit for the first time'], ['p200', '總利潤到 200', s => (s.profit || 0) >= 200, 'Reach 200 total profit'], ['star4', '有一家店評價到 4 顆星', s => s.shops.some(x => x.rep >= 4), 'Get a 4-star review'], ['two', '開第二家店', s => s.shops.length >= 2, 'Open a second shop'], ['loan', '跟銀行借錢，而且還清', s => (s.repaid || 0) >= 1, 'Take a loan and pay it back'], ['save100', '銀行存款到 100 金幣', () => bankBal() >= 100, 'Save 100 coins in the bank'], ['three', '開第三家店', s => s.shops.length >= 3, 'Open a third shop'], ['p1000', '總利潤到 1000', s => (s.profit || 0) >= 1000, 'Reach 1000 total profit']];
@@ -2888,7 +2990,7 @@ function simulate(x, p, pro) {
   }
   const sat = log.filter(l => l.r !== 'comp').map(l => l.r === 'buy' ? l.happy : l.r === 'wait' ? 1 : 2), dayStar = sat.length ? sat.reduce((a, b) => a + b, 0) / sat.length : 3;
   const spoil = {}, keep = {};
-  for (const it of items) { const left = stock[it[0]]; if (!left) continue; const bad = it[6] === 'p' ? left : it[6] === 'h' ? Math.ceil(left / 2) : 0; if (bad) spoil[it[0]] = bad; if (left - bad) keep[it[0]] = left - bad; }
+  for (const it of items) { const left = stock[it[0]]; if (!left) continue; const bad = 0; /* 先簡單一點：賣不完的都留著，不會壞掉 */ if (bad) spoil[it[0]] = bad; if (left - bad) keep[it[0]] = left - bad; }
   return { log, n, revenue, sold, dayStar, spoil, keep, weather: p.real, fore: p.weather, comp: p.comp, cnt: ['buy', 'pricey', 'soldout', 'wait', 'comp'].reduce((o, r) => (o[r] = log.filter(l => l.r === r).length, o), {}) };
 }
 async function startDay() {
@@ -2946,12 +3048,12 @@ function reportHtml(L, pro) {
   if (L.cnt.soldout >= 2) tips.push(`You sold out, and ${L.cnt.soldout} customers could not buy. Buy more stock next time.|東西賣完了，${L.cnt.soldout} 位客人買不到。下次可以多進一點貨。`);
   if (L.cnt.wait >= 1) tips.push(`${L.cnt.wait} customers waited too long and left. A helper can serve more people.|${L.cnt.wait} 位客人排太久走掉了，請個幫手就能招呼更多人。`);
   if (L.cnt.comp >= 1) tips.push(`The fox was cheaper and got ${L.cnt.comp} of your customers.|狐狸比較便宜，搶走 ${L.cnt.comp} 位客人。`);
-  if (pro && Object.keys(L.spoil || {}).length) tips.push('Lots of leftovers spoiled. That is money thrown away. Check the weather and buy less.|剩下太多壞掉了，等於把錢丟掉。下次看天氣少進一點。');
+  // 東西不會壞掉了（先簡單一點），所以不再提醒「剩太多壞掉」
   if (pro && L.profit < 0) tips.push('You lost money today (profit below 0). Too much stock, too low a price, or bad weather?|今天虧錢了（利潤是負的）。想想看：是進太多貨、價錢太低，還是天氣不好？');
   if (!tips.length) tips.push(L.cnt.buy > 0 ? 'Great job! Your customers are happy.|做得很好！客人都很滿意。' : 'Few customers today. Try another price, or open on a nicer day.|今天沒什麼客人，試試別的價錢或天氣好的時候再開。');
   const rows = pro ? `<tr><td>${wordBtn(BW('revenue'))}</td><td class="up">+${L.revenue}</td></tr><tr><td>${wordBtn(BW('cost'))} stock</td><td class="dn">−${P.stock || 0}</td></tr><tr><td>${wordBtn(BW('rent'))}</td><td class="dn">−${P.rent || 0}</td></tr>${P.ad ? `<tr><td>${wordBtn(BW('ad'))}</td><td class="dn">−${P.ad}</td></tr>` : ''}${P.wage ? `<tr><td>${wordBtn(BW('wage'))}</td><td class="dn">−${P.wage}</td></tr>` : ''}<tr class="tot"><td>${wordBtn(BW('profit'))} = revenue − all costs <span class="zb">營收 − 全部花費</span></td><td class="${L.profit >= 0 ? 'up' : 'dn'}">${L.profit >= 0 ? '+' : ''}${L.profit}</td></tr>`
     : `<tr class="tot"><td>Coins earned <span class="zh">賺到的金幣</span></td><td class="up">+${L.revenue}</td></tr>`;
-  return `<div class="report"><p>${WEATHER[L.weather][0]} ${L.n} customers came, and you sold ${L.sold}.<span class="zb">來了 ${L.n} 位客人，賣出 ${L.sold} 個。</span></p><table>${rows}</table>${pro && lst(L.spoil) ? `<p>${wordBtn(BW('spoiled'))} ${lst(L.spoil)}</p>` : ''}${pro && lst(L.keep) ? `<p>${wordBtn(BW('inventory'))} kept for next time: ${lst(L.keep)}</p>` : ''}<p>${wordBtn(BW('review'))} today ${stars(L.dayStar)}</p><div class="revs">${reviewLines(L).map(t => `<span>${t}</span>`).join('')}</div><div class="tips">${tips.map(t => { const [e, z] = t.split('|'); return `<p>💡 ${e}${z ? `<span class="zb">${z}</span>` : ''}</p>`; }).join('')}</div></div>`;
+  return `<div class="report"><p>${WEATHER[L.weather][0]} ${L.n} customers came, and you sold ${L.sold}.<span class="zb">來了 ${L.n} 位客人，賣出 ${L.sold} 個。</span></p><table>${rows}</table>${pro && lst(L.keep) ? `<p>${wordBtn(BW('inventory'))} kept for next time: ${lst(L.keep)}</p>` : ''}<p>${wordBtn(BW('review'))} today ${stars(L.dayStar)}</p><div class="revs">${reviewLines(L).map(t => `<span>${t}</span>`).join('')}</div><div class="tips">${tips.map(t => { const [e, z] = t.split('|'); return `<p>💡 ${e}${z ? `<span class="zb">${z}</span>` : ''}</p>`; }).join('')}</div></div>`;
 }
 function reviewLines(L) {
   const out = [], c = L.cnt;
@@ -3077,6 +3179,13 @@ const PR_ROOMS = {
 const PR_TYPES = Object.keys(PR_ROOMS);
 let prRoom = null;
 function prPickRoom(w) { if (prRoom && PR_ROOMS[prRoom]) return prRoom; const own = PR_TYPES.find(t => w.animals.some(a => a.k === t)); return (prRoom = own || 'ham'); }
+const prGearIn = (w, k) => [w.petroom || []].concat(Object.values(w.prRooms || {}).map(r => r.items || [])).some(L => L.some(o => (typeof o === 'string' ? o : o.k) === k));
+const prRoomName = w => { prPickRoom(w); return (PR_ROOMS[prRoom] || PR_ROOMS.ham)[1]; };
+function prAddGear(w, k) { prPickRoom(w); const L = prList(w).slice(); if (!L.some(o => (typeof o === 'string' ? o : o.k) === k)) { L.push(k); prSet(w, L); } }
+function prRepair(w) { // 帳本記得有買、存檔裡卻不見的用品（例如另一台電腦的舊存檔蓋掉了），補回來放進現在這間
+  const L = Object.values(ledger());
+  for (const g of HAMGEAR) { const k = g[0]; if (w.things[k] > 0) continue; if (L.some(e => (e.why === 'shop' || e.why === 'market') && e.ref === k)) { w.things[k] = 1; if (!prGearIn(w, k)) prAddGear(w, k); } }
+}
 function prList(w) { prPickRoom(w); if (prRoom === 'ham') return w.petroom || []; return ((w.prRooms || {})[prRoom] || {}).items || []; }
 function prSet(w, list) { prPickRoom(w); if (prRoom === 'ham') { w.petroom = list; return; } w.prRooms = w.prRooms || {}; w.prRooms[prRoom] = Object.assign(w.prRooms[prRoom] || {}, { items: list }); }
 function prStyleOf(w) { prPickRoom(w); const R = PR_ROOMS[prRoom], st = prRoom === 'ham' ? (w.prStyle || {}) : ((w.prRooms || {})[prRoom] || {}); return { wall: st.wall || R[3], floor: st.floor || R[4] }; }
@@ -3196,7 +3305,7 @@ function petGo(i, x, y, z = 0, ms) {
 function prFx(txt, sx, sy) { const c = $('tank'); if (!c) return; const s = document.createElement('span'); s.className = 'prfx'; s.textContent = txt; s.style.left = (sx / PRV.W * 100) + '%'; s.style.top = (sy / PRV.H * 100) + '%'; c.appendChild(s); setTimeout(() => s.remove(), 1600); }
 const fxAt = (txt, x, y, z = 0) => { G = PG; const p = P(x, y, z); prFx(txt, p[0], p[1]); };
 function openPetRoom(keep) {
-  const w = world(), items = prItems(w); saveWorld(w);
+  const w = world(), w0 = JSON.stringify(w); prRepair(w); const items = prItems(w); if (JSON.stringify(w) !== w0) saveWorld(w); // 沒改東西就不存，免得舊的存檔變成「最新」
   const pets = prPetsOf(w), placed = items.map(o => o.k), owned = HAMGEAR.filter(g => w.things[g[0]] > 0), st = prStyleOf(w), RM = PR_ROOMS[prRoom], RA = find(ANIMALS, prRoom);
   prGen++; prBusy = false; clearTimeout(prTimer);
   const acts = Object.entries(ACTS).filter(([k, a]) => w.things[a[3]] > 0).map(([k, a]) => `<button class="btn small ${pets.length && placed.includes(a[3]) ? '' : 'ghost'}" data-act="${k}">${a[0]} ${a[1]} <small>${esc(a[2])}</small></button>`).join('');
@@ -3760,16 +3869,16 @@ const dishPrice = r => Math.round(Object.entries(r[4]).reduce((t, [k, n]) => t +
 const MARKET_BUY = CROPS.map(c => c[0]).concat(['egg', 'duckegg', 'gooseegg', 'milk', 'goatmilk', 'honey', 'rice', 'noodles', 'cheese', 'butter', 'wool']); // 料理要用的食材：蔬果蛋奶米麵在市集，肉和海鮮在肉舖
 let mktTab = 'sell';
 function openMarket(keep) {
-  const w = world(), c = coins();
+  if (!keep) buyQty = 1; const w = world(), c = coins();
   const sell = CROPS.filter(x => w.basket[x[0]] > 0).map(x => ({ k: 'c:' + x[0], e: x[1], n: x[2], en: EN[x[0]], left: w.basket[x[0]], p: SELLP[x[0]] || 10 }))
     .concat(PRODUCTS.filter(x => w.pantry[x[0]] > 0).map(x => ({ k: 'g:' + x[0], e: x[1], n: x[2], en: EN[x[0]], left: w.pantry[x[0]], p: SELLP[x[0]] || 10 })))
     .concat(RECIPES.filter(r => w.dishes[r[0]] > 0).map(r => ({ k: 'd:' + r[0], e: r[1], n: r[2], en: r[3], left: w.dishes[r[0]], p: dishPrice(r) })));
   const buy = MARKET_BUY.map(k => { const C = find(CROPS, k), x = C || find(PRODUCTS, k); return { k: (C ? 'c:' : 'g:') + k, e: x[1], n: x[2], en: EN[k], p: (SELLP[k] || 10) * 2, left: (C ? w.basket[k] : w.pantry[k]) || 0 }; });
   const card = (it, sl) => `<div class="good"><button class="pic" data-say="${it.k.slice(2)}" data-en="${esc(it.en)}" data-zh="${esc(it.n)}" data-e="${it.e}" aria-label="Listen">${it.e}</button><strong>${esc(it.en)}</strong><span class="en">${it.n}</span><span class="have">You have ${it.left} <span class="zh">有</span></span>`
-    + (sl ? `<button class="btn small green" data-sell="${it.k}">Sell 1 +${it.p} 💰 <span class="zh">賣</span></button>${it.left > 1 ? `<button class="btn small ghost" data-sellall="${it.k}">Sell all +${it.p * it.left} 💰 <span class="zh">全部賣</span></button>` : ''}` : `<button class="btn small" data-mbuy="${it.k}" ${c >= it.p ? '' : 'disabled'}>💰 ${it.p} Buy <span class="zh">買</span></button>`) + '</div>';
+    + (sl ? `<button class="btn small green" data-sell="${it.k}">Sell 1 +${it.p} 💰 <span class="zh">賣</span></button>${it.left > 1 ? `<button class="btn small ghost" data-sellall="${it.k}">Sell all +${it.p * it.left} 💰 <span class="zh">全部賣</span></button>` : ''}` : `<button class="btn small" data-mbuy="${it.k}" ${c >= bulkTot(it.p, buyQty) ? '' : 'disabled'}>💰 ${bulkTot(it.p, buyQty)} Buy${buyQty > 1 ? ' ×' + buyQty : ''} <span class="zh">買${buyQty > 1 ? ' ' + buyQty + ' 個' : ''}</span></button>`) + '</div>';
   showPlace(placeHead('🧺', '農夫市集', 'Farmers market', 'market') + `<p class="lead">Sell vegetables, eggs, milk and dishes for coins! You can buy ingredients too. You have 💰 ${c} coins.<span class="zb">把田地種的菜、牧場的蛋和牛奶、廚房做的料理拿來賣，換金幣！也可以用金幣買食材。</span></p>`
     + `<div class="tabs mtabs"><button data-mtab="sell" aria-pressed="${mktTab === 'sell'}">💰 Sell <span class="zh">賣東西</span></button><button data-mtab="buy" aria-pressed="${mktTab === 'buy'}">🛒 Buy <span class="zh">買東西</span></button></div>`
-    + (mktTab === 'sell' ? (sell.length ? `<div class="goods">${sell.map(x => card(x, 1)).join('')}</div>` : '<div class="card" style="font-weight:700;text-align:center">Nothing to sell yet. Grow vegetables, get eggs and milk, or cook a dish!<span class="zb">還沒有東西可以賣。去田地種菜、到牧場拿蛋和牛奶，或在廚房做料理吧！</span></div>') : `<div class="goods">${buy.map(x => card(x, 0)).join('')}</div>`)
+    + (mktTab === 'sell' ? (sell.length ? `<div class="goods">${sell.map(x => card(x, 1)).join('')}</div>` : '<div class="card" style="font-weight:700;text-align:center">Nothing to sell yet. Grow vegetables, get eggs and milk, or cook a dish!<span class="zb">還沒有東西可以賣。去田地種菜、到牧場拿蛋和牛奶，或在廚房做料理吧！</span></div>') : qtyBar('mkt') + `<div class="goods">${buy.map(x => card(x, 0)).join('')}</div>`)
     + '<p class="lead" style="margin-top:12px">You sell for half the buying price. Dishes sell for more than ingredients, so cook first!<span class="zb">賣的價錢是買的一半。料理賣得比食材貴，做成料理再賣最划算！</span></p>', keep);
 }
 function marketDo(b) {
@@ -3782,9 +3891,9 @@ function marketDo(b) {
     return teach({ e: '💰', n: '賣', en: 'Sell', sor: 'sell' });
   }
   if (b.dataset.mbuy) {
-    const k = b.dataset.mbuy, t = k[0], id = k.slice(2), p = (SELLP[id] || 10) * 2;
-    if (coins() < p) { S.no(); return toast(`You need ${p - coins()} more coins.|還需要 ${p - coins()} 金幣`); }
-    addLed('market', { coin: -p }, id); const store = t === 'c' ? w.basket : w.pantry; store[id] = (store[id] || 0) + 1; saveWorld(w); S.ok(); toast('You got it!|買到了！'); openMarket(true); return teach(itemInfo(k));
+    const k = b.dataset.mbuy, t = k[0], id = k.slice(2), p = (SELLP[id] || 10) * 2, n = buyQty, tot = bulkTot(p, n);
+    if (coins() < tot) { S.no(); return toast(`You need ${tot - coins()} more coins.|還需要 ${tot - coins()} 金幣`); }
+    addLed('market', { coin: -tot }, id); const store = t === 'c' ? w.basket : w.pantry; store[id] = (store[id] || 0) + n; saveWorld(w); S.ok(); toast(`You got ${n > 1 ? n + ' of them' : 'it'}!${savedMsg(n, p, tot)}買到${n > 1 ? ' ' + n + ' 個' : ''}了！${n > 1 && p * n > tot ? `省了 ${p * n - tot} 金幣` : ''}`); openMarket(true); return teach(itemInfo(k));
   }
 }
 
@@ -3813,6 +3922,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 function openFunPark(keep) {
+  if (!keep) buyQty = 1;
   stopRide(); curShop = 'snack'; const c = coins(), S2 = shopOf('snack');
   showPlace(placeHead('🎢', '兒童遊樂園', 'Amusement park', 'funpark') + `<p class="lead">Pick a ride and really play it! Rides are free. Finish a ride to win coins! You have 💰 ${c} coins.<span class="zb">選一個設施真的玩！免費玩，玩完還可以拿金幣。你有 ${c} 金幣。</span></p>
     <div class="rides">${RIDES.map(r => `<div class="ride"><button class="rpic" data-say="ride_${r[0]}" data-en="${esc(r[3])}" data-zh="${r[2]}" data-e="${r[1]}" aria-label="Listen">${r[1]}</button><strong>${esc(r[3])}</strong><span class="en">${r[2]}</span><small>${esc(r[5])}<span class="zb">${r[6]}</span></small><button class="btn small" data-ride="${r[0]}">▶️ Play <span class="zh">玩</span> · +💰${r[4]}</button></div>`).join('')}</div>
@@ -4598,7 +4708,7 @@ function walkTo(kid, box, x, y) { // 小朋友走到 x,y（相對 box）
   clearTimeout(kid._t); kid._t = setTimeout(() => kid.classList.remove('walk'), 700);
 }
 function openDeptStore(id, keep) {
-  const [s, F] = dStoreOf(id); if (!s) return openDept(); deptStore = id; const c = coins(), items = dItems(s), food = s[4] === 'food', rack = s[4] === 'rack';
+  const [s, F] = dStoreOf(id); if (!s) return openDept(); if (!keep || deptStore !== id) buyQty = 1; deptStore = id; const c = coins(), items = dItems(s), food = s[4] === 'food', rack = s[4] === 'rack';
   const rows = []; const per = rack ? 5 : 4; for (let i = 0; i < items.length; i += per) rows.push(items.slice(i, i + per));
   const itemBtn = it => `<button class="ditem${deptPick === it[0] ? ' sel' : ''}" data-ditem="${it[0]}" aria-label="${esc(it[3])}">${rack ? '<i class="hanger"></i>' : ''}<span class="de">${it[1]}</span><small>${esc(it[3])}</small><em>💰${it[4]}</em></button>`;
   const shelves = food ? `<div class="dmenu"><b>📋 Menu <span class="zh">菜單</span></b>${items.map(itemBtn).join('')}</div>` : rows.map(r => `<div class="${rack ? 'drack' : 'dshelf'}">${r.map(itemBtn).join('')}</div>`).join('');
@@ -4614,15 +4724,17 @@ function showPick(k, quiet) {
   if (b && box && kid) { const r = b.getBoundingClientRect(), R = box.getBoundingClientRect(); walkTo(kid, box, r.left + r.width / 2 - R.left); }
   const food = s[4] === 'food', have = food ? '' : `<span class="have">You have ${ownCount(it)} <span class="zh">已經有</span></span>`;
   $('dpick').innerHTML = `<button class="pic" data-say="${it[0]}" data-en="${esc(it[3])}" data-zh="${esc(it[2])}" data-e="${it[1]}" aria-label="Listen">${it[1]}</button><div><strong>${esc(it[3])}</strong> <span class="zh">${it[2]}</span><br>${have}</div>`
-    + (food ? `<button class="btn" data-deat="${it[0]}" ${coins() >= it[4] ? '' : 'disabled'}>💰 ${it[4]} Eat <span class="zh">吃</span></button>` : `<button class="btn" data-dbuy="${it[0]}" ${coins() >= it[4] ? '' : 'disabled'}>💰 ${it[4]} Buy <span class="zh">買</span></button>`);
+    + (food ? `<button class="btn" data-deat="${it[0]}" ${coins() >= it[4] ? '' : 'disabled'}>💰 ${it[4]} Eat <span class="zh">吃</span></button>` : (() => { const n = stackable(it) ? buyQty : 1, tot = bulkTot(it[4], n); return `<button class="btn" data-dbuy="${it[0]}" ${coins() >= tot ? '' : 'disabled'}>💰 ${tot} Buy${n > 1 ? ' ×' + n : ''} <span class="zh">買${n > 1 ? ' ' + n + ' 個' : ''}</span></button>` + (stackable(it) ? qtyBar('dept') : ''); })());
   if (!quiet) teach({ e: it[1], n: it[2], en: it[3], sor: it[0] });
 }
 function deptBuy(k) {
   const [s] = dStoreOf(deptStore); if (!s) return; const it = find(dItems(s), k); if (!it) return;
-  if (coins() < it[4]) { S.no(); return toast(`You need ${it[4] - coins()} more coins. Play learning games to earn coins!|還需要 ${it[4] - coins()} 金幣，去學習遊戲賺金幣吧`); }
+  const n = stackable(it) ? buyQty : 1, tot = bulkTot(it[4], n);
+  if (coins() < tot) { S.no(); return toast(`You need ${tot - coins()} more coins. Play learning games to earn coins!|還需要 ${tot - coins()} 金幣，去學習遊戲賺金幣吧`); }
   if (it[5] === 'h' && ownCount(it)) return toast(`You already have this.|已經有${it[2]}了`);
-  addLed('shop', { coin: -it[4] }, k); const w = world(); w.things = w.things || {}; w.things[k] = (w.things[k] || 0) + 1; if (it[5] === 'h') { w.petroom = w.petroom || []; if (!w.petroom.includes(k)) w.petroom.push(k); } saveWorld(w);
-  S.ok(); confetti([it[1], '🛍️', '✨']); if (it[5] === 'h' || it[5] === 'hf') { openDeptStore(deptStore, true); speak(it[3], it[0]); return toast(`You bought: ${it[3]}! It went to the pet room.|買到${it[2]}了！已經放進寵物房`); } toast(`You bought: ${it[3]}! Find it in your house under “🛍️ Bought”.|買到${it[2]}了！在房子的「🛍️ 買的」裡可以擺出來`);
+  addLed('shop', { coin: -tot }, k); const w = world(); w.things = w.things || {}; w.things[k] = (w.things[k] || 0) + n; if (it[5] === 'h') prAddGear(w, k); saveWorld(w);
+  const nn = n > 1 ? n + ' × ' : '', nz = n > 1 ? ' ' + n + ' 個' : '', sv = n > 1 && it[4] * n > tot ? `，省了 ${it[4] * n - tot} 金幣` : '';
+  S.ok(); confetti([it[1], '🛍️', '✨']); if (it[5] === 'h' || it[5] === 'hf') { openDeptStore(deptStore, true); speak(it[3], it[0]); return toast(`You bought ${nn}${it[3]}! It went to the pet room.${savedMsg(n, it[4], tot)}買到${nz}${it[2]}了${sv}！已經放進${it[5] === 'h' ? prRoomName(w) : '寵物房'}`); } toast(`You bought ${nn}${it[3]}! Find it in your house under “🛍️ Bought”.${savedMsg(n, it[4], tot)}買到${nz}${it[2]}了${sv}！在房子的「🛍️ 買的」裡可以擺出來`);
   openDeptStore(deptStore, true); speak(it[3], it[0]);
 }
 function deptEatStart(k) {
@@ -4728,17 +4840,18 @@ function renderFarm() {
   setHTML('basket', CROPS.filter(c => w.basket[c[0]]).map(c => `<span>${c[1]} ${esc(EN[c[0]] || c[2])} ×${w.basket[c[0]]} <span class="zh">${c[2]}</span></span>`).join('') || '<span>Empty <span class="zh">還是空的</span></span>');
 }
 // 種子要用金幣買，一次可以種 1～50 顆，一顆種子長出一個
-const SEEDP = { carrot: 3, cabbage: 3, tomato: 4, berry: 5, corn: 4, eggplant: 4, pumpkin: 6, melon: 8, cucumber: 3, onion: 3, broccoli: 4, potato: 4 }, SEED_MAX = 50;
+const SEEDP = { carrot: 1, cabbage: 1, tomato: 2, berry: 2, corn: 2, eggplant: 2, pumpkin: 3, melon: 4, cucumber: 1, onion: 1, broccoli: 2, potato: 2 }, SEED_MAX = 50;
 let seedPick = null, seedN = 10;
 function renderSeeds() {
-  if (!seedPick) { $('seeds').className = 'seeds'; $('seeds').innerHTML = CROPS.map(c => `<button data-seed="${c[0]}"><b>${c[1]}</b>${esc(EN[c[0]] || c[2])}<br><small>${c[2]} ・ ${fmtLeft(c[3] * 1000)} / seed</small><em class="sp">💰 ${SEEDP[c[0]] || 3} / seed</em></button>`).join(''); return; }
-  const c = find(CROPS, seedPick), pr = SEEDP[c[0]] || 3, tot = pr * seedN, have = coins();
+  if (!seedPick) { $('seeds').className = 'seeds'; $('seeds').innerHTML = CROPS.map(c => `<button data-seed="${c[0]}"><b>${c[1]}</b>${esc(EN[c[0]] || c[2])}<br><small>${c[2]} ・ ${fmtLeft(c[3] * 1000)} / seed</small><em class="sp">💰 ${SEEDP[c[0]] || 1} / seed</em></button>`).join('') + `<p class="bulkhint">${BULK_EN}<span class="zb">${BULK_ZH('顆')}</span></p>`; return; }
+  const c = find(CROPS, seedPick), pr = SEEDP[c[0]] || 1, full = pr * seedN, off = bulkOff(seedN), tot = bulkTot(pr, seedN), have = coins();
   $('seeds').className = 'seedn'; $('seeds').innerHTML = `<div class="snhead"><b>${c[1]}</b><div><strong>${esc(EN[c[0]] || c[2])} seeds</strong> <span class="zh">${c[2]}種子</span><br><small>💰 ${pr} coins for 1 seed. 1 seed grows 1 ${esc((EN[c[0]] || c[2]).toLowerCase())}.<span class="zb">一顆種子 ${pr} 金幣，一顆種子長出一個${c[2]}。</span></small></div></div>
     <p><b>How many seeds?</b> <span class="zh">要種幾顆？（最多 ${SEED_MAX} 顆）</span></p>
     <div class="snrow"><button data-sn="-1" aria-label="One less">➖</button><output>${seedN}</output><button data-sn="1" aria-label="One more">➕</button></div>
     <input type="range" min="1" max="${SEED_MAX}" value="${seedN}" id="snRange" aria-label="How many seeds">
     <div class="snquick">${[1, 5, 10, 20, 30, 50].map(n => `<button data-snset="${n}" class="${n === seedN ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <p class="sntot">${seedN} × 💰${pr} = <b>💰 ${tot}</b> <span class="zh">共 ${tot} 金幣（你有 ${have}）</span></p>
+    <p class="sntot">${seedN} × 💰${pr} = ${off ? `<s>💰 ${full}</s> ${off}% off → ` : ''}<b>💰 ${tot}</b> <span class="zh">${off ? `打 ${zheZh(off)}，省 ${full - tot} 金幣，` : ''}共 ${tot} 金幣（你有 ${have}）</span></p>
+    <p class="bulkhint">${BULK_EN}<span class="zb">${BULK_ZH('顆')}</span></p>
     <p class="sntot">⏱️ ${seedN} × ${fmtLeft(c[3] * 1000)} = <b>${fmtLeft(growMs(c, seedN))}</b> <span class="zh">種越多顆，要等越久：一顆 ${fmtZh(c[3] * 1000)}，${seedN} 顆要等 ${fmtZh(growMs(c, seedN))}</span></p>
     <div class="row" style="justify-content:center"><button class="btn ghost" data-snback="1">⬅️ Back <span class="zh">換別的</span></button><button class="btn" data-snplant="1" ${have >= tot ? '' : 'disabled'}>🌱 Buy and plant <span class="zh">買種子、種下去</span></button></div>
     ${have >= tot ? '' : `<p class="zb" style="text-align:center">金幣不夠，少種幾顆，或去學習遊戲賺金幣</p>`}`;
@@ -4767,7 +4880,7 @@ $('seeds').onclick = e => {
   if (b.dataset.snset) { S.tap(); seedN = +b.dataset.snset; return renderSeeds(); }
   if (b.dataset.snback) { S.tap(); seedPick = null; return renderSeeds(); }
   if (b.dataset.snplant) {
-    const w = world(), p = w.plots[seedFor], c = find(CROPS, seedPick), tot = (SEEDP[seedPick] || 3) * seedN;
+    const w = world(), p = w.plots[seedFor], c = find(CROPS, seedPick), tot = bulkTot(SEEDP[seedPick] || 1, seedN);
     if (coins() < tot) { S.no(); return toast(`You need ${tot - coins()} more coins.|還需要 ${tot - coins()} 金幣`); }
     if (p && !p.crop) { addLed('seed', { coin: -tot }, seedPick); p.crop = seedPick; p.n = seedN; p.at = null; saveWorld(w); S.ok(); toast(`You planted ${seedN} ${(EN[c[0]] || '').toLowerCase()} seeds! Remember to water them 💧|種了 ${seedN} 顆${c[2]}種子！記得澆水 💧`); }
     seedFor = null; seedPick = null; $('seedBox').hidden = true; renderFarm();

@@ -152,7 +152,8 @@
    - 金幣還是 kg_coins。花金幣（例如 300 做拼圖）和寶箱給的金幣，記在 kg_ledger，雲端合併後不會「退回」也不會重複。
    - 寶石、黃金、寶藏只存在 kg_ledger：每筆有獨一無二的 id，合併取聯集，餘額 = 全部加總。
    - 畫了幾張（kg_art_n）：每台電腦各自累計，合併取最大值再加總，用來算寶箱。
-   - 房子、農場（kg_world）：整份最後寫入的為準。
+   - 房子、農場（kg_world）：每一項（田地、動物、寵物房…）各自看最後改的時間；
+     菜籃、食材、料理、買的東西這些「數量」用每台電腦各自的加減記錄合併，兩台電腦同時玩也不會少。
    - 畫作圖片本身（kg_art）太大，只留在這台電腦，不上雲端。 */
 (function (root) {
   const C = root.CoinSync || (typeof require !== 'undefined' ? require('../coin-sync/sync-core.js') : null);
@@ -164,6 +165,75 @@
   const coinOf = led => ledSum(led, 'coin');
   const artTotal = c => { let s = 0; for (const d in c.dev || {}) s += pos(c.dev[d].art); return s; };
 
+  /* ---- 房子、農場（kg_world）的合併 ----
+     以前整份最後寫入的為準：另一台電腦舊的存檔只要晚一點存，就會把這台剛採收的菜蓋掉。
+     現在：
+     - 數量（菜籃、食材、料理、買的東西）：wb 是開始用新規則時的數量，wc[電腦] 記這台加了多少（p）、用掉多少（m），
+       合併每格取最大值；數量 = wb + 各台（p − m）。
+     - 其他項目（田地、動物、房子、寵物房…）：tt[項目] 是那一項最後改的時間，合併時每一項各自取比較新的。 */
+  const CNT = ['basket', 'pantry', 'dishes', 'things'];
+  const META = new Set(['t', 'tt', 'wb', 'wbT', 'wc'].concat(CNT));
+  const cp = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
+  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  const cntOf = w => { const o = {}; for (const m of CNT) { const x = (w || {})[m] || {}; o[m] = {}; for (const k in x) if (pos(x[k])) o[m][k] = pos(x[k]); } return o; };
+  function ensure(w) { // 舊存檔補上 tt、wb、wc（不改原本的物件）
+    w = cp(w); w.tt = w.tt || {}; w.wc = w.wc || {};
+    for (const f in w) if (!META.has(f) && w.tt[f] == null) w.tt[f] = num(w.t);
+    if (!w.wb) { w.wb = cntOf(w); w.wbT = num(w.t); }
+    return w;
+  }
+  function settleCnt(w) { // 數量 = wb + 各台（p − m）
+    for (const m of CNT) {
+      const o = {}, b = (w.wb || {})[m] || {};
+      for (const k in b) o[k] = pos(b[k]);
+      for (const d in w.wc) { const c = w.wc[d] || {}; for (const key in c.p || {}) if (key.startsWith(m + '.')) { const k = key.slice(m.length + 1); o[k] = (o[k] || 0) + pos(c.p[key]); } for (const key in c.m || {}) if (key.startsWith(m + '.')) { const k = key.slice(m.length + 1); o[k] = (o[k] || 0) - pos(c.m[key]); } }
+      w[m] = {}; for (const k in o) if (o[k] > 0) w[m][k] = o[k];
+    }
+    return w;
+  }
+  const tOf = (w, f) => (w.tt[f] != null ? num(w.tt[f]) : num(w.t));
+  function mergeWorld(a, b) {
+    if (!a) return b ? settleCnt(ensure(b)) : (b || null); if (!b) return settleCnt(ensure(a));
+    const hadA = !!a.wb, hadB = !!b.wb, A = ensure(a), B = ensure(b);
+    const newer = (num(B.t) > num(A.t) || (num(B.t) === num(A.t) && JSON.stringify(B) > JSON.stringify(A))) ? B : A;
+    const W = { t: Math.max(num(A.t), num(B.t)), tt: {}, wc: {} };
+    // 起點數量：有一邊已經用新規則，就用那一邊；都是或都不是，取比較新的那一份
+    let base = hadA && !hadB ? A : hadB && !hadA ? B : null;
+    if (!base) base = (num(B.wbT) > num(A.wbT) || (num(B.wbT) === num(A.wbT) && JSON.stringify(B.wb) > JSON.stringify(A.wb))) ? B : A;
+    if (!hadA && !hadB) base = newer;
+    W.wb = cp(base.wb); W.wbT = num(base.wbT);
+    for (const f of new Set(Object.keys(A).concat(Object.keys(B)))) {
+      if (META.has(f)) continue;
+      const ta = tOf(A, f), tb = tOf(B, f);
+      const pick = tb > ta || (tb === ta && JSON.stringify(B[f]) > JSON.stringify(A[f])) ? B : A;
+      if (pick[f] !== undefined) W[f] = cp(pick[f]); W.tt[f] = Math.max(ta, tb);
+    }
+    for (const d of new Set(Object.keys(A.wc).concat(Object.keys(B.wc)))) {
+      const x = A.wc[d] || {}, y = B.wc[d] || {}, z = (W.wc[d] = { p: {}, m: {} });
+      for (const s of ['p', 'm']) for (const k of new Set(Object.keys(x[s] || {}).concat(Object.keys(y[s] || {})))) z[s][k] = Math.max(pos((x[s] || {})[k]), pos((y[s] || {})[k]));
+    }
+    return settleCnt(W);
+  }
+  function absorbWorld(cur, dev, before, now, t) { // 這台上次同步後改了什麼，就只把那些記進去
+    if (!now) return cur || null;
+    if (!cur) return settleCnt(ensure(now));
+    if (!before) return mergeWorld(cur, now);
+    const W = ensure(cur), B = before, at = Math.max(num(now.t) || num(t), 1);
+    for (const f of new Set(Object.keys(now).concat(Object.keys(B)))) {
+      if (META.has(f) || same(now[f], B[f])) continue;
+      if (now[f] === undefined) delete W[f]; else W[f] = cp(now[f]);
+      W.tt[f] = Math.max(at, num(W.tt[f]) + 1);
+    }
+    const c = (W.wc[dev] = W.wc[dev] || { p: {}, m: {} }); c.p = c.p || {}; c.m = c.m || {};
+    const nb = cntOf(B), nn = cntOf(now);
+    for (const m of CNT) for (const k of new Set(Object.keys(nb[m]).concat(Object.keys(nn[m])))) {
+      const d = (nn[m][k] || 0) - (nb[m][k] || 0), key = m + '.' + k;
+      if (d > 0) c.p[key] = pos(c.p[key]) + d; else if (d < 0) c.m[key] = pos(c.m[key]) - d;
+    }
+    W.t = Math.max(num(W.t), num(now.t));
+    return settleCnt(W);
+  }
+
   function bag(led) {
     const b = { gem: 0, gold: 0, tr: {} };
     for (const id in led || {}) { const d = (led[id] || {}).d || {}; for (const k in d) { if (k === 'gem' || k === 'gold') b[k] += num(d[k]); else if (k.startsWith('tr:')) b.tr[k.slice(3)] = (b.tr[k.slice(3)] || 0) + num(d[k]); } }
@@ -174,7 +244,7 @@
   C.merge = (a, b) => {
     const c = base.merge(a, b); if (!a || !b) return Object.assign({ led: {}, world: null }, c);
     c.led = Object.assign({}, a.led || {}, b.led || {});
-    c.world = lastWrite(a.world, b.world) || null;
+    c.world = mergeWorld(a.world, b.world) || null;
     for (const d in c.dev) c.dev[d].art = Math.max(pos(((a.dev || {})[d] || {}).art), pos(((b.dev || {})[d] || {}).art));
     return c;
   };
@@ -195,7 +265,7 @@
     if (done) return out;
     out.led = Object.assign({}, out.led || {}, L.led || {});
     out.dev[dev].art = Math.max(pos(out.dev[dev].art), pos(L.art));
-    out.world = lastWrite(out.world, L.world) || null; return out;
+    out.world = mergeWorld(out.world, L.world) || null; return out;
   };
   C.absorbLocal = (c, dev, before, now, t) => {
     const newLed = {}; for (const id in now.led || {}) if (!(before.led || {})[id]) newLed[id] = now.led[id];
@@ -203,7 +273,7 @@
     const out = base.absorbLocal(c, dev, before, adj, t);
     out.led = Object.assign({}, out.led || {}, newLed);
     const dv = out.dev[dev]; dv.art = pos(dv.art) + Math.max(0, pos(now.art) - pos(before.art));
-    if (JSON.stringify(now.world) !== JSON.stringify(before.world)) out.world = lastWrite(out.world, now.world) || null;
+    if (JSON.stringify(now.world) !== JSON.stringify(before.world)) out.world = absorbWorld(out.world, dev, before.world, now.world, t) || null;
     return out;
   };
   C.writeLocal = (ls, c) => {
@@ -214,7 +284,7 @@
     for (const a of C.AGES) { phx[a] = phx[a] || {}; phx[a].coins = T.ph[a]; } s('phx2', phx);
     return C.readLocal(ls);
   };
-  C.bag = bag; C.artTotal = artTotal;
+  C.bag = bag; C.artTotal = artTotal; C.mergeWorld = mergeWorld; C.absorbWorld = absorbWorld;
   C.TOWN_KEYS = ['kg_ledger', 'kg_art_n', 'kg_world', 'kg_bag', 'kg_art'];
   if (typeof module !== 'undefined' && module.exports) module.exports = C;
 })(typeof window !== 'undefined' ? window : globalThis);

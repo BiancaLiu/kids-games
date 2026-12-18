@@ -49,6 +49,14 @@ main{flex:1;position:relative;min-height:0}
 .stars{font-size:44px;letter-spacing:6px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b2118;color:#fff;padding:8px 18px;border-radius:999px;z-index:9;font-weight:700}
 #toast[hidden]{display:none}
+.uph{margin:6px 0 0;font-size:21px;text-align:center}.uph small{display:block;font-size:14px;color:#6b5a45;font-weight:700}
+.mode.locked{background:#f6f1e8;border-style:dashed}.mode.locked b{filter:grayscale(.55)}
+.mode .price{font-style:normal;margin-top:4px;background:#ffe9b8;border-radius:999px;padding:3px 12px;font-weight:900;font-size:15px;color:#7a4a00}
+.mode .newb{font-style:normal;margin-top:4px;background:#d8f3dc;border-radius:999px;padding:3px 12px;font-weight:900;font-size:15px;color:#1b5e20}
+#buyBox{position:fixed;inset:0;background:rgba(43,33,24,.45);display:flex;align-items:center;justify-content:center;z-index:8;padding:16px}
+#buyBox[hidden]{display:none}
+.buyin{background:#fff;border-radius:26px;padding:18px 18px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.buyin b{font-size:56px;display:block;line-height:1.2}.buyin strong{font-size:22px}.buyin p{margin:8px 0;color:#6b5a45}
 @media (max-width:520px){h1{font-size:19px}#ask{font-size:17px}#ask .word{font-size:24px}}
 </style>
 <script src="../../cloud/config.js"></script><script src="../../cloud/cloud.js"></script>
@@ -77,7 +85,9 @@ main{flex:1;position:relative;min-height:0}
       <button class="mode" data-mode="listen"><b>👂</b><strong>聽一聽再切</strong><span>聽英文，切對的水果（10 題）</span></button>
       <button class="mode" data-mode="read"><b>📖</b><strong>看字再切</strong><span>看英文字，切對的水果（10 題）</span></button>
     </div>
-    <div class="seg" role="group" aria-label="速度"><span>速度：</span><button data-spd="slow" aria-pressed="true">🐢 慢慢來</button><button data-spd="fast" aria-pressed="false">🐇 快一點</button></div>
+    <div class="seg" role="group" aria-label="難度" id="lvSeg"></div>
+    <h2 class="uph">⭐ 升級玩法<small>用金幣解鎖新玩法，解鎖了就一直可以玩</small></h2>
+    <div class="modes" id="upModes"></div>
   </section>
 
   <section class="screen" id="learn" hidden>
@@ -90,6 +100,7 @@ main{flex:1;position:relative;min-height:0}
   <section class="screen end" id="end" hidden></section>
 </main>
 <div id="toast" hidden></div>
+<div id="buyBox" hidden role="dialog" aria-modal="true" aria-label="解鎖"></div>
 
 <script>
 {
@@ -202,20 +213,64 @@ function sprite(f, r) { // 把水果先畫在小畫布上，切開時再分成�
 }
 
 /* ===== 遊戲狀態 ===== */
+/* ===== 難度和升級：慢慢來、快一點免費；很難、超級難和新玩法用金幣解鎖 ===== */
+const LV = {
+  slow: { e: '🐢', n: '慢慢來', g: 720, sp: [1.1, 1.6], r: 1, cap: 20, more: 0 },
+  fast: { e: '🐇', n: '快一點', g: 1050, sp: [.8, 1.2], r: 1, cap: 20, more: 0 },
+  hard: { e: '🔥', n: '很難', g: 1150, sp: [.6, .9], r: .85, cap: 25, more: 1, up: 1 },
+  super: { e: '🚀', n: '超級難', g: 1300, sp: [.42, .7], r: .72, cap: 30, more: 2, up: 1 }
+};
+const UPS = { // 價錢是先訂的預設值，可以再改
+  rain: { e: '🌧️', n: '水果雨', d: '水果從天上掉下來，掉到地上前把它切開', p: 60 },
+  sort: { e: '🥕', n: '分類切', d: '聽指令，只切水果或只切蔬菜，切錯會扣分', p: 100 },
+  blade: { e: '⚙️', n: '刀片陷阱', d: '點一下放刀片（最多 3 個），拖到水果會掉下來的地方', p: 150 },
+  hard: { e: '🔥', n: '很難', d: '水果更多、更快、更小。一次最多得 25 金幣', p: 80 },
+  super: { e: '🚀', n: '超級難', d: '水果超多、超快。一次最多得 30 金幣', p: 150, need: 'hard' }
+};
+const ACT = m => m === 'free' || m === 'rain' || m === 'blade' || m === 'sort'; // 計時切越多越好的玩法
+/* 花金幣和畫畫小鎮一樣記在 kg_ledger，雲端存檔會帶到別台電腦，解鎖不會不見、也不會重複扣 */
+const PH_AGES = ['6', '8', '11', '12'];
+const phCoins = a => Math.max(0, Math.trunc(+(((get('phx2', {}) || {})[a] || {}).coins) || 0));
+const kgCoins = () => Math.max(0, Math.trunc(+get('kg_coins', 0) || 0));
+const coins = () => kgCoins() + phTotal();
+const ledger = () => get('kg_ledger', {}) || {};
+const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function rawLed(why, d, ref) { const L = ledger(), id = uid(why); L[id] = { t: Date.now(), why, d }; if (ref) L[id].ref = ref; put('kg_ledger', L); if (d.coin) put('kg_coins', Math.max(0, get('kg_coins', 0) + d.coin)); }
+function pullPhonics(need) { // kg_coins 不夠時從 Phonics 拿，錢多的年齡先扣（和畫畫小鎮一樣）
+  const P = get('phx2', {}) || {}, d = { coin: 0 };
+  for (const a of PH_AGES.slice().sort((x, y) => phCoins(y) - phCoins(x))) { if (d.coin >= need) break; const m = Math.min(phCoins(a), need - d.coin); if (m > 0) { P[a].coins = phCoins(a) - m; d.coin += m; d['ph:' + a] = -m; } }
+  if (d.coin) { put('phx2', P); rawLed('phx', d); }
+}
+function spend(n, ref) { if (kgCoins() < n) pullPhonics(n - kgCoins()); rawLed('fruitup', { coin: -n }, ref); paintCoins(); }
+const owned = k => Object.values(ledger()).some(e => e && e.why === 'fruitup' && e.ref === k);
 let mode = null, spd = get('fr_spd', 'slow'), run = false, last = 0, raf = 0;
+if (!LV[spd] || (LV[spd].up && !owned(spd))) spd = 'slow';
+const lv = () => LV[spd] || LV.slow;
 let fruits = [], halves = [], drops = [], labels = [], trail = [];
 let score = 0, timeLeft = 0, spawnT = 0, combo = 0;
+let spawned = 0, missed = 0, wrong = 0, blades = [], dragB = null, sortCat = 'fruit', sortT = 0;
+const BLADE_MAX = 3;
+const SORT_FRUIT = () => FRUITS.slice(0, VEG_FROM).filter(f => f[0] !== 'tomato'); // 番茄常被當蔬菜，分類切先不放
+const SORT_VEG = () => FRUITS.slice(VEG_FROM).filter(f => !['rice', 'chestnut', 'peanuts', 'sugarcane'].includes(f[0])); // 稻米、栗子、花生、甘蔗不算蔬菜
+const isVeg = f => FRUITS.indexOf(f) >= VEG_FROM;
 let Q = null; // 題目：{ list, i, target, firstTry, ok, wrongs }
-const G = () => (spd === 'fast' ? 1050 : 720) * Math.max(.75, Math.min(1.25, H / 700));
-const R = () => Math.max(34, Math.min(58, Math.min(W, H) * .075));
+const G = () => lv().g * Math.max(.75, Math.min(1.25, H / 700));
+const R = () => Math.max(34, Math.min(58, Math.min(W, H) * .075)) * (mode === 'listen' || mode === 'read' ? 1 : lv().r);
 
 function launch(f, isTarget, delay) {
   const r = R(), x = rnd(W * .15, W * .85), peak = rnd(H * .42, H * .72), g = G();
   const vy = -Math.sqrt(2 * g * peak), t = 2 * -vy / g, vx = (rnd(W * .25, W * .75) - x) / t;
-  fruits.push({ f, x, y: H + r, vx, vy, r, rot: rnd(-.5, .5), vr: rnd(-2, 2), cut: false, target: !!isTarget, wait: delay || 0 });
+  fruits.push({ f, x, y: H + r, vx, vy, r, rot: rnd(-.5, .5), vr: rnd(-2, 2), cut: false, target: !!isTarget, wait: delay || 0 }); spawned++;
 }
+function drop(f, delay) { // 水果雨、刀片陷阱：從上面掉下來，慢慢加速
+  const r = R(), k = mode === 'blade' ? .15 : .19;
+  fruits.push({ f, x: rnd(W * .1, W * .9), y: -r, vx: rnd(-45, 45), vy: rnd(30, 80), gk: k, r, rot: rnd(-.5, .5), vr: rnd(-1.5, 1.5), cut: false, target: false, wait: delay || 0, fall: true }); spawned++;
+}
+const howMany = () => (Math.random() < .3 ? 3 : Math.random() < .6 ? 2 : 1) + Math.floor(Math.random() * (lv().more + 1));
 function wave() {
-  if (mode === 'free') { const n = Math.random() < .3 ? 3 : Math.random() < .6 ? 2 : 1; for (let i = 0; i < n; i++) launch(pick(FRUITS), false, i * .18); return; }
+  if (mode === 'free') { const n = howMany(); for (let i = 0; i < n; i++) launch(pick(FRUITS), false, i * .18); return; }
+  if (mode === 'sort') { const n = howMany(); for (let i = 0; i < n; i++) launch(pick(Math.random() < .5 ? SORT_FRUIT() : SORT_VEG()), false, i * .18); return; }
+  if (mode === 'rain' || mode === 'blade') { const n = Math.random() < (mode === 'blade' ? .15 + lv().more * .15 : .3) ? 2 : 1; for (let i = 0; i < n; i++) drop(pick(FRUITS), i * .35); return; }
   if (!Q || !Q.target) return; // 題目還沒出好，先不丟
   const others = shuffle(FRUITS.filter(f => f !== Q.target)).slice(0, Q.i < 4 ? 2 : 3);
   shuffle([Q.target].concat(others)).forEach((f, i) => launch(f, f === Q.target, i * .25));
@@ -224,22 +279,30 @@ function wave() {
 /* ===== 切：手指劃過的線碰到水果就切開；點一下水果也算 ===== */
 let down = false, lastPt = null, tapAt = null;
 const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-cv.addEventListener('pointerdown', e => { if (!run) return; down = true; lastPt = pt(e); tapAt = { p: lastPt, t: performance.now() }; trail = [{ p: lastPt, t: performance.now() }]; try { cv.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); });
+cv.addEventListener('pointerdown', e => {
+  if (!run) return;
+  if (mode === 'blade') { // 刀片陷阱：點空的地方放刀片，按住刀片拖動
+    const p = pt(e); dragB = blades.find(b => Math.hypot(b.x - p[0], b.y - p[1]) < b.r * 1.5) || null;
+    if (!dragB) { if (blades.length < BLADE_MAX) { dragB = { x: p[0], y: p[1], r: R() * .9, a: 0 }; blades.push(dragB); fx('tap'); } else toast('最多 3 個刀片，按住刀片拖過去就能換位置'); }
+    try { cv.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); return;
+  }
+  down = true; lastPt = pt(e); tapAt = { p: lastPt, t: performance.now() }; trail = [{ p: lastPt, t: performance.now() }]; try { cv.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); });
 cv.addEventListener('pointermove', e => {
+  if (dragB && run) { const p = pt(e); dragB.x = Math.max(dragB.r, Math.min(W - dragB.r, p[0])); dragB.y = Math.max(dragB.r + 40, Math.min(H - dragB.r, p[1])); e.preventDefault(); return; }
   if (!down || !run) return; const p = pt(e); const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
   const pts = ev.length ? ev.map(pt) : [p];
   for (const q of pts) { if (Math.hypot(q[0] - lastPt[0], q[1] - lastPt[1]) > 2) { sliceSeg(lastPt, q); trail.push({ p: q, t: performance.now() }); lastPt = q; } }
   e.preventDefault();
 });
 const up = e => {
-  if (!down) return; down = false;
+  dragB = null; if (!down) return; down = false;
   if (tapAt && performance.now() - tapAt.t < 350 && trail.length <= 2) { // 點一下：切點到的那一個
     const [x, y] = tapAt.p; const f = fruits.slice().reverse().find(o => !o.cut && !o.wait && Math.hypot(o.x - x, o.y - y) < o.r * 1.15);
     if (f) cut(f, Math.PI / 2 + rnd(-.3, .3));
   }
   tapAt = null;
 };
-cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { down = false; tapAt = null; });
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { down = false; tapAt = null; dragB = null; });
 cv.addEventListener('touchmove', e => e.preventDefault(), { passive: false }); // iPad：在遊戲畫面上劃不會捲動頁面
 cv.addEventListener('touchstart', e => { if (run) e.preventDefault(); }, { passive: false });
 function sliceSeg(a, b) {
@@ -256,7 +319,11 @@ function cut(f, ang) {
   const sp = 160, nx = -Math.sin(ang), ny = Math.cos(ang);
   for (const s of [1, -1]) halves.push({ f: f.f, x: f.x, y: f.y, r: f.r, ang, side: s, vx: f.vx * .5 + nx * sp * s, vy: Math.min(f.vy, 0) * .3 + ny * sp * s - 120, rot: f.rot, vr: f.vr + s * 2.5, life: 1.6 });
   for (let i = 0; i < 14; i++) { const a = rnd(0, Math.PI * 2), v = rnd(60, 320); drops.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, c: f.f[4], r: rnd(3, 7), life: rnd(.5, 1) }); }
-  if (mode === 'free') {
+  if (mode === 'sort') {
+    const ok = (sortCat === 'veg') === isVeg(f.f);
+    if (ok) { score++; say(f.f[0]); label(f, `${f.f[3]}  ${f.f[2]}`, '#2e7d32'); }
+    else { wrong++; score = Math.max(0, score - 1); fx('no'); say(isVeg(f.f) ? 'oops_veg' : 'oops_fruit'); label(f, `${f.f[3]} 是${isVeg(f.f) ? '蔬菜 vegetable' : '水果 fruit'}`, '#c0392b'); }
+  } else if (ACT(mode)) {
     combo++; score += 1; say(f.f[0]); label(f, `${f.f[3]}  ${f.f[2]}`);
   } else if (f.target) {
     Q.lock = true; Q.ok += Q.wrongs === 0 ? 1 : 0; score++;
@@ -274,15 +341,22 @@ function label(f, text, color) { labels.push({ x: Math.max(80, Math.min(W - 80, 
 
 /* ===== 畫面更新 ===== */
 function step(now) {
-  if (!run || (mode !== 'free' && !Q)) return; raf = requestAnimationFrame(step);
+  if (!run || (!ACT(mode) && !Q)) return; raf = requestAnimationFrame(step);
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; const g = G();
-  if (mode === 'free') {
+  if (ACT(mode)) {
     timeLeft -= dt; if (timeLeft <= 0) return finish();
-    spawnT -= dt; if (spawnT <= 0) { wave(); spawnT = spd === 'fast' ? rnd(.8, 1.2) : rnd(1.1, 1.6); }
+    spawnT -= dt; if (spawnT <= 0) { wave(); spawnT = rnd(lv().sp[0], lv().sp[1]) * (mode === 'blade' ? 1.5 : mode === 'rain' ? 1.4 : 1); }
+    if (mode === 'sort') { sortT -= dt; if (sortT <= 0) setSort(sortCat === 'fruit' ? 'veg' : 'fruit'); }
   } else if (Q && Q.target && !Q.lock && !fruits.some(f => f.target && !f.cut)) { // 對的水果掉下去了：同一題再丟一次
     spawnT -= dt; if (spawnT <= 0) { wave(); spawnT = .6; }
   }
-  for (const f of fruits) { if (f.wait > 0) { f.wait -= dt; if (f.wait > 0) continue; f.wait = 0; } f.vy += g * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; }
+  for (const f of fruits) {
+    if (f.wait > 0) { f.wait -= dt; if (f.wait > 0) continue; f.wait = 0; }
+    f.vy += g * (f.gk || 1) * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt;
+    if (f.fall && (f.x < f.r || f.x > W - f.r)) { f.vx = -f.vx; f.x = Math.max(f.r, Math.min(W - f.r, f.x)); } // 掉下來的水果碰到兩邊會彈回來
+  }
+  if (mode === 'blade') for (const b of blades) { b.a += dt * 9; for (const f of fruits) if (!f.cut && !f.wait && Math.hypot(f.x - b.x, f.y - b.y) < b.r + f.r * .7) cut(f, rnd(0, Math.PI)); }
+  for (const f of fruits) if (!f.cut && f.vy > 0 && f.y > H + f.r * 1.5 && (mode === 'rain' || mode === 'blade')) { missed++; }
   fruits = fruits.filter(f => !f.cut && !(f.vy > 0 && f.y > H + f.r * 1.5));
   for (const h of halves) { h.vy += g * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.rot += h.vr * dt; h.life -= dt; }
   halves = halves.filter(h => h.life > 0 && h.y < H + h.r * 2);
@@ -291,7 +365,7 @@ function step(now) {
   for (const l of labels) { l.y -= 30 * dt; l.life -= dt; }
   labels = labels.filter(l => l.life > 0);
   trail = trail.filter(t => now - t.t < 160);
-  draw(now); if (mode === 'free') paintStat();
+  draw(now); if (ACT(mode)) paintStat();
 }
 function draw(now) {
   cx.clearRect(0, 0, W, H);
@@ -304,6 +378,7 @@ function draw(now) {
     cx.save(); cx.rotate(h.ang); cx.beginPath(); cx.rect(-z, h.side > 0 ? 0 : -z, z * 2, z); cx.restore(); cx.clip();
     cx.drawImage(s, -z / 2, -z / 2, z, z); cx.restore();
   }
+  if (mode === 'blade') for (const b of blades) drawBlade(b);
   if (trail.length > 1) { // 刀光
     cx.lineCap = 'round'; cx.lineJoin = 'round';
     for (let i = 1; i < trail.length; i++) { const a = trail[i - 1], b = trail[i], k = i / trail.length; cx.strokeStyle = `rgba(255,255,255,${.35 + .6 * k})`; cx.lineWidth = 3 + 9 * k; cx.beginPath(); cx.moveTo(a.p[0], a.p[1]); cx.lineTo(b.p[0], b.p[1]); cx.stroke(); }
@@ -312,7 +387,16 @@ function draw(now) {
   for (const l of labels) { cx.globalAlpha = Math.min(1, l.life * 1.4); cx.font = '900 24px "Noto Sans TC","PingFang TC",system-ui,sans-serif'; cx.lineWidth = 6; cx.strokeStyle = '#fff'; cx.strokeText(l.text, l.x, l.y); cx.fillStyle = l.color; cx.fillText(l.text, l.x, l.y); }
   cx.globalAlpha = 1;
 }
+function drawBlade(b) { // 自己畫的轉轉刀片：8 個尖角的銀色星星
+  cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a);
+  cx.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, rr = i % 2 ? b.r * .62 : b.r; cx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } cx.closePath();
+  const gr = cx.createRadialGradient(-b.r * .3, -b.r * .3, 2, 0, 0, b.r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.6, '#c9d3dc'); gr.addColorStop(1, '#8796a5');
+  cx.fillStyle = gr; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = '#5d6b78'; cx.stroke();
+  cx.beginPath(); cx.arc(0, 0, b.r * .26, 0, 7); cx.fillStyle = '#ff8a3d'; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = '#fff'; cx.stroke();
+  cx.restore();
+}
 function paintStat() {
+  if (ACT(mode)) { const t = `⏱️ ${Math.max(0, Math.ceil(timeLeft))}`; $('stat').textContent = mode === 'sort' ? `✅ ${score}　❌ ${wrong}　${t}` : mode === 'free' ? `🔪 ${score}　${t}` : `🔪 ${score}　💧 ${missed}　${t}`; return; }
   $('stat').textContent = mode === 'free' ? `🔪 ${score}　⏱️ ${Math.max(0, Math.ceil(timeLeft))}` : Q ? `第 ${Math.min(Q.i + 1, Q.list.length)} / ${Q.list.length} 題` : '';
 }
 
@@ -323,6 +407,11 @@ function showAsk() {
     ? `👂 聽一聽，切哪一個？<button class="btn blue" id="rep" aria-label="再聽一次" style="min-height:44px;padding:4px 14px">🔊</button>`
     : `切 <span class="word" lang="en-US">${t[3]}</span><button class="btn blue" id="rep" aria-label="聽英文" style="min-height:44px;padding:4px 14px">🔊</button>`;
   $('rep').onclick = () => say(mode === 'listen' ? 'cut_' + t[0] : t[0]);
+}
+function setSort(c) { // 分類切：每 10 秒換一次要切的東西
+  sortCat = c; sortT = 10; const a = $('ask'); a.hidden = false;
+  a.innerHTML = c === 'fruit' ? `只切 <span class="word" lang="en-US">Fruits</span> 水果 🍎<button class="btn blue" id="rep" aria-label="聽英文" style="min-height:44px;padding:4px 14px">🔊</button>` : `只切 <span class="word" lang="en-US">Vegetables</span> 蔬菜 🥕<button class="btn blue" id="rep" aria-label="聽英文" style="min-height:44px;padding:4px 14px">🔊</button>`;
+  $('rep').onclick = () => say('sort_' + c); say('sort_' + c);
 }
 function nextQ() {
   if (!run || !Q) return;
@@ -340,7 +429,10 @@ function start(m) {
   mode = m; screen(null); fit();
   fruits = []; halves = []; drops = []; labels = []; trail = []; score = 0; combo = 0;
   $('ask').hidden = true; $('tip').hidden = false; setTimeout(() => ($('tip').hidden = true), 3500);
-  if (m === 'free') { timeLeft = 40; spawnT = 1.2; Q = null; say('ready'); }
+  spawned = 0; missed = 0; wrong = 0; blades = []; dragB = null;
+  $('tip').textContent = m === 'blade' ? '點一下放刀片（最多 3 個），按住刀片拖到水果會掉下來的地方' : m === 'rain' ? '水果從天上掉下來了，掉到地上前把它切開！' : m === 'sort' ? '只切上面說的那一種，切錯會扣 1 分' : '用手指劃過水果，就能切開！點一下也可以喔';
+  if (m === 'blade') setTimeout(() => ($('tip').hidden = true), 6000);
+  if (ACT(m)) { timeLeft = 40; spawnT = m === 'blade' ? 2.5 : 1.2; Q = null; if (m === 'sort') setSort(Math.random() < .5 ? 'fruit' : 'veg'); else say(m === 'rain' ? 'rain_go' : m === 'blade' ? 'blade_go' : 'ready'); }
   else { Q = { list: shuffle(FRUITS).slice(0, 10), i: -1, ok: 0, wrongs: 0, lock: false }; Q.list.forEach(f => preload(['cut_' + f[0]])); setTimeout(nextQ, 300); }
   run = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(step); paintStat();
 }
@@ -348,21 +440,46 @@ function stop() { run = false; cancelAnimationFrame(raf); down = false; }
 function finish() {
   stop(); $('ask').hidden = true; $('stat').textContent = '';
   let gain, stars, msg;
-  if (mode === 'free') { gain = Math.min(20, Math.floor(score / 3)); stars = score >= 27 ? 3 : score >= 14 ? 2 : 1; /* 40 秒版的星星門檻 */ msg = `你切了 <b style="font-size:inherit">${score}</b> 個水果！`; say('timeup'); }
+  if (mode === 'rain' || mode === 'blade' || mode === 'sort') {
+    gain = Math.min(lv().cap, Math.floor(score / 3)); const ratio = score / Math.max(1, spawned);
+    stars = mode === 'sort' ? (score >= 24 && wrong <= 3 ? 3 : score >= 12 ? 2 : 1) : (ratio >= .75 ? 3 : ratio >= .45 ? 2 : 1);
+    msg = mode === 'sort' ? `切對 <b style="font-size:inherit">${score}</b> 個，切錯 ${wrong} 個` : `你切了 <b style="font-size:inherit">${score}</b> 個水果，掉下去 ${missed} 個`; say('timeup');
+  } else if (mode === 'free') { gain = Math.min(lv().cap, Math.floor(score / 3)); stars = score >= 27 ? 3 : score >= 14 ? 2 : 1; /* 40 秒版的星星門檻 */ msg = `你切了 <b style="font-size:inherit">${score}</b> 個水果！`; say('timeup'); }
   else { const ok = Q.ok; gain = ok * 2 + (Q.list.length - ok); stars = ok >= 9 ? 3 : ok >= 6 ? 2 : 1; msg = `第一次就切對 ${ok} / ${Q.list.length} 題`; setTimeout(() => say('great'), 200); }
   put('kg_coins', get('kg_coins', 0) + gain); paintCoins(); fx('win');
   const best = get('kg_best', {}) || {}; const id = 'fruit-' + mode; if (!best[id] || stars > best[id]) { best[id] = stars; put('kg_best', best); }
   $('end').innerHTML = `<b>${stars === 3 ? '🏆' : stars === 2 ? '🎉' : '👍'}</b><div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
     <p class="lead" style="font-size:20px;color:var(--ink)">${msg}</p><p class="lead" style="font-size:22px;font-weight:900;color:var(--ink)">得到 💰 ${gain} 金幣</p>
     <div class="seg"><button class="btn" id="again">再玩一次</button><button class="btn ghost" id="toMenu">換玩法</button></div>`;
-  screen('end'); $('again').onclick = () => start(mode); $('toMenu').onclick = () => screen('menu');
+  screen('end'); $('again').onclick = () => start(mode); $('toMenu').onclick = () => { screen('menu'); renderUps(); };
   draw(performance.now());
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && run) { stop(); screen('menu'); toast('先暫停了，選一個玩法再開始'); } });
 
 /* ===== 選單 ===== */
-document.querySelectorAll('[data-spd]').forEach(b => b.onclick = () => { spd = b.dataset.spd; put('fr_spd', spd); document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', x.dataset.spd === spd)); fx('tap'); });
-document.querySelectorAll('[data-spd]').forEach(x => x.setAttribute('aria-pressed', x.dataset.spd === spd));
+function renderUps() {
+  $('lvSeg').innerHTML = '<span>難度：</span>' + Object.keys(LV).map(k => { const L = LV[k], lock = L.up && !owned(k); return `<button data-lv="${k}" aria-pressed="${spd === k}">${L.e} ${L.n}${lock ? ` 🔒${UPS[k].p}` : ''}</button>`; }).join('');
+  $('upModes').innerHTML = ['rain', 'sort', 'blade'].map(k => { const u = UPS[k], have = owned(k); return `<button class="mode${have ? '' : ' locked'}" data-up="${k}"><b>${u.e}</b><strong>${u.n}</strong><span>${u.d}</span>${have ? '<em class="newb">✅ 已解鎖，點我玩</em>' : `<em class="price">🔒 💰 ${u.p} 解鎖</em>`}</button>`; }).join('');
+}
+function askBuy(k) {
+  const u = UPS[k], c = coins(), box = $('buyBox'); fx('tap');
+  if (u.need && !owned(u.need)) return toast(`要先解鎖「${UPS[u.need].n}」喔`);
+  box.innerHTML = `<div class="buyin"><b>${u.e}</b><strong>解鎖「${u.n}」</strong><p>${u.d}</p><p>要用 💰 ${u.p} 金幣，你有 ${c} 金幣。</p>`
+    + (c >= u.p ? `<div class="seg"><button class="btn" id="buyYes">💰 用 ${u.p} 金幣解鎖</button><button class="btn ghost" id="buyNo">先不要</button></div>` : `<p style="color:#c0392b;font-weight:900">還差 ${u.p - c} 金幣，去玩學習遊戲賺金幣吧！</p><button class="btn ghost" id="buyNo">好</button>`) + '</div>';
+  box.hidden = false; $('buyNo').onclick = () => { box.hidden = true; fx('tap'); };
+  if ($('buyYes')) $('buyYes').onclick = () => {
+    box.hidden = true; if (owned(k)) return renderUps();
+    if (coins() < u.p) { fx('no'); return toast('金幣不夠了'); }
+    spend(u.p, k); fx('win'); toast(`解鎖了「${u.n}」！`); if (LV[k]) { spd = k; put('fr_spd', spd); } renderUps();
+  };
+}
+$('menu').addEventListener('click', e => {
+  const l = e.target.closest('[data-lv]'), m = e.target.closest('[data-up]');
+  if (l) { const k = l.dataset.lv; if (LV[k].up && !owned(k)) return askBuy(k); spd = k; put('fr_spd', spd); fx('tap'); renderUps(); }
+  else if (m) { const k = m.dataset.up; if (!owned(k)) return askBuy(k); fx('tap'); start(k); }
+});
+window.addEventListener('cloud-updated', renderUps); window.addEventListener('storage', e => { if (!e.key || e.key === 'kg_ledger') renderUps(); });
+renderUps();
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { fx('tap'); if (b.dataset.mode === 'learn') { screen('learn'); renderCards(); } else start(b.dataset.mode); });
 let learnTab = 'all';
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { raStop(); learnTab = b.dataset.tab; fx('tap'); renderCards(); });
@@ -394,7 +511,7 @@ $('readAll').onclick = () => {
 $('cards').onclick = e => { const b = e.target.closest('.card'); if (!b) return; raStop(); say(b.dataset.k); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
 $('learnBack').onclick = () => { raStop(); AU.pause(); screen('menu'); };
 fit(); screen('menu');
-window.__fruit = { FRUITS, ink: k => { const c = sprite(FRUITS.find(x => x[0] === k), 40), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) n++; return n / (c.width * c.height); }, state: () => ({ run, mode, score, fruits: fruits.map(f => ({ k: f.f[0], x: f.x, y: f.y, r: f.r, target: f.target, wait: f.wait })), q: Q && { i: Q.i, ok: Q.ok, target: Q.target && Q.target[0], lock: Q.lock } }), finish: () => { if (mode === 'free') timeLeft = 0; }, tapTarget: (wrong) => { const f = fruits.find(o => !o.cut && !o.wait && o.y < H * .8 && (wrong ? !o.target : o.target)); if (f) cut(f, Math.PI / 2); return !!f; } };
+window.__fruit = { FRUITS, ink: k => { const c = sprite(FRUITS.find(x => x[0] === k), 40), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) n++; return n / (c.width * c.height); }, state: () => ({ run, mode, spd, spawned, missed, wrong, sortCat, blades: blades.map(b => ({ x: b.x, y: b.y, r: b.r })), score, fruits: fruits.map(f => ({ k: f.f[0], x: f.x, y: f.y, r: f.r, target: f.target, wait: f.wait })), q: Q && { i: Q.i, ok: Q.ok, target: Q.target && Q.target[0], lock: Q.lock } }), finish: () => { if (mode === 'free') timeLeft = 0; }, tapTarget: (wrong) => { const f = fruits.find(o => !o.cut && !o.wait && o.y < H * .8 && (wrong ? !o.target : o.target)); if (f) cut(f, Math.PI / 2); return !!f; } };
 }
 </script>
 </body>
