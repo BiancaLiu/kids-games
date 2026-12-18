@@ -635,6 +635,11 @@
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncNow(true); });
     window.addEventListener('online', () => syncNow());
   }
-  window.KGCloud = { syncNow, soon, open: () => openPanel() };
+  /* 小鎮一起玩：登入的小朋友在同一張地圖上看到彼此（town/main/players/{帳號}_{孩子}，只存名字、圖案、位置） */
+  function townMe() { if (!fb || !user || status !== 'approved') return null; const id = kidId(); if (!id) return null; const d = j(docKey(id), null) || {}; return { pid: (user.uid + '_' + id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 90), name: String(d.name || '').slice(0, 20), emoji: String(d.emoji || '🧒').slice(0, 8) }; }
+  const townCol = () => fb.fs.collection(fb.db, 'town', 'main', 'players');
+  function townJoin(cb) { if (!townMe()) return () => {}; try { return fb.fs.onSnapshot(fb.fs.query(townCol(), fb.fs.where('t', '>', Date.now() - 600000)), s => { const out = []; s.forEach(d => out.push(Object.assign({ id: d.id }, d.data()))); cb(out); }, () => cb(null)); } catch (e) { cb(null); return () => {}; } }
+  function townMove(p) { const me = townMe(); if (!me) return; const n = v => Math.max(0, Math.min(99, Math.round((+v || 0) * 1000) / 1000)); return fb.fs.setDoc(fb.fs.doc(townCol(), me.pid), { name: me.name, emoji: me.emoji, gx: n(p.gx), gy: n(p.gy), d: ['N', 'S', 'E', 'W'].includes(p.d) ? p.d : 'S', say: p.say === 'hi' ? 'hi' : '', t: Date.now() }).catch(() => {}); }
+  window.KGCloud = { syncNow, soon, open: () => openPanel(), town: { me: townMe, join: townJoin, move: townMove } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
