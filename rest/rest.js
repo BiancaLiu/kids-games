@@ -165,11 +165,17 @@
    - 只在最外層的頁面算（樂園首頁算框框裡開著的遊戲），同時開兩個分頁不會算兩次
    - 跟休息計時一樣只算「畫面看得到、最近有點或按」的時間；超過 2 分鐘沒動就停，休息畫面時不算
    - 每一段記成 { 孩子 id、項目、開始時間、秒數 }，先放在這台的 kg_use_q；登入的頁面（cloud.js）再送進帳號的使用紀錄
-   - 連續玩同一個項目，每 5 分鐘切一小段送出（中途關掉頁面也只少最後一點點），管理頁會再接回一整段 */
+   - 連續玩同一個項目，每 5 分鐘切一小段送出（中途關掉頁面也只少最後一點點），管理頁會再接回一整段
+   - 每一段也記「做了什麼」：點了哪個按鈕（按鈕上的字）、畫畫小鎮帳本的每一筆（買、賣、開寶箱…和金幣寶石黃金的增減）、金幣變多變少
+     不記打的字和密碼；同一個按鈕連按會合成一筆「×次數」，每一小段最多 150 筆 */
 (function () {
-  if (window.KGUse || window.top !== window) return;
+  if (window.top !== window) { // 在樂園的遊戲框裡：點了什麼交給外面記
+    try { document.addEventListener('click', function (e) { try { if (window.top.KGUseClick) window.top.KGUseClick(e); } catch (er) {} }, true); } catch (e) {}
+    return;
+  }
+  if (window.KGUse) return;
   var CUR = 'kg_use_cur', Q = 'kg_use_q', ACT = 'kg_rest_act';
-  var U = { tick: 5e3, idle: 2 * 60e3, chunk: 5 * 60e3, min: 5e3, grace: 30e3, own: 12e3, maxQ: 600 };
+  var U = { tick: 5e3, idle: 2 * 60e3, chunk: 5 * 60e3, min: 5e3, grace: 30e3, own: 12e3, maxQ: 600, maxEv: 150 };
   var me = Math.random().toString(36).slice(2, 10);
   function get(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
   function put(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -202,9 +208,10 @@
   }
 
   function queue(c, n) { // 一小段放進待送清單
-    if (!c || n < U.min) return;
+    if (!c || (n < U.min && !(c.e && c.e.length))) return;
     var q = get(Q); if (!Array.isArray(q)) q = [];
-    q.push({ k: c.k || '', i: c.i, s: c.s, t: c.c + n, n: Math.round(n / 1000) });
+    var e = (c.e || []).map(function (x) { return x[0] + '|' + (x[2] > 1 ? '×' + x[2] + ' ' : '') + x[1]; });
+    q.push({ k: c.k || '', i: c.i, s: c.s, t: c.c + n, n: Math.round(n / 1000), e: e });
     if (q.length > U.maxQ) q = q.slice(-U.maxQ);
     put(Q, q);
   }
@@ -227,12 +234,75 @@
     if (!c) { put(CUR, { o: me, k: kid, i: item, s: now, c: now, l: now, n: 0 }); return; }
     var gap = now - c.l; if (gap > 0 && gap <= U.tick * 2) c.n += gap;
     c.o = me; c.l = now;
-    if (c.n >= U.chunk) { queue(c, c.n); c.c = now; c.n = 0; }   // 每 5 分鐘先送一小段，同一個開始時間
+    take(c);
+    if (c.n >= U.chunk || (c.e && c.e.length >= U.maxEv)) { queue(c, c.n); c.c = now; c.n = 0; c.e = []; }   // 每 5 分鐘（或事情很多時）先送一小段，同一個開始時間
     put(CUR, c);
   }
+
+  /* ---- 做了什麼 ---- */
+  var pend = [];
+  function take(c) { // 把剛剛記下的事放進這一段（時間記成離這一小段開始幾秒）
+    if (!pend.length) return; c.e = c.e || [];
+    pend.forEach(function (p) {
+      var off = Math.max(0, Math.round((p[0] - c.c) / 1000)), last = c.e[c.e.length - 1];
+      if (last && last[1] === p[1] && off - last[0] < 120) last[2] = (last[2] || 1) + 1; else c.e.push([off, p[1], 1]);
+    });
+    pend = [];
+  }
+  function ev(text) {
+    text = String(text || '').replace(/\s+/g, ' ').trim(); if (!text) return;
+    if (text.length > 44) text = text.slice(0, 43) + '…';
+    try { step(); } catch (e) {} // 先看項目有沒有換（例如剛走進另一館），這件事才記在對的那一段
+    var c = get(CUR); if (c && c.o !== me && Date.now() - c.l <= U.own) return; // 別的分頁在算
+    pend.push([Date.now(), text]); if (pend.length > 300) pend = pend.slice(-300);
+    if (c && c.o === me) { take(c); put(CUR, c); }
+  }
+  var CLICK = 'button,a,[role=button],[data-place],[data-shop],[data-say],[data-v],summary,select,input[type=button],input[type=submit],input[type=checkbox],input[type=radio],label,.cell,.plot';
+  function label(t) {
+    var b = t && t.closest && t.closest(CLICK); if (!b) return '';
+    var d = b.dataset || {}, x = b.getAttribute('aria-label') || '';
+    if (!x || /^(listen|聽)/i.test(x)) x = (d.zh ? (d.e || '') + ' ' + d.zh + (d.en ? ' ' + d.en : '') : '') || b.innerText || b.textContent || x;
+    if (b.tagName === 'SELECT') x = (x || '') + '：' + ((b.options[b.selectedIndex] || {}).text || '');
+    x = String(x).replace(/\s+/g, ' ').trim();
+    var box = !d.zh && b.closest('.good,.acard,.card,li,tr'), nm = box && box.querySelector('[data-zh]'); // 商品卡片上的「買」「賣」：前面加上是什麼東西
+    if (nm && nm !== b) { var n = ((nm.dataset.e || '') + ' ' + nm.dataset.zh).trim(); if (n && x.indexOf(nm.dataset.zh) < 0) x = n + '・' + x; }
+    return x;
+  }
+  var lastClick = ['', 0];
+  function onClick(e) { var x = label(e.target), n = Date.now(); if (!x || (x === lastClick[0] && n - lastClick[1] < 700)) return; lastClick = [x, n]; ev('點：' + x); }
+  /* 遊戲框（iframe）裡的頁面也用同一支 rest.js：那邊點的按鈕，交給外面的樂園記 */
+  window.KGUseClick = onClick;
+  try { document.addEventListener('click', onClick, true); } catch (e) {}
+
+  var WHY = { shop: '商店買', market: '農夫市集', sell: '賣', seed: '買種子', plot: '蓋田', house: '蓋房子', animal: '買動物', eat: '吃東西', chest: '開寶箱', chestbuy: '買寶箱', puzzle: '做拼圖', talk: '聊天得獎', school: '學校', astro: '天文館', tech: '科技園區', techq: '科技園區問答', make: '物品建造所', intl: '國際館', santa: '聖誕老公公', ride: '遊樂設施', body: '身體', bizopen: '開店', bizday: '我的店營業', bizpay: '我的店付錢', bizloan: '借錢', bizrepay: '還錢', bizsign: '我的店招牌', bizgoal: '完成目標', bankdep: '銀行存錢', bankwd: '銀行領錢', bankint: '銀行利息', ready: '升級房子' };
+  function amt(d) { var o = []; for (var k in d) { var v = +d[k]; if (!v || k.indexOf('ph:') === 0) continue; var s = (v > 0 ? '+' : '') + v; if (k === 'coin') o.push('💰' + s); else if (k === 'gem') o.push('💎' + s); else if (k === 'gold') o.push('黃金' + s); else if (k.indexOf('tr:') === 0) o.push(k.slice(3) + s); else o.push(k + s); } return o.join(' '); }
+  function curDoc() { try { var pl = document.getElementById('player'), f = document.getElementById('frame'); if (pl && f && !pl.hidden && f.contentDocument) return f.contentDocument; } catch (e) {} return document; }
+  function refName(r) { // 帳本只記代號（例如 carrot）：畫面上找得到同一個東西的中文名字就換成中文
+    r = String(r); try { var el = curDoc().querySelector('[data-say="' + r.replace(/["\\]/g, '') + '"][data-zh]'); if (el) return ((el.dataset.e || '') + ' ' + el.dataset.zh).trim(); } catch (e) {} return r;
+  }
+  var COINS = ['6', '8', '11', '12'];
+  function coinsNow() { var ph = get('phx2') || {}, n = +get('kg_coins') || 0; COINS.forEach(function (a) { n += +(ph[a] && ph[a].coins) || 0; }); return Math.round(n); }
+  var ledLen = -1, ledT = 0, coin0 = null;
+  function watch() { // 金幣和畫畫小鎮帳本：有變化就記一筆
+    var c = get(CUR), other = c && c.o !== me && Date.now() - c.l <= U.own, raw = '';
+    try { raw = localStorage.getItem('kg_ledger') || ''; } catch (e) {}
+    var coinFromLed = 0;
+    if (raw.length !== ledLen) {
+      var L = {}; try { L = JSON.parse(raw || '{}') || {}; } catch (e) {}
+      var newT = ledT, list = [];
+      for (var id in L) { var x = L[id]; if (!x || !(+x.t > ledT)) continue; newT = Math.max(newT, +x.t); if (ledLen >= 0 && x.why !== 'phx') list.push(x); }
+      list.sort(function (a, b) { return a.t - b.t; }).forEach(function (x) { coinFromLed += +(x.d && x.d.coin) || 0; if (!other) ev((WHY[x.why] || x.why) + (x.ref ? ' ' + refName(x.ref) : '') + ' ' + amt(x.d || {})); });
+      ledT = newT; ledLen = raw.length;
+    }
+    var now = coinsNow();
+    if (coin0 !== null && now !== coin0) { var d = now - coin0 - coinFromLed; if (d && !other) ev('💰 ' + (d > 0 ? '+' : '') + d + '（共 ' + now + '）'); }
+    coin0 = now;
+  }
+  setInterval(watch, 2000);
   setInterval(step, U.tick);
   document.addEventListener('visibilitychange', step);
   addEventListener('pagehide', function () { var c = get(CUR); if (c && c.o === me) { var now = Date.now(); if (now - c.l <= U.tick * 2) c.n += now - c.l; stop(c, 0); } });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', step); else step();
-  window.KGUse = { item: itemOf, step: step, _cfg: U };
+  watch();
+  window.KGUse = { item: itemOf, step: step, ev: ev, watch: watch, _cfg: U };
 })();

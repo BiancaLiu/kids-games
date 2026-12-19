@@ -412,7 +412,7 @@
     const kids = j('cloud_kids', []) || [], fail = [];
     for (const e of q) {
       const k = e.k && (kids.find(x => x.id === e.k) || j(docKey(e.k), null));
-      try { await fb.fs.addDoc(fb.fs.collection(fb.db, 'users', user.uid, 'log'), { t: +e.t || Date.now(), kind: 'play', kidId: String(e.k || '').slice(0, 40), kid: k ? `${k.emoji || ''} ${k.name || ''}`.trim() : '', item: String(e.i || '').slice(0, 60), seg: +e.s || 0, sec: Math.max(0, Math.min(3600, Math.round(+e.n || 0))) }); }
+      try { await fb.fs.addDoc(fb.fs.collection(fb.db, 'users', user.uid, 'log'), { t: +e.t || Date.now(), kind: 'play', kidId: String(e.k || '').slice(0, 40), kid: k ? `${k.emoji || ''} ${k.name || ''}`.trim() : '', item: String(e.i || '').slice(0, 60), seg: +e.s || 0, sec: Math.max(0, Math.min(3600, Math.round(+e.n || 0))), ev: (Array.isArray(e.e) ? e.e : []).slice(0, 160).map(x => String(x).slice(0, 80)) }); }
       catch (er) { fail.push(e); }
     }
     if (fail.length) w('kg_use_q', fail.concat(j('kg_use_q', []) || []).slice(-600));
@@ -528,6 +528,10 @@
       .err{color:#b3261e;min-height:1.4em;margin:6px 0 0}.okm{color:#2f7a32;font-weight:700;min-height:1.4em;margin:6px 0 0}
       .box.wide{max-width:760px}.use{background:#fff;border:2px solid #efe6cf;border-radius:14px;padding:10px 12px;margin:8px 0}.use .uh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.use .uh>b{font-size:18px;margin-right:auto}.use .big{font-size:15px;color:#555}.use .big b{font-size:19px;color:#1f5130}
       .use .cap{margin:10px 0 4px;font-weight:700;font-size:14px;color:#7a5a10}.use .bar{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:14px}.use .bl{flex:0 0 66px;color:#555;white-space:nowrap}.use .bl.il{flex:0 0 40%;color:#222;white-space:normal;line-height:1.3}.use .bt{flex:1;height:12px;background:#f3eddc;border-radius:6px;overflow:hidden;min-width:30px}.use .bt i{display:block;height:100%;background:#4caf6a;border-radius:6px}.use .bt i.o{background:#ffb74d}.use .bv{flex:0 0 auto;min-width:76px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+      .uf{display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 0 6px}.uf label{font-size:14px;color:#555}.uf select{font:inherit;font-size:16px;padding:6px 8px;border-radius:10px;border:2px solid #e2dac4;background:#fff;max-width:62vw}
+      .use details.day>summary{display:flex;align-items:center;gap:8px;margin:2px 0;font-size:14px;cursor:pointer;list-style:none;padding:5px 2px;border-radius:8px}.use details.day>summary::-webkit-details-marker,.use details.ses>summary::-webkit-details-marker{display:none}.use details.day>summary::before{content:'▸';color:#b08a2e;flex:0 0 auto}.use details.day[open]>summary::before{content:'▾'}.use details.day[open]>summary{background:#fff7e0}
+      .use details.ses{margin:0 0 0 14px;border-top:1px dashed #eadfc4}.use details.ses>summary{display:flex;align-items:baseline;gap:8px;padding:6px 0;font-size:14px;cursor:pointer;list-style:none}.use details.ses>summary::before{content:'＋';color:#b08a2e}.use details.ses[open]>summary::before{content:'－'}
+      .use .evs{margin:0 0 8px 20px;padding:0;list-style:none;font-size:13px;line-height:1.45;color:#333}.use .evs li{padding:2px 0;border-bottom:1px dotted #efe6cf}.use .evs b{color:#7a5a10;font-weight:600;margin-right:4px}.use .sm{font-size:13px;margin:4px 0 6px 20px}.oldlog{margin:12px 0}.oldlog>summary{cursor:pointer;font-weight:700;color:#555;padding:6px 0}
       .use .rec{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-top:1px dashed #eadfc4;font-size:14px}.use .rt{color:#666;flex:0 0 auto;font-size:13px;white-space:nowrap}.use .ri{flex:1 1 auto;min-width:0;line-height:1.3}.use .rv{font-weight:700;flex:0 0 auto;white-space:nowrap}.u{border:2px solid #e2dac4;border-radius:16px;padding:12px;margin:10px 0}.u .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
       .st{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;border:2px solid currentColor;margin-left:6px}.st.pending{color:#a15c00}.st.approved{color:#2f9a3c}.st.blocked{color:#b3261e}
       table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e2dac4;vertical-align:top}th{color:#5b6656;font-weight:600}h3{margin:12px 0 4px;font-size:17px}
@@ -745,46 +749,69 @@
       if (u.id === user.uid) adminMore(u, sec.querySelector('.more')); // 自己的帳號直接打開（孩子的使用時間）
     });
   }
-  /* 使用時間報表：今天、這週（星期一開始）、最近 7 天每天、這週各項目、最近玩的每一段 */
+  /* 使用時間報表：今天、這週（星期一開始）、每一天（點開看那天每一段和做了什麼）、這週各項目；可以篩選孩子和項目、往前看更早 */
   const day0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
   const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
   const weekStart = t => { const d = new Date(day0(t)); return addDays(d.getTime(), -((d.getDay() + 6) % 7)); };
-  const useSince = () => Math.min(weekStart(Date.now()), addDays(day0(Date.now()), -6));
+  const useSince = (days = 7) => Math.min(weekStart(Date.now()), addDays(day0(Date.now()), -(days - 1)));
   const dur = sec => { const m = Math.round(sec / 60); if (sec > 0 && m < 1) return '不到 1 分'; return m >= 60 ? `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分`; };
   const WD = '日一二三四五六', hm = t => new Date(t).toLocaleTimeString('zh-TW', { hour: 'numeric', minute: '2-digit' });
-  function useHtml(kids, plays) {
-    const now = Date.now(), today = day0(now), wk = weekStart(now);
+  const hmr = (s, e) => { const a = hm(s), b = hm(e); return a + '–' + (a.slice(0, 2) === b.slice(0, 2) && /^[上下]午/.test(b) ? b.slice(2) : b); };
+  const md = t => `${new Date(t).getMonth() + 1}/${new Date(t).getDate()}`;
+  const TOWN_ALL = '畫畫小鎮（全部）';
+  function useRuns(p) { // 5 分鐘一小段接回整段；同一個項目、中間停不到 3 分鐘也接起來；每段帶著它的「做了什麼」
+    const seg = {}, start = l => l.t - (+l.sec || 0) * 1000;
+    p.forEach(l => { const key = (l.seg || start(l)) + '|' + l.item; const x = seg[key] || (seg[key] = { s: l.seg || start(l), e: 0, item: l.item, sec: 0, ev: [] }); x.sec += +l.sec || 0; x.e = Math.max(x.e, l.t);
+      (l.ev || []).forEach(v => { const m = /^(\d+)\|(.*)$/.exec(String(v)); if (m) x.ev.push([start(l) + (+m[1]) * 1000, m[2]]); }); });
+    const runs = []; Object.values(seg).sort((a, b) => a.s - b.s).forEach(x => { const q = runs[runs.length - 1]; if (q && q.item === x.item && x.s - q.e < 180000) { q.sec += x.sec; q.e = Math.max(q.e, x.e); q.ev = q.ev.concat(x.ev); } else runs.push({ ...x, ev: x.ev.slice() }); });
+    runs.forEach(r => r.ev.sort((a, b) => a[0] - b[0])); return runs;
+  }
+  function useHtml(kids, plays, since, f) {
+    f = f || {}; const now = Date.now(), today = day0(now), wk = weekStart(now);
     const groups = kids.map(k => ({ ...k, p: [] })), other = { id: '', name: '沒選孩子時', emoji: '👤', p: [] };
     plays.forEach(l => { const g = groups.find(k => k.id && k.id === l.kidId) || (l.kidId ? null : other) || groups.find(k => l.kid && l.kid === `${k.emoji || ''} ${k.name || ''}`.trim()); if (g) g.p.push(l); });
     if (other.p.length) groups.push(other);
-    if (!plays.length) return '<p class="mut">還沒有使用時間的紀錄。孩子在這版之後玩的時間才會算進來。</p>';
-    return groups.map(g => {
-      const start = l => l.t - l.sec * 1000, sum = f => g.p.filter(f).reduce((n, l) => n + (+l.sec || 0), 0);
+    const items = [...new Set(plays.map(l => l.item))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+    const okItem = l => !f.item || (f.item === TOWN_ALL ? /^畫畫小鎮/.test(l.item) : l.item === f.item);
+    const opts = (v, list) => list.map(([k, n]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(n)}</option>`).join('');
+    const bar = `<div class="uf"><label>孩子 <select data-f="kid">${opts(f.kid || '', [['', '全部孩子'], ...groups.map((g, i) => [g.id || '_none', `${g.emoji || ''} ${g.name || ''}`.trim()])])}</select></label>
+      <label>項目 <select data-f="item">${opts(f.item || '', [['', '全部項目'], ...(items.some(i => /^畫畫小鎮/.test(i)) ? [[TOWN_ALL, TOWN_ALL]] : []), ...items.map(i => [i, i])])}</select></label></div>`;
+    if (!plays.length) return bar + '<p class="mut">還沒有使用時間的紀錄。孩子在這版之後玩的時間才會算進來。</p>';
+    const ndays = Math.round((today - day0(since)) / 864e5) + 1;
+    const cards = groups.filter(g => !f.kid || (g.id || '_none') === f.kid).map(g => {
+      const P = g.p.filter(okItem), start = l => l.t - (+l.sec || 0) * 1000, sum = fn => P.filter(fn).reduce((n, l) => n + (+l.sec || 0), 0);
       const tSec = sum(l => start(l) >= today), wSec = sum(l => start(l) >= wk);
-      const days = [...Array(7)].map((_, i) => { const d = addDays(today, i - 6), e = addDays(d, 1); return { d, sec: sum(l => start(l) >= d && start(l) < e) }; });
-      const mx = Math.max(60, ...days.map(x => x.sec)), items = {};
-      g.p.filter(l => start(l) >= wk).forEach(l => { items[l.item] = (items[l.item] || 0) + (+l.sec || 0); });
-      const it = Object.entries(items).sort((a, b) => b[1] - a[1]), imx = it.length ? it[0][1] : 1;
-      const seg = {}; g.p.forEach(l => { const key = (l.seg || start(l)) + '|' + l.item; const x = seg[key] || (seg[key] = { s: l.seg || start(l), e: 0, item: l.item, sec: 0 }); x.sec += +l.sec || 0; x.e = Math.max(x.e, l.t); });
-      const runs = []; Object.values(seg).sort((a, b) => a.s - b.s).forEach(x => { const p = runs[runs.length - 1]; if (p && p.item === x.item && x.s - p.e < 180000) { p.sec += x.sec; p.e = Math.max(p.e, x.e); } else runs.push({ ...x }); });
-      const recent = runs.reverse().slice(0, 8);
+      const days = [...Array(ndays)].map((_, i) => { const d = addDays(today, -i), e = addDays(d, 1); const p = P.filter(l => start(l) >= d && start(l) < e); return { d, p, sec: p.reduce((n, l) => n + (+l.sec || 0), 0) }; }).filter((x, i) => i < 7 || x.p.length);
+      const mx = Math.max(60, ...days.map(x => x.sec)), it = {};
+      P.filter(l => start(l) >= wk).forEach(l => { it[l.item] = (it[l.item] || 0) + (+l.sec || 0); });
+      const its = Object.entries(it).sort((a, b) => b[1] - a[1]), imx = its.length ? its[0][1] : 1;
+      const dayHtml = x => { const runs = useRuns(x.p).reverse();
+        return `<details class="day"${x.d === today && x.p.length ? ' open' : ''}><summary><span class="bl">${md(x.d)} ${WD[new Date(x.d).getDay()]}</span><span class="bt"><i style="width:${Math.round(x.sec / mx * 100)}%"></i></span><span class="bv">${x.sec ? dur(x.sec) : '—'}</span></summary>
+          ${runs.length ? runs.map(r => `<details class="ses"><summary><span class="rt">${hmr(r.s, r.e)}</span><span class="ri">${esc(r.item)}</span><span class="rv">${dur(r.sec)}</span></summary>${r.ev.length ? `<ul class="evs">${r.ev.map(v => `<li><b>${hm(v[0])}</b> ${esc(v[1])}</li>`).join('')}</ul>` : '<p class="mut sm">這一段沒有記到點了什麼（這版之前的紀錄只有時間）。</p>'}</details>`).join('') : '<p class="mut sm">這天沒有玩。</p>'}</details>`; };
       return `<div class="use"><div class="uh"><b>${avh(esc(g.emoji || ''))} ${esc(g.name || '')}</b><span class="big">今天 <b>${dur(tSec)}</b></span><span class="big">這週 <b>${dur(wSec)}</b></span></div>
-        ${wSec || tSec || g.p.length ? `<p class="cap">最近 7 天每天</p>${days.map(x => `<div class="bar"><span class="bl">${new Date(x.d).getMonth() + 1}/${new Date(x.d).getDate()} ${WD[new Date(x.d).getDay()]}</span><span class="bt"><i style="width:${Math.round(x.sec / mx * 100)}%"></i></span><span class="bv">${x.sec ? dur(x.sec) : '—'}</span></div>`).join('')}
-        ${it.length ? `<p class="cap">這週玩了什麼</p>${it.map(([n, sec]) => `<div class="bar"><span class="bl il">${esc(n)}</span><span class="bt"><i class="o" style="width:${Math.round(sec / imx * 100)}%"></i></span><span class="bv">${dur(sec)}</span></div>`).join('')}` : ''}
-        <p class="cap">最近玩的</p>${recent.map(x => `<div class="rec"><span class="rt">${new Date(x.s).getMonth() + 1}/${new Date(x.s).getDate()} ${hm(x.s)}</span><span class="ri">${esc(x.item)}</span><span class="rv">${dur(x.sec)}</span></div>`).join('')}` : '<p class="mut">這週還沒有玩。</p>'}</div>`;
+        <p class="cap">每天（點一天看那天每一段，再點一段看做了什麼）</p>${days.map(dayHtml).join('')}
+        ${its.length ? `<p class="cap">這週玩了什麼</p>${its.map(([n, sec]) => `<div class="bar"><span class="bl il">${esc(n)}</span><span class="bt"><i class="o" style="width:${Math.round(sec / imx * 100)}%"></i></span><span class="bv">${dur(sec)}</span></div>`).join('')}` : ''}</div>`;
     }).join('');
+    return bar + cards;
   }
-  async function adminMore(u, box) {
+  async function adminMore(u, box, days = 7, f = {}) {
     const { fs, db } = fb; box.innerHTML = '<p class="mut">讀取中…</p>';
     try {
       const kids = (await fs.getDocs(fs.collection(db, 'users', u.id, 'kids'))).docs.map(d => { const x = JSON.parse(d.data().data); return { id: d.id, x, T: C.totals(x) }; });
-      const since = useSince(), logCol = fs.collection(db, 'users', u.id, 'log');
-      const all = (await fs.getDocs(fs.where ? fs.query(logCol, fs.where('t', '>=', since), fs.orderBy('t', 'desc'), fs.limit(4000)) : fs.query(logCol, fs.orderBy('t', 'desc'), fs.limit(4000)))).docs.map(d => d.data());
+      const since = useSince(days), logCol = fs.collection(db, 'users', u.id, 'log');
+      const all = (await fs.getDocs(fs.where ? fs.query(logCol, fs.where('t', '>=', since), fs.orderBy('t', 'desc'), fs.limit(8000)) : fs.query(logCol, fs.orderBy('t', 'desc'), fs.limit(8000)))).docs.map(d => d.data());
       let logs = all.filter(l => l.kind !== 'play').sort((a, b) => b.t - a.t).slice(0, 30);
       if (logs.length < 10) logs = (await fs.getDocs(fs.query(logCol, fs.orderBy('t', 'desc'), fs.limit(60)))).docs.map(d => d.data()).filter(l => l.kind !== 'play').sort((a, b) => b.t - a.t).slice(0, 30);
-      const plays = all.filter(l => l.kind === 'play' && l.t >= since && +l.sec > 0);
-      box.innerHTML = `<h3>使用時間</h3>${useHtml(kids.map(k => ({ id: k.id, name: k.x.name, emoji: k.x.emoji })), plays)}<h3>孩子</h3>${kids.length ? `<table><tr><th>孩子</th><th>金幣</th><th>打開的遊戲</th></tr>${kids.map(({ x, T }) => `<tr><td>${avh(esc(x.emoji))} ${esc(x.name)}${x.pin ? ' 🔑' : ''}</td><td>${coinsTxt(T.kg, T.ph)}</td><td>${Object.keys((x.kg && x.kg.open) || {}).length}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有孩子。</p>'}
-        <h3>最近的使用紀錄</h3>${logs.length ? `<table><tr><th>時間</th><th>做了什麼</th><th>孩子</th><th>當時金幣</th></tr>${logs.map(l => `<tr><td>${when(l.t)}</td><td>${KIND[l.kind] || esc(l.kind)}</td><td>${avh(esc(l.kid))}</td><td>${coinsTxt(l.kg, l.ph)}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有紀錄。</p>'}`;
+      const plays = all.filter(l => l.kind === 'play' && l.t >= since && (+l.sec > 0 || (l.ev && l.ev.length)));
+      const kl = kids.map(k => ({ id: k.id, name: k.x.name, emoji: k.x.emoji }));
+      const paint = () => {
+        box.innerHTML = `<h3>使用時間</h3><div class="ubox">${useHtml(kl, plays, since, f)}</div><div class="row"><button class="w" data-older>看更早的紀錄（再往前 7 天，現在從 ${md(since)} 起）</button></div>
+        <h3>孩子</h3>${kids.length ? `<table><tr><th>孩子</th><th>金幣</th><th>打開的遊戲</th></tr>${kids.map(({ x, T }) => `<tr><td>${avh(esc(x.emoji))} ${esc(x.name)}${x.pin ? ' 🔑' : ''}</td><td>${coinsTxt(T.kg, T.ph)}</td><td>${Object.keys((x.kg && x.kg.open) || {}).length}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有孩子。</p>'}
+        <details class="oldlog"><summary>登入、選孩子、存金幣的紀錄</summary>${logs.length ? `<table><tr><th>時間</th><th>做了什麼</th><th>孩子</th><th>當時金幣</th></tr>${logs.map(l => `<tr><td>${when(l.t)}</td><td>${KIND[l.kind] || esc(l.kind)}</td><td>${avh(esc(l.kid))}</td><td>${coinsTxt(l.kg, l.ph)}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有紀錄。</p>'}</details>`;
+        box.querySelectorAll('[data-f]').forEach(s => s.onchange = () => { f = { ...f, [s.dataset.f]: s.value }; paint(); });
+        box.querySelector('[data-older]').onclick = () => adminMore(u, box, days + 7, f);
+      };
+      paint();
     } catch (e) { box.innerHTML = '<p class="err">讀不到這個帳號的資料，請再試一次。</p>'; }
   }
   function kidView() {
