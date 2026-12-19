@@ -756,6 +756,36 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
 .sckb button.bad{animation:shake .3s;background:#ffe0e0}
 @keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .scra{margin:10px 0 4px}
+/* 學校：升學之路 */
+.epstairs{display:flex;align-items:flex-end;gap:4px;margin:10px 0 8px;padding-top:30px}
+.epstep{position:relative;flex:1 1 0;min-width:0;height:var(--h);border:0;border-radius:12px 12px 4px 4px;background:var(--c);color:var(--ink);font:700 11px Fredoka,system-ui;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 1px;box-shadow:0 3px 0 rgba(0,0,0,.12);cursor:pointer;opacity:.75}
+.epstep b{font-size:20px;line-height:1.1}.epstep span{white-space:nowrap;letter-spacing:-.5px}
+.epstep.past{opacity:.9}.epstep.on{opacity:1;outline:3px solid var(--sun2);outline-offset:1px}
+.epkid{position:absolute;top:-30px;left:50%;transform:translateX(-50%);font-size:24px;animation:epHop .5s ease-out}
+@keyframes epHop{0%{transform:translate(-50%,-14px)}60%{transform:translate(-50%,2px)}100%{transform:translate(-50%,0)}}
+.epbr{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
+.epbr button{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;padding:6px 8px;border-radius:14px;border:2px solid #eadbc8;background:#fff;font:700 13px Fredoka,system-ui;color:var(--ink);min-height:44px}
+.epbr button b{font-size:22px}.epbr button small{font-size:11px;color:var(--soft)}.epbr button.on{border-color:var(--sun2);background:#fff4e0}
+.epst{border-left:6px solid var(--c)}
+.epname{border:0;background:#fff4e0;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;vertical-align:middle}
+.eptags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.eptags span{background:#f4efe6;border-radius:999px;padding:3px 10px;font-weight:700;font-size:13px}
+.eplist{margin:8px 0 2px;padding-left:22px;font-size:15px;line-height:1.55}.eplist li{margin:3px 0}
+.epsch{display:flex;flex-wrap:wrap;gap:6px;margin:0}.epsch span{background:#eef6ff;border-radius:10px;padding:4px 9px;font-weight:600;font-size:14px}
+.epgrp{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.epgrp button{display:flex;flex-direction:column;align-items:center;border:2px solid #eadbc8;background:#fff;border-radius:12px;padding:6px 2px;font:700 14px Fredoka,system-ui;color:var(--ink);min-height:44px}
+.epgrp button b{font-size:22px}.epgrp button small{font-size:11px;color:var(--soft)}.epgrp button.on{border-color:var(--sun2);background:#fff4e0}
+.epgsel{margin-top:10px;border-top:2px dashed #eadbc8;padding-top:8px}
+.eph5{font-weight:800;margin:6px 0;font-size:15px}
+.epjobs{display:flex;flex-direction:column;gap:6px}
+.epjob{display:grid;grid-template-columns:38px 1fr 118px;align-items:center;gap:6px;border:2px solid #eee;background:#fafafa;border-radius:12px;padding:6px 8px;text-align:left;font:700 15px Fredoka,system-ui;color:var(--ink);min-height:48px;cursor:pointer}
+.epjob b{font-size:26px;text-align:center}.epjn small{display:block;font-size:12px;color:var(--soft);font-weight:600}
+.eppay{font-size:13px;text-align:right}.eppay i{display:block;height:7px;border-radius:4px;background:var(--gold);margin-top:3px}.eppay i.over{background:linear-gradient(90deg,var(--gold),#ff8c42)}
+.epnote{font-size:12px;color:var(--soft);margin:8px 2px 2px}
+.epsay{background:#f0faf0;border-radius:12px;padding:8px 10px;font-weight:600;line-height:1.5;margin:8px 0 2px}
+.epbar{display:grid;grid-template-columns:118px 1fr auto;align-items:center;gap:6px;margin:5px 0;font-size:13px;font-weight:700}
+.epbar i{display:block;height:14px;border-radius:7px;background:var(--gold)}.epbar.min i{background:#bbb}.epbar.y i{background:var(--gem)}.epbar b{white-space:nowrap}
+.scopts .btn.right{background:#d9f5dd;border-color:#2f9a3c}
+.epsrc summary{font-weight:800;cursor:pointer;min-height:32px}.epsrc ul{padding-left:20px;font-size:13px;line-height:1.6}.epsrc a{color:#2563b0;word-break:break-all}.epsrc p{font-size:12px;color:var(--soft)}
 .words.scw button.on{outline:3px solid var(--sun2,#ff8c42)}
 </style>
 <script src="../../cloud/config.js"></script><script src="../../cloud/cloud.js"></script><script src="/kids-games/rest/rest.js"></script>
@@ -2257,7 +2287,7 @@ const SCHOOL = {
     ['sc_pe', '🤸', '體育課', 'PE class'], ['sc_coach', 'P:coach', '體育老師', 'PE teacher'], ['sc_tabletennis', '🏓', '桌球', 'Table tennis'], ['sc_paddle', '🏓', '桌球拍', 'Paddle'], ['sc_volleyball', '🏐', '排球', 'Volleyball'], ['basketball', '🏀', '籃球', 'Basketball'], ['jumprope', '🪢', '跳繩', 'Jump rope'], ['frisbee', '🥏', '飛盤', 'Frisbee'], ['sc_dodgeball', '🔴', '躲避球', 'Dodgeball'],
     ['sc_mat', '🟦', '軟墊', 'Mat'], ['sc_whistle', 'S:whistle', '哨子', 'Whistle'], ['sc_warmup', '🔥', '暖身', 'Warm up'], ['sc_stretch', '🧘', '伸展', 'Stretch'], ['sc_team', '👫', '隊伍', 'Team'], ['sc_throw', '🤾', '丟', 'Throw'], ['sc_catch', '🧤', '接', 'Catch']]]
 };
-const SC_TABS = Object.keys(SCHOOL).concat('library');
+const SC_TABS = Object.keys(SCHOOL).concat('path', 'library');
 // 老師上課要說的話
 const SC_LESSON = [['Good morning, class!', '各位同學早安！'], ['Good morning, teacher!', '老師早安！', 1], ['Please open your books to page ten.', '請把書翻到第十頁。'], ['Who knows the answer? Raise your hand.', '誰知道答案？請舉手。'], ['I know! The answer is seven.', '我知道！答案是七。', 1], ['Great job! Let\'s read together.', '很棒！我們一起唸。'], ['Your homework is page eleven.', '回家作業是第十一頁。'], ['Class is over. See you tomorrow!', '下課了，明天見！']];
 // 跟保健室阿姨說：[小朋友說, 中文, 阿姨說, 中文, 阿姨在做的事]
@@ -2607,9 +2637,10 @@ function scCleanSvg() {
   return s;
 }
 function scTabsHtml() {
-  return `<div class="sctabs">${SC_TABS.map(t => { const A = t === 'library' ? ['📚', '單字圖書館', 'Word library'] : SCHOOL[t]; return `<button class="${t === scTab ? 'on' : ''}" data-sctab="${t}"><b>${A[0]}</b>${esc(A[2])}<small class="zb">${A[1]}</small></button>`; }).join('')}</div>`;
+  return `<div class="sctabs">${SC_TABS.map(t => { const A = t === 'library' ? ['📚', '單字圖書館', 'Word library'] : t === 'path' ? ['🪜', '升學之路', 'School path'] : SCHOOL[t]; return `<button class="${t === scTab ? 'on' : ''}" data-sctab="${t}"><b>${A[0]}</b>${esc(A[2])}<small class="zb">${A[1]}</small></button>`; }).join('')}</div>`;
 }
 function scBody() {
+  if (scTab === 'path') return epHtml();
   if (scTab === 'library') return `<div class="schoolv">${schoolLibraryHtml()}</div>`;
   const A = SCHOOL[scTab]; let h = `<div class="schoolv"><h3 class="sch">${A[0]} ${esc(A[2])} <span class="zh">${A[1]}</span></h3><p class="lead">${esc(A[4])}<span class="zb">${A[5]}</span></p><div class="scscene">${scSceneSvg(scTab)}</div>`;
   h += tkHtml(tkSchoolCtx(scTab));
@@ -2625,6 +2656,250 @@ function openSchool(keep) {
   showPlace(placeHead('🏫', '學校', 'School', 'school') + `<div id="schoolV">${scTabsHtml()}<div id="scBody">${scBody()}</div></div>`, keep);
 }
 function scRender() { raStop(); const b = $('scBody'); if (!b) return openSchool(true); b.innerHTML = scBody(); document.querySelectorAll('.sctabs button').forEach(x => x.classList.toggle('on', x.dataset.sctab === scTab)); }
+/*EDUPATH*/
+/* ===== 學校：升學之路（資料）===== 查證日期 2026-12-19；來源見 EP_SRC */
+// 一個單字：[錄音代號, 圖示, 中文, 英文]
+const EP_SUBJ = {
+  k: [['ep_body', '🤸', '身體動作與健康', 'Body and health'], ['ep_think', '🧠', '認知（想一想）', 'Thinking'], ['ep_lang', '🗣️', '語文', 'Language'], ['ep_social', '🤝', '社會（跟大家相處）', 'Getting along'], ['ep_feel', '😊', '情緒', 'Feelings'], ['ep_beauty', '🎨', '美感', 'Art and beauty']],
+  e: [['ep_chinese', '📖', '國語文', 'Chinese'], ['ep_english', '🔤', '英語文（3 年級開始）', 'English'], ['ep_local', '🗣️', '本土語文（台語、客語、原住民族語…）', 'Local languages'], ['ep_math', '➗', '數學', 'Math'], ['ep_life', '🌱', '生活課程（1–2 年級）', 'Life studies'], ['ep_socst', '🗺️', '社會', 'Social studies'], ['ep_science', '🔬', '自然科學', 'Science'], ['ep_arts', '🎵', '藝術', 'Arts'], ['ep_integ', '🧩', '綜合活動', 'Integrated activities'], ['ep_pe', '⚽', '健康與體育', 'Health and PE']],
+  j: [['ep_chinese', '📖', '國語文', 'Chinese'], ['ep_english', '🔤', '英語文', 'English'], ['ep_math', '➗', '數學', 'Math'], ['ep_history', '🏛️', '歷史', 'History'], ['ep_geo', '🌏', '地理', 'Geography'], ['ep_civics', '⚖️', '公民與社會', 'Civics'], ['ep_bio', '🌱', '生物', 'Biology'], ['ep_physchem', '⚗️', '理化', 'Physics and chemistry'], ['ep_earth', '🌋', '地球科學', 'Earth science'], ['ep_arts', '🎵', '藝術（音樂、視覺、表演）', 'Arts'], ['ep_integ', '🧩', '綜合活動（家政、童軍、輔導）', 'Integrated activities'], ['ep_tech', '💻', '科技（資訊、生活科技）', 'Technology'], ['ep_pe', '⚽', '健康與體育', 'Health and PE'], ['ep_local', '🗣️', '本土語文', 'Local languages']],
+  gen: [['ep_chinese', '📖', '國文', 'Chinese'], ['ep_english', '🔤', '英文', 'English'], ['ep_math', '➗', '數學', 'Math'], ['ep_history', '🏛️', '歷史', 'History'], ['ep_geo', '🌏', '地理', 'Geography'], ['ep_civics', '⚖️', '公民與社會', 'Civics'], ['ep_physics', '🧲', '物理', 'Physics'], ['ep_chem', '🧪', '化學', 'Chemistry'], ['ep_bio', '🌱', '生物', 'Biology'], ['ep_earth', '🌋', '地球科學', 'Earth science'], ['ep_tech', '💻', '科技', 'Technology'], ['ep_elect', '🎯', '選修課（自己選）', 'Electives']],
+  voc: [['ep_chinese', '📖', '國文', 'Chinese'], ['ep_english', '🔤', '英文', 'English'], ['ep_math', '➗', '數學', 'Math'], ['ep_major', '🛠️', '專業科目', 'Major subjects'], ['ep_practice', '🧑‍🔧', '實習課（動手做）', 'Hands-on practice'], ['ep_license', '📜', '考技術證照', 'Skill certificate']],
+  comp: [['ep_chinese', '📖', '國文', 'Chinese'], ['ep_english', '🔤', '英文', 'English'], ['ep_math', '➗', '數學', 'Math'], ['ep_try', '🔀', '先試試看再選方向', 'Try first, then choose'], ['ep_major', '🛠️', '專業科目', 'Major subjects']],
+  jc: [['ep_chinese', '📖', '國文', 'Chinese'], ['ep_english', '🔤', '英文', 'English'], ['ep_major', '🛠️', '專業科目', 'Major subjects'], ['ep_practice', '🧑‍🔧', '實習', 'Hands-on practice'], ['ep_license', '📜', '考證照', 'Skill certificate']],
+  uni: [['ep_majorsub', '📚', '主修科系', 'Major'], ['ep_lecture', '🧑‍🏫', '上課聽講', 'Lecture'], ['ep_report', '📝', '寫報告', 'Report'], ['ep_project', '💡', '做專題', 'Project'], ['ep_intern', '🏢', '去公司實習', 'Internship'], ['ep_club', '🎸', '參加社團', 'Club']],
+  tech: [['ep_majorsub', '📚', '主修科系', 'Major'], ['ep_practice', '🧑‍🔧', '實作課', 'Hands-on practice'], ['ep_project', '💡', '做專題', 'Project'], ['ep_intern', '🏢', '去公司實習', 'Internship'], ['ep_license', '📜', '考證照', 'Skill certificate']],
+  m: [['ep_research', '🔍', '做研究', 'Research'], ['ep_lab', '🧫', '實驗室', 'Laboratory'], ['ep_advisor', '🧑‍🏫', '指導教授', 'Advisor'], ['ep_thesis', '📘', '碩士論文', 'Thesis']],
+  d: [['ep_research', '🔍', '做研究', 'Research'], ['ep_discover', '✨', '發現新知識', 'Discovery'], ['ep_paper', '📄', '發表論文', 'Paper'], ['ep_dissert', '📕', '博士論文', 'Dissertation']]
+};
+// 階段：[代號, 圖示, 中文, 英文, 錄音代號, 年齡, 讀幾年, 顏色]
+const EP_STAGES = [
+  ['k', '🧸', '幼兒園', 'Kindergarten', 'ep_st_k', '2–6 歲', '1–4 年', '#ffb3c7'],
+  ['e', '🎒', '國小', 'Elementary school', 'ep_st_e', '6–12 歲', '6 年', '#ffd23f'],
+  ['j', '📐', '國中', 'Junior high school', 'ep_st_j', '12–15 歲', '3 年', '#ffb020'],
+  ['h', '🔀', '高中・高職・五專', 'High school', 'ep_st_h', '15–18 歲', '3 年（五專 5 年）', '#7cc95b'],
+  ['u', '🏛️', '大學・科技大學', 'University', 'ep_st_u', '約 18–22 歲', '通常 4 年', '#5b8def'],
+  ['m', '🔍', '碩士', "Master's degree", 'ep_st_m', '大學畢業以後', '1–4 年', '#8e4ad8'],
+  ['d', '🎓', '博士', 'Doctorate (PhD)', 'ep_st_d', '碩士以後（或直接讀）', '2–7 年', '#e5533d']
+];
+const EP_SHORT = { k: '幼兒園', e: '國小', j: '國中', h: '高中職', u: '大學', m: '碩士', d: '博士' };
+// 分岔：[代號, 圖示, 中文, 英文, 錄音代號]
+const EP_BR = {
+  h: [['gen', '🎓', '普通型高中', 'Senior high school', 'ep_br_gen'], ['voc', '🔧', '技術型高中（高職）', 'Vocational high school', 'ep_br_voc'], ['comp', '🔀', '綜合型高中', 'Comprehensive high school', 'ep_br_comp'], ['jc', '🩺', '五專', 'Five-year junior college', 'ep_br_jc']],
+  u: [['uni', '🏛️', '大學', 'University', 'ep_br_uni'], ['tech', '🛠️', '科技大學', 'University of technology', 'ep_br_tech']]
+};
+// 每個階段（或分岔）：一句話 [en, zh]、要讀的事 info、怎麼升上去 up、學校例子 sch、學位 deg
+const EP_INFO = {
+  k: { say: ['In kindergarten, you play, sing and learn to get along with friends.', '在幼兒園，一邊玩一邊學，學會跟朋友相處。'],
+    info: ['2 歲到 6 歲可以讀，不是一定要讀（不是義務教育）。', '有公立、非營利、準公共和私立幼兒園。5 歲的小朋友，政府會補助學費。'],
+    up: ['滿 6 歲就上國小，不用考試。', '按照住的地方（學區）分到附近的國小。'], sch: ['家附近的幼兒園'] },
+  e: { say: ['In elementary school, you learn to read, write, count and ask questions.', '在國小，學讀、學寫、學數數，也學會發問。'],
+    info: ['國小加國中一共 9 年，是「義務教育」：每個孩子都要讀，不用繳學費。', '1–2 年級上「生活課程」，3 年級開始分成社會、自然、藝術、綜合活動。'],
+    up: ['國小畢業，按照學區直接上國中，不用考試。'], sch: ['住家附近的學區國小'] },
+  j: { say: ['In junior high school, you learn many subjects and find out what you like.', '在國中，學很多科目，也慢慢發現自己喜歡什麼。'],
+    info: ['國中讀 3 年，也是義務教育。', '開始有「科技」課：學電腦和動手做東西。'],
+    up: ['國三的 5 月考「國中教育會考」：國文、英語（閱讀＋聽力）、數學、社會、自然，還有寫作測驗。', '成績分三級：精熟（A）、基礎（B）、待加強（C）。', '大部分人用「免試入學」上高中職：看會考、在校表現等，人太多時用「超額比序」排順序。', '也可以考特色招生（科學班、藝術才能班、體育班），或用免試入學讀五專。'],
+    sch: ['住家附近的學區國中'] },
+  gen: { say: ['In senior high school, you study many subjects and get ready for university.', '在普通高中，學很多科目，準備上大學。'],
+    info: ['讀 3 年。2024 年起，本國籍的高中職學生不用繳學費（雜費還要付）。', '高中三年的作品、報告、比賽，可以放進「學習歷程檔案」，像一本自己的履歷。'],
+    up: ['高三 1 月考「學測」：國文、英文、數學 A、數學 B、社會、自然，可以自己選要考哪幾科。', '上大學的管道：繁星推薦（看在校成績）、個人申請（學測＋學習歷程檔案＋面試）、分發入學（學測＋7 月的分科測驗）。', '分科測驗有 8 科：數學甲、數學乙、物理、化學、生物、歷史、地理、公民與社會。', '也可以用學測申請科技大學（四技申請）。'],
+    sch: ['臺北市立建國高級中學', '各縣市都有很多普通型高中'] },
+  voc: { say: ['In a vocational high school, you learn a skill by doing it with your hands.', '在高職，動手做，學一門技術。'],
+    info: ['讀 3 年，正式名字是「技術型高中」。分成很多「群」：機械群、電機與電子群、商業與管理群、設計群、餐旅群、農業群、外語群……', '一邊上一般科目，一邊上專業科目和實習課，還可以考技術證照。'],
+    up: ['高三 4 月考「統測」。從 2027 年那一次開始可以自己選考，至少要考一科專業科目。', '升科技大學的管道：甄選入學（統測＋備審資料）、登記分發、技優入學（用比賽和證照）。', '也可以畢業後先工作，以後再讀「進修部」或「在職專班」。'],
+    sch: ['臺北市立大安高級工業職業學校', '各縣市都有很多高職'] },
+  comp: { say: ['In a comprehensive high school, you can try first and then choose your way.', '在綜合高中，可以先試試看，再選自己的方向。'],
+    info: ['讀 3 年。高一先上共同的課，再選走學術（像普通高中）還是專業（像高職）。'],
+    up: ['想上大學的可以考學測，想上科技大學的可以考統測。'], sch: ['很多學校有「綜合型課程」，例如臺北市立大安高級工業職業學校也有'] },
+  jc: { say: ['In a five-year junior college, you study for five years and learn a skill.', '在五專，讀五年，學一門專業。'],
+    info: ['國中畢業就可以讀，一共讀 5 年，畢業拿「副學士」學位。', '有護理、商業、設計、語言、工程等科。'],
+    up: ['畢業可以先工作，也可以讀「二技」（再讀 2 年），拿學士學位。'], sch: ['國立臺南護理專科學校', '國立臺東專科學校', '馬偕醫護管理專科學校'] },
+  uni: { say: ['At university, you choose a major and learn it deeply.', '在大學，選一個主修科系，深入學習。'],
+    info: ['大部分讀 4 年，畢業拿「學士」學位。醫學系、牙醫系讀 6 年，中醫學系讀 7 年；有的法律、建築、藥學系讀 5 年。', '台灣有 121 所大學，其中 57 所是科技大學（114 學年度）。', '科系很多，可以分成 18 個「學群」，點下面看看。'],
+    up: ['想讀碩士：用「甄試」（看成績、專題、面試）或「考試」入學。', '也可以先工作，以後再讀「碩士在職專班」。'],
+    sch: ['國立臺灣大學', '國立清華大學', '國立陽明交通大學', '國立成功大學', '國立政治大學', '國立臺灣師範大學'] },
+  tech: { say: ['At a university of technology, you learn by making real things.', '在科技大學，做真的東西來學習。'],
+    info: ['四技讀 4 年（高中職畢業），二技讀 2 年（專科畢業），畢業拿「學士」學位。', '很多實作課和實習，學生常常去公司實習、參加技能比賽。'],
+    up: ['一樣可以讀碩士、博士。', '也可以先工作，以後再回來讀在職專班。'],
+    sch: ['國立臺灣科技大學', '國立臺北科技大學', '國立雲林科技大學', '國立高雄科技大學', '國立臺中科技大學', '長庚科技大學'] },
+  m: { say: ["In a master's program, you do research and write a thesis.", '讀碩士，要做研究，寫一本碩士論文。'],
+    info: ['讀 1 到 4 年。上課拿學分，跟著「指導教授」做研究。', '要寫碩士論文，通過口試才能畢業。藝術、設計類可以用作品代替論文。'],
+    up: ['想讀博士：用「甄試」或「考試」入學。', '大學成績很好、很會做研究的人，也可以不讀碩士，直接讀博士（逕讀博士）。'],
+    sch: ['大部分大學和科技大學都有研究所'] },
+  d: { say: ['In a doctoral program, you discover something new that nobody knew before.', '讀博士，要發現別人還不知道的新知識。'],
+    info: ['讀 2 到 7 年，是最高的學位。', '先通過「資格考」，再寫博士論文，通過口試就是博士了。'],
+    up: ['這是最高的一階了！之後可以當大學老師、研究員，或在公司做研發。'], sch: ['很多大學都有博士班'] }
+};
+// 工作：[錄音代號, 圖示, 中文, 英文, 每月平均（元）, 備註]
+// 薪水：勞動部「114年職類別薪資調查」表3，2025 年 7 月經常性薪資，民營全時受僱員工，各種年資一起算
+const EP_JOB = {
+  chef: ['ep_j_chef', '👨‍🍳', '廚師', 'Chef', 41304], hair: ['ep_j_hair', '💇', '美髮造型師', 'Hairstylist', 33197], car: ['ep_j_car', '🚗', '汽車維修技師', 'Car mechanic', 43046],
+  elec: ['ep_j_elec', '🔌', '水電師傅', 'Electrician', 42990], plane: ['ep_j_plane', '✈️', '飛機維修技師', 'Aircraft mechanic', 58320], nurse: ['ep_j_nurse', '🩺', '護理師', 'Nurse', 53166],
+  soft: ['ep_j_soft', '👩‍💻', '軟體工程師', 'Software engineer', 75442], ee: ['ep_j_ee', '🔋', '電機電子工程師', 'Electrical engineer', 75649], me: ['ep_j_me', '⚙️', '機械工程師', 'Mechanical engineer', 63098],
+  sci: ['ep_j_sci', '🔭', '科學研究人員', 'Scientist', 76607], stat: ['ep_j_stat', '📈', '統計精算人員', 'Statistician', 80937],
+  doctor: ['ep_j_doctor', '👩‍⚕️', '醫師', 'Doctor', 180007], pharm: ['ep_j_pharm', '💊', '藥師', 'Pharmacist', 59442], pt: ['ep_j_pt', '🦵', '物理治療師', 'Physical therapist', 46928],
+  bio: ['ep_j_bio', '🧬', '生技研究人員', 'Biotech scientist', 62095], vet: ['ep_j_vet', '🐶', '獸醫師', 'Vet', 51392], farm: ['ep_j_farm', '🌾', '農業技術人員', 'Farm expert', 50177],
+  env: ['ep_j_env', '🌳', '環境工程師', 'Environmental engineer', 58044], arch: ['ep_j_arch', '🏗️', '建築工程師、建築師', 'Architect', 62288], interior: ['ep_j_interior', '🛋️', '室內設計師', 'Interior designer', 50555],
+  graphic: ['ep_j_graphic', '🖌️', '平面設計師', 'Graphic designer', 45413], perform: ['ep_j_perform', '🎭', '表演藝術工作者', 'Performer', 36739],
+  social: ['ep_j_social', '💗', '社工師、心理師', 'Social worker', 45737], reporter: ['ep_j_reporter', '🎤', '記者', 'Reporter', 51079], director: ['ep_j_director', '🎬', '導演、製作人', 'Director', 48741],
+  transl: ['ep_j_transl', '🌐', '翻譯', 'Translator', 39696], guide: ['ep_j_guide', '🧳', '導遊、領隊', 'Tour guide', 33691], writer: ['ep_j_writer', '✍️', '作家、編輯', 'Writer', 44430],
+  preschool: ['ep_j_preschool', '🧸', '幼兒園老師', 'Preschool teacher', 42007, '私立幼兒園'], lawyer: ['ep_j_lawyer', '⚖️', '律師', 'Lawyer', 92923],
+  civil: ['ep_j_civil', '🏢', '公務人員（高考剛進去）', 'Civil servant', 55160, '2025 年高考三級初任，本俸加專業加給'],
+  market: ['ep_j_market', '📣', '行銷企劃', 'Marketer', 53609], hr: ['ep_j_hr', '🤝', '人資', 'HR specialist', 60074], account: ['ep_j_account', '🧾', '會計、審計人員', 'Accountant', 65569], bank: ['ep_j_bank', '🏦', '銀行櫃台人員', 'Bank teller', 54332],
+  coach: ['ep_j_coach', '🏅', '運動教練', 'Sports coach', 46769],
+  prof: ['ep_j_prof', '🧑‍🏫', '大學助理教授（公立，剛開始）', 'Professor', 83720, '2025 年公立大專教師待遇表，助理教授第一級（本薪＋學術研究費）']
+};
+// 18 學群（ColleGo!）：[代號, 圖示, 中文, 英文, 學類例子, 工作]
+const EP_GROUPS = [
+  ['it', '💻', '資訊', 'Computers', '資訊工程、資訊管理、數據統計', ['soft']],
+  ['eng', '⚙️', '工程', 'Engineering', '電機、機械、土木、化工', ['ee', 'me']],
+  ['msc', '🧮', '數理化', 'Math and science', '數學、物理、化學', ['sci', 'stat']],
+  ['med', '🩺', '醫藥衛生', 'Medicine and health', '醫學、牙醫、護理、藥學', ['doctor', 'nurse', 'pharm', 'pt']],
+  ['life', '🧬', '生命科學', 'Life science', '生命科學、生物科技、生態', ['bio']],
+  ['bres', '🐄', '生物資源', 'Animals and plants', '獸醫、農藝、園藝、森林', ['vet', 'farm']],
+  ['earth', '🌍', '地球環境', 'Earth and environment', '地理、大氣科學、海洋科學、地球科學', ['env', 'sci']],
+  ['arch', '🏗️', '建築設計', 'Architecture and design', '建築、都市計畫、工業設計、服裝設計', ['arch', 'interior']],
+  ['art', '🎨', '藝術', 'Art', '美術、音樂、表演藝術、舞蹈', ['graphic', 'perform']],
+  ['psy', '💗', '社會心理', 'Psychology and society', '心理、社會學、社會工作、輔導諮商', ['social']],
+  ['media', '📺', '大眾傳播', 'Media', '新聞、廣電電影、廣告公關', ['reporter', 'director']],
+  ['lang', '🗣️', '外語', 'Foreign languages', '英語文、日語文、歐語文', ['transl', 'guide']],
+  ['lit', '📚', '文史哲', 'Literature and history', '中國語文、歷史、哲學、台灣語文', ['writer']],
+  ['edu', '🍎', '教育', 'Education', '教育、特殊教育、幼兒教育', ['preschool']],
+  ['law', '⚖️', '法政', 'Law and politics', '法律、政治、財經法律', ['lawyer', 'civil']],
+  ['mgmt', '📊', '管理', 'Management', '企業管理、國際企業、觀光、餐旅管理', ['market', 'hr']],
+  ['fin', '💰', '財經', 'Finance', '會計、財務金融、經濟、保險', ['account', 'bank']],
+  ['sport', '🏅', '遊憩運動', 'Sports and leisure', '體育、運動保健、休閒管理', ['coach']]
+];
+// 各階段畢業後的工作例子
+const EP_JOBS_AT = { voc: ['chef', 'hair', 'car', 'elec'], comp: ['chef', 'car', 'market'], jc: ['nurse', 'plane', 'hair'], tech: ['plane', 'ee', 'me', 'chef'], m: ['ee', 'soft', 'sci', 'social'], d: ['prof', 'sci', 'bio'] };
+// 剛開始工作的薪水（初任人員平均，勞動部 114 年）、所有上班的人一年薪水的中位數（主計總處 114 年）
+const EP_START = [['高中、高職', 31000], ['專科（五專、二專）', 34000], ['大學', 36000], ['研究所（碩士、博士）', 53000]];
+const EP_MEDIAN = [['國中以下', 45.2], ['高中、高職', 49.5], ['專科和大學', 60.0], ['研究所', 113.0]];
+const EP_MINWAGE = 29500;
+// 小測驗：[題目, 選項, 答案]
+const EP_QUIZ = [
+  ['國小要讀幾年？', ['3 年', '6 年', '9 年'], 1],
+  ['國中畢業前要考什麼？', ['國中教育會考', '學測', '統測'], 0],
+  ['「高職」的正式名字是什麼？', ['技術型高中', '普通型高中', '科技大學'], 0],
+  ['普通高中的學生 1 月考的是？', ['會考', '學測', '統測'], 1],
+  ['高職的學生升科技大學，要考什麼？', ['統測', '會考', '資格考'], 0],
+  ['五專一共讀幾年？', ['2 年', '4 年', '5 年'], 2],
+  ['大學畢業拿到什麼學位？', ['學士', '碩士', '博士'], 0],
+  ['要寫「博士論文」的是哪一階？', ['國中', '大學', '博士'], 2],
+  ['想當醫師，要讀哪個學群？', ['醫藥衛生', '大眾傳播', '財經'], 0],
+  ['喜歡寫程式，可以選哪個學群？', ['資訊', '外語', '藝術'], 0],
+  ['"University" 是什麼意思？', ['幼兒園', '大學', '國中'], 1],
+  ["\"Master's degree\" 是什麼？", ['碩士', '學士', '博士'], 0],
+  ['國小加國中一共幾年是義務教育？', ['6 年', '9 年', '12 年'], 1],
+  ['高職畢業以後可以做什麼？', ['只能去工作', '只能再讀書', '可以工作，也可以讀科技大學'], 2],
+  ['薪水會不會每個人都一樣？', ['都一樣', '不一樣，看工作、經驗和地方'], 1]
+];
+// 資料來源（給大人看）
+const EP_SRC = [
+  ['教育部〈我國教育制度簡介〉（114 年教育統計）', 'https://stats.moe.gov.tw/files/ebook/Education_Statistics/114/11.114%E6%95%99%E8%82%B2%E7%B5%B1%E8%A8%88_%E9%99%84%E9%8C%841%20%E6%88%91%E5%9C%8B%E6%95%99%E8%82%B2%E5%88%B6%E5%BA%A6%E7%B0%A1%E4%BB%8B.pdf'],
+  ['國家教育研究院〈十二年國教課程綱要總綱〉', 'https://www.naer.edu.tw/upload/1/16/doc/288/(111%E5%AD%B8%E5%B9%B4%E5%BA%A6%E5%AF%A6%E6%96%BD)%E5%8D%81%E4%BA%8C%E5%B9%B4%E5%9C%8B%E6%95%99%E8%AA%B2%E7%A8%8B%E7%B6%B1%E8%A6%81%E7%B8%BD%E7%B6%B1.pdf'],
+  ['《國民教育法》', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=H0070001'],
+  ['《幼兒就讀教保服務機構補助辦法》', 'https://edu.law.moe.gov.tw/LawContent.aspx?id=GL000693'],
+  ['國中教育會考（心測中心）', 'https://cap.rcpet.edu.tw/score3.html'],
+  ['十二年國教：高中職入學管道', 'https://12basic.edu.tw/edu-1.php'],
+  ['國教署：高中職免學費問答', 'https://www.k12ea.gov.tw/Tw/Unique/FAQDetail?cate1_id=C0C06A62-A856-48BB-A410-9E9C361BE503&Keywords=&filter=C49CFCC1-11D8-49BD-AFB8-95856E82E58D&page=0'],
+  ['十二年國教：大學與四技入學管道', 'https://12basic.edu.tw/edu-2.php'],
+  ['十二年國教：學習歷程檔案', 'https://12basic.edu.tw/e-portfolio/index.html'],
+  ['大考中心 116 學年度學測、分科測驗簡章', 'https://www.ceec.edu.tw/files/file_pool/1/0q215601929252011195/116%E5%AD%B8%E5%B9%B4%E5%BA%A6%E7%B0%A1%E7%AB%A0.pdf'],
+  ['技專校院入學測驗中心：統測', 'https://www.tcte.edu.tw/index.php?mod=TVETest%2Finfo4y'],
+  ['技專校院入學測驗中心：統測自主選考', 'https://www.tcte.edu.tw/index.php?mod=TVETest%2FSelfSelectSubject'],
+  ['《大學法》（修業年限）', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=H0030001'],
+  ['教育部 114 學年度大專校院名錄與校數', 'https://stats.moe.gov.tw/files/ebook/higher/114/114higher.pdf'],
+  ['臺大教務處：研究所入學管道', 'https://www.aca.ntu.edu.tw/w/aca/LocalAdmission'],
+  ['ColleGo! 大學選才與高中育才：18 學群', 'https://collego.edu.tw/Highschool/CollegeList'],
+  ['勞動部：2026 年最低工資', 'https://www.mol.gov.tw/1607/1632/1633/87257/'],
+  ['勞動部：114 年初任人員薪資統計', 'https://www.mol.gov.tw/1607/1632/1633/90149/'],
+  ['勞動部：114 年職類別薪資調查報告', 'https://statdb.mol.gov.tw/html/s3/svy14/1435all.pdf'],
+  ['主計總處：114 年受僱員工全年總薪資中位數', 'https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236912/114%E5%B9%B4%E5%8F%97%E5%83%B1%E5%93%A1%E5%B7%A5%E8%96%AA%E8%B3%87%E4%B8%AD%E4%BD%8D%E6%95%B8%E7%B5%B1%E8%A8%88%E7%B5%90%E6%9E%9C%E6%96%B0%E8%81%9E%E7%A8%BF.pdf'],
+  ['公立大專教師待遇表（2025 年起）', 'https://personnel.ntou.edu.tw/var/file/7/1007/img/1310/607480463.pdf'],
+  ['中央社（聯合新聞網）：公務人員初任薪水', 'https://udn.com/news/story/6656/9602777']
+];
+/* ===== 學校：升學之路（畫面和點擊）===== */
+let epSt = 'k', epBr = { h: 'gen', u: 'uni' }, epGrp = null, epQz = null, epPay = false;
+const epMoney = n => n >= 10000 ? '約 ' + (Math.round(n / 1000) / 10) + ' 萬元' : n.toLocaleString() + ' 元';
+const epKey = () => (EP_BR[epSt] ? epBr[epSt] : epSt);
+function epChips(list, read) {
+  return (read ? `<div class="row scra"><button class="btn small" id="scReadAll">🔊 Read all words<small class="zb">一鍵念全部單字</small></button></div>` : '')
+    + `<div class="words scw">${list.map(x => `<button data-say="${x[0]}" data-en="${esc(x[3])}" data-zh="${esc(x[2])}" data-e="${esc(x[1])}"><b>${x[1]}</b>${esc(x[3])}<small>${esc(x[2])}</small></button>`).join('')}</div>`;
+}
+function epJobsHtml(ids, title) {
+  const max = 100000;
+  return `<div class="epjobs">${title ? `<p class="eph5">${title}</p>` : ''}${ids.map(id => { const J = EP_JOB[id]; const w = Math.max(6, Math.min(100, J[4] / max * 100));
+    return `<button class="epjob" data-say="${J[0]}" data-en="${esc(J[3])}" data-zh="${esc(J[2])}" data-e="${J[1]}"><b>${J[1]}</b><span class="epjn">${esc(J[2])}<small>${esc(J[3])}</small></span><span class="eppay">${epMoney(J[4])}<i style="width:${w}%"${J[4] > max ? ' class="over"' : ''}></i></span></button>`; }).join('')}</div>`;
+}
+const EP_PAYNOTE = '<p class="epnote">💡 這是每個月的全國平均，剛開始工作通常比較少。城市、公司和經驗不同，差很多。資料：勞動部 114 年職類別薪資調查（2025 年 7 月）。</p>';
+function epStairs() {
+  const i0 = EP_STAGES.findIndex(s => s[0] === epSt);
+  return `<div class="epstairs" role="list">${EP_STAGES.map((s, i) => `<button role="listitem" class="epstep${s[0] === epSt ? ' on' : ''}${i < i0 ? ' past' : ''}" data-ep="${s[0]}" style="--h:${44 + i * 15}px;--c:${s[7]}" aria-label="${esc(s[2])} ${esc(s[3])}">${s[0] === epSt ? '<span class="epkid">🧒</span>' : ''}<b>${s[1]}</b><span>${EP_SHORT[s[0]]}</span></button>`).join('')}</div>`;
+}
+function epPayHtml() {
+  const mx = 60000, mx2 = 120;
+  return `<div class="scbox eppaybox"><h4>💰 Pay check <span class="zh">薪水比一比</span></h4>
+    <p class="eph5">剛開始工作，一個月平均多少？</p>
+    ${EP_START.map(([n, v]) => `<div class="epbar"><span>${n}</span><i style="width:${v / mx * 100}%"></i><b>${epMoney(v)}</b></div>`).join('')}
+    <div class="epbar min"><span>2026 年最低工資</span><i style="width:${EP_MINWAGE / mx * 100}%"></i><b>${EP_MINWAGE.toLocaleString()} 元</b></div>
+    <p class="epnote">資料：勞動部 114 年初任人員薪資統計（平均數）；最低工資是勞動部公告，每小時 196 元。</p>
+    <p class="eph5">所有上班的人，一年薪水排中間的那一位（中位數）</p>
+    ${EP_MEDIAN.map(([n, v]) => `<div class="epbar y"><span>${n}</span><i style="width:${v / mx2 * 100}%"></i><b>一年 ${v} 萬</b></div>`).join('')}
+    <p class="epnote">資料：主計總處 114 年受僱員工全年總薪資（含獎金）。</p>
+    <p class="epsay">🌈 平均來說，讀到越高的學位，薪水常常比較多；可是每個人都不一樣。很會修飛機的技師，平均一個月約 5.8 萬元，比很多大學畢業的工作還多。選自己喜歡、擅長、願意一直練習的路，最重要！</p></div>`;
+}
+function epQuizHtml() {
+  if (!epQz) return `<div class="scbox"><h4>❓ Quiz <span class="zh">升學小測驗（答完 5 題，今天第一次 +5 金幣）</span></h4><button class="btn" id="epQzGo">❓ Start 開始</button></div>`;
+  if (epQz.n >= epQz.qs.length) return `<div class="scbox"><h4>❓ Quiz <span class="zh">升學小測驗</span></h4><p class="scok">🎉 You got ${epQz.ok} of 5 right on the first try! <span class="zh">第一次就答對 ${epQz.ok} 題！</span></p><button class="btn ghost small" id="epQzGo">🔁 Again 再玩一次</button></div>`;
+  const q = EP_QUIZ[epQz.qs[epQz.n]];
+  return `<div class="scbox" id="epQzBox"><h4>❓ ${epQz.n + 1} / 5 <span class="zh">${esc(q[0])}</span></h4><div class="scopts">${q[1].map((o, i) => `<button class="btn ghost" data-epqa="${i}">${esc(o)}</button>`).join('')}</div></div>`;
+}
+function epHtml() {
+  const S0 = EP_STAGES.find(s => s[0] === epSt), k = epKey(), I = EP_INFO[k], br = EP_BR[epSt], B = br && br.find(b => b[0] === k);
+  const nm = B || [k, S0[1], S0[2], S0[3], S0[4]];
+  let h = `<div class="schoolv epv"><h3 class="sch">🪜 School path <span class="zh">升學之路</span></h3>
+    <p class="lead">Tap a step to see what you learn and how you go up.<span class="zb">點一階樓梯，看看學什麼、怎麼往上走。每一條路都很好，也可以以後再回來讀書！</span></p>${epStairs()}`;
+  if (br) h += `<div class="epbr">${br.map(b => `<button class="${b[0] === k ? 'on' : ''}" data-epbr="${b[0]}"><b>${b[1]}</b>${esc(b[2])}<small>${esc(b[3])}</small></button>`).join('')}</div>`;
+  h += `<div class="scbox epst" style="--c:${S0[7]}"><h4><button class="epname" data-say="${nm[4]}" data-en="${esc(nm[3])}" data-zh="${esc(nm[2])}" data-e="${nm[1]}">🔊</button> ${nm[1]} ${esc(nm[3])} <span class="zh">${esc(nm[2])}</span></h4>
+    <p class="eptags"><span>🎂 ${S0[5]}</span><span>⏳ ${k === 'jc' ? '5 年' : k === 'tech' ? '四技 4 年、二技 2 年' : k === 'uni' ? '通常 4 年' : S0[6]}</span>${k === 'jc' ? '<span>📜 副學士</span>' : k === 'uni' || k === 'tech' ? '<span>📜 學士</span>' : k === 'm' ? '<span>📜 碩士</span>' : k === 'd' ? '<span>📜 博士</span>' : ''}</p>
+    ${scLine('ep_s_' + k, I.say[0], I.say[1])}
+    <ul class="eplist">${I.info.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  h += `<div class="scbox"><h4>📚 What you learn <span class="zh">學什麼</span></h4>${epChips(EP_SUBJ[k], true)}</div>`;
+  h += `<div class="scbox"><h4>🪜 How to go up <span class="zh">怎麼往上走</span></h4><ol class="eplist epup">${I.up.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`;
+  h += `<div class="scbox"><h4>🏫 Schools <span class="zh">學校例子（只是例子，不是排名）</span></h4><p class="epsch">${I.sch.map(x => `<span>${esc(x)}</span>`).join('')}</p></div>`;
+  if (k === 'uni' || k === 'tech') {
+    h += `<div class="scbox"><h4>🧭 18 groups of majors <span class="zh">18 個學群：點一個看看</span></h4><div class="epgrp">${EP_GROUPS.map(g => `<button class="${epGrp === g[0] ? 'on' : ''}" data-epg="${g[0]}"><b>${g[1]}</b>${esc(g[2])}<small>${esc(g[3])}</small></button>`).join('')}</div>`;
+    const G = EP_GROUPS.find(g => g[0] === epGrp);
+    if (G) h += `<div class="epgsel" id="epGrpBox"><p class="eph5">${G[1]} ${esc(G[2])}學群：可以讀 ${esc(G[4])}……</p>${epJobsHtml(G[5], '畢業可以做的工作（每月平均薪水）')}${EP_PAYNOTE}</div>`;
+    h += '</div>';
+  }
+  if (EP_JOBS_AT[k]) h += `<div class="scbox"><h4>💼 Jobs <span class="zh">${k === 'm' || k === 'd' ? '讀完可以做的工作（例子）' : '畢業可以做的工作（例子）'}</span></h4>${epJobsHtml(EP_JOBS_AT[k])}${EP_PAYNOTE}</div>`;
+  if (k === 'gen') h += `<div class="scbox"><h4>💼 Jobs <span class="zh">畢業以後</span></h4><p class="epsay">普通高中畢業的人，大多再讀大學或科技大學；也可以先工作，以後再回來讀書。</p><button class="btn ghost small" data-ep="u">🏛️ 去看大學的 18 學群和工作</button></div>`;
+  if (k === 'e' || k === 'j' || k === 'k') h += `<div class="scbox"><h4>💼 Jobs <span class="zh">工作</span></h4><p class="epsay">現在最重要的工作就是：好好玩、好好學，找到自己喜歡的事！不管以後想當廚師、醫師、飛機修理師還是科學家，都從這裡開始。</p></div>`;
+  h += epPay ? epPayHtml() : `<div class="scbox"><button class="btn ghost" id="epPayGo">💰 Pay check 薪水比一比</button></div>`;
+  h += epQuizHtml();
+  h += `<details class="scbox epsrc"><summary>📎 資料來源（給大人看；2026 年 12 月查證）</summary><ul>${EP_SRC.map(s => `<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul>
+    <p>薪水是全國平均，會因城市、公司、年資不同而差很多。學校只是舉例，不是排名。入學規定每年可能調整，請以各考試單位最新公告為準。</p></details>`;
+  return h + '</div>';
+}
+function epClick(t, d) {
+  if (d.ep) { S.tap(); epSt = d.ep; epGrp = null; scRender(); const s = EP_STAGES.find(x => x[0] === epSt); const k = epKey(), B = EP_BR[epSt] && EP_BR[epSt].find(b => b[0] === k); speak(B ? B[3] : s[3], B ? B[4] : s[4]); return true; }
+  if (d.epbr) { S.tap(); epBr[epSt] = d.epbr; epGrp = null; scRender(); const B = EP_BR[epSt].find(b => b[0] === d.epbr); speak(B[3], B[4]); return true; }
+  if (d.epg) { S.tap(); epGrp = epGrp === d.epg ? null : d.epg; scRender(); const G = EP_GROUPS.find(g => g[0] === epGrp); if (G) { speak(G[3], 'ep_g_' + G[0]); const b = $('epGrpBox'); if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return true; }
+  if (t.id === 'epPayGo') { S.tap(); epPay = true; scRender(); return true; }
+  if (t.id === 'epQzGo') { S.tap(); epQz = { qs: shuffle(EP_QUIZ.map((_, i) => i)).slice(0, 5), n: 0, ok: 0, wrong: 0 }; scRender(); const b = $('epQzBox'); if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return true; }
+  if (d.epqa != null && d.epqa !== '' && epQz) {
+    const q = EP_QUIZ[epQz.qs[epQz.n]]; if (!q) return true;
+    if (+d.epqa === q[2]) {
+      S.ok(); t.classList.add('right'); if (!epQz.wrong) epQz.ok++; epQz.n++; epQz.wrong = 0;
+      if (epQz.n >= 5) { confetti(['🎓', '⭐', '🪙']); if (scDone('path_quiz', 5)) toast('Quiz done! +5 coins|測驗完成！+5 金幣'); else toast('Great job!|好棒！'); }
+      setTimeout(() => { scRender(); const b = $('epQzBox'); if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 500);
+    } else { S.no(); epQz.wrong++; t.classList.add('bad'); t.disabled = true; }
+    return true;
+  }
+  return false;
+}
 // 一鍵念全部：一個一個念，念到的框起來
 let raQ = null;
 function raStop() { if (!raQ) return; clearTimeout(raQ.t); AU.onended = AU.onerror = null; raQ.list.forEach(b => b.classList.remove('on')); const bt = $(raQ.btn); if (bt) bt.innerHTML = raQ.label; raQ = null; scTalkOn = false; }
@@ -2682,7 +2957,8 @@ function schoolClick(e) {
   const t = e.target.closest('button,[data-sk],[data-mess]'); if (!t) return true;
   if (t.id === 'placeBack') return false;
   const d = t.dataset;
-  if (d.sctab) { S.tap(); scTab = d.sctab; scRender(); if (scTab !== 'library') speak(SCHOOL[scTab][2], 'scw_' + scTab); return true; }
+  if (d.sctab) { S.tap(); scTab = d.sctab; scRender(); if (SCHOOL[scTab]) speak(SCHOOL[scTab][2], 'scw_' + scTab); else if (scTab === 'path') speak('School path', 'ep_tab'); return true; }
+  if (scTab === 'path' && epClick(t, d)) return true;
   if (t.id === 'scReadAll') { raStart([...document.querySelectorAll('.schoolv .scw button')], 'scReadAll', '🔊 Read all words<small class="zb">一鍵念全部單字</small>'); return true; }
   if (t.id === 'scTalk') {
     if (raQ) { raStop(); scBubble(0, ''); return true; }
@@ -5228,6 +5504,7 @@ function auPack(k) { let h = 0; for (const c of k) h = (h + c.charCodeAt(0)) % A
   }).catch(() => {});
 })();
 if (AUP.n && window.fetch && window.atob) fetch('audio-pack/pf.json').then(r => (r.ok ? r.json() : null)).then(j => { if (!j) return; for (const k in j) { try { const b = atob(j[k]), u = new Uint8Array(b.length); for (let x = 0; x < b.length; x++) u[x] = b.charCodeAt(x); AUP.url[k] = URL.createObjectURL(new Blob([u], { type: 'audio/mpeg' })); } catch (e) {} } }).catch(() => {}); // 試玩版：寵物房新動作的發音
+if (AUP.n && window.fetch && window.atob) fetch('audio-pack/ep.json').then(r => (r.ok ? r.json() : null)).then(j => { if (!j) return; for (const k in j) { try { const b = atob(j[k]), u = new Uint8Array(b.length); for (let x = 0; x < b.length; x++) u[x] = b.charCodeAt(x); AUP.url[k] = URL.createObjectURL(new Blob([u], { type: 'audio/mpeg' })); } catch (e) {} } }).catch(() => {}); // 預覽頁：升學之路的發音
 function ttsSpeak(t) { if (!t || !('speechSynthesis' in window)) return false; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; if (VO) u.voice = VO; u.rate = .85; window.__utt = u; setTimeout(() => { speechSynthesis.resume(); speechSynthesis.speak(u); }, 60); return true; } catch (e) { return false; } }
 function speak(t, key) {
   if (!t) return;
@@ -5622,7 +5899,7 @@ $('adultBtn').onclick = async () => {
   await dialog(`<div class="adultbox"><h2 style="font-size:22px">大人說明</h2>
     <p style="font-size:15px;font-weight:500;margin:4px 0">金幣和學習樂園共用。登入的話，金幣、寶石、黃金、房子和農場會跟著帳號；畫好的圖太大，只存在這台裝置。</p>
     <h3>遊戲規則</h3>
-    <ul><li>畫好按「放進畫冊」才算一張，太空白的不算。</li><li>每個寶箱有 50～100 金幣、3～6 寶石、2～4 黃金、1 個寶藏。每畫滿 10 張也會送一個驚喜寶箱。</li><li>每張畫都可以免費做成拼圖，可選 4、9、16 片。畫冊裡的畫按「✏️ 接著畫」可以拿回白板繼續畫，畫好可以更新原來那張，或另存一張新的（原來那張留著）。接著畫不算新的一張，不會多算寶箱。</li><li>寶箱主要用學習賺來的金幣換：100 金幣換一個，換到馬上打開。</li><li>金幣是同一個錢包：學習遊戲樂園、切水果和 Phonics 單字樂園／英文繪本賺的金幣加在一起，都能直接在小鎮用，不分年齡、不用搬。花的時候先用學習遊戲樂園的，不夠再用 Phonics 的。點上面的 💰 可以看金幣從哪裡來。</li><li>小鎮是一張大地圖：18 塊空地可以蓋房子，還有學校、公園、寵物房、農夫市集、醫院、我的店、銀行和 21 家商店（蔬果店、肉舖、藥局、麵包店、文具店、玩具店、花店、寵物店、書店、冰淇淋店、服飾店、運動用品店、樂器行、超市、早餐店、便利商店、五金行、電器行、郵局、露營用品店、派對用品店）。商店的東西 5～450 金幣，寵物店的寵物和牧場同價。買的蔬果進菜籃、肉蛋奶和米麵起司進廚房，其他東西在房子的「🛍️ 買的」裡擺放。藥局只賣 OK 繃、牙刷、肥皂、維他命這類生活用品，不賣真的藥。</li><li>醫院：「看醫生」介紹內科、外科、小兒科、牙科、眼科、耳鼻喉科、皮膚科、骨科、中醫、急診；「認識身體」可以點腦、心臟、肺、胃、腸、肝、腎、膀胱等器官；「找器官遊戲」一輪 10 題，答對一題 1 金幣。</li><li>我的店：開自己的店學做生意。簡單版只選價錢；進階版要進貨、付租金、訂價，看營收、成本、利潤，還有天氣、對手、廣告、幫手、評價和銀行借錢（利息 10%，營業 3 次內要還，最多還到 1.3 倍）。</li><li>銀行：存錢每天多 1% 利息（每天最多 20 金幣，最多補算 7 天），可以隨時領出來；存摺會記下存錢、領錢、利息、借錢和還錢。開店費第 1 家 150～200、第 2 家兩倍、第 3 家三倍，最多 3 家。每天最多營業 5 次，開門前要答對一個英文字。完成老闆目標送 2 顆寶石。牧場的雞、鴨、牛、綿羊、山羊、蜜蜂生產的東西，可以拿到自己的農產品攤賣。學校是英文小教室，每個字都能聽發音。</li><li>房子最多 18 間；小 10、中 15、大 20 寶石，也能補差價升級。小房子 1 層樓、中房子 2 層樓、大房子 3 層樓，點樓梯或上面的樓層按鈕上下樓。家具免費擺。</li><li>一塊田 2 塊黃金，最多 12 塊。作物 1～3 分鐘就長大，採收放進菜籃，可以擺進房子。採收不給金幣，金幣還是靠學習遊戲賺。</li><li>動物：雞、鴨、三線鼠、烏龜 1000，鵝、兔子、蜜蜂 1200，刺蝟 1300，貓咪、狗狗、鸚鵡 1500，牛 2000，小馬 2500 金幣，牧場最多 20 隻。餵蔬菜後 1～2 分鐘生蛋、產牛奶或做蜂蜜。肉在小鎮肉舖或廚房用 30 金幣買，不從自己的動物來。</li><li>寵物房是立體的玻璃屋：三線鼠、兔子、刺蝟、烏龜、鸚鵡住在裡面。用品按住可以拖到別的格子；點用品，選好的寵物會跑過去玩（23 種用品 20～150 金幣，買了就會出現在寵物房）。牆壁和地板有 5 種顏色可以換。</li><li>農夫市集：菜、蛋、牛奶、蜂蜜、料理都能賣，賣價是買價的一半（菜 10～25、蛋奶 10～20、料理 35～70 金幣）；也能買菜和蛋奶。</li><li>佈置房子時，按住家具拖一拖就能換位置（拖到別的東西上會交換）。按「參觀」，點家具小朋友會走過去用它：睡床、彈鋼琴、開檯燈、看電視…，會念一句美式英文並顯示 SOR 雙語音標；點其他東西會念單字。</li></ul></div>`, [['關閉', '']]);
+    <ul><li>畫好按「放進畫冊」才算一張，太空白的不算。</li><li>每個寶箱有 50～100 金幣、3～6 寶石、2～4 黃金、1 個寶藏。每畫滿 10 張也會送一個驚喜寶箱。</li><li>每張畫都可以免費做成拼圖，可選 4、9、16 片。畫冊裡的畫按「✏️ 接著畫」可以拿回白板繼續畫，畫好可以更新原來那張，或另存一張新的（原來那張留著）。接著畫不算新的一張，不會多算寶箱。</li><li>寶箱主要用學習賺來的金幣換：100 金幣換一個，換到馬上打開。</li><li>金幣是同一個錢包：學習遊戲樂園、切水果和 Phonics 單字樂園／英文繪本賺的金幣加在一起，都能直接在小鎮用，不分年齡、不用搬。花的時候先用學習遊戲樂園的，不夠再用 Phonics 的。點上面的 💰 可以看金幣從哪裡來。</li><li>小鎮是一張大地圖：18 塊空地可以蓋房子，還有學校、公園、寵物房、農夫市集、醫院、我的店、銀行和 21 家商店（蔬果店、肉舖、藥局、麵包店、文具店、玩具店、花店、寵物店、書店、冰淇淋店、服飾店、運動用品店、樂器行、超市、早餐店、便利商店、五金行、電器行、郵局、露營用品店、派對用品店）。商店的東西 5～450 金幣，寵物店的寵物和牧場同價。買的蔬果進菜籃、肉蛋奶和米麵起司進廚房，其他東西在房子的「🛍️ 買的」裡擺放。藥局只賣 OK 繃、牙刷、肥皂、維他命這類生活用品，不賣真的藥。</li><li>醫院：「看醫生」介紹內科、外科、小兒科、牙科、眼科、耳鼻喉科、皮膚科、骨科、中醫、急診；「認識身體」可以點腦、心臟、肺、胃、腸、肝、腎、膀胱等器官；「找器官遊戲」一輪 10 題，答對一題 1 金幣。</li><li>我的店：開自己的店學做生意。簡單版只選價錢；進階版要進貨、付租金、訂價，看營收、成本、利潤，還有天氣、對手、廣告、幫手、評價和銀行借錢（利息 10%，營業 3 次內要還，最多還到 1.3 倍）。</li><li>銀行：存錢每天多 1% 利息（每天最多 20 金幣，最多補算 7 天），可以隨時領出來；存摺會記下存錢、領錢、利息、借錢和還錢。開店費第 1 家 150～200、第 2 家兩倍、第 3 家三倍，最多 3 家。每天最多營業 5 次，開門前要答對一個英文字。完成老闆目標送 2 顆寶石。牧場的雞、鴨、牛、綿羊、山羊、蜜蜂生產的東西，可以拿到自己的農產品攤賣。學校是英文小教室，每個字都能聽發音。學校的「升學之路」介紹幼兒園到博士各階段（高中職、五專、科技大學都有）、要學的科目、怎麼升學、學校例子、18 個學群、畢業可以做的工作和平均薪水（勞動部、主計總處資料，頁面最下面有資料來源）；小測驗 5 題，每天第一次答完 +5 金幣。</li><li>房子最多 18 間；小 10、中 15、大 20 寶石，也能補差價升級。小房子 1 層樓、中房子 2 層樓、大房子 3 層樓，點樓梯或上面的樓層按鈕上下樓。家具免費擺。</li><li>一塊田 2 塊黃金，最多 12 塊。作物 1～3 分鐘就長大，採收放進菜籃，可以擺進房子。採收不給金幣，金幣還是靠學習遊戲賺。</li><li>動物：雞、鴨、三線鼠、烏龜 1000，鵝、兔子、蜜蜂 1200，刺蝟 1300，貓咪、狗狗、鸚鵡 1500，牛 2000，小馬 2500 金幣，牧場最多 20 隻。餵蔬菜後 1～2 分鐘生蛋、產牛奶或做蜂蜜。肉在小鎮肉舖或廚房用 30 金幣買，不從自己的動物來。</li><li>寵物房是立體的玻璃屋：三線鼠、兔子、刺蝟、烏龜、鸚鵡住在裡面。用品按住可以拖到別的格子；點用品，選好的寵物會跑過去玩（23 種用品 20～150 金幣，買了就會出現在寵物房）。牆壁和地板有 5 種顏色可以換。</li><li>農夫市集：菜、蛋、牛奶、蜂蜜、料理都能賣，賣價是買價的一半（菜 10～25、蛋奶 10～20、料理 35～70 金幣）；也能買菜和蛋奶。</li><li>佈置房子時，按住家具拖一拖就能換位置（拖到別的東西上會交換）。按「參觀」，點家具小朋友會走過去用它：睡床、彈鋼琴、開檯燈、看電視…，會念一句美式英文並顯示 SOR 雙語音標；點其他東西會念單字。</li></ul></div>`, [['關閉', '']]);
   paintBar(); show(location.hash.slice(1) || 'house');
 };
 
