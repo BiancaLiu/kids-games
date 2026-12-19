@@ -1,0 +1,162 @@
+/* 學習遊戲樂園：玩 20 分鐘休息 20 分鐘（全站共用）
+   放在 /kids-games/rest/rest.js，樂園首頁、每個遊戲頁、Phonics、繪本、國語生字都載入同一支。
+   - 三個網站同一個網域，localStorage 共用，所以不管開哪一頁、開幾個分頁，時間都算在一起
+   - 只算「畫面看得到、而且最近 5 分鐘內有點或按」的時間；同時開兩頁不會算兩倍
+   - 休息結束時間存成時鐘時間：關掉、重新整理、換頁都照樣倒數，不會跳過
+   - 離開網站超過 20 分鐘（沒有任何一頁在算時間），回來就當作已經休息過，重新算 20 分鐘
+   - 在樂園的遊戲框（iframe）裡不畫畫面，交給外面的樂園首頁畫；裡面只負責停聲音、擋鍵盤
+   - 只存在這台裝置，不跟帳號雲端走 */
+(function () {
+  if (window.KGRest) return;
+  var KEY = 'kg_rest', ACT = 'kg_rest_act';
+  var CFG = { play: 20 * 60e3, rest: 20 * 60e3, warn: 60e3, idle: 5 * 60e3, maxGap: 5e3 };
+  var mem = {};
+  function get(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return mem[k] || null; } }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { mem[k] = v; } }
+  function load() { var s = get(KEY); if (!s || typeof s !== 'object') s = {}; s.used = +s.used || 0; s.tick = +s.tick || 0; s.until = +s.until || 0; s.warned = !!s.warned; return s; }
+
+  /* 有沒有在外層樂園首頁裡（同網域、外層也有 KGRest 而且會畫畫面） */
+  function inHost() { try { return window.parent !== window && !!(window.parent.KGRest && window.parent.KGRest.ui); } catch (e) { return false; } }
+  var ui = !inHost();
+
+  /* 最後一次點或按的時間（各頁共用），每 5 秒最多寫一次 */
+  var lastActW = 0;
+  function act() { var n = Date.now(); if (n - lastActW > 5e3) { lastActW = n; put(ACT, n); } }
+  ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (t) { addEventListener(t, act, { capture: true, passive: true }); });
+  act();
+
+  var locked = false, warnShown = false;
+
+  function step() {
+    var now = Date.now(), s = load(), changed = false;
+    if (s.until) {
+      if (now < s.until) { setLock(true, s.until - now); if (now - s.tick > 1e3) { s.tick = now; put(KEY, s); } return; }
+      s.until = 0; s.used = 0; s.warned = false; s.tick = now; changed = true; done();
+    }
+    setLock(false);
+    var seen = document.visibilityState !== 'hidden';
+    var a = +get(ACT) || 0;
+    if (seen && now - a < CFG.idle) {
+      var gap = now - s.tick;
+      if (s.tick && gap >= CFG.rest) { s.used = 0; s.warned = false; }      // 離開夠久＝已經休息過
+      else if (gap > 0 && gap <= CFG.maxGap) s.used += gap;                 // 別的分頁剛算過就只補差額
+      s.tick = now; changed = true;
+      if (s.used >= CFG.play) { s.until = now + CFG.rest; s.len = CFG.rest; s.used = 0; s.warned = false; put(KEY, s); setLock(true, CFG.rest); return; }
+      if (CFG.play - s.used <= CFG.warn) { if (!s.warned) { s.warned = true; } warn(CFG.play - s.used); }
+      else hideWarn();
+    }
+    if (changed) put(KEY, s);
+  }
+
+  /* ---------- 畫面 ---------- */
+  var CSS = '#kgr,#kgw,#kgd{font-family:"Noto Sans TC","Fredoka",system-ui,sans-serif;box-sizing:border-box}#kgr *,#kgw *,#kgd *{box-sizing:border-box}' +
+    '#kgr{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;' +
+    'background:radial-gradient(circle at 20% 15%,#fff3c4 0,transparent 40%),radial-gradient(circle at 85% 85%,#d8f3ff 0,transparent 45%),linear-gradient(160deg,#c9f2d6,#bfe6ff);color:#22324a;touch-action:none;user-select:none;-webkit-user-select:none}' +
+    '#kgr .box{max-width:460px;width:100%;text-align:center}' +
+    '#kgr .ani{font-size:96px;line-height:1;display:inline-block;animation:kgrb 2.4s ease-in-out infinite}' +
+    '@keyframes kgrb{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}' +
+    '#kgr h2{margin:10px 0 0;font-size:30px;font-weight:900}#kgr .en{font-family:"Fredoka",system-ui,sans-serif;font-size:17px;color:#3f5a7a;font-weight:600}' +
+    '#kgr .ring{position:relative;width:200px;height:200px;margin:16px auto 10px}#kgr .ring svg{width:100%;height:100%;transform:rotate(-90deg)}' +
+    '#kgr .ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}' +
+    '#kgr .ring b{font:700 46px/1 "Fredoka",system-ui,sans-serif;letter-spacing:1px}#kgr .ring small{font-size:14px;color:#3f5a7a;margin-top:4px}' +
+    '#kgr .tip{background:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 8px 24px rgba(30,80,120,.12);display:flex;gap:14px;align-items:center;text-align:left;min-height:96px}' +
+    '#kgr .tip .e{font-size:44px;flex:none}#kgr .tip p{margin:0;font-size:19px;font-weight:700;line-height:1.45}#kgr .tip .en{display:block;font-size:15px;margin-top:2px}' +
+    '#kgr .note{margin:14px 0 0;font-size:14px;color:#3f5a7a}' +
+    '#kgw{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483645;background:#fff7d6;color:#5a3a00;border:3px solid #ffc83d;border-radius:999px;padding:8px 18px;' +
+    'font-size:16px;font-weight:700;line-height:1.35;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.15);display:block;width:max-content;max-width:calc(100vw - 24px);animation:kgrw .4s ease-out}' +
+    '#kgw .en{display:block;font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:13px;color:#7a5a10}#kgw .cd{font-family:"Fredoka",system-ui,sans-serif}' +
+    '@keyframes kgrw{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}' +
+    '#kgd{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);text-align:center;z-index:2147483645;background:#e5fbe8;color:#14532d;border:3px solid #4ccf6a;border-radius:999px;padding:8px 18px;font-size:16px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.15);animation:kgrw .4s ease-out}' +
+    '@media (max-height:620px){#kgr .ani{font-size:64px}#kgr .ring{width:150px;height:150px;margin:8px auto}#kgr .ring b{font-size:34px}#kgr h2{font-size:24px}}' +
+    '@media (prefers-reduced-motion:reduce){#kgr .ani,#kgw,#kgd{animation:none}}';
+  var ANI = ['🐼', '🦊', '🐨', '🐰', '🦉', '🐢', '🐧', '🦁', '🐻', '🐱'];
+  var TIPS = [
+    ['👀', '看看窗外最遠的地方，慢慢數到 20。', 'Look at something far away.'],
+    ['😌', '閉上眼睛，慢慢吸氣、吐氣 5 次。', 'Close your eyes and take 5 slow breaths.'],
+    ['🦒', '雙手往上伸，像長頸鹿一樣伸懶腰！', 'Stretch up tall like a giraffe!'],
+    ['💧', '去喝幾口水。', 'Go drink some water.'],
+    ['🐸', '起來走一走，像青蛙一樣跳 10 下。', 'Stand up and hop 10 times like a frog.'],
+    ['🔄', '轉轉脖子、轉轉肩膀，前 5 圈、後 5 圈。', 'Roll your neck and shoulders.'],
+    ['😉', '用力眨眨眼睛 10 次。', 'Blink your eyes 10 times.'],
+    ['🌳', '看看遠方的樹或天空，找找看有幾種顏色。', 'Find colors in the trees or sky.'],
+    ['🤸', '手碰腳尖，慢慢數到 10。', 'Touch your toes and count to 10.'],
+    ['🚽', '去上個廁所、洗洗手。', 'Use the bathroom and wash your hands.']
+  ];
+  function css() { if (document.getElementById('kgr-css')) return; var st = document.createElement('style'); st.id = 'kgr-css'; st.textContent = CSS; (document.head || document.documentElement).appendChild(st); }
+  function mmss(ms) { var t = Math.max(0, Math.ceil(ms / 1000)); var m = Math.floor(t / 60), s = t % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+  var R = 88, C = 2 * Math.PI * R, ov = null, tipI = 0, tipT = 0, restLen = CFG.rest;
+
+  function build() {
+    css(); hideWarn();
+    var s = load(); restLen = s.until && s.len ? s.len : CFG.rest;
+    var a = ANI[Math.floor((s.until || Date.now()) / 1000) % ANI.length];
+    tipI = Math.floor((s.until || 0) / 1000) % TIPS.length;
+    ov = document.createElement('div'); ov.id = 'kgr';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '休息時間');
+    ov.innerHTML = '<div class="box"><div class="ani" aria-hidden="true">' + a + '</div>' +
+      '<h2>休息時間到囉！</h2><div class="en">Break time! Rest your eyes.</div>' +
+      '<div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="' + R + '" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="16"/>' +
+      '<circle class="arc" cx="100" cy="100" r="' + R + '" fill="none" stroke="#2fb36b" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="0"/></svg>' +
+      '<div class="t"><b class="cd">--:--</b><small>後可以再玩</small></div></div>' +
+      '<div class="tip" aria-live="polite"><span class="e"></span><p></p></div>' +
+      '<p class="note">已經玩了 ' + Math.round(CFG.play / 60e3) + ' 分鐘，讓眼睛和身體休息一下。時間到會自動打開。</p></div>';
+    var block = function (e) { e.preventDefault(); e.stopPropagation(); };
+    ['pointerdown', 'click', 'touchstart', 'touchmove', 'wheel', 'contextmenu'].forEach(function (t) { ov.addEventListener(t, block, { passive: false }); });
+    (document.body || document.documentElement).appendChild(ov);
+    showTip(); tipT = setInterval(function () { tipI = (tipI + 1) % TIPS.length; showTip(); }, 30e3);
+    try { ov.tabIndex = -1; ov.focus(); } catch (e) {}
+  }
+  function showTip() { if (!ov) return; var t = TIPS[tipI]; ov.querySelector('.tip .e').textContent = t[0]; ov.querySelector('.tip p').innerHTML = t[1] + '<span class="en">' + t[2] + '</span>'; }
+  function paint(left) {
+    if (!ov) return;
+    ov.querySelector('.cd').textContent = mmss(left);
+    ov.querySelector('.arc').setAttribute('stroke-dashoffset', String(C * (1 - Math.min(1, left / restLen))));
+  }
+
+  /* 休息時：停掉這一頁的聲音、擋鍵盤（遊戲框裡也要做） */
+  function hush() {
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+    try { var m = document.querySelectorAll('audio,video'); for (var i = 0; i < m.length; i++) if (!m[i].paused) m[i].pause(); } catch (e) {}
+  }
+  function keyBlock(e) { if (locked) { e.preventDefault(); e.stopPropagation(); } }
+  addEventListener('keydown', keyBlock, true); addEventListener('keyup', keyBlock, true); addEventListener('keypress', keyBlock, true);
+
+  function setLock(on, left) {
+    if (on) {
+      if (!locked) { locked = true; hush(); document.documentElement.classList.add('kg-resting'); if (ui) build(); try { dispatchEvent(new CustomEvent('kgrest', { detail: { resting: true } })); } catch (e) {} }
+      else hush();
+      if (ui) { if (!ov && document.body) build(); paint(left); }
+    } else if (locked) {
+      locked = false; document.documentElement.classList.remove('kg-resting');
+      if (ov) { ov.remove(); ov = null; } clearInterval(tipT);
+      try { dispatchEvent(new CustomEvent('kgrest', { detail: { resting: false } })); } catch (e) {}
+    }
+  }
+  var wEl = null;
+  function warn(left) {
+    if (!ui) return; css();
+    if (!wEl) { wEl = document.createElement('div'); wEl.id = 'kgw'; wEl.setAttribute('role', 'status'); (document.body || document.documentElement).appendChild(wEl); }
+    wEl.innerHTML = '⏰ 再玩 <span class="cd">' + mmss(left) + '</span> 就要休息囉 <span class="en">Break soon!</span>';
+  }
+  function hideWarn() { if (wEl) { wEl.remove(); wEl = null; } }
+  function done() {
+    if (!ui) return; css(); var d = document.createElement('div'); d.id = 'kgd'; d.setAttribute('role', 'status');
+    d.textContent = '🎉 休息好了，繼續玩吧！ Break is over!';
+    (document.body || document.documentElement).appendChild(d); setTimeout(function () { d.remove(); }, 4000);
+  }
+
+  var timer = 0;
+  function start() { clearInterval(timer); step(); timer = setInterval(step, 1000); }
+  document.addEventListener('visibilitychange', step);
+  addEventListener('storage', function (e) { if (e.key === KEY) step(); });
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); step(); } else start();
+
+  window.KGRest = {
+    ui: ui,
+    resting: function () { return locked; },
+    left: function () { var s = load(); return s.until ? Math.max(0, s.until - Date.now()) : Math.max(0, CFG.play - s.used); },
+    /* 試玩版用：改時間長度（只在這一頁的記憶體裡，不會存起來） */
+    _config: function (o) { for (var k in o) CFG[k] = o[k]; step(); },
+    _reset: function () { put(KEY, { used: 0, tick: 0, until: 0 }); setLock(false); hideWarn(); step(); }
+  };
+})();
