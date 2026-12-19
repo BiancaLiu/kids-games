@@ -1,0 +1,7 @@
+{
+  "name": "kids-games-tools",
+  "private": true,
+  "description": "上線前的自動檢查（畫畫小鎮：每樣能買的東西都要有地方出現）",
+  "scripts": { "check": "node check-art-town.js" },
+  "devDependencies": { "jsdom": "^31.3.0" }
+}
