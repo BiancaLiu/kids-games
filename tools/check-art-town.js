@@ -4,6 +4,7 @@
    1. 呼叫頁面裡的 window.townCheck()：每家商店、百貨公司每一樣能買的東西，買了都要有地方出現
       （菜籃、廚房、房子的「買的」、寵物房要有立體圖、寵物吃的、牧場），寵物房真的畫一次看每樣都在。
    2. 真的到每家商店點「買」：買到的數量要增加；寵物房用品要真的出現在寵物房裡。
+   2b. 每一間寵物房都打開看，寵物公園每個遊戲簡單、挑戰都真的玩完；寵物廚房每道食譜都真的買、做、餵。
    3. 每樣東西和寵物房動作都要有錄好的美式發音 audio/<代號>.mp3（缺的只列警告，手機上會沒聲音）。
    有問題就印出來、結束代碼 1，不要推上去。 */
 const fs = require('fs'), path = require('path');
@@ -52,11 +53,49 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const W = world(); W.animals = W.animals || []; if (!W.animals.some(a => a.k === 'ham')) W.animals.push({ id: 'a_check', k: 'ham', at: Date.now() }); w.localStorage.setItem('kg_world', JSON.stringify(W));
   try { w.openPetRoom(); } catch (e) { bad.push('寵物房打不開：' + e.message); }
   const inRoom = new Set([...doc.querySelectorAll('#tankSvg .pg')].map(g => g.dataset.k));
+  for (const t of (r.prTypes || [])) { // 每一間寵物房都看（貓跳台、狗屋這類專用用品放在自己那一間）
+    const tab = doc.querySelector(`#petRoom [data-prroom="${t}"]`); if (!tab) { bad.push(`寵物房沒有 ${t} 這一間`); continue; }
+    try { click(tab); await sleep(5); } catch (e) { bad.push(`寵物房 ${t} 打不開：${e.message}`); continue; }
+    doc.querySelectorAll('#tankSvg .pg').forEach(g => inRoom.add(g.dataset.k));
+    if (!doc.querySelector('#ppHab .pphabs button')) bad.push(`寵物房 ${t}：沒有「需要什麼」檢查表`);
+  }
+  // 2b. 寵物公園：每個遊戲簡單、挑戰都真的玩完（自動玩、時間快轉），也試把戲
+  let parkPlayed = 0;
+  if (r.ppGames && w.openPetPark) {
+    w.ppTest.fast(true);
+    for (const lv of ['easy', 'hard']) for (const g of r.ppGames) {
+      w.localStorage.setItem('kg_pp_lv', JSON.stringify(lv));
+      try { w.openPetPark(); } catch (e) { bad.push('寵物公園打不開：' + e.message); break; }
+      const go = doc.querySelector(`#ppark [data-pp="go:${g}"]`); if (!go) { bad.push(`寵物公園沒有 ${g} 遊戲`); continue; }
+      click(go); let n = 0; while (!doc.querySelector('#ppark .ppend') && n++ < 600) await sleep(50);
+      if (doc.querySelector('#ppark .ppend')) parkPlayed++; else bad.push(`寵物公園 ${g}（${lv}）：玩不完（${JSON.stringify(Object.assign({}, w.ppTest.st() || {}, { objs: undefined, pets: undefined, pet: undefined }))}）`.slice(0, 300));
+    }
+    w.ppTest.fast(false);
+    try { w.openPetPark(); const t = doc.querySelector('#ppark [data-pp="trick:spin"]'); if (!t) bad.push('寵物公園沒有把戲按鈕'); else { click(t); await sleep(50); } } catch (e) { bad.push('寵物公園把戲壞了：' + e.message); }
+  }
+  // 2c. 寵物廚房：每道食譜都買齊食材、先放一次不安全的、做好、餵給寵物
+  let cooked = 0;
+  if (r.pkRecipes && w.openPetKitchen) {
+    const W2 = world(); for (const k of ['dog', 'cat', 'rabbit', 'ham', 'hedgehog', 'turtle', 'parrot', 'pony']) if (!W2.animals.some(a => a.k === k)) W2.animals.push({ id: 'chk_' + k, k, at: Date.now() }); w.localStorage.setItem('kg_world', JSON.stringify(W2));
+    for (const id of r.pkRecipes) {
+      try { w.openPetKitchen(); } catch (e) { bad.push('寵物廚房打不開：' + e.message); break; }
+      let card = null; for (const pk of [...doc.querySelectorAll('#pkit [data-pk^="pet:"]')].map(t => t.dataset.pk)) { const tab = doc.querySelector(`#pkit [data-pk="${pk}"]`); if (!tab) continue; click(tab); await sleep(5); card = doc.querySelector(`#pkit [data-pk="buy:${id}"],#pkit [data-pk="cook:${id}"]`); if (card) break; }
+      if (!card) { bad.push(`寵物廚房找不到食譜 ${id}`); continue; }
+      if (card.dataset.pk.startsWith('buy:')) { click(card); await sleep(20); const ok = doc.querySelector('#dlgCard button[data-i="0"]'); if (ok) click(ok); await sleep(30); }
+      const cook = doc.querySelector(`#pkit [data-pk="cook:${id}"]`); if (!cook) { bad.push(`寵物廚房 ${id}：買了食材還是不能做`); continue; }
+      const before = (world().petfood || {})[id] || 0; click(cook); await sleep(5);
+      const x = w.pkTest.bad(); if (x) { click(x); await sleep(5); if (w.pkTest.st().inBowl.length) bad.push(`寵物廚房 ${id}：不安全的食材也放進碗裡了`); }
+      let n = 0; while (w.pkTest.st() && w.pkTest.st().step !== 'done' && n++ < 20) { const y = w.pkTest.next(); if (!y) break; click(y); await sleep(5); }
+      if (((world().petfood || {})[id] || 0) !== before + 1) { bad.push(`寵物廚房 ${id}：做完沒有存起來`); continue; }
+      const give = w.pkTest.next(); if (give) { click(give); await sleep(5); if (((world().petfood || {})[id] || 0) !== before) bad.push(`寵物廚房 ${id}：餵了沒有扣掉`); } else bad.push(`寵物廚房 ${id}：沒有寵物可以餵`);
+      cooked++;
+    }
+  }
   for (const k of new Set(gear)) if (!inRoom.has(k)) bad.push(`寵物房用品 ${k} 買了，但寵物房裡看不到`);
   // 3. 發音
   if (fs.existsSync(audioDir)) { const miss = r.sayKeys.filter(k => !fs.existsSync(path.join(audioDir, k + '.mp3'))); if (miss.length) warn.push(`沒有錄好的發音（${miss.length} 個）：${miss.slice(0, 40).join(', ')}${miss.length > 40 ? '…' : ''}`); }
   if (pageErrors.length) bad.push(...pageErrors.map(e => '頁面錯誤：' + e));
-  console.log(`檢查 ${r.items} 樣商品（${Object.entries(r.kinds).map(([k, n]) => k + ' ' + n).join('、')}），真的買了 ${bought} 樣，寵物房看到 ${inRoom.size} 樣用品`);
+  console.log(`檢查 ${r.items} 樣商品（${Object.entries(r.kinds).map(([k, n]) => k + ' ' + n).join('、')}），真的買了 ${bought} 樣，寵物房看到 ${inRoom.size} 樣用品${r.ppGames ? `，寵物公園玩完 ${parkPlayed} 次` : ''}${r.pkRecipes ? `，寵物廚房做好 ${cooked} 道` : ''}`);
   for (const x of warn) console.log('⚠️ ' + x);
   for (const x of bad) console.log('❌ ' + x);
   console.log(bad.length ? `❌ 有 ${bad.length} 個問題，先修好再上線` : '✅ 全部通過');
