@@ -1961,7 +1961,8 @@ function tmDrawMap() {
   $('troads').innerHTML = s + '</svg>';
 }
 /* --- 縮放：一開始看到整張地圖；＋－、兩根手指捏、或 Ctrl＋滾輪都可以放大縮小 --- */
-const tmFitZ = () => { const v = $('tview'); return v ? Math.min(v.clientWidth / TMW, v.clientHeight / TMH) : .3; };
+// 「整張地圖」＝地圖填滿整個寬度（寬螢幕不再只佔左邊一條），比畫面高的部分上下捲動
+const tmFitZ = () => { const v = $('tview'); return v ? v.clientWidth / TMW : .3; };
 function tmZoom(z, cx, cy) {
   const v = $('tview'), sz = $('tsizer'), w = $('tmapwrap'); if (!v || !sz) return; const f = tmFitZ();
   z = Math.max(f, Math.min(1.4, z)); const old = tmZ || f;
@@ -1975,7 +1976,7 @@ function tmZoom(z, cx, cy) {
   $('tzfit').hidden = tmFit; if ($('tzhint')) $('tzhint').hidden = !tmFit;
 }
 function tmFollow(x, y) {
-  const v = $('tview'); if (!v || tmFit) return; const z = tmZ, sx = x * z - v.scrollLeft, sy = y * z - v.scrollTop, m = .2;
+  const v = $('tview'); if (!v) return; const z = tmZ, sx = x * z - v.scrollLeft, sy = y * z - v.scrollTop, m = .2;
   if (sx < v.clientWidth * m || sx > v.clientWidth * (1 - m)) v.scrollLeft += (sx - v.clientWidth / 2) * .12;
   if (sy < v.clientHeight * m || sy > v.clientHeight * (1 - m)) v.scrollTop += (sy - v.clientHeight / 2) * .12;
 }
@@ -2006,7 +2007,7 @@ function tmAfter() {
   tmBuild(); if (!tmKid) tmKid = tmFixPos(get('kg_tkid2', null));
   tmDrawMap();
   requestAnimationFrame(() => {
-    tmZoom(tmFit ? 0 : tmZ); if (!tmFit && tmKid) { const [x, y] = tmXY(tmKid); tmCenterOn(x, y); }
+    tmZoom(tmFit ? 0 : tmZ); if (tmKid) { const [x, y] = tmXY(tmKid); tmCenterOn(x, y); }
     let lay = $('tlayer'); lay.querySelectorAll('.tkid,.tgift').forEach(x => x.remove());
     lay.insertAdjacentHTML('beforeend', `<span class="tkid" id="tkid"><i>${esc(tmAvatar())}</i><em>Me <span class="zh">我</span></em></span>`);
     tmPlace($('tkid'), tmKid); tmFace($('tkid'), tmKid.d); tmNear();
