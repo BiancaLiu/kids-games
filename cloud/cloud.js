@@ -377,12 +377,20 @@
         if (status !== 'approved') { await fb.fs.setDoc(meRef(), { ...info, status: 'approved', created: now }); setStatus('approved'); } } catch (e) {}
     }
     if (isNew && !admin) notify('apply', user.uid); // 管理者自己第一次登入不用寄
+    if (!admin && status === 'approved' && s.exists() && now - (s.data().created || 0) < 14 * 864e5 && !j('cloud_mail_ok_' + user.uid, null)) { // 剛被核准的人：如果管理者那邊的開通信沒寄成，這裡補寄一次（小程式同一件事只寄一次）
+      w('cloud_mail_ok_' + user.uid, '1'); notify('approved', user.uid); }
     meErr = false; pill(); return status;
   }
   async function notify(type, uid) { // 寄信（家長自己做的 Google Apps Script）：apply＝有人申請加入，寄給管理者；approved＝核准了，寄給申請的人
-    if (!CFG.notifyUrl || !/^https:\/\/script\.google\.com\//.test(CFG.notifyUrl) || !user) return;
+    if (!CFG.notifyUrl || !/^https:\/\/script\.google\.com\//.test(CFG.notifyUrl) || !user) return 'off';
+    let body;
     try { const token = user.getIdToken ? await user.getIdToken() : ''; // 信箱和名字由那邊用這把鑰匙去 Firebase 讀，不信任這裡送的
-      await fetch(CFG.notifyUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ type, uid, token }) }); } catch (e) {}
+      body = JSON.stringify({ type, uid, token }); } catch (e) { return 'error'; }
+    try { // 先試著讀小程式的回答（ok／already／skip…），讓管理者知道信有沒有寄出
+      const r = await fetch(CFG.notifyUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body });
+      const t = ((await r.text()) || '').trim(); return /^(ok|already|skip|denied|bad|error)$/.test(t) ? t : 'sent';
+    } catch (e) { // 讀不到回答（瀏覽器擋）：照樣送出，只是不知道結果
+      try { await fetch(CFG.notifyUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body }); return 'sent'; } catch (e2) { return 'error'; } }
   }
   let lastCount = 0;
   async function countPending() { // 管理者：數有幾個帳號在等核准，右上角會提醒
@@ -396,6 +404,19 @@
     const d = kidId() && j(docKey(kidId()), null), T = d ? C.totals(d) : { kg: 0, ph: {} };
     if (kind === 'sync') { if (Date.now() - lastLog < 600000) return; lastLog = Date.now(); }
     return fb.fs.addDoc(fb.fs.collection(fb.db, 'users', user.uid, 'log'), { t: Date.now(), kind, kid: d ? `${d.emoji || ''} ${d.name || ''}`.trim() : '', kg: T.kg, ph: T.ph, phAll: C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0) }).catch(() => {});
+  }
+  let flushing = false;
+  async function flushUse() { // 使用時間：rest.js 在這台記好的每一段（kg_use_q），送進帳號的使用紀錄給管理頁看
+    if (flushing || !user || status !== 'approved') return; const q = j('kg_use_q', []);
+    if (!Array.isArray(q) || !q.length) return; flushing = true; w('kg_use_q', []);
+    const kids = j('cloud_kids', []) || [], fail = [];
+    for (const e of q) {
+      const k = e.k && (kids.find(x => x.id === e.k) || j(docKey(e.k), null));
+      try { await fb.fs.addDoc(fb.fs.collection(fb.db, 'users', user.uid, 'log'), { t: +e.t || Date.now(), kind: 'play', kidId: String(e.k || '').slice(0, 40), kid: k ? `${k.emoji || ''} ${k.name || ''}`.trim() : '', item: String(e.i || '').slice(0, 60), seg: +e.s || 0, sec: Math.max(0, Math.min(3600, Math.round(+e.n || 0))) }); }
+      catch (er) { fail.push(e); }
+    }
+    if (fail.length) w('kg_use_q', fail.concat(j('kg_use_q', []) || []).slice(-600));
+    flushing = false;
   }
   const pack = d => ({ data: JSON.stringify(d), name: d.name, emoji: d.emoji, pin: !!d.pin, updated: Date.now() });
 
@@ -504,8 +525,10 @@
       .kid{display:flex;flex-direction:column;align-items:center;padding:12px 6px;background:#eef8ea;border:2px solid #d7ecd0}.kid b{font-size:40px;line-height:1.1}
       input{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid #e2dac4;padding:6px 12px;width:100%;background:#fff;color:#1d2a1a}
       .emo{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.emo button{font-size:24px;padding:4px 8px;background:#fff;border:2px solid #e2dac4}.emo button[aria-pressed=true]{border-color:#2f9a3c;background:#eef8ea}
-      .err{color:#b3261e;min-height:1.4em;margin:6px 0 0}
-      .box.wide{max-width:760px}.u{border:2px solid #e2dac4;border-radius:16px;padding:12px;margin:10px 0}.u .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+      .err{color:#b3261e;min-height:1.4em;margin:6px 0 0}.okm{color:#2f7a32;font-weight:700;min-height:1.4em;margin:6px 0 0}
+      .box.wide{max-width:760px}.use{background:#fff;border:2px solid #efe6cf;border-radius:14px;padding:10px 12px;margin:8px 0}.use .uh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.use .uh>b{font-size:18px;margin-right:auto}.use .big{font-size:15px;color:#555}.use .big b{font-size:19px;color:#1f5130}
+      .use .cap{margin:10px 0 4px;font-weight:700;font-size:14px;color:#7a5a10}.use .bar{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:14px}.use .bl{flex:0 0 66px;color:#555;white-space:nowrap}.use .bl.il{flex:0 0 40%;color:#222;white-space:normal;line-height:1.3}.use .bt{flex:1;height:12px;background:#f3eddc;border-radius:6px;overflow:hidden;min-width:30px}.use .bt i{display:block;height:100%;background:#4caf6a;border-radius:6px}.use .bt i.o{background:#ffb74d}.use .bv{flex:0 0 auto;min-width:76px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+      .use .rec{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-top:1px dashed #eadfc4;font-size:14px}.use .rt{color:#666;flex:0 0 auto;font-size:13px;white-space:nowrap}.use .ri{flex:1 1 auto;min-width:0;line-height:1.3}.use .rv{font-weight:700;flex:0 0 auto;white-space:nowrap}.u{border:2px solid #e2dac4;border-radius:16px;padding:12px;margin:10px 0}.u .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
       .st{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;border:2px solid currentColor;margin-left:6px}.st.pending{color:#a15c00}.st.approved{color:#2f9a3c}.st.blocked{color:#b3261e}
       table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e2dac4;vertical-align:top}th{color:#5b6656;font-weight:600}h3{margin:12px 0 4px;font-size:17px}
       .adm{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:14px;border:2px solid #e2dac4;color:inherit;font-weight:700;text-decoration:none}
@@ -696,7 +719,7 @@
   const when = t => t ? new Date(t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
   const ST = { pending: '等待核准', approved: '已核准', blocked: '已停用' }, KIND = { kid: '選了孩子', sync: '玩遊戲、存了金幣', signin: '登入' };
   const coinsTxt = (kg, ph) => `樂園 💰 ${kg || 0}、Phonics 🪙 ${Object.values(ph || {}).reduce((n, v) => n + (+v || 0), 0)}`;
-  async function adminView(msg) { // 管理：核准申請、停用帳號、看每個帳號的孩子和紀錄（都在同一頁）
+  async function adminView(msg, good) { // 管理：核准申請、停用帳號、看每個帳號的孩子和紀錄（都在同一頁）
     show('<p>讀取中…</p>', true);
     const { fs, db } = fb; let users;
     try { users = (await fs.getDocs(fs.collection(db, 'users'))).docs.map(d => ({ id: d.id, ...d.data() })); }
@@ -704,26 +727,63 @@
     const order = { pending: 0, approved: 1, blocked: 2 };
     users.sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3) || (b.lastSeen || 0) - (a.lastSeen || 0));
     pendingN = users.filter(u => u.status === 'pending').length; pill();
-    show(`<h2>管理</h2>${whoLine()}<p>${pendingN ? `<b>🔔 ${pendingN} 個帳號申請加入，等你核准。</b>` : '沒有等待核准的帳號。'}</p><p class="err">${esc(msg || '')}</p>
+    show(`<h2>管理</h2>${whoLine()}<p>${pendingN ? `<b>🔔 ${pendingN} 個帳號申請加入，等你核准。</b>` : '沒有等待核准的帳號。'}</p><p class="${good ? 'okm' : 'err'}">${esc(msg || '')}</p>
       ${users.map(u => `<section class="u" data-id="${esc(u.id)}"><div class="top"><div><b>${esc(u.name || '（沒有名字）')}</b><span class="st ${esc(u.status)}">${ST[u.status] || esc(u.status)}</span><br><span class="mut">${esc(u.email)}・第一次登入 ${when(u.created)}・最近 ${when(u.lastSeen)}</span></div>
-        <div class="row">${u.status !== 'approved' ? '<button class="g" data-set="approved">核准</button>' : ''}${u.status === 'approved' && u.id !== user.uid ? '<button class="w" data-set="blocked">停用</button>' : ''}<button class="w" data-more>看孩子和紀錄</button></div></div><div class="more"></div></section>`).join('')}
+        <div class="row">${u.status !== 'approved' ? '<button class="g" data-set="approved">核准</button>' : ''}${u.status === 'approved' && u.id !== user.uid ? '<button class="w" data-set="blocked">停用</button>' : ''}<button class="w" data-more>看孩子和使用時間</button></div></div><div class="more"></div></section>`).join('')}
       <div class="row"><button class="w" id="rf">重新整理</button><button class="w" id="bk">回上一步</button><button class="w" id="x">關閉</button></div>`, true);
     $('x').onclick = close; $('rf').onclick = () => adminView(); $('bk').onclick = () => kidId() ? kidView() : pickView();
     root.querySelectorAll('.u').forEach(sec => {
       const u = users.find(x => x.id === sec.dataset.id);
       sec.querySelectorAll('[data-set]').forEach(b => b.onclick = async () => {
         b.disabled = true; const { id, ...data } = u;
-        try { await fs.setDoc(fs.doc(db, 'users', u.id), { ...data, status: b.dataset.set }); if (b.dataset.set === 'approved' && u.status === 'pending') notify('approved', u.id); adminView(); } catch (e) { adminView('沒有改成功，請再試一次。'); }
+        try { await fs.setDoc(fs.doc(db, 'users', u.id), { ...data, status: b.dataset.set }); } catch (e) { return adminView('沒有改成功，請再試一次。'); }
+        if (b.dataset.set !== 'approved' || u.status !== 'pending') return adminView();
+        b.textContent = '寄開通信中…'; const res = await notify('approved', u.id), who = u.email || u.name || '對方';
+        adminView(...({ ok: [`已核准，開通信寄給 ${who} 了。`, 1], sent: [`已核准，已請小程式寄開通信給 ${who}。`, 1], already: [`已核准。開通信之前已經寄過給 ${who}。`, 1], off: ['已核准。'] }[res] || [`已核准，但開通信沒有寄出（${res}）。請把這段字告訴 Claude。`]));
       });
       sec.querySelector('[data-more]').onclick = () => adminMore(u, sec.querySelector('.more'));
+      if (u.id === user.uid) adminMore(u, sec.querySelector('.more')); // 自己的帳號直接打開（孩子的使用時間）
     });
+  }
+  /* 使用時間報表：今天、這週（星期一開始）、最近 7 天每天、這週各項目、最近玩的每一段 */
+  const day0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+  const weekStart = t => { const d = new Date(day0(t)); return addDays(d.getTime(), -((d.getDay() + 6) % 7)); };
+  const useSince = () => Math.min(weekStart(Date.now()), addDays(day0(Date.now()), -6));
+  const dur = sec => { const m = Math.round(sec / 60); if (sec > 0 && m < 1) return '不到 1 分'; return m >= 60 ? `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分`; };
+  const WD = '日一二三四五六', hm = t => new Date(t).toLocaleTimeString('zh-TW', { hour: 'numeric', minute: '2-digit' });
+  function useHtml(kids, plays) {
+    const now = Date.now(), today = day0(now), wk = weekStart(now);
+    const groups = kids.map(k => ({ ...k, p: [] })), other = { id: '', name: '沒選孩子時', emoji: '👤', p: [] };
+    plays.forEach(l => { const g = groups.find(k => k.id && k.id === l.kidId) || (l.kidId ? null : other) || groups.find(k => l.kid && l.kid === `${k.emoji || ''} ${k.name || ''}`.trim()); if (g) g.p.push(l); });
+    if (other.p.length) groups.push(other);
+    if (!plays.length) return '<p class="mut">還沒有使用時間的紀錄。孩子在這版之後玩的時間才會算進來。</p>';
+    return groups.map(g => {
+      const start = l => l.t - l.sec * 1000, sum = f => g.p.filter(f).reduce((n, l) => n + (+l.sec || 0), 0);
+      const tSec = sum(l => start(l) >= today), wSec = sum(l => start(l) >= wk);
+      const days = [...Array(7)].map((_, i) => { const d = addDays(today, i - 6), e = addDays(d, 1); return { d, sec: sum(l => start(l) >= d && start(l) < e) }; });
+      const mx = Math.max(60, ...days.map(x => x.sec)), items = {};
+      g.p.filter(l => start(l) >= wk).forEach(l => { items[l.item] = (items[l.item] || 0) + (+l.sec || 0); });
+      const it = Object.entries(items).sort((a, b) => b[1] - a[1]), imx = it.length ? it[0][1] : 1;
+      const seg = {}; g.p.forEach(l => { const key = (l.seg || start(l)) + '|' + l.item; const x = seg[key] || (seg[key] = { s: l.seg || start(l), e: 0, item: l.item, sec: 0 }); x.sec += +l.sec || 0; x.e = Math.max(x.e, l.t); });
+      const runs = []; Object.values(seg).sort((a, b) => a.s - b.s).forEach(x => { const p = runs[runs.length - 1]; if (p && p.item === x.item && x.s - p.e < 180000) { p.sec += x.sec; p.e = Math.max(p.e, x.e); } else runs.push({ ...x }); });
+      const recent = runs.reverse().slice(0, 8);
+      return `<div class="use"><div class="uh"><b>${avh(esc(g.emoji || ''))} ${esc(g.name || '')}</b><span class="big">今天 <b>${dur(tSec)}</b></span><span class="big">這週 <b>${dur(wSec)}</b></span></div>
+        ${wSec || tSec || g.p.length ? `<p class="cap">最近 7 天每天</p>${days.map(x => `<div class="bar"><span class="bl">${new Date(x.d).getMonth() + 1}/${new Date(x.d).getDate()} ${WD[new Date(x.d).getDay()]}</span><span class="bt"><i style="width:${Math.round(x.sec / mx * 100)}%"></i></span><span class="bv">${x.sec ? dur(x.sec) : '—'}</span></div>`).join('')}
+        ${it.length ? `<p class="cap">這週玩了什麼</p>${it.map(([n, sec]) => `<div class="bar"><span class="bl il">${esc(n)}</span><span class="bt"><i class="o" style="width:${Math.round(sec / imx * 100)}%"></i></span><span class="bv">${dur(sec)}</span></div>`).join('')}` : ''}
+        <p class="cap">最近玩的</p>${recent.map(x => `<div class="rec"><span class="rt">${new Date(x.s).getMonth() + 1}/${new Date(x.s).getDate()} ${hm(x.s)}</span><span class="ri">${esc(x.item)}</span><span class="rv">${dur(x.sec)}</span></div>`).join('')}` : '<p class="mut">這週還沒有玩。</p>'}</div>`;
+    }).join('');
   }
   async function adminMore(u, box) {
     const { fs, db } = fb; box.innerHTML = '<p class="mut">讀取中…</p>';
     try {
-      const kids = (await fs.getDocs(fs.collection(db, 'users', u.id, 'kids'))).docs.map(d => { const x = JSON.parse(d.data().data); return { x, T: C.totals(x) }; });
-      const logs = (await fs.getDocs(fs.query(fs.collection(db, 'users', u.id, 'log'), fs.orderBy('t', 'desc'), fs.limit(30)))).docs.map(d => d.data()).sort((a, b) => b.t - a.t);
-      box.innerHTML = `<h3>孩子</h3>${kids.length ? `<table><tr><th>孩子</th><th>金幣</th><th>打開的遊戲</th></tr>${kids.map(({ x, T }) => `<tr><td>${avh(esc(x.emoji))} ${esc(x.name)}${x.pin ? ' 🔑' : ''}</td><td>${coinsTxt(T.kg, T.ph)}</td><td>${Object.keys((x.kg && x.kg.open) || {}).length}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有孩子。</p>'}
+      const kids = (await fs.getDocs(fs.collection(db, 'users', u.id, 'kids'))).docs.map(d => { const x = JSON.parse(d.data().data); return { id: d.id, x, T: C.totals(x) }; });
+      const since = useSince(), logCol = fs.collection(db, 'users', u.id, 'log');
+      const all = (await fs.getDocs(fs.where ? fs.query(logCol, fs.where('t', '>=', since), fs.orderBy('t', 'desc'), fs.limit(4000)) : fs.query(logCol, fs.orderBy('t', 'desc'), fs.limit(4000)))).docs.map(d => d.data());
+      let logs = all.filter(l => l.kind !== 'play').sort((a, b) => b.t - a.t).slice(0, 30);
+      if (logs.length < 10) logs = (await fs.getDocs(fs.query(logCol, fs.orderBy('t', 'desc'), fs.limit(60)))).docs.map(d => d.data()).filter(l => l.kind !== 'play').sort((a, b) => b.t - a.t).slice(0, 30);
+      const plays = all.filter(l => l.kind === 'play' && l.t >= since && +l.sec > 0);
+      box.innerHTML = `<h3>使用時間</h3>${useHtml(kids.map(k => ({ id: k.id, name: k.x.name, emoji: k.x.emoji })), plays)}<h3>孩子</h3>${kids.length ? `<table><tr><th>孩子</th><th>金幣</th><th>打開的遊戲</th></tr>${kids.map(({ x, T }) => `<tr><td>${avh(esc(x.emoji))} ${esc(x.name)}${x.pin ? ' 🔑' : ''}</td><td>${coinsTxt(T.kg, T.ph)}</td><td>${Object.keys((x.kg && x.kg.open) || {}).length}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有孩子。</p>'}
         <h3>最近的使用紀錄</h3>${logs.length ? `<table><tr><th>時間</th><th>做了什麼</th><th>孩子</th><th>當時金幣</th></tr>${logs.map(l => `<tr><td>${when(l.t)}</td><td>${KIND[l.kind] || esc(l.kind)}</td><td>${avh(esc(l.kid))}</td><td>${coinsTxt(l.kg, l.ph)}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有紀錄。</p>'}`;
     } catch (e) { box.innerHTML = '<p class="err">讀不到這個帳號的資料，請再試一次。</p>'; }
   }
@@ -751,6 +811,7 @@
           if (!IOS) warmUp(); return;
         }
         try { await checkMe(); } catch (e) { meErr = true; pill(); return; }
+        setTimeout(flushUse, 1500);
         if (wantAdmin && admin && !panelOpen) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(openPanel); }
         if (kidId()) return syncNow(true);
         if (status === 'approved' && !panelOpen) { let seen; try { seen = sessionStorage.getItem('kg_cloud_asked'); sessionStorage.setItem('kg_cloud_asked', '1'); } catch (e) {} if (!seen) openPanel(); } // 登入了還沒選孩子：打開一次「誰在玩？」
@@ -758,8 +819,8 @@
     window.addEventListener('storage', e => { if (GAME_KEYS.includes(e.key)) { soon(); pill(); } }); // 樂園框框裡的遊戲寫了金幣
     window.addEventListener('cloud-updated', () => pill());
     let lastC = coinsNow(); setInterval(() => { const c = coinsNow(); if (c !== lastC) { lastC = c; pill(); } }, 1500); // 同一頁的遊戲加減金幣時，右上角跟著變
-    setInterval(() => { if (document.visibilityState === 'visible') { syncNow(); if (admin && Date.now() - lastCount > 300000) countPending(); } }, 30000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncNow(true); });
+    setInterval(() => { if (document.visibilityState === 'visible') { syncNow(); flushUse(); if (admin && Date.now() - lastCount > 300000) countPending(); } }, 30000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { syncNow(true); setTimeout(flushUse, 300); } });
     window.addEventListener('online', () => syncNow());
   }
   /* 小鎮一起玩：登入的小朋友在同一張地圖上看到彼此（town/main/players/{帳號}_{孩子}，只存名字、圖案、位置） */

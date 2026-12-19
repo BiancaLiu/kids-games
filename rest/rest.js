@@ -160,3 +160,79 @@
     _reset: function () { put(KEY, { used: 0, tick: 0, until: 0 }); setLock(false); hideWarn(); step(); }
   };
 })();
+
+/* ---------- 使用時間紀錄（給家長在「管理」看每個孩子玩多久、玩什麼） ----------
+   - 只在最外層的頁面算（樂園首頁算框框裡開著的遊戲），同時開兩個分頁不會算兩次
+   - 跟休息計時一樣只算「畫面看得到、最近有點或按」的時間；超過 2 分鐘沒動就停，休息畫面時不算
+   - 每一段記成 { 孩子 id、項目、開始時間、秒數 }，先放在這台的 kg_use_q；登入的頁面（cloud.js）再送進帳號的使用紀錄
+   - 連續玩同一個項目，每 5 分鐘切一小段送出（中途關掉頁面也只少最後一點點），管理頁會再接回一整段 */
+(function () {
+  if (window.KGUse || window.top !== window) return;
+  var CUR = 'kg_use_cur', Q = 'kg_use_q', ACT = 'kg_rest_act';
+  var U = { tick: 5e3, idle: 2 * 60e3, chunk: 5 * 60e3, min: 5e3, grace: 30e3, own: 12e3, maxQ: 600 };
+  var me = Math.random().toString(36).slice(2, 10);
+  function get(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function put(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  var SZ = { zh: '國語生字', tw: '閩南語常用詞', ma: '數學練功房', zr: '自然小科學家', sh: '社會小達人', jk: '健康好習慣' };
+  var TOWN = { draw: '畫圖', puzzle: '拼圖', chest: '寶箱', farm: '農場' };
+  function clean(t) { return String(t || '').replace(/[｜|].*$/, '').replace(/（.*?）/g, '').replace(/\s+/g, ' ').trim(); }
+  /* 現在在玩什麼：樂園首頁開著遊戲就看框框裡那一頁；畫畫小鎮再細分到哪一館 */
+  function itemOf() {
+    var w = window, d = document, shell = '';
+    try {
+      var pl = d.getElementById('player'), f = d.getElementById('frame');
+      if (pl && f && !pl.hidden) { shell = clean(d.title) || '樂園遊戲'; var fd = f.contentDocument; if (fd && fd.location && /^https?:/.test(fd.location.href)) { w = f.contentWindow; d = fd; } else return shell; }
+    } catch (e) { return shell || '樂園遊戲'; }
+    var p = w.location.pathname;
+    if (/\/games\/art-town\//.test(p)) {
+      var h = (w.location.hash || '').slice(1);
+      if (TOWN[h]) return '畫畫小鎮・' + TOWN[h];
+      var pv = d.getElementById('placeView'), rv = d.getElementById('roomView');
+      if (pv && !pv.hidden) { var z = pv.querySelector('strong .zh'); return '畫畫小鎮・' + (z && clean(z.textContent) || '小鎮裡的店'); }
+      if (rv && !rv.hidden) return '畫畫小鎮・我的房子';
+      return '畫畫小鎮・小鎮地圖';
+    }
+    if (/\/kids-games\/games\//.test(p)) return clean(d.title) || shell || '樂園遊戲';
+    if (/\/phonics-word-game\/books\//.test(p)) return '英文繪本';
+    if (/\/phonics-word-game\//.test(p)) return 'Phonics 單字樂園';
+    if (/\/chinese-shengzi-game\//.test(p)) { var c = get('sz_cfg') || {}; return SZ[c.sub] || shell || '國語生字'; }
+    if (/\/kids-games\/?$/.test(p) || /\/kids-games\/index\.html$/.test(p)) return '樂園首頁（選遊戲）';
+    return clean(d.title) || shell || p;
+  }
+
+  function queue(c, n) { // 一小段放進待送清單
+    if (!c || n < U.min) return;
+    var q = get(Q); if (!Array.isArray(q)) q = [];
+    q.push({ k: c.k || '', i: c.i, s: c.s, t: c.c + n, n: Math.round(n / 1000) });
+    if (q.length > U.maxQ) q = q.slice(-U.maxQ);
+    put(Q, q);
+  }
+  function stop(c, trimTo) { // 結束這一段；trimTo＝最後一次有動的時間，後面發呆的時間不算
+    if (!c) return; var n = c.n;
+    if (trimTo) n = Math.max(0, Math.min(n, n - (c.l - trimTo - U.grace)));
+    queue(c, n); put(CUR, null);
+  }
+  function step() {
+    var now = Date.now(), c = get(CUR), mine = c && c.o === me;
+    var r = get('kg_rest') || {}, resting = +r.until > now;
+    var a = +get(ACT) || 0, seen = document.visibilityState !== 'hidden';
+    if (!seen || resting || now - a >= U.idle) {
+      if (c && (mine || now - c.l > U.own)) stop(c, !seen || resting ? 0 : a);
+      return;
+    }
+    if (c && !mine && now - c.l <= U.own) return;              // 另一個分頁正在算
+    var kid = get('cloud_kid') || '', item = itemOf();
+    if (c && (c.k !== kid || c.i !== item || now - c.l > U.idle)) { stop(c, now - c.l > U.idle ? c.l : 0); c = null; }
+    if (!c) { put(CUR, { o: me, k: kid, i: item, s: now, c: now, l: now, n: 0 }); return; }
+    var gap = now - c.l; if (gap > 0 && gap <= U.tick * 2) c.n += gap;
+    c.o = me; c.l = now;
+    if (c.n >= U.chunk) { queue(c, c.n); c.c = now; c.n = 0; }   // 每 5 分鐘先送一小段，同一個開始時間
+    put(CUR, c);
+  }
+  setInterval(step, U.tick);
+  document.addEventListener('visibilitychange', step);
+  addEventListener('pagehide', function () { var c = get(CUR); if (c && c.o === me) { var now = Date.now(); if (now - c.l <= U.tick * 2) c.n += now - c.l; stop(c, 0); } });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', step); else step();
+  window.KGUse = { item: itemOf, step: step, _cfg: U };
+})();
