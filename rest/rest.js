@@ -1,4 +1,4 @@
-/* 學習遊戲樂園：玩 20 分鐘休息 20 分鐘（全站共用）
+/* 學習遊戲樂園：玩 30 分鐘休息 20 分鐘（全站共用）
    放在 /kids-games/rest/rest.js，樂園首頁、每個遊戲頁、Phonics、繪本、國語生字都載入同一支。
    - 三個網站同一個網域，localStorage 共用，所以不管開哪一頁、開幾個分頁，時間都算在一起
    - 只算「畫面看得到、而且最近 5 分鐘內有點或按」的時間；同時開兩頁不會算兩倍
@@ -9,7 +9,7 @@
 (function () {
   if (window.KGRest) return;
   var KEY = 'kg_rest', ACT = 'kg_rest_act';
-  var CFG = { play: 20 * 60e3, rest: 20 * 60e3, warn: 60e3, idle: 5 * 60e3, maxGap: 5e3 };
+  var CFG = { play: 30 * 60e3, rest: 20 * 60e3, warn: 60e3, idle: 5 * 60e3, maxGap: 5e3 };
   var mem = {};
   function get(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return mem[k] || null; } }
   function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { mem[k] = v; } }

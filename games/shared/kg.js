@@ -227,7 +227,7 @@ window.KG = (() => {
     for (let i = 0; i < 18; i++) { const c = el('span', { class: 'confetti', 'aria-hidden': 'true' }, pick(['🎉', '⭐', '✨', '🎈', '💰'])); c.style.left = Math.random() * 100 + 'vw'; c.style.animationDelay = Math.random() * .6 + 's'; document.body.append(c); setTimeout(() => c.remove(), 2400); }
   }
 
-  /* ---------- 休息提醒：連續玩 20 分鐘（中間停超過 5 分鐘就重新計算） ---------- */
+  /* ---------- 休息提醒：連續玩 30 分鐘（中間停超過 5 分鐘就重新計算） ---------- */
   const mem = {};
   const ss = { get(k) { try { return +sessionStorage.getItem(k) || 0; } catch (e) { return mem[k] || 0; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { mem[k] = v; } } };
   function restCheck(cont) {
@@ -235,9 +235,9 @@ window.KG = (() => {
     let t0 = ss.get('kg_t0'); const last = ss.get('kg_tl');
     if (!t0 || now - last > 5 * 60 * 1000) { t0 = now; ss.set('kg_t0', t0); }
     ss.set('kg_tl', now);
-    if (now - t0 < 20 * 60 * 1000 || $('.kg-rest')) return false;
-    const box = el('div', { class: 'kg-rest', role: 'dialog', 'aria-modal': 'true', 'aria-label': '休息一下' }, `<div>${PHONI.replace('<svg', '<svg style="width:90px"')}<b style="font-size:22px">玩 20 分鐘了！</b><p style="margin:0">讓眼睛看看遠方，起來動一動吧 🌳</p><button class="btn" type="button">我休息好了</button></div>`);
-    document.body.append(box); talk('玩 20 分鐘了！讓眼睛看看遠方，起來動一動吧！', { read: '玩二十分鐘了，讓眼睛看看遠方，起來動一動吧！' });
+    if (now - t0 < 30 * 60 * 1000 || $('.kg-rest')) return false;
+    const box = el('div', { class: 'kg-rest', role: 'dialog', 'aria-modal': 'true', 'aria-label': '休息一下' }, `<div>${PHONI.replace('<svg', '<svg style="width:90px"')}<b style="font-size:22px">玩 30 分鐘了！</b><p style="margin:0">讓眼睛看看遠方，起來動一動吧 🌳</p><button class="btn" type="button">我休息好了</button></div>`);
+    document.body.append(box); talk('玩 30 分鐘了！讓眼睛看看遠方，起來動一動吧！', { read: '玩三十分鐘了，讓眼睛看看遠方，起來動一動吧！' });
     const b = box.querySelector('button'); b.focus();
     b.onclick = () => { ss.set('kg_t0', Date.now()); ss.set('kg_tl', Date.now()); box.remove(); sfx('tap'); cont(); };
     return true;
