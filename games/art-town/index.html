@@ -5865,7 +5865,8 @@ function renderRanch() {
     const A = find(ANIMALS, a.k); if (!A) return '';
     if (A[4] === 'farm') {
       const dur = A[6] * 60000; let st, bar = '', btn = '';
-      if (!a.fedAt) { st = 'Hungry! Wants vegetables. <span class="zb">肚子餓了，想吃蔬菜</span>'; btn = `<button class="btn small green" data-feed="${i}">🥕 Feed <span class="zh">餵食</span></button>`; }
+      if (a.q && a.q.left > 0) { st = `Making ${esc(prodEn(A[5]).toLowerCase())}… ${a.q.left} to go. <span class="zb">正在${prodVerb(A)}，還有 ${a.q.left} 個</span>`; bar = `<div class="meter"><i style="width:${(1 - a.q.left / a.q.total) * 100}%"></i></div>`; btn = `<button class="btn small green" data-feed="${i}">🥕 Feed more <span class="zh">再餵</span></button>`; }
+      else if (!a.fedAt) { st = 'Hungry! Wants vegetables. <span class="zb">肚子餓了，想吃蔬菜</span>'; btn = `<button class="btn small green" data-feed="${i}">🥕 Feed <span class="zh">餵食</span></button>`; }
       else {
         const k = Math.min(1, (now - a.fedAt) / dur);
         if (k >= 1) { st = `${esc(prodEn(A[5]))} is ready! <span class="zb">${prodName(A[5])}好了！</span>`; btn = `<button class="btn small" data-get="${i}">${find(PRODUCTS, A[5])[1]} Collect <span class="zh">拿${prodName(A[5])}</span></button>`; }
@@ -5896,10 +5897,60 @@ $('pens').onclick = e => {
     $('feedBox').hidden = false; $('feedBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); S.tap();
   }
 };
+/* --- 一直餵：一次選 1～50 個食材，每生產一個等 1 秒，在背景進行、離開也繼續、每個都存檔 --- */
+let feedPick = null; // { k, max, n }
+const ranchPer = A => A[5] === 'milk' ? 2 : 1; // 每個食材做出幾個產品（跟以前一樣：牛奶 2，其他 1）
+function ranchPick(k, have) {
+  const max = Math.min(50, have), t = k[0], id = k.slice(2), f = t === 'c' ? find(CROPS, id) : null;
+  feedPick = { k, max, n: Math.min(max, feedPick && feedPick.k === k ? feedPick.n : 1) };
+  const w = world(), A = find(ANIMALS, w.animals[feedFor].k), e = f ? f[1] : '🍽️';
+  $('foods').innerHTML = `<div style="width:100%"><div style="font-weight:800">${e} How many will the ${esc(A[7].toLowerCase())} eat? <span class="zb">要餵幾個？你有 ${have} 個，一次最多 50</span></div>
+    <div style="display:flex;align-items:center;gap:8px;margin:8px 0"><button type="button" class="btn small ghost" data-fp="-1" aria-label="Less">−</button><input type="range" id="fpR" min="1" max="${max}" value="${feedPick.n}" style="flex:1" aria-label="How many"><button type="button" class="btn small ghost" data-fp="1" aria-label="More">+</button><input type="number" id="fpN" min="1" max="${max}" step="1" inputmode="numeric" value="${feedPick.n}" style="width:76px;font:inherit;font-weight:800;padding:6px;border:2px solid #cfd8dc;border-radius:10px"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${[1, 10, 25, 50].filter(n => n <= max).map(n => `<button type="button" class="btn small ghost" data-fp="=${n}">${n}</button>`).join('')}<button type="button" class="btn small ghost" data-fp="=${max}">Max ${max}</button></div>
+    <p class="zb" id="fpInfo" style="margin:8px 0"></p>
+    <div style="display:flex;gap:8px"><button type="button" class="btn green" data-fp="go">🥕 Feed <span id="fpGo"></span> <span class="zh">餵食</span></button><button type="button" class="btn ghost" data-fp="back">Back <span class="zh">回上一步</span></button></div></div>`;
+  fpSync();
+}
+function fpSync() {
+  if (!feedPick || !$('fpR')) return; const n = feedPick.n, w = world(), A = find(ANIMALS, (w.animals[feedFor] || {}).k || ''); if (!A) return;
+  $('fpR').value = n; if (+$('fpN').value !== n) $('fpN').value = n; $('fpGo').textContent = '×' + n;
+  const prod = n * ranchPer(A); $('fpInfo').textContent = `${n} 個食材會做出 ${prod} 個${prodName(A[5])}，每個等 1 秒，大約 ${prod} 秒（可以離開，在背景做）`;
+}
+function fpSet(n) { if (!feedPick) return; n = Math.round(+n); if (!(n >= 1)) n = 1; feedPick.n = Math.min(feedPick.max, n); fpSync(); }
+function ranchStart(i, k, n) {
+  const w = world(), a = w.animals[i], A = a && find(ANIMALS, a.k); if (!A) return;
+  const t = k[0], id = k.slice(2), store = t === 'c' ? w.basket : t === 'g' ? w.pantry : t === 's' ? w.things : w.dishes;
+  n = Math.min(n, 50, store[id] || 0); if (!(n >= 1)) { S.no(); return toast('Not enough food.|食材不夠了'); }
+  store[id] -= n; const add = n * ranchPer(A);
+  if (a.q && a.q.left > 0) { a.q.left += add; a.q.total += add; } else a.q = { left: add, total: add, at: Date.now() };
+  saveWorld(w); S.ok(); feedPick = null; feedFor = null; $('feedBox').hidden = true; renderRanch(); hearts(i, '😋');
+  toast(`The ${A[7].toLowerCase()} ate ${n}! It will make ${add} ${prodEn(A[5]).toLowerCase()}.|${A[2]}吃了 ${n} 個！會做出 ${add} 個${prodName(A[5])}，每個 1 秒`);
+}
+function ranchTick() { // 每秒檢查：每隻動物每 1 秒做出 1 個產品，馬上存檔（關掉頁面再回來也會補上）
+  let w = null, fin = [], any = false; const now = Date.now();
+  for (const [i, a0] of world().animals.entries()) {
+    if (!a0.q || !(a0.q.left > 0)) continue; if (!w) w = world(); const a = w.animals[i]; if (!a || !a.q) continue;
+    const A = find(ANIMALS, a.k); if (!A) { delete a.q; continue; }
+    const n = Math.min(a.q.left, Math.floor((now - a.q.at) / 1000)); if (n < 1) continue;
+    w.pantry[A[5]] = (w.pantry[A[5]] || 0) + n; a.q.left -= n; a.q.at += n * 1000; any = true;
+    if (a.q.left <= 0) { fin.push([A, a.q.total]); delete a.q; }
+  }
+  if (!any) return; saveWorld(w);
+  fin.forEach(([A, tot]) => { S.win(); confetti([find(PRODUCTS, A[5])[1], '✨']); toast(`The ${A[7].toLowerCase()} made ${tot} ${prodEn(A[5]).toLowerCase()}! It is in the kitchen.|${A[2]}做好 ${tot} 個${prodName(A[5])}了！放進廚房了`); });
+  if (!$('f-ranch').hidden && $('f-ranch').offsetParent !== null) renderRanch();
+}
+setInterval(ranchTick, 1000); setTimeout(ranchTick, 300);
+$('foods').addEventListener('click', e => { const b = e.target.closest('[data-fp]'); if (!b) return; e.stopPropagation(); S.tap(); const v = b.dataset.fp;
+  if (v === 'go') return ranchStart(feedFor, feedPick.k, feedPick.n);
+  if (v === 'back') { const w = world(), A = find(ANIMALS, w.animals[feedFor].k); feedPick = null; $('foods').innerHTML = foodsFor(A, w).map(f => `<button data-food="${esc(f.k)}"><b>${f.e}</b>${esc(enName(f))} ×${f.left}<small class="zb">${f.n}</small></button>`).join(''); return; }
+  fpSet(v[0] === '=' ? +v.slice(1) : feedPick.n + +v); }, true);
+$('foods').addEventListener('input', e => { if (e.target.id === 'fpR' || e.target.id === 'fpN') fpSet(e.target.value === '' ? feedPick.n : e.target.value); });
 $('foods').onclick = e => {
   const b = e.target.closest('[data-food]'); if (!b || feedFor == null) return; const w = world(), a = w.animals[feedFor]; if (!a) return;
   const k = b.dataset.food, t = k[0], id = k.slice(2), store = t === 'c' ? w.basket : t === 'g' ? w.pantry : t === 's' ? w.things : w.dishes;
-  if (!(store[id] > 0)) return; store[id]--; const A = find(ANIMALS, a.k);
+  if (!(store[id] > 0)) return; const A = find(ANIMALS, a.k);
+  if (A[4] === 'farm') return ranchPick(k, store[id]); // 牧場動物：先選要餵幾個（1～50）
+  store[id]--;
   if (A[4] === 'farm') a.fedAt = Date.now(); else a.joy = Date.now();
   saveWorld(w); S.ok(); const i = feedFor; feedFor = null; $('feedBox').hidden = true; renderRanch(); hearts(i, A[4] === 'farm' ? '😋' : '💕');
   toast(A[4] === 'farm' ? `The ${A[7].toLowerCase()} is full! Soon it will ${prodVerbEn(A)}.|${A[2]}吃飽了！等一下就會${prodVerb(A)}` : `The ${A[7].toLowerCase()} is so happy!|${A[2]}好開心！`);
