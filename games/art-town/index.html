@@ -1023,7 +1023,7 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
   <!-- 農場 -->
   <section id="v-farm" hidden>
     <h2>🌾 My Farm <span class="zh">我的農場</span></h2>
-    <div class="tabs ftabs" id="farmTabs"><button data-ft="field" aria-pressed="true">🌱 Fields <span class="zh">田地</span></button><button data-ft="ranch" aria-pressed="false">🐄 Ranch <span class="zh">牧場</span></button><button data-ft="kitchen" aria-pressed="false">🍳 Kitchen <span class="zh">廚房</span></button></div>
+    <div class="tabs ftabs" id="farmTabs"><button data-ft="field" aria-pressed="true">🌱 Fields <span class="zh">田地</span></button><button data-ft="ranch" aria-pressed="false">🐄 Ranch <span class="zh">牧場</span></button><button data-ft="pond" aria-pressed="false">🎣 Pond <span class="zh">釣魚池</span></button><button data-ft="kitchen" aria-pressed="false">🍳 Kitchen <span class="zh">廚房</span></button></div>
     <div id="f-field">
       <p class="lead">Use gold to make a field. The first 12 fields cost 2 gold. After that each new field costs a bit more. You can have up to 35 fields. Buy seeds with coins, plant 1 to 50 seeds, water them, and pick them when they grow. More seeds take longer to grow.<span class="zb">用黃金蓋田。前 12 塊每塊 2 黃金，後面越蓋越貴一點，最多 35 塊。用金幣買種子，一次種 1～50 顆，澆水，長大就可以採收。種幾顆就要等幾倍的時間，例如種 5 顆要等 5 倍。</span></p>
       <div class="farm" id="farm"></div>
@@ -1037,10 +1037,15 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
     <div id="f-ranch" hidden>
       <p class="lead">Feed vegetables to your farm animals. When they are full, they give eggs, milk and wool. Pets can live in your house.<span class="zb">用蔬菜餵雞、鴨、鵝、牛、羊，牠們吃飽就會生蛋、產牛奶、長羊毛。貓咪、狗狗和三線鼠是寵物，可以住進房子裡。</span></p>
       <div class="pens" id="pens"></div>
+      <div id="procBox"></div>
       <div id="feedBox" class="card" style="margin-top:14px" hidden><strong id="feedTitle"></strong><div class="foods" id="foods" style="margin-top:8px"></div></div>
       <h2 style="margin-top:20px">🛒 Animal Shop <span class="zh">動物商店</span></h2>
       <p class="lead">Buy animals with coins you earn from learning. They start at 1,000 coins.<span class="zb">用學習遊戲賺的金幣買動物，一隻 1000 金幣起。</span></p>
       <div class="shop" id="shop"></div>
+    </div>
+    <div id="f-pond" hidden>
+      <p class="lead">Build a fishing pond and catch fish, crabs and shells! Feed it vegetables. Rare seafood sells for a lot of coins.<span class="zb">蓋一座釣魚池，用蔬菜釣魚、螃蟹和貝類。稀有的海鮮很值錢！</span></p>
+      <div id="pondStatus"></div><div id="pondPick"></div><div id="pondDex"></div>
     </div>
     <div id="f-kitchen" hidden>
       <p class="lead">Cook food from around the world! Pick a country. If you need more food, buy it in town. Put dishes in your house or feed your cat and dog.<span class="zb">做世界各國的料理！先選一個國家，缺的食材在小鎮商店都買得到。做好的料理可以擺進房子，也可以餵貓咪狗狗。</span></p>
@@ -1104,6 +1109,7 @@ const SOR_ON = false; // SOR 雙語音標圖只放在私人試玩版；蕭博士
 const JOY_MS = 180000, MAX_ANIMALS = 20, MEAT_PRICE = 30;
 // [代號, 圖, 名字, 價錢, 種類, 產物, 幾分鐘, 英文]
 const ANIMALS = [['chick', '🐔', '雞', 1000, 'farm', 'egg', 1, 'Chicken'], ['duck', '🦆', '鴨', 1000, 'farm', 'duckegg', 1.5, 'Duck'], ['goose', '🦢', '鵝', 1200, 'farm', 'gooseegg', 2, 'Goose'], ['cow', '🐄', '牛', 2000, 'farm', 'milk', 2, 'Cow'], ['ham', '\uE0B0', '三線鼠', 1000, 'pet', '', 0, 'Hamster'], ['cat', '🐈', '貓咪', 1500, 'pet', '', 0, 'Cat'], ['dog', '🐕', '狗狗', 1500, 'pet', '', 0, 'Dog'], ['bee', '🐝', '蜜蜂', 1200, 'farm', 'honey', 2, 'Bee'], ['rabbit', '🐇', '兔子', 1200, 'pet', '', 0, 'Rabbit'], ['hedgehog', '🦔', '刺蝟', 1300, 'pet', '', 0, 'Hedgehog'], ['turtle', '🐢', '烏龜', 1000, 'pet', '', 0, 'Turtle'], ['parrot', '🦜', '鸚鵡', 1500, 'pet', '', 0, 'Parrot'], ['pony', '🐎', '小馬', 2500, 'pet', '', 0, 'Pony'], ['sheep', '🐑', '綿羊', 1500, 'farm', 'wool', 2, 'Sheep'], ['goat', '🐐', '山羊', 1500, 'farm', 'goatmilk', 2, 'Goat']];
+ANIMALS.push(['pig', '🐖', '豬', 1500, 'farm', 'meat', 3, 'Pig']); // 豬：吃蔬菜，長出肉（做漢堡、咖哩要用）
 const PRODUCTS = [['egg', '🥚', '雞蛋'], ['duckegg', '🥚', '鴨蛋'], ['gooseegg', '🥚', '鵝蛋'], ['milk', '🥛', '牛奶'], ['meat', '🥩', '肉'], ['chicken', '🍗', '雞腿'], ['salmon', '🐟', '鮭魚'], ['sausage', '🌭', '香腸'], ['shrimp', '🦐', '蝦子'], ['honey', '🍯', '蜂蜜'], ['rice', '🍚', '米'], ['noodles', '🍝', '麵條'], ['cheese', '🧀', '起司'], ['butter', '🧈', '奶油'], ['wool', '🧶', '羊毛'], ['goatmilk', '🥛', '羊奶']];
 const RECIPES = [['tomegg', '🍳', '番茄炒蛋', 'Tomato and eggs', { tomato: 1, egg: 2 }], ['salad', '🥗', '蔬菜沙拉', 'Salad', { cabbage: 1, carrot: 1, tomato: 1 }], ['soup', '🥣', '南瓜濃湯', 'Pumpkin soup', { pumpkin: 1, milk: 1 }], ['smilk', '🍹', '草莓牛奶', 'Strawberry milk', { berry: 2, milk: 1 }], ['pancake', '🥞', '玉米鬆餅', 'Pancakes', { corn: 1, egg: 1, milk: 1 }], ['pudding', '🍮', '鵝蛋布丁', 'Pudding', { gooseegg: 1, milk: 1 }], ['riceball', '🍙', '鴨蛋飯糰', 'Rice ball', { duckegg: 1 }], ['burger', '🍔', '漢堡', 'Hamburger', { meat: 1, cabbage: 1, tomato: 1 }], ['curry', '🍛', '茄子咖哩飯', 'Curry rice', { meat: 1, carrot: 1, eggplant: 1 }], ['juice', '🧃', '西瓜汁', 'Watermelon juice', { melon: 1 }], ['scake', '🎂', '草莓蛋糕', 'Strawberry cake', { egg: 2, milk: 1, berry: 1 }], ['pizza', '🍕', '披薩', 'Pizza', { cheese: 1, tomato: 1, sausage: 1 }], ['noodlesoup', '🍜', '蔬菜湯麵', 'Noodle soup', { noodles: 1, egg: 1, cabbage: 1 }], ['sandwich', '🥪', '三明治', 'Sandwich', { cheese: 1, egg: 1, cucumber: 1 }], ['fries', '🍟', '薯條', 'French fries', { potato: 2, butter: 1 }], ['honeymilk', '🥛', '蜂蜜牛奶', 'Honey milk', { honey: 1, milk: 1 }], ['bento', '🍱', '便當', 'Lunch box', { rice: 1, chicken: 1, broccoli: 1 }], ['shrimprice', '🍤', '炸蝦飯', 'Shrimp and rice', { shrimp: 1, rice: 1, onion: 1 }], ['r_cornsoup', '🌽', '玉米濃湯', 'Corn soup', { corn: 2, milk: 1 }], ['r_mashed', '🥔', '馬鈴薯泥', 'Mashed potatoes', { potato: 2, butter: 1, milk: 1 }], ['r_omelet', '🍳', '蔬菜歐姆蛋', 'Veggie omelet', { egg: 2, onion: 1, tomato: 1 }], ['r_friedrice', '🍚', '蛋炒飯', 'Fried rice', { rice: 1, egg: 1, carrot: 1, onion: 1 }], ['r_stirfry', '🥦', '炒青菜', 'Stir-fried veggies', { broccoli: 1, cabbage: 1, carrot: 1 }], ['r_smoothie', '🥤', '草莓冰沙', 'Strawberry smoothie', { berry: 2, milk: 1, honey: 1 }], ['r_shavedice', '🍧', '西瓜剉冰', 'Watermelon shaved ice', { melon: 1, honey: 1 }], ['r_pumpkinpie', '🥧', '南瓜派', 'Pumpkin pie', { pumpkin: 1, egg: 1, butter: 1 }], ['r_popcorn', '🍿', '奶油爆米花', 'Popcorn', { corn: 1, butter: 1 }], ['r_cucumber', '🥒', '涼拌小黃瓜', 'Cucumber salad', { cucumber: 2, onion: 1 }], ['r_tomsoup', '🍅', '番茄湯', 'Tomato soup', { tomato: 2, onion: 1, carrot: 1 }], ['r_eggplant', '🍆', '茄子拌麵', 'Eggplant noodles', { eggplant: 1, noodles: 1, onion: 1 }], ['r_hotdog', '🌭', '熱狗堡', 'Hot dog', { sausage: 1, onion: 1, tomato: 1 }], ['r_sushi', '🍣', '鮭魚壽司', 'Salmon sushi', { salmon: 1, rice: 1, cucumber: 1 }], ['r_friedchicken', '🍗', '炸雞', 'Fried chicken', { chicken: 2, egg: 1, potato: 1 }], ['r_maccheese', '🧀', '起司通心麵', 'Mac and cheese', { noodles: 1, cheese: 1, milk: 1 }], ['r_icecream', '🍦', '草莓冰淇淋', 'Strawberry ice cream', { berry: 1, milk: 2, honey: 1 }], ['r_yogurt', '🥣', '莓果優格', 'Berry yogurt', { goatmilk: 1, berry: 1, honey: 1 }], ['r_steamegg', '🥚', '鴨蛋蒸蛋', 'Steamed eggs', { duckegg: 2, onion: 1 }], ['r_stew', '🍲', '牛肉燉菜', 'Beef stew', { meat: 1, potato: 1, carrot: 1, onion: 1 }], ['r_skewers', '🍢', '烤蔬菜串', 'Veggie skewers', { corn: 1, eggplant: 1, onion: 1 }], ['r_fruitsalad', '🍓', '水果沙拉', 'Fruit salad', { berry: 1, melon: 1, honey: 1 }], ['r_dumplings', '🥟', '高麗菜水餃', 'Dumplings', { cabbage: 1, meat: 1, onion: 1 }], ['r_chickensoup', '🥘', '雞湯', 'Chicken soup', { chicken: 1, carrot: 1, onion: 1 }], ['r_spaghetti', '🍝', '番茄肉醬麵', 'Spaghetti', { noodles: 1, tomato: 2, meat: 1 }], ['r_shrimpnoodle', '🍤', '蝦仁炒麵', 'Shrimp noodles', { shrimp: 1, noodles: 1, cabbage: 1 }], ['r_goosecake', '🍰', '鵝蛋起司蛋糕', 'Cheesecake', { gooseegg: 1, cheese: 1, butter: 1 }], ['r_broccheese', '🥦', '焗烤花椰菜', 'Cheesy broccoli', { broccoli: 2, cheese: 1 }], ['r_goatcocoa', '🍯', '蜂蜜羊奶', 'Honey goat milk', { goatmilk: 1, honey: 1 }], ['r_potatosoup', '🥣', '馬鈴薯濃湯', 'Potato soup', { potato: 1, onion: 1, milk: 1, butter: 1 }]];
 const EN = { wool: 'Wool', goatmilk: 'Goat milk', bed: 'Bed', sofa: 'Sofa', chair: 'Chair', lamp: 'Lamp', tv: 'TV', piano: 'Piano', books: 'Books', plant: 'Plant', bear: 'Teddy bear', bath: 'Bathtub', clock: 'Clock', mirror: 'Mirror', fish: 'Fish', balloon: 'Balloon', cake: 'Cake', gift: 'Gift', table: 'Table', rug: 'Rug', cat: 'Cat', dog: 'Dog', crown: 'Crown', map: 'Treasure map', vase: 'Vase', ring: 'Ring', compass: 'Compass', ball: 'Crystal ball', shell: 'Shell', key: 'Key', trophy: 'Trophy', bone: 'Fossil', carrot: 'Carrot', cabbage: 'Cabbage', tomato: 'Tomato', berry: 'Strawberry', corn: 'Corn', eggplant: 'Eggplant', pumpkin: 'Pumpkin', melon: 'Watermelon', egg: 'Egg', duckegg: 'Duck egg', gooseegg: 'Goose egg', milk: 'Milk', meat: 'Meat', chicken: 'Chicken leg', salmon: 'Salmon', sausage: 'Sausage', cucumber: 'Cucumber', onion: 'Onion', broccoli: 'Broccoli', potato: 'Potato', shrimp: 'Shrimp', honey: 'Honey', rice: 'Rice', noodles: 'Noodles', cheese: 'Cheese', butter: 'Butter' };
@@ -4799,6 +4805,12 @@ function houseDrop(g, dx, dy) {
 
 /* ===== 農夫市集：農場的東西可以賣、可以買 ===== */
 const SELLP = { wheat: 12, soybean: 12, sweetpot: 12, groundnut: 14, scane: 16, teaplant: 18, shiitake: 14, cotton: 18, cacao: 25, paddy: 12, carrot: 10, cabbage: 10, tomato: 12, berry: 15, corn: 12, eggplant: 12, pumpkin: 20, melon: 25, cucumber: 10, onion: 10, broccoli: 12, potato: 12, egg: 10, duckegg: 12, gooseegg: 15, milk: 12, honey: 20, meat: 15, chicken: 17, salmon: 20, sausage: 15, shrimp: 20, rice: 10, noodles: 10, cheese: 15, butter: 12, wool: 18, goatmilk: 14 };
+// 海鮮：釣魚池釣得到（3 個蔬菜換 1 個，隨機）。常見 50 左右、少見 90～110、稀有 150～200，都比西瓜汁（40）貴
+const SEA = [['mackerel', '🐟', '鯖魚', 'Mackerel', 50, 0], ['milkfish', '🐟', '虱目魚', 'Milkfish', 50, 0], ['sardine', '🐟', '沙丁魚', 'Sardine', 50, 0], ['mussel', '🦪', '淡菜', 'Mussel', 55, 0],
+  ['seabass', '🐟', '鱸魚', 'Sea bass', 90, 1], ['bluecrab', '🦀', '花蟹', 'Blue crab', 100, 1], ['scallop', '🐚', '干貝', 'Scallop', 95, 1], ['eel', '🐟', '鰻魚', 'Eel', 110, 1], ['flounder', '🐟', '比目魚', 'Flounder', 100, 1],
+  ['snapper', '🐠', '紅鯛魚', 'Red snapper', 150, 2], ['abalone', '🐚', '鮑魚', 'Abalone', 160, 2], ['rocklobster', '🦞', '岩龍蝦', 'Rock lobster', 180, 2], ['tuna', '🐟', '黑鮪魚', 'Bluefin tuna', 200, 2]];
+const SEA_TIER = ['Common 常見', 'Uncommon 少見', 'Rare 稀有'], POND_COST = 500, POND_FOOD = 3;
+PRODUCTS.push(...SEA.map(x => [x[0], x[1], x[2]])); SEA.forEach(x => { EN[x[0]] = x[3]; SELLP[x[0]] = x[4]; });
 const dishPrice = r => Math.round(Object.entries(r[4]).reduce((t, [k, n]) => t + (SELLP[k] || 10) * n, 0) * 1.5 / 5) * 5;
 const MARKET_BUY = CROPS.map(c => c[0]).concat(['egg', 'duckegg', 'gooseegg', 'milk', 'goatmilk', 'honey', 'rice', 'noodles', 'cheese', 'butter', 'wool']); // 料理要用的食材：蔬果蛋奶米麵在市集，肉和海鮮在肉舖
 let mktTab = 'sell';
@@ -5748,13 +5760,13 @@ function teach(inf) {
 }
 
 /* ===== 農場：田地、牧場、廚房 ===== */
-let seedFor = null, farmTab = 'field', feedFor = null;
+let seedFor = null, farmTab = 'field', feedFor = null, pondDirty = true;
 function renderFarmTab() {
   $('farmTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ft === farmTab));
-  ['field', 'ranch', 'kitchen'].forEach(t => ($('f-' + t).hidden = t !== farmTab));
-  if (farmTab === 'field') renderFarm(); if (farmTab === 'ranch') renderRanch(); if (farmTab === 'kitchen') renderKitchen();
+  ['field', 'ranch', 'pond', 'kitchen'].forEach(t => ($('f-' + t).hidden = t !== farmTab));
+  if (farmTab === 'field') renderFarm(); if (farmTab === 'ranch') renderRanch(); if (farmTab === 'pond') renderPond(); if (farmTab === 'kitchen') renderKitchen();
 }
-$('farmTabs').onclick = e => { const b = e.target.closest('[data-ft]'); if (!b) return; S.tap(); farmTab = b.dataset.ft; feedFor = null; $('feedBox').hidden = true; $('say').hidden = true; renderFarmTab(); };
+$('farmTabs').onclick = e => { const b = e.target.closest('[data-ft]'); if (!b) return; S.tap(); farmTab = b.dataset.ft; pondDirty = true; feedFor = null; $('feedBox').hidden = true; $('say').hidden = true; renderFarmTab(); };
 const setHTML = (id, html) => { if ($(id).innerHTML !== html) $(id).innerHTML = html; };
 const fmtLeft = ms => { const s = Math.ceil(ms / 1000); if (s >= 3600) { const h = Math.floor(s / 3600), m = Math.ceil((s % 3600) / 60); return h + ' h' + (m ? ' ' + m + ' min' : ''); } return s >= 60 ? Math.ceil(s / 60) + ' min' : s + ' sec'; };
 // 種幾顆就等幾倍：一顆的時間 × 顆數（以前種的田沒有 dur，照舊用一顆的時間）
@@ -5849,8 +5861,8 @@ $('seeds').onclick = e => {
 /* --- 牧場 --- */
 const prodName = k => (find(PRODUCTS, k) || [])[2] || '';
 const eatsVeg = A => A[4] === 'farm' || PRPETS.includes(A[0]) || A[0] === 'pony';
-const prodVerb = A => ({ milk: '產牛奶', goatmilk: '產羊奶', honey: '做蜂蜜', wool: '長羊毛' })[A[5]] || '生' + prodName(A[5]);
-const prodEn = k => EN[k] || prodName(k), prodVerbEn = A => ({ milk: 'give milk', goatmilk: 'give goat milk', honey: 'make honey', wool: 'grow wool' })[A[5]] || 'lay ' + prodEn(A[5]).toLowerCase() + 's';
+const prodVerb = A => ({ milk: '產牛奶', goatmilk: '產羊奶', honey: '做蜂蜜', wool: '長羊毛', meat: '長出肉' })[A[5]] || '生' + prodName(A[5]);
+const prodEn = k => EN[k] || prodName(k), prodVerbEn = A => ({ milk: 'give milk', goatmilk: 'give goat milk', honey: 'make honey', wool: 'grow wool', meat: 'make meat' })[A[5]] || 'lay ' + prodEn(A[5]).toLowerCase() + 's';
 const enName = f => { const id = (f.k || '').slice(2), t = (f.k || '')[0]; if (f.en) return f.en; if (t === 'd') return (find(RECIPES, id) || [])[3] || f.n; if (t === 's') return (THINGS.find(x => x[0] === id) || [])[3] || f.n; if (t === 'p') { const a = world().animals.find(x => x.id === id), A = a && find(ANIMALS, a.k); return A ? A[7] : f.n; } if (t === 'a') return 'My picture'; return EN[id] || f.n; };
 function foodsFor(A, w) {
   if (eatsVeg(A)) return CROPS.filter(c => w.basket[c[0]] > 0).map(c => ({ k: 'c:' + c[0], e: c[1], n: c[2], left: w.basket[c[0]] }))
@@ -5878,7 +5890,7 @@ function renderRanch() {
     return `<div class="pen pet" data-i="${i}"><button class="ani" data-pet="${i}" aria-label="${A[7]}">${A[1]}</button><span class="st">${A[7]} <span class="zh">${A[2]}</span>${happy ? ' 💕' : ''}</span><span style="font-size:14px;font-weight:700">${happy ? 'So happy! <span class="zh">好開心！</span>' : 'Wants a snack <span class="zh">想吃點心</span>'}${home >= 0 ? ' ・ Lives in the ' + HOUSE[w.houses[home].size].en.toLowerCase() : ''}</span><button class="btn small green" data-feed="${i}">${eatsVeg(A) ? '🥕' : '🍖'} Give a snack <span class="zh">給點心</span></button></div>`;
   }).join('');
   if (!w.animals.length) html = '<div class="card" style="grid-column:1/-1;font-weight:700;text-align:center">No animals yet. Buy your first one at the animal shop below!<span class="zb">還沒有動物。到下面的動物商店買第一隻吧！</span></div>';
-  setHTML('pens', html);
+  setHTML('pens', html); renderProc();
   const full = w.animals.length >= MAX_ANIMALS;
   setHTML('shop', ANIMALS.map(A => `<div class="acard"><button class="hear" type="button" data-heara="${A[0]}" aria-label="Listen: ${A[7]}"><b>${A[1]}</b>${A[7]} 🔊<span class="aen">${A[2]}</span></button><small>${A[4] === 'farm' ? 'Eats vegetables, will ' + prodVerbEn(A) : eatsVeg(A) ? 'Pet. Eats vegetables and fruit' : 'Pet. Eats meat, eggs, milk or dishes'}<span class="zb">${A[4] === 'farm' ? '吃蔬菜，會' + prodVerb(A) : eatsVeg(A) ? '寵物，吃蔬菜和水果' : '寵物，吃肉、蛋、牛奶或料理'}</span></small><button class="buy" type="button" data-buya="${A[0]}" ${c >= A[3] && !full ? '' : 'disabled'}>💰 ${A[3]} Buy</button></div>`).join('') + (full ? `<div style="grid-column:1/-1;font-weight:700">The ranch holds up to ${MAX_ANIMALS} animals.<span class="zb">牧場最多 ${MAX_ANIMALS} 隻動物喔</span></div>` : ''));
 }
@@ -5926,19 +5938,77 @@ function ranchStart(i, k, n) {
   saveWorld(w); S.ok(); feedPick = null; feedFor = null; $('feedBox').hidden = true; renderRanch(); hearts(i, '😋');
   toast(`The ${A[7].toLowerCase()} ate ${n}! It will make ${add} ${prodEn(A[5]).toLowerCase()}.|${A[2]}吃了 ${n} 個！會做出 ${add} 個${prodName(A[5])}，每個 1 秒`);
 }
-function ranchTick() { // 每秒檢查：每隻動物每 1 秒做出 1 個產品，馬上存檔（關掉頁面再回來也會補上）
-  let w = null, fin = [], any = false; const now = Date.now();
-  for (const [i, a0] of world().animals.entries()) {
-    if (!a0.q || !(a0.q.left > 0)) continue; if (!w) w = world(); const a = w.animals[i]; if (!a || !a.q) continue;
-    const A = find(ANIMALS, a.k); if (!A) { delete a.q; continue; }
+function ranchTick() { // 每秒檢查：每隻動物、釣魚池每 1 秒做出 1 個產品，馬上存檔（關掉頁面再回來也會補上）
+  const now = Date.now(), w = world(); let fin = [], any = false;
+  for (const a of w.animals) {
+    if (!a.q || !(a.q.left > 0)) continue;
+    const A = find(ANIMALS, a.k); if (!A) { delete a.q; any = true; continue; }
     const n = Math.min(a.q.left, Math.floor((now - a.q.at) / 1000)); if (n < 1) continue;
     w.pantry[A[5]] = (w.pantry[A[5]] || 0) + n; a.q.left -= n; a.q.at += n * 1000; any = true;
     if (a.q.left <= 0) { fin.push([A, a.q.total]); delete a.q; }
   }
+  let pondFin = null;
+  const P = w.pond;
+  if (P && P.q && P.q.left > 0) {
+    const n = Math.min(P.q.left, Math.floor((now - P.q.at) / 1000));
+    if (n >= 1) { for (let i = 0; i < n; i++) { const x = pondRoll(); w.pantry[x[0]] = (w.pantry[x[0]] || 0) + 1; P.q.got[x[0]] = (P.q.got[x[0]] || 0) + 1; P.seen = P.seen || {}; P.seen[x[0]] = (P.seen[x[0]] || 0) + 1; }
+      P.q.left -= n; P.q.at += n * 1000; any = true; if (P.q.left <= 0) { pondFin = P.q; delete P.q; } }
+  }
   if (!any) return; saveWorld(w);
   fin.forEach(([A, tot]) => { S.win(); confetti([find(PRODUCTS, A[5])[1], '✨']); toast(`The ${A[7].toLowerCase()} made ${tot} ${prodEn(A[5]).toLowerCase()}! It is in the kitchen.|${A[2]}做好 ${tot} 個${prodName(A[5])}了！放進廚房了`); });
+  if (pondFin) { const top = Object.entries(pondFin.got).map(([k, n]) => [SEA.find(x => x[0] === k), n]).sort((a, b) => b[0][4] - a[0][4]).slice(0, 4); S.win(); confetti(top.map(t => t[0][1]).concat('✨')); toast(`You caught ${pondFin.total} seafood! ${top.map(t => t[0][3] + ' ×' + t[1]).join(', ')}|釣到 ${pondFin.total} 個海鮮！${top.map(t => t[0][2] + ' ×' + t[1]).join('、')}`); pondDirty = true; }
   if (!$('f-ranch').hidden && $('f-ranch').offsetParent !== null) renderRanch();
+  if (!$('f-pond').hidden && $('f-pond').offsetParent !== null) renderPond();
 }
+/* --- 釣魚池 --- */
+const SEA_W = [60, 30, 10]; // 常見、少見、稀有的機率（%）
+function pondRoll() { let r = Math.random() * 100, t = 0; while (t < 2 && r >= SEA_W[t]) { r -= SEA_W[t]; t++; } const L = SEA.filter(x => x[5] === t); return L[Math.floor(Math.random() * L.length)]; }
+let pondSel = null, pondN = 1;
+function renderPond() {
+  const w = world(), P = w.pond;
+  if (!P || !P.built) {
+    setHTML('pondStatus', `<div class="card" style="text-align:center"><div style="font-size:54px">🎣</div><strong>Build a fishing pond <span class="zh">蓋釣魚池</span></strong><p class="zb">要 ${POND_COST} 金幣。蓋好之後用蔬菜釣海鮮，不會壞掉。</p><button class="btn green" data-pbuild="1" ${coins() >= POND_COST ? '' : 'disabled'}>💰 ${POND_COST} Build <span class="zh">蓋池子</span></button></div>`);
+    setHTML('pondPick', ''); setHTML('pondDex', ''); return;
+  }
+  const q = P.q && P.q.left > 0 ? P.q : null;
+  setHTML('pondStatus', q ? `<div class="card"><strong>🎣 Fishing… ${q.left} to go <span class="zb">釣魚中，還有 ${q.left} 個</span></strong><div class="meter"><i style="width:${(1 - q.left / q.total) * 100}%"></i></div><p class="zb">可以離開，會在背景繼續釣。</p></div>` : '');
+  const veg = CROPS.filter(c => (w.basket[c[0]] || 0) >= POND_FOOD);
+  if (pondDirty || !$('pondPick').innerHTML) {
+    pondDirty = false;
+    if (!veg.length) { pondSel = null; setHTML('pondPick', `<div class="card" style="font-weight:700">No vegetables yet. Grow some, you need ${POND_FOOD} for each catch.<span class="zb">還沒有蔬菜。去田地種菜，每釣 1 個要 ${POND_FOOD} 個蔬菜。</span></div>`); }
+    else {
+      if (!pondSel || !veg.some(c => c[0] === pondSel)) pondSel = veg[0][0];
+      const have = w.basket[pondSel], max = Math.min(50, Math.floor(have / POND_FOOD)); pondN = Math.min(Math.max(1, pondN), max);
+      $('pondPick').innerHTML = `<div class="card"><strong>🥕 Pick a food <span class="zb">選一種蔬菜當餌</span></strong><div class="foods" style="margin:6px 0">${veg.map(c => `<button data-pv="${c[0]}" aria-pressed="${c[0] === pondSel}" style="${c[0] === pondSel ? 'outline:3px solid #4caf50' : ''}"><b>${c[1]}</b>${c[2]} ×${w.basket[c[0]]}</button>`).join('')}</div>
+        <div style="font-weight:800">How many catches? <span class="zb">要釣幾個？（每個用 ${POND_FOOD} 個蔬菜，最多 50）</span></div>
+        <div style="display:flex;align-items:center;gap:8px;margin:8px 0"><button type="button" class="btn small ghost" data-pn="-1">−</button><input type="range" id="pnR" min="1" max="${max}" value="${pondN}" style="flex:1"><button type="button" class="btn small ghost" data-pn="1">+</button><input type="number" id="pnN" min="1" max="${max}" step="1" inputmode="numeric" value="${pondN}" style="width:76px;font:inherit;font-weight:800;padding:6px;border:2px solid #cfd8dc;border-radius:10px"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${[1, 10, 25, 50].filter(n => n <= max).map(n => `<button type="button" class="btn small ghost" data-pn="=${n}">${n}</button>`).join('')}<button type="button" class="btn small ghost" data-pn="=${max}">Max ${max}</button></div>
+        <p class="zb" id="pnInfo" style="margin:8px 0"></p><button class="btn green" data-pn="go">🎣 Fish <span id="pnGo"></span> <span class="zh">開始釣</span></button></div>`;
+      pnSync();
+    }
+  }
+  const seen = P.seen || {};
+  setHTML('pondDex', `<div class="card" style="margin-top:12px"><strong>📖 Seafood book <span class="zb">海鮮圖鑑（釣過 ${SEA.filter(x => seen[x[0]]).length} / ${SEA.length} 種）</span></strong><div class="goods" style="margin-top:8px">${SEA.map(x => `<div class="good" style="${seen[x[0]] ? '' : 'opacity:.45'}"><button class="pic" data-say="${x[0]}" data-en="${esc(x[3])}" data-zh="${x[2]}" data-e="${x[1]}" aria-label="Listen">${x[1]}</button><strong>${seen[x[0]] ? esc(x[3]) : '???'}</strong><span class="en">${seen[x[0]] ? x[2] : '還沒釣到'}</span><span class="have">${SEA_TIER[x[5]]} ・ 💰${x[4]}</span><span class="have">You have ${w.pantry[x[0]] || 0}</span></div>`).join('')}</div></div>`);
+}
+function pnSync() { if (!$('pnR')) return; $('pnR').value = pondN; if (+$('pnN').value !== pondN) $('pnN').value = pondN; $('pnGo').textContent = '×' + pondN; $('pnInfo').textContent = `${pondN} 個海鮮要用 ${pondN * POND_FOOD} 個蔬菜，每個等 1 秒，大約 ${pondN} 秒（可以離開，在背景釣）`; }
+function pnSet(n) { n = Math.round(+n); if (!(n >= 1)) n = 1; pondN = Math.min(+$('pnR').max, n); pnSync(); }
+$('f-pond').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const w = world();
+  if (b.dataset.pbuild) { if (coins() < POND_COST) { S.no(); return toast(`You need ${POND_COST} coins.|需要 ${POND_COST} 金幣`); } addLed('shop', { coin: -POND_COST }, 'pond'); const w2 = world(); w2.pond = { built: true, seen: {} }; saveWorld(w2); S.win(); confetti(['🎣', '🐟', '✨']); toast('Your pond is ready!|釣魚池蓋好了！'); pondDirty = true; return renderPond(); }
+  if (b.dataset.pv) { S.tap(); pondSel = b.dataset.pv; pondDirty = true; return renderPond(); }
+  const v = b.dataset.pn; if (v == null) return; S.tap();
+  if (v !== 'go') return pnSet(v[0] === '=' ? +v.slice(1) : pondN + +v);
+  const P = w.pond, have = w.basket[pondSel] || 0, n = Math.min(pondN, 50, Math.floor(have / POND_FOOD));
+  if (!P || !n || n < 1) { S.no(); return toast('Not enough vegetables.|蔬菜不夠了'); }
+  w.basket[pondSel] = have - n * POND_FOOD;
+  if (P.q && P.q.left > 0) { P.q.left += n; P.q.total += n; } else P.q = { left: n, total: n, at: Date.now(), got: {} };
+  saveWorld(w); S.ok(); pondDirty = true; pondN = 1; renderPond(); toast(`Fishing ${n}! Each one takes 1 second.|開始釣 ${n} 個，每個 1 秒`);
+});
+$('f-pond').addEventListener('input', e => { if (e.target.id === 'pnR' || e.target.id === 'pnN') pnSet(e.target.value === '' ? pondN : e.target.value); });
+// 牧場加工：用蛋、牛奶換肉（比直接買肉賺不到錢，只是多一種拿到食材的方法）
+const PROC = [['egg', 3, 'chicken', '🥚', '🍗'], ['milk', 3, 'meat', '🥛', '🥩']];
+function renderProc() { const w = world(); setHTML('procBox', `<div class="card" style="margin-top:14px"><strong>🏭 Make meat <span class="zb">加工：把蛋和牛奶換成肉（動物不會不見）</span></strong><div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">${PROC.map(([a, n, b, ea, eb]) => `<button class="btn small ghost" data-proc="${a}" ${(w.pantry[a] || 0) >= n ? '' : 'disabled'}>${ea} ${n} ${prodEn(a)} → ${eb} 1 ${prodEn(b)} <span class="zh">${n} ${prodName(a)}換 1 ${prodName(b)}</span></button>`).join('')}</div></div>`); }
+$('procBox').addEventListener('click', e => { const b = e.target.closest('[data-proc]'); if (!b) return; const r = PROC.find(x => x[0] === b.dataset.proc), w = world(); if ((w.pantry[r[0]] || 0) < r[1]) return S.no(); S.tap(); w.pantry[r[0]] -= r[1]; w.pantry[r[2]] = (w.pantry[r[2]] || 0) + 1; saveWorld(w); S.ok(); toast(`You got 1 ${prodEn(r[2]).toLowerCase()}!|得到 1 份${prodName(r[2])}`); renderProc(); });
 setInterval(ranchTick, 1000); setTimeout(ranchTick, 300);
 $('foods').addEventListener('click', e => { const b = e.target.closest('[data-fp]'); if (!b) return; e.stopPropagation(); S.tap(); const v = b.dataset.fp;
   if (v === 'go') return ranchStart(feedFor, feedPick.k, feedPick.n);
