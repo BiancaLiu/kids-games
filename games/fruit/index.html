@@ -204,13 +204,73 @@ const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans
 function sprite(f, r) { // 把水果先畫在小畫布上，切開時再分成兩半
   const key = f[0] + '@' + Math.round(r); if (sprites[key]) return sprites[key];
   const c = document.createElement('canvas'), s = Math.ceil(r * 2.4 * DPR); c.width = c.height = s;
-  const g = c.getContext('2d'), im = IMG[f[0]];
-  if (im) { // 自己畫的水果圖
+  const g = c.getContext('2d'), im = IMG[f[0]], an = f[0].replace(/^mon_/, '');
+  if (MONART[an]) { g.translate(s / 2, s / 2); MONART[an](g, r * DPR); } // 怪獸關自己畫的圖
+  else if (im) { // 自己畫的水果圖
     if (!im.complete || !im.naturalWidth) return c; // 圖還沒好就先不要記下來
     const z = s; g.drawImage(im, (s - z) / 2, (s - z) / 2, z, z);
   } else { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${Math.round(r * 2 * DPR)}px ${EMOJI_FONT}`; g.fillText(f[1], s / 2, s / 2 + r * .12 * DPR); }
   return (sprites[key] = c);
 }
+
+/* ===== 怪獸關的美術：全部自己用畫布畫的（原創），u 是半徑 ===== */
+const tri = (g, x1, y1, x2, y2, x3, y3, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.closePath(); g.fill(); };
+const MONART = (() => {
+  const A = {};
+  const eye = (g, x, y, r, px, py) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#222'; g.beginPath(); g.arc(x + px, y + py, r * .5, 0, 7); g.fill(); };
+  const brow = (g, x1, y1, x2, y2, w) => { g.strokeStyle = '#222'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+  A.slime = (g, u) => { // 小史萊姆：1 下就打倒
+    g.fillStyle = '#5ccf6a'; g.strokeStyle = '#2e8b3d'; g.lineWidth = u * .07; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(-u * .9, u * .7); g.bezierCurveTo(-u, -u * .2, -u * .5, -u * .9, 0, -u * .9); g.bezierCurveTo(u * .5, -u * .9, u, -u * .2, u * .9, u * .7); g.quadraticCurveTo(0, u * .95, -u * .9, u * .7); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(-u * .4, -u * .45, u * .2, u * .12, -.6, 0, 7); g.fill();
+    eye(g, -u * .3, -u * .1, u * .2, u * .04, u * .02); eye(g, u * .3, -u * .1, u * .2, u * .04, u * .02);
+    g.strokeStyle = '#2e5d34'; g.lineWidth = u * .06; g.beginPath(); g.arc(0, u * .2, u * .18, .2, Math.PI - .2); g.stroke();
+  };
+  A.spike = (g, u) => { // 刺刺怪：3 下
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.save(); g.rotate(a); tri(g, -u * .16, -u * .72, u * .16, -u * .72, 0, -u * 1.08, '#7b3fa0'); g.restore(); }
+    g.fillStyle = '#a15cc9'; g.strokeStyle = '#5a2a78'; g.lineWidth = u * .07; g.beginPath(); g.arc(0, 0, u * .78, 0, 7); g.fill(); g.stroke();
+    eye(g, -u * .3, -u * .1, u * .2, u * .05, u * .04); eye(g, u * .3, -u * .1, u * .2, -u * .05, u * .04);
+    brow(g, -u * .55, -u * .4, -u * .12, -u * .25, u * .09); brow(g, u * .55, -u * .4, u * .12, -u * .25, u * .09);
+    g.fillStyle = '#3b1450'; g.beginPath(); g.moveTo(-u * .3, u * .25); g.lineTo(u * .3, u * .25); g.lineTo(0, u * .52); g.closePath(); g.fill();
+    tri(g, -u * .22, u * .25, -u * .08, u * .25, -u * .15, u * .4, '#fff'); tri(g, u * .08, u * .25, u * .22, u * .25, u * .15, u * .4, '#fff');
+  };
+  A.armor = (g, u) => { // 鐵甲怪：刀子砍不動，要用弓或大炮
+    g.fillStyle = '#8a97a6'; g.strokeStyle = '#4b5663'; g.lineWidth = u * .08; g.lineJoin = 'round';
+    g.beginPath(); g.roundRect(-u * .85, -u * .6, u * 1.7, u * 1.5, u * .35); g.fill(); g.stroke();
+    g.fillStyle = '#b4bfcc'; g.beginPath(); g.moveTo(-u * .85, -u * .15); g.bezierCurveTo(-u * .85, -u * 1.05, u * .85, -u * 1.05, u * .85, -u * .15); g.closePath(); g.fill(); g.stroke(); // 頭盔
+    g.fillStyle = '#2b2f36'; g.beginPath(); g.roundRect(-u * .6, -u * .38, u * 1.2, u * .3, u * .12); g.fill(); // 面罩縫
+    g.fillStyle = '#ff4a3d'; g.beginPath(); g.arc(-u * .28, -u * .23, u * .09, 0, 7); g.arc(u * .28, -u * .23, u * .09, 0, 7); g.fill();
+    g.fillStyle = '#e8eef5'; for (const [x, y] of [[-.6, .3], [.6, .3], [-.6, .72], [.6, .72]]) { g.beginPath(); g.arc(u * x, u * y, u * .07, 0, 7); g.fill(); }
+    g.strokeStyle = '#4b5663'; g.lineWidth = u * .06; g.beginPath(); g.moveTo(0, u * .15); g.lineTo(0, u * .85); g.stroke();
+  };
+  A.demon = (g, u) => { // 紅色小惡魔：不能切！切到會扣一顆心
+    tri(g, -u * .7, -u * .35, -u * .35, -u * .75, -u * .95, -u * 1.05, '#7a0f1c'); tri(g, u * .7, -u * .35, u * .35, -u * .75, u * .95, -u * 1.05, '#7a0f1c');
+    g.fillStyle = '#e63946'; g.strokeStyle = '#7a0f1c'; g.lineWidth = u * .08; g.beginPath(); g.arc(0, u * .05, u * .8, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#ffd23f'; g.beginPath(); g.ellipse(-u * .3, -u * .02, u * .19, u * .15, .3, 0, 7); g.ellipse(u * .3, -u * .02, u * .19, u * .15, -.3, 0, 7); g.fill();
+    g.fillStyle = '#222'; g.beginPath(); g.arc(-u * .27, 0, u * .07, 0, 7); g.arc(u * .27, 0, u * .07, 0, 7); g.fill();
+    brow(g, -u * .55, -u * .35, -u * .1, -u * .15, u * .1); brow(g, u * .55, -u * .35, u * .1, -u * .15, u * .1);
+    g.fillStyle = '#3b0a12'; g.beginPath(); g.moveTo(-u * .4, u * .3); for (let i = 0; i <= 4; i++) g.lineTo(-u * .4 + i * u * .2, u * (i % 2 ? .3 : .52)); g.closePath(); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = u * .07; g.beginPath(); g.moveTo(-u * .22, -u * .85); g.lineTo(u * .22, -u * .85); g.stroke(); // 小閃電記號太小，改用頭上的白色警告線
+  };
+  A.boss = (g, u) => { // 魔王
+    g.fillStyle = '#3a1a5c'; g.strokeStyle = '#1b0a30'; g.lineWidth = u * .06; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(-u * .95, u * .95); g.bezierCurveTo(-u * 1.1, -u * .2, -u * .7, -u * .8, 0, -u * .8); g.bezierCurveTo(u * .7, -u * .8, u * 1.1, -u * .2, u * .95, u * .95); g.closePath(); g.fill(); g.stroke();
+    tri(g, -u * .75, -u * .35, -u * .45, -u * .7, -u * 1.1, -u * 1.0, '#e8d8b0'); tri(g, u * .75, -u * .35, u * .45, -u * .7, u * 1.1, -u * 1.0, '#e8d8b0'); tri(g, -u * .2, -u * .75, u * .2, -u * .75, 0, -u * 1.15, '#e8d8b0');
+    g.fillStyle = '#ffd23f'; g.strokeStyle = '#a77b00'; g.lineWidth = u * .05; g.beginPath(); g.moveTo(-u * .5, -u * .62); g.lineTo(-u * .5, -u * .95); g.lineTo(-u * .25, -u * .78); g.lineTo(0, -u * 1.02); g.lineTo(u * .25, -u * .78); g.lineTo(u * .5, -u * .95); g.lineTo(u * .5, -u * .62); g.closePath(); g.fill(); g.stroke(); // 皇冠
+    g.fillStyle = '#ff3b3b'; g.beginPath(); g.ellipse(-u * .33, -u * .1, u * .22, u * .17, .3, 0, 7); g.ellipse(u * .33, -u * .1, u * .22, u * .17, -.3, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(-u * .3, -u * .1, u * .06, 0, 7); g.arc(u * .3, -u * .1, u * .06, 0, 7); g.fill();
+    brow(g, -u * .65, -u * .42, -u * .1, -u * .22, u * .1); brow(g, u * .65, -u * .42, u * .1, -u * .22, u * .1);
+    g.fillStyle = '#150726'; g.beginPath(); g.roundRect(-u * .5, u * .22, u * 1, u * .5, u * .2); g.fill();
+    g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) tri(g, -u * .45 + i * u * .25, u * .22, -u * .25 + i * u * .25, u * .22, -u * .35 + i * u * .25, u * .42, '#fff');
+  };
+  return A;
+})();
+/* 武器圖示（畫在左上角的小牌子，等級越高越厲害） */
+const WPN = [
+  { n: '刀子', dmg: 1, from: 0, draw(g, u) { g.save(); g.rotate(-.7); g.fillStyle = '#e3eaf1'; g.strokeStyle = '#6d7b89'; g.lineWidth = u * .07; g.beginPath(); g.moveTo(-u * .1, u * .1); g.lineTo(-u * .12, -u * .85); g.quadraticCurveTo(u * .3, -u * .5, u * .22, u * .1); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#8b5a2b'; g.beginPath(); g.roundRect(-u * .3, u * .1, u * .6, u * .14, u * .05); g.fill(); g.beginPath(); g.roundRect(-u * .1, u * .24, u * .22, u * .55, u * .08); g.fill(); g.restore(); } },
+  { n: '弓箭', dmg: 2, from: 10, draw(g, u) { g.save(); g.strokeStyle = '#8b5a2b'; g.lineWidth = u * .13; g.lineCap = 'round'; g.beginPath(); g.arc(-u * .25, 0, u * .85, -1.15, 1.15); g.stroke(); g.strokeStyle = '#f4efe6'; g.lineWidth = u * .05; g.beginPath(); g.moveTo(-u * .25 + Math.cos(-1.15) * u * .85, Math.sin(-1.15) * u * .85); g.lineTo(-u * .5, 0); g.lineTo(-u * .25 + Math.cos(1.15) * u * .85, Math.sin(1.15) * u * .85); g.stroke(); g.strokeStyle = '#6b4a2b'; g.lineWidth = u * .07; g.beginPath(); g.moveTo(-u * .5, 0); g.lineTo(u * .85, 0); g.stroke(); tri(g, u * .85, -u * .15, u * .85, u * .15, u * 1.1, 0, '#6d7b89'); tri(g, -u * .5, 0, -u * .72, -u * .17, -u * .6, 0, '#e53935'); tri(g, -u * .5, 0, -u * .72, u * .17, -u * .6, 0, '#e53935'); g.restore(); } },
+  { n: '大炮', dmg: 4, from: 25, draw(g, u) { g.save(); g.rotate(-.25); g.fillStyle = '#4a5560'; g.strokeStyle = '#242b32'; g.lineWidth = u * .07; g.beginPath(); g.roundRect(-u * .6, -u * .28, u * 1.25, u * .56, u * .2); g.fill(); g.stroke(); g.fillStyle = '#6d7b89'; g.beginPath(); g.roundRect(u * .45, -u * .36, u * .3, u * .72, u * .1); g.fill(); g.stroke(); g.restore(); g.fillStyle = '#8b5a2b'; g.strokeStyle = '#4a2f12'; g.lineWidth = u * .07; for (const x of [-.35, .25]) { g.beginPath(); g.arc(u * x, u * .55, u * .3, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#c99a5b'; g.beginPath(); g.arc(u * x, u * .55, u * .1, 0, 7); g.fill(); g.fillStyle = '#8b5a2b'; } g.fillStyle = '#ffb020'; g.beginPath(); g.arc(-u * .68, -u * .5, u * .12, 0, 7); g.fill(); } }
+];
 
 /* ===== 遊戲狀態 ===== */
 /* ===== 難度和升級：慢慢來、快一點免費；很難、超級難和新玩法用金幣解鎖 ===== */
@@ -224,6 +284,7 @@ const UPS = { // 價錢是先訂的預設值，可以再改
   rain: { e: '🌧️', n: '水果雨', d: '水果從天上掉下來，掉到地上前把它切開', p: 60 },
   sort: { e: '🥕', n: '分類切', d: '聽指令，只切水果或只切蔬菜，切錯會扣分', p: 100 },
   blade: { e: '⚙️', n: '刀片陷阱', d: '點一下放刀片（最多 3 個），拖到水果會掉下來的地方', p: 150 },
+  mon: { e: '👹', n: '怪獸關', d: '切水果、打怪獸、打魔王！3 顆心，武器會升級：刀子、弓箭、大炮', p: 120 },
   hard: { e: '🔥', n: '很難', d: '水果更多、更快、更小。一次最多得 25 金幣', p: 80 },
   super: { e: '🚀', n: '超級難', d: '水果超多、超快。一次最多得 30 金幣', p: 150, need: 'hard' }
 };
@@ -268,6 +329,7 @@ function drop(f, delay) { // 水果雨、刀片陷阱：從上面掉下來，慢
 }
 const howMany = () => (Math.random() < .3 ? 3 : Math.random() < .6 ? 2 : 1) + Math.floor(Math.random() * (lv().more + 1));
 function wave() {
+  if (mode === 'mon') return monWave();
   if (mode === 'free') { const n = howMany(); for (let i = 0; i < n; i++) launch(pick(FRUITS), false, i * .18); return; }
   if (mode === 'sort') { const n = howMany(); for (let i = 0; i < n; i++) launch(pick(Math.random() < .5 ? SORT_FRUIT() : SORT_VEG()), false, i * .18); return; }
   if (mode === 'rain' || mode === 'blade') { const n = Math.random() < (mode === 'blade' ? .15 + lv().more * .15 : .3) ? 2 : 1; for (let i = 0; i < n; i++) drop(pick(FRUITS), i * .35); return; }
@@ -275,6 +337,112 @@ function wave() {
   const others = shuffle(FRUITS.filter(f => f !== Q.target)).slice(0, Q.i < 4 ? 2 : 3);
   shuffle([Q.target].concat(others)).forEach((f, i) => launch(f, f === Q.target, i * .25));
 }
+
+/* ===== 怪獸關：切水果＋打怪獸＋打魔王，3 條命，武器隨分數升級 ===== */
+const MON_T = { // hp 血量；armor 刀子砍不動；pts 打倒得幾分
+  slime: { hp: 1, r: 1, sp: 1.15, pts: 3, from: 0 },
+  spike: { hp: 3, r: 1.1, sp: .95, pts: 3, from: 10 },
+  armor: { hp: 5, r: 1.2, sp: .8, pts: 3, from: 25, armor: true }
+};
+const BOSS_HP = 30, BOSS_SHIELD = 35, MON_GOAL_TIP = '切水果、打怪獸，不要切紅色惡魔！';
+let M = null;
+const wpn = () => { let w = WPN[0]; for (const x of WPN) if (M.score >= x.from) w = x; return w; };
+const wpnI = () => WPN.indexOf(wpn());
+function monInit() { M = { score: 0, lives: 3, tier: 0, mons: [], shots: [], monT: 2.5, spawnT: 1, bossHp: BOSS_HP, shield: true, over: 0, won: 0, flash: 0, tries: (M && M.tries || 0) }; }
+const groundY = r => H - r - 14;
+const bossR = () => Math.max(60, Math.min(110, Math.min(W, H) * .17));
+const bossPos = () => ({ x: W - bossR() * 1.1, y: groundY(bossR()), r: bossR() });
+function monSpawn() {
+  const kinds = Object.keys(MON_T).filter(k => M.score >= MON_T[k].from), k = pick(kinds), T = MON_T[k];
+  const r = Math.max(30, Math.min(52, Math.min(W, H) * .07)) * T.r;
+  M.mons.push({ k, T, x: -r, y: groundY(r), r, hp: T.hp, max: T.hp, v: 48 * T.sp * Math.max(.7, W / 800), cd: 0, hit: 0, ph: rnd(0, 6) });
+}
+function monScore(n) {
+  const before = wpnI(); M.score += n;
+  if (wpnI() > before) { toast(`升級了！換成「${wpn().n}」`); fx('win'); M.flash = 1.4; }
+  if (M.shield && M.score >= BOSS_SHIELD) { M.shield = false; toast('魔王的護盾破了！快打魔王！'); fx('win'); }
+}
+function monDemon() { return ['demon', '', '惡魔', 'Demon', '#e63946']; }
+function monWave() {
+  const n = (Math.random() < .35 ? 2 : 1) + (Math.random() < .3 ? 1 : 0), dem = Math.random() < (M.score >= 25 ? .5 : .35);
+  for (let i = 0; i < n; i++) launch(pick(FRUITS.slice(0, 18)), false, i * .2);
+  if (dem) { launch(MON_DEMON, false, .15); fruits[fruits.length - 1].demon = true; }
+}
+const MON_DEMON = ['demon', '', '惡魔', 'Demon', '#e63946'];
+function monLose() {
+  M.lives--; M.flash = 0; fx('no'); M.shake = .35;
+  if (M.lives <= 0) { M.over = 2.2; M.tries++; }
+}
+function monHit(m, isBoss, x, y) { // 用目前的武器攻擊
+  const w = wpn(), now = performance.now() / 1000;
+  if (m.cd > now) return false; m.cd = now + .22;
+  const wi = wpnI();
+  if (isBoss) {
+    if (M.shield) { label({ x, y, r: 20 }, `護盾還在！先拿到 ${BOSS_SHIELD} 分`, '#1565c0'); fx('tap'); return true; }
+  } else if (m.T.armor && wi === 0) { label({ x: m.x, y: m.y - m.r, r: 10 }, '刀子砍不動，要等弓箭！', '#6d4c41'); fx('no'); m.hit = .15; return true; }
+  const d = w.dmg;
+  M.shots.push({ type: wi, x0: 70, y0: H - 70, x1: x, y1: y, t: 0, d: wi === 0 ? .08 : wi === 1 ? .2 : .3 });
+  fx(wi === 2 ? 'win' : 'slice');
+  if (isBoss) { M.bossHp = Math.max(0, M.bossHp - d); M.bossHit = .2; label({ x, y, r: 20 }, `-${d}`, '#c62828'); if (M.bossHp <= 0) { M.won = 1.6; fx('win'); } }
+  else {
+    m.hp -= d; m.hit = .2; label({ x: m.x, y: m.y - m.r, r: 10 }, `-${d}`, '#c62828');
+    if (m.hp <= 0) { m.dead = true; monScore(m.T.pts); for (let i = 0; i < 16; i++) { const a = rnd(0, 7), v = rnd(80, 300); drops.push({ x: m.x, y: m.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, c: m.k === 'slime' ? '#5ccf6a' : m.k === 'spike' ? '#a15cc9' : '#b4bfcc', r: rnd(3, 7), life: rnd(.5, 1) }); } }
+  }
+  return true;
+}
+function monAt(x, y, seg) { // 點到哪一隻（seg=劃過的線 [ax,ay,bx,by]）
+  const near = (cx, cy, r) => { if (!seg) return Math.hypot(cx - x, cy - y) < r; const [ax, ay, bx, by] = seg, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((cx - ax) * dx + (cy - ay) * dy) / L2)); return Math.hypot(ax + t * dx - cx, ay + t * dy - cy) < r; };
+  let hit = false;
+  for (const m of M.mons) if (!m.dead && near(m.x, m.y, m.r * 1.05)) hit = monHit(m, false, m.x, m.y - m.r * .3) || hit;
+  const b = bossPos(); if (!M.won && M.bossHp > 0 && near(b.x, b.y, b.r * 1.0)) hit = monHit(M, true, b.x - b.r * .3, b.y - b.r * .3) || hit;
+  return hit;
+}
+function monCutFruit(f) { // 在 cut() 裡呼叫：水果加分、惡魔扣命
+  if (f.demon) { label(f, '切到惡魔了！-1 ❤️', '#c0392b'); monLose(); }
+  else { monScore(1); say(f.f[0]); label(f, `${f.f[3]}  ${f.f[2]}`); }
+}
+function monStep(dt) {
+  if (M.shake > 0) M.shake -= dt; if (M.flash > 0) M.flash -= dt; if (M.bossHit > 0) M.bossHit -= dt;
+  if (M.won > 0) { M.won -= dt; if (M.won <= 0) return finish(); }
+  else if (M.over > 0) { M.over -= dt; if (M.over <= 0) { const t = M.tries; monInit(); M.tries = t; fruits = []; halves = []; labels = []; toast('從頭開始，加油！'); } }
+  else {
+    M.spawnT -= dt; if (M.spawnT <= 0) { monWave(); M.spawnT = rnd(lv().sp[0], lv().sp[1]) * 1.3; }
+    M.monT -= dt; if (M.monT <= 0 && M.mons.length < (M.score >= 25 ? 4 : 3)) { monSpawn(); M.monT = rnd(3.2, 5) - Math.min(1.2, M.score / 40); } else if (M.monT <= 0) M.monT = 1;
+  }
+  const b = bossPos();
+  for (const m of M.mons) { m.x += m.v * dt; m.hit = Math.max(0, m.hit - dt); if (m.x > b.x - b.r * 1.05 && !m.dead) { m.dead = true; m.gone = true; if (M.bossHp < BOSS_HP) { M.bossHp = Math.min(BOSS_HP, M.bossHp + 2); label({ x: b.x - b.r * .6, y: b.y - b.r, r: 10 }, '魔王補血 +2', '#6a1b9a'); } else label({ x: b.x - b.r * .6, y: b.y - b.r, r: 10 }, '怪獸跑回魔王身邊', '#6a1b9a'); } }
+  M.mons = M.mons.filter(m => !m.dead);
+  for (const s of M.shots) s.t += dt; M.shots = M.shots.filter(s => s.t < s.d + .25);
+  M.paintStat = true;
+}
+function monDraw(now) {
+  const t = now / 1000, b = bossPos();
+  cx.save(); if (M.shake > 0) cx.translate(rnd(-5, 5), rnd(-4, 4));
+  // 地面
+  cx.fillStyle = 'rgba(80,120,60,.35)'; cx.fillRect(0, H - 14, W, 14);
+  // 魔王
+  const bs = sprite(MON_BOSS, b.r), bz = bs.width / DPR; cx.save(); cx.translate(b.x, b.y - (M.bossHit > 0 ? 4 : 0) + Math.sin(t * 2) * 3); if (M.won > 0) { cx.globalAlpha = Math.max(0, M.won / 1.6); cx.rotate((1.6 - M.won) * .6); } else if (M.bossHp <= 0) { cx.globalAlpha = 0; } cx.drawImage(bs, -bz / 2, -bz / 2, bz, bz); cx.restore();
+  if (M.shield && !M.won) { cx.strokeStyle = `rgba(80,160,255,${.55 + .25 * Math.sin(t * 5)})`; cx.fillStyle = 'rgba(120,190,255,.18)'; cx.lineWidth = 5; cx.beginPath(); cx.arc(b.x, b.y, b.r * 1.15, 0, 7); cx.fill(); cx.stroke(); }
+  bar(b.x - b.r, b.y - b.r * 1.35, b.r * 2, 14, M.bossHp / BOSS_HP, '#8e24aa'); cx.fillStyle = '#fff'; cx.font = '900 14px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('魔王', b.x, b.y - b.r * 1.35 - 12);
+  // 怪獸
+  for (const m of M.mons) { const s = sprite(['mon_' + m.k], m.r), z = s.width / DPR, bob = Math.abs(Math.sin(t * 6 + m.ph)) * 9; cx.save(); cx.translate(m.x, m.y - bob); const sc = m.hit > 0 ? 1.12 : 1; cx.scale(sc, sc); cx.rotate(Math.sin(t * 6 + m.ph) * .06); if (m.hit > 0) cx.globalAlpha = .75; cx.drawImage(s, -z / 2, -z / 2, z, z); cx.restore(); if (m.max > 1) bar(m.x - m.r * .8, m.y - m.r * 1.2, m.r * 1.6, 8, m.hp / m.max, '#ef5350'); }
+  // 攻擊特效
+  for (const s of M.shots) {
+    const k = Math.min(1, s.t / s.d), x = s.x0 + (s.x1 - s.x0) * k, y = s.y0 + (s.y1 - s.y0) * k, a = Math.atan2(s.y1 - s.y0, s.x1 - s.x0);
+    if (s.type === 0) { cx.strokeStyle = '#fff'; cx.lineWidth = 6; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(s.x1 - 36, s.y1 - 30); cx.lineTo(s.x1 + 36, s.y1 + 30); cx.moveTo(s.x1 - 36, s.y1 + 4); cx.lineTo(s.x1 + 36, s.y1 - 40); cx.globalAlpha = Math.max(0, 1 - s.t / (s.d + .25)); cx.stroke(); cx.globalAlpha = 1; }
+    else if (s.type === 1) { if (k < 1) { cx.save(); cx.translate(x, y); cx.rotate(a); cx.strokeStyle = '#6b4a2b'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(-26, 0); cx.lineTo(10, 0); cx.stroke(); cx.fillStyle = '#6d7b89'; cx.beginPath(); cx.moveTo(10, -6); cx.lineTo(10, 6); cx.lineTo(22, 0); cx.fill(); cx.restore(); } else { cx.strokeStyle = '#ffd23f'; cx.lineWidth = 4; for (let i = 0; i < 6; i++) { const q = i * 1.05; cx.beginPath(); cx.moveTo(s.x1 + Math.cos(q) * 12, s.y1 + Math.sin(q) * 12); cx.lineTo(s.x1 + Math.cos(q) * 28, s.y1 + Math.sin(q) * 28); cx.stroke(); } } }
+    else { if (k < 1) { cx.fillStyle = '#2b2f36'; cx.beginPath(); cx.arc(x, y, 12, 0, 7); cx.fill(); cx.fillStyle = 'rgba(255,170,0,.5)'; cx.beginPath(); cx.arc(s.x0 + (x - s.x0) * .8, s.y0 + (y - s.y0) * .8, 8, 0, 7); cx.fill(); } else { const e = (s.t - s.d) / .25; cx.fillStyle = `rgba(255,${Math.round(160 - 80 * e)},30,${1 - e})`; cx.beginPath(); cx.arc(s.x1, s.y1, 20 + 60 * e, 0, 7); cx.fill(); cx.fillStyle = `rgba(255,240,150,${1 - e})`; cx.beginPath(); cx.arc(s.x1, s.y1, 10 + 30 * e, 0, 7); cx.fill(); } }
+  }
+  cx.restore();
+  // 左上角：武器牌子和三顆心
+  const w = wpn(); cx.fillStyle = 'rgba(255,255,255,.92)'; cx.beginPath(); cx.roundRect(10, 62, 150, 62, 16); cx.fill();
+  cx.save(); cx.translate(46, 93); if (M.flash > 0) cx.scale(1 + .25 * Math.sin(M.flash * 12), 1 + .25 * Math.sin(M.flash * 12)); w.draw(cx, 24); cx.restore();
+  cx.fillStyle = '#2b2118'; cx.font = '900 18px "Noto Sans TC",system-ui,sans-serif'; cx.textAlign = 'left'; cx.fillText(w.n, 80, 82); const nx = WPN[wpnI() + 1]; cx.font = '700 12px "Noto Sans TC",system-ui,sans-serif'; cx.fillStyle = '#6b5a45'; cx.fillText(nx ? `${nx.from} 分換${nx.n}` : '最強武器！', 80, 104);
+  if (M.over > 0) { cx.fillStyle = 'rgba(40,10,10,.55)'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.font = '900 40px "Noto Sans TC",system-ui,sans-serif'; cx.fillText('❤️ 沒有心了，再來一次！', W / 2, H / 2); }
+  if (M.won > 0) { cx.fillStyle = '#fff'; cx.strokeStyle = '#6a1b9a'; cx.lineWidth = 8; cx.textAlign = 'center'; cx.font = '900 44px "Noto Sans TC",system-ui,sans-serif'; cx.strokeText('🎉 打倒魔王了！', W / 2, H / 2); cx.fillText('🎉 打倒魔王了！', W / 2, H / 2); }
+}
+function bar(x, y, w, h, k, c) { cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.roundRect(x, y, w, h, h / 2); cx.fill(); cx.fillStyle = c; cx.beginPath(); cx.roundRect(x, y, Math.max(h, w * Math.max(0, k)), h, h / 2); if (k > 0) cx.fill(); }
+const MON_BOSS = ['boss', ''];
 
 /* ===== 切：手指劃過的線碰到水果就切開；點一下水果也算 ===== */
 let down = false, lastPt = null, tapAt = null;
@@ -298,7 +466,7 @@ const up = e => {
   dragB = null; if (!down) return; down = false;
   if (tapAt && performance.now() - tapAt.t < 350 && trail.length <= 2) { // 點一下：切點到的那一個
     const [x, y] = tapAt.p; const f = fruits.slice().reverse().find(o => !o.cut && !o.wait && Math.hypot(o.x - x, o.y - y) < o.r * 1.15);
-    if (f) cut(f, Math.PI / 2 + rnd(-.3, .3));
+    if (f) cut(f, Math.PI / 2 + rnd(-.3, .3)); else if (mode === 'mon' && M && !M.over && !M.won) monAt(x, y);
   }
   tapAt = null;
 };
@@ -312,13 +480,16 @@ function sliceSeg(a, b) {
     const t = Math.max(0, Math.min(1, ((f.x - a[0]) * dx + (f.y - a[1]) * dy) / L2));
     if (Math.hypot(a[0] + t * dx - f.x, a[1] + t * dy - f.y) < f.r * .95) { cut(f, Math.atan2(dy, dx)); if (Q && Q.lock) break; }
   }
+  if (mode === 'mon' && M && !M.over && !M.won) monAt(0, 0, [a[0], a[1], b[0], b[1]]);
 }
 function cut(f, ang) {
   if (Q && Q.lock) return;
-  f.cut = true; fx('slice');
+  if (mode === 'mon' && (M.over > 0 || M.won > 0)) return;
+  f.cut = true; if (!(mode === 'mon' && f.demon)) fx('slice');
   const sp = 160, nx = -Math.sin(ang), ny = Math.cos(ang);
   for (const s of [1, -1]) halves.push({ f: f.f, x: f.x, y: f.y, r: f.r, ang, side: s, vx: f.vx * .5 + nx * sp * s, vy: Math.min(f.vy, 0) * .3 + ny * sp * s - 120, rot: f.rot, vr: f.vr + s * 2.5, life: 1.6 });
   for (let i = 0; i < 14; i++) { const a = rnd(0, Math.PI * 2), v = rnd(60, 320); drops.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, c: f.f[4], r: rnd(3, 7), life: rnd(.5, 1) }); }
+  if (mode === 'mon') { monCutFruit(f); paintStat(); return; }
   if (mode === 'sort') {
     const ok = (sortCat === 'veg') === isVeg(f.f);
     if (ok) { score++; say(f.f[0]); label(f, `${f.f[3]}  ${f.f[2]}`, '#2e7d32'); }
@@ -341,8 +512,9 @@ function label(f, text, color) { labels.push({ x: Math.max(80, Math.min(W - 80, 
 
 /* ===== 畫面更新 ===== */
 function step(now) {
-  if (!run || (!ACT(mode) && !Q)) return; raf = requestAnimationFrame(step);
+  if (!run || (!ACT(mode) && !Q && mode !== 'mon')) return; raf = requestAnimationFrame(step);
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; const g = G();
+  if (mode === 'mon') monStep(dt);
   if (ACT(mode)) {
     timeLeft -= dt; if (timeLeft <= 0) return finish();
     spawnT -= dt; if (spawnT <= 0) { wave(); spawnT = rnd(lv().sp[0], lv().sp[1]) * (mode === 'blade' ? 1.5 : mode === 'rain' ? 1.4 : 1); }
@@ -365,10 +537,11 @@ function step(now) {
   for (const l of labels) { l.y -= 30 * dt; l.life -= dt; }
   labels = labels.filter(l => l.life > 0);
   trail = trail.filter(t => now - t.t < 160);
-  draw(now); if (ACT(mode)) paintStat();
+  draw(now); if (ACT(mode) || mode === 'mon') paintStat();
 }
 function draw(now) {
   cx.clearRect(0, 0, W, H);
+  if (mode === 'mon' && M) monDraw(now);
   for (const d of drops) { cx.globalAlpha = Math.max(0, d.life); cx.fillStyle = d.c; cx.beginPath(); cx.arc(d.x, d.y, d.r, 0, 7); cx.fill(); }
   cx.globalAlpha = 1;
   for (const f of fruits) { if (f.wait > 0) continue; const s = sprite(f.f, f.r), z = s.width / DPR; cx.save(); cx.translate(f.x, f.y); cx.rotate(f.rot); cx.drawImage(s, -z / 2, -z / 2, z, z); cx.restore(); }
@@ -396,6 +569,7 @@ function drawBlade(b) { // 自己畫的轉轉刀片：8 個尖角的銀色星星
   cx.restore();
 }
 function paintStat() {
+  if (mode === 'mon' && M) { $('stat').textContent = `${'❤️'.repeat(Math.max(0, M.lives))}${'🖤'.repeat(Math.max(0, 3 - M.lives))}　⭐ ${M.score}`; return; }
   if (ACT(mode)) { const t = `⏱️ ${Math.max(0, Math.ceil(timeLeft))}`; $('stat').textContent = mode === 'sort' ? `✅ ${score}　❌ ${wrong}　${t}` : mode === 'free' ? `🔪 ${score}　${t}` : `🔪 ${score}　💧 ${missed}　${t}`; return; }
   $('stat').textContent = mode === 'free' ? `🔪 ${score}　⏱️ ${Math.max(0, Math.ceil(timeLeft))}` : Q ? `第 ${Math.min(Q.i + 1, Q.list.length)} / ${Q.list.length} 題` : '';
 }
@@ -430,9 +604,10 @@ function start(m) {
   fruits = []; halves = []; drops = []; labels = []; trail = []; score = 0; combo = 0;
   $('ask').hidden = true; $('tip').hidden = false; setTimeout(() => ($('tip').hidden = true), 3500);
   spawned = 0; missed = 0; wrong = 0; blades = []; dragB = null;
-  $('tip').textContent = m === 'blade' ? '點一下放刀片（最多 3 個），按住刀片拖到水果會掉下來的地方' : m === 'rain' ? '水果從天上掉下來了，掉到地上前把它切開！' : m === 'sort' ? '只切上面說的那一種，切錯會扣 1 分' : '用手指劃過水果，就能切開！點一下也可以喔';
+  $('tip').textContent = m === 'mon' ? '劃過或點一下怪獸就能攻擊！沒打死的怪獸會跑去幫魔王補血' : m === 'blade' ? '點一下放刀片（最多 3 個），按住刀片拖到水果會掉下來的地方' : m === 'rain' ? '水果從天上掉下來了，掉到地上前把它切開！' : m === 'sort' ? '只切上面說的那一種，切錯會扣 1 分' : '用手指劃過水果，就能切開！點一下也可以喔';
   if (m === 'blade') setTimeout(() => ($('tip').hidden = true), 6000);
-  if (ACT(m)) { timeLeft = 40; spawnT = m === 'blade' ? 2.5 : 1.2; Q = null; if (m === 'sort') setSort(Math.random() < .5 ? 'fruit' : 'veg'); else say(m === 'rain' ? 'rain_go' : m === 'blade' ? 'blade_go' : 'ready'); }
+  if (m === 'mon') { monInit(); Q = null; M.tries = 0; spawnT = 0; const a = $('ask'); a.hidden = false; a.innerHTML = MON_GOAL_TIP; }
+  else if (ACT(m)) { timeLeft = 40; spawnT = m === 'blade' ? 2.5 : 1.2; Q = null; if (m === 'sort') setSort(Math.random() < .5 ? 'fruit' : 'veg'); else say(m === 'rain' ? 'rain_go' : m === 'blade' ? 'blade_go' : 'ready'); }
   else { Q = { list: shuffle(FRUITS).slice(0, 10), i: -1, ok: 0, wrongs: 0, lock: false }; Q.list.forEach(f => preload(['cut_' + f[0]])); setTimeout(nextQ, 300); }
   run = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(step); paintStat();
 }
@@ -444,6 +619,7 @@ function finish() {
     gain = Math.min(lv().cap, Math.floor(score / 3)); const ratio = score / Math.max(1, spawned);
     stars = mode === 'sort' ? (score >= 24 && wrong <= 3 ? 3 : score >= 12 ? 2 : 1) : (ratio >= .75 ? 3 : ratio >= .45 ? 2 : 1);
     msg = mode === 'sort' ? `切對 <b style="font-size:inherit">${score}</b> 個，切錯 ${wrong} 個` : `你切了 <b style="font-size:inherit">${score}</b> 個水果，掉下去 ${missed} 個`; say('timeup');
+  } else if (mode === 'mon') { gain = Math.min(35, 20 + M.lives * 5); stars = M.tries === 0 ? 3 : M.tries === 1 ? 2 : 1; msg = `打倒魔王了！剩下 ${'❤️'.repeat(M.lives)}　重來 ${M.tries} 次`; fx('win');
   } else if (mode === 'free') { gain = Math.min(lv().cap, Math.floor(score / 3)); stars = score >= 27 ? 3 : score >= 14 ? 2 : 1; /* 40 秒版的星星門檻 */ msg = `你切了 <b style="font-size:inherit">${score}</b> 個水果！`; say('timeup'); }
   else { const ok = Q.ok; gain = ok * 2 + (Q.list.length - ok); stars = ok >= 9 ? 3 : ok >= 6 ? 2 : 1; msg = `第一次就切對 ${ok} / ${Q.list.length} 題`; setTimeout(() => say('great'), 200); }
   put('kg_coins', get('kg_coins', 0) + gain); paintCoins(); fx('win');
@@ -459,7 +635,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && run
 /* ===== 選單 ===== */
 function renderUps() {
   $('lvSeg').innerHTML = '<span>難度：</span>' + Object.keys(LV).map(k => { const L = LV[k], lock = L.up && !owned(k); return `<button data-lv="${k}" aria-pressed="${spd === k}">${L.e} ${L.n}${lock ? ` 🔒${UPS[k].p}` : ''}</button>`; }).join('');
-  $('upModes').innerHTML = ['rain', 'sort', 'blade'].map(k => { const u = UPS[k], have = owned(k); return `<button class="mode${have ? '' : ' locked'}" data-up="${k}"><b>${u.e}</b><strong>${u.n}</strong><span>${u.d}</span>${have ? '<em class="newb">✅ 已解鎖，點我玩</em>' : `<em class="price">🔒 💰 ${u.p} 解鎖</em>`}</button>`; }).join('');
+  $('upModes').innerHTML = ['rain', 'sort', 'blade', 'mon'].map(k => { const u = UPS[k], have = owned(k); return `<button class="mode${have ? '' : ' locked'}" data-up="${k}"><b>${u.e}</b><strong>${u.n}</strong><span>${u.d}</span>${have ? '<em class="newb">✅ 已解鎖，點我玩</em>' : `<em class="price">🔒 💰 ${u.p} 解鎖</em>`}</button>`; }).join('');
 }
 function askBuy(k) {
   const u = UPS[k], c = coins(), box = $('buyBox'); fx('tap');
