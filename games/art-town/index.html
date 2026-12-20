@@ -1163,8 +1163,20 @@ const chestsOpened = () => Object.values(ledger()).filter(e => e.why === 'chest'
 const chestsBought = () => Object.values(ledger()).filter(e => e.why === 'chestbuy').length;
 const chestsReady = () => Math.max(0, Math.floor(artN() / PER_CHEST) + chestsBought() - chestsOpened());
 const puzzles = () => new Set(Object.values(ledger()).filter(e => e.why === 'puzzle').map(e => e.ref));
-function world() { const w = get('kg_world', null) || {}; w.houses = w.houses || []; w.plots = w.plots || []; w.basket = w.basket || {}; w.animals = w.animals || []; w.pantry = w.pantry || {}; w.dishes = w.dishes || {}; w.things = w.things || {}; return w; }
-function saveWorld(w) { w.t = Date.now(); put('kg_world', w); }
+function world() { const w = get('kg_world', null) || {}; w.houses = w.houses || []; w.plots = w.plots || []; w.basket = w.basket || {}; w.animals = w.animals || []; w.pantry = w.pantry || {}; w.dishes = w.dishes || {}; w.things = w.things || {}; wBase(w); return w; }
+// 數量（菜籃、食材、料理、東西）：存檔時只把「這份 w 讀進來之後自己改的」加到最新存檔上。
+// 這樣背景做料理（每秒改數量）進行時，另一個功能拿著舊的 w 存檔（例如開了視窗等一下才按），也不會把料理進度蓋掉。
+const WCNT = ['basket', 'pantry', 'dishes', 'things'];
+function wBase(w) { const b = {}; for (const m of WCNT) b[m] = Object.assign({}, w[m]); Object.defineProperty(w, '__b', { value: b, writable: true, enumerable: false, configurable: true }); }
+function saveWorld(w) {
+  const b = w.__b, cur = b ? get('kg_world', null) : null;
+  if (b && cur) for (const m of WCNT) {
+    const cm = cur[m] || {}, wm = w[m] || {}, bm = b[m] || {}, out = {};
+    for (const k of new Set([...Object.keys(cm), ...Object.keys(wm), ...Object.keys(bm)])) { const v = (+cm[k] || 0) + ((+wm[k] || 0) - (+bm[k] || 0)); if (v > 0 || k in wm) out[k] = Math.max(0, v); }
+    w[m] = out;
+  }
+  w.t = Date.now(); put('kg_world', w); wBase(w);
+}
 
 function paintBar() {
   const b = bag(); $('hCoin').textContent = coins(); $('hGem').textContent = b.gem; $('hGold').textContent = b.gold;
