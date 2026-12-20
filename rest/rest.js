@@ -27,7 +27,8 @@
 
   var locked = false, warnShown = false;
 
-  /* Phonics 單字樂園（含英文繪本、拼字遊戲）不計時、不提醒休息。
+  /* 唯一的豁免規則：Phonics 單字樂園（含英文繪本、拼字遊戲）不計時、不提醒休息、不鎖畫面。
+     所以休息畫面的「📚 去讀英文繪本」按鈕點進去後，休息時間也能讀繪本，回到別的遊戲才又顯示休息。
      直接開 Phonics 頁，或在樂園首頁的遊戲框裡開 Phonics，都算。
      這段時間不加進其他遊戲的 30 分鐘，也不更新計時點；回到別的遊戲時照原本剩下的時間接著算。 */
   var PH = /\/phonics-word-game\//;
@@ -139,10 +140,8 @@
   function keyBlock(e) { if (locked) { e.preventDefault(); e.stopPropagation(); } }
   addEventListener('keydown', keyBlock, true); addEventListener('keyup', keyBlock, true); addEventListener('keypress', keyBlock, true);
 
-  /* Phonics 單字樂園、英文繪本不鎖：休息時間也可以讀繪本、玩 Phonics（計時照算，回到樂園才顯示休息） */
-  function inPhonics() { return /\/phonics-word-game\//.test(location.pathname); }
+  /* 鎖畫面只在 step() 判斷過「不是 Phonics／繪本」之後才會呼叫（見 exempt()），這裡不用再判斷一次 */
   function setLock(on, left) {
-    if (on && inPhonics()) on = false;
     if (on) {
       if (!locked) { locked = true; hush(); document.documentElement.classList.add('kg-resting'); if (ui) build(); try { dispatchEvent(new CustomEvent('kgrest', { detail: { resting: true } })); } catch (e) {} }
       else hush();
