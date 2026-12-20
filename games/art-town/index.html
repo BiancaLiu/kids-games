@@ -248,6 +248,7 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
 
 /* 農場 */
+.xchg .xrow{display:flex;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}.xchg .xi{font-size:30px}.xchg .xt{flex:1 1 150px;min-width:0}.xchg .xb{display:flex;gap:6px}.xchg .xb .btn{min-height:44px;padding:4px 14px;font-size:16px}.xask{margin-top:8px;padding:10px;border-radius:14px;background:#fff3cd;font-weight:700}.xask .btn{min-height:44px;font-size:16px;padding:4px 14px;margin-top:6px}.plotmax{grid-column:1/-1;text-align:center;font-weight:800}
 .farm{background:var(--grass);border-radius:24px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px;box-shadow:inset 0 -8px 0 var(--grass2)}
 .plot{position:relative;aspect-ratio:1;border-radius:18px;background:repeating-linear-gradient(0deg,var(--soil) 0 14px,var(--soil2) 14px 18px);display:grid;place-items:center;font-size:44px;box-shadow:0 5px 0 #5c391f;color:#fff}
 .plot.buy{background:rgba(255,255,255,.35);box-shadow:none;border:3px dashed rgba(255,255,255,.9);font-size:15px;font-weight:900;color:var(--ink);line-height:1.3;padding:6px}
@@ -314,6 +315,7 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
 .confetti{position:fixed;top:-20px;z-index:44;font-size:24px;pointer-events:none;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:520px){.farm{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;padding:10px}.plot{font-size:32px;border-radius:12px}.plot.buy{font-size:12px;padding:3px}.plot .tag{font-size:10px;left:2px;right:2px;bottom:3px}.plot .pn{font-size:11px}.plot .drop{font-size:16px}}
 @media(max-width:520px){.town{gap:6px;padding:6px;border-width:4px}.cell{min-height:96px}.cell b{font-size:34px}.cell .tag{font-size:11.5px;padding:2px 3px}.tool{width:46px;height:46px;font-size:23px}}
 /* 醫院 */
 .depts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
@@ -1023,8 +1025,9 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
     <h2>🌾 My Farm <span class="zh">我的農場</span></h2>
     <div class="tabs ftabs" id="farmTabs"><button data-ft="field" aria-pressed="true">🌱 Fields <span class="zh">田地</span></button><button data-ft="ranch" aria-pressed="false">🐄 Ranch <span class="zh">牧場</span></button><button data-ft="kitchen" aria-pressed="false">🍳 Kitchen <span class="zh">廚房</span></button></div>
     <div id="f-field">
-      <p class="lead">Use 2 gold to make a field. Buy seeds with coins, plant 1 to 50 seeds, water them, and pick them when they grow. More seeds take longer to grow.<span class="zb">用 2 塊黃金蓋一塊田。用金幣買種子，一次種 1～50 顆，澆水，長大就可以採收。種幾顆就要等幾倍的時間，例如種 5 顆要等 5 倍。</span></p>
+      <p class="lead">Use gold to make a field. The first 12 fields cost 2 gold. After that each new field costs a bit more. You can have up to 35 fields. Buy seeds with coins, plant 1 to 50 seeds, water them, and pick them when they grow. More seeds take longer to grow.<span class="zb">用黃金蓋田。前 12 塊每塊 2 黃金，後面越蓋越貴一點，最多 35 塊。用金幣買種子，一次種 1～50 顆，澆水，長大就可以採收。種幾顆就要等幾倍的時間，例如種 5 顆要等 5 倍。</span></p>
       <div class="farm" id="farm"></div>
+      <div id="xchg" class="card xchg" style="margin-top:14px"></div>
       <div id="seedBox" class="card" style="margin-top:14px" hidden><strong>What do you want to plant? <span class="zh">要種什麼呢？</span></strong><div class="seeds" id="seeds" style="margin-top:8px"></div></div>
       <h2 style="margin-top:20px">🧺 My Basket <span class="zh">我的菜籃</span></h2>
       <p class="lead">Feed your animals, cook, or put food in your house.<span class="zb">採收的蔬菜水果可以餵動物、做料理，也可以擺進房子裡。</span></p>
@@ -1080,7 +1083,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-const PUZZLE_PRICE = 0, CHEST_PRICE = 100, PER_CHEST = 10, PLOT_PRICE = 2, MAX_PLOTS = 12, MAX_HOUSES = 18;
+const PUZZLE_PRICE = 0, CHEST_PRICE = 100, PER_CHEST = 10, PLOT_PRICE = 2, MAX_PLOTS = 35, MAX_HOUSES = 18;
 const HOUSE = [null, { n: '小房子', en: 'Small house', price: 10, cols: 5, rows: 4, floors: 1, w: 66 }, { n: '中房子', en: 'Medium house', price: 15, cols: 7, rows: 5, floors: 2, w: 84 }, { n: '大房子', en: 'Big house', price: 20, cols: 9, rows: 6, floors: 3, w: 100 }];
 const TREASURES = [['crown', '👑', '皇冠'], ['map', '🗺️', '藏寶圖'], ['vase', '🏺', '古董花瓶'], ['ring', '💍', '鑽石戒指'], ['compass', '🧭', '指南針'], ['ball', '🔮', '水晶球'], ['shell', '🐚', '珍珠貝殼'], ['key', '🗝️', '金鑰匙'], ['trophy', '🏆', '金獎盃'], ['bone', '🦴', '恐龍化石']];
 // 農場用自己畫的圖（emoji 🥬 看起來像小白菜，不像高麗菜）
@@ -1089,6 +1092,11 @@ function cropE(k, e) { return CROP_ICO[k] ? `<svg class="kcico" viewBox="0 0 40 
 const CROPS = [['carrot', '🥕', '紅蘿蔔', 60], ['cabbage', '🥬', '高麗菜', 60], ['tomato', '🍅', '番茄', 90], ['berry', '🍓', '草莓', 90], ['corn', '🌽', '玉米', 120], ['eggplant', '🍆', '茄子', 120], ['pumpkin', '🎃', '南瓜', 180], ['melon', '🍉', '西瓜', 180], ['cucumber', '🥒', '小黃瓜', 90], ['onion', '🧅', '洋蔥', 90], ['broccoli', '🥦', '綠花椰菜', 120], ['potato', '🥔', '馬鈴薯', 150]];
 CROPS.push(...[['wheat', '🌾', '小麥', 120], ['soybean', '🫘', '黃豆', 120], ['sweetpot', '🍠', '地瓜', 150], ['groundnut', '🥜', '花生', 150], ['scane', '🎋', '甘蔗', 180], ['teaplant', '🍃', '茶樹', 180], ['shiitake', '🍄', '香菇', 120], ['cotton', '☁️', '棉花', 180], ['cacao', '🟤', '可可', 240], ['paddy', '🌾', '稻子', 120]]); // 新作物：以後工廠會用到的原料（代號不跟商店的東西重複，廚房才不會找錯地方）
 const FURN = [['bed', '🛏️', '床'], ['sofa', '🛋️', '沙發'], ['chair', '🪑', '椅子'], ['lamp', '💡', '檯燈'], ['tv', '📺', '電視'], ['piano', '🎹', '鋼琴'], ['books', '📚', '書'], ['plant', '🪴', '盆栽'], ['bear', '🧸', '小熊'], ['bath', '🛁', '浴缸'], ['clock', '🕰️', '時鐘'], ['mirror', '🪞', '鏡子'], ['table', '🍽️', '桌子'], ['rug', '🟥', '地毯'], ['fish', '🐠', '小魚'], ['balloon', '🎈', '氣球'], ['cake', '🎂', '蛋糕'], ['gift', '🎁', '禮物']];
+// 田地價錢：前 12 塊照舊 2 黃金；第 13 塊起 3 黃金，每 4 塊貴 1 黃金（最貴 8）
+const plotPrice = n => n < 12 ? PLOT_PRICE : 3 + Math.floor((n - 12) / 4);
+// 黃金、寶石換金幣：比開寶箱平均賺的少，所以不能一直換來換去賺錢（買寶箱 100 金幣，平均只拿回約 93）
+const XCH = { gold: { rate: 3, ico: '🪙', en: 'gold', zh: '黃金' }, gem: { rate: 2, ico: '💎', en: 'gems', zh: '寶石' } };
+let xchAsk = null; // { k, n } 等孩子按「好」
 const find = (list, k) => list.find(x => x[0] === k);
 
 const LEGACY = [['cat', '🐈', '小貓'], ['dog', '🐕', '小狗']];
@@ -5754,11 +5762,31 @@ function renderFarm() {
     if (k >= 1) return `<button class="plot ready" data-p="${i}" aria-label="Ready to pick">${cropE(c[0], c[1])}${p.n ? `<span class="pn">×${p.n}</span>` : ''}<span class="tag">Ready to pick!</span></button>`;
     return `<button class="plot" data-p="${i}" aria-label="Growing">${k < .5 ? '🌿' : '🪴'}${p.n ? `<span class="pn">×${p.n}</span>` : ''}<span class="ring"><i style="width:${k * 100}%"></i></span><span class="tag">${esc(EN[c[0]] || c[2])} ${fmtLeft(dur - (now - p.at))}</span></button>`;
   }).join('');
-  if (w.plots.length < MAX_PLOTS) html += `<button class="plot buy" data-buy="1" ${b.gold >= PLOT_PRICE ? '' : 'style="opacity:.6"'}>➕ New field<br>${PLOT_PRICE} gold <span class="zb">蓋一塊田，要 ${PLOT_PRICE} 塊黃金</span></button>`;
-  if (!w.plots.length && b.gold < PLOT_PRICE) html += `<div style="grid-column:1/-1;font-weight:700;text-align:center">No gold yet. Open chests to get gold!<span class="zb">還沒有黃金喔。打開寶箱就能拿到黃金！</span></div>`;
-  setHTML('farm', html);
+  const nextP = plotPrice(w.plots.length);
+  if (w.plots.length < MAX_PLOTS) html += `<button class="plot buy" data-buy="1" ${b.gold >= nextP ? '' : 'style="opacity:.6"'}>➕ New field<br>${nextP} gold <span class="zb">蓋一塊田，要 ${nextP} 塊黃金</span></button>`;
+  else html += `<div class="plotmax">🎉 35 fields! <span class="zb">田地蓋滿 35 塊了！</span></div>`;
+  if (!w.plots.length && b.gold < nextP) html += `<div style="grid-column:1/-1;font-weight:700;text-align:center">No gold yet. Open chests to get gold!<span class="zb">還沒有黃金喔。打開寶箱就能拿到黃金！</span></div>`;
+  setHTML('farm', html); renderXchg(b);
   setHTML('basket', CROPS.filter(c => w.basket[c[0]]).map(c => `<span>${cropE(c[0], c[1])} ${esc(EN[c[0]] || c[2])} ×${w.basket[c[0]]} <span class="zh">${c[2]}</span></span>`).join('') || '<span>Empty <span class="zh">還是空的</span></span>');
 }
+function renderXchg(b) {
+  b = b || bag();
+  const row = k => { const x = XCH[k], have = b[k]; return `<div class="xrow"><b class="xi">${x.ico}</b><div class="xt"><strong>${x.en === 'gold' ? 'Gold' : 'Gems'} <span class="zh">${x.zh}</span>: ${have}</strong><br><small>1 ${x.en === 'gold' ? 'gold' : 'gem'} = 💰 ${x.rate} coins <span class="zh">換 ${x.rate} 金幣</span></small></div><div class="xb">${[1, 5].map(n => `<button class="btn small" data-xk="${k}" data-xn="${n}" ${have >= n ? '' : 'disabled'}>${n}</button>`).join('')}<button class="btn small" data-xk="${k}" data-xn="all" ${have >= 1 ? '' : 'disabled'}>All <span class="zh">全部</span></button></div></div>`; };
+  let ask = '';
+  if (xchAsk) { const n = xchAsk.n === 'all' ? b[xchAsk.k] : xchAsk.n, x = XCH[xchAsk.k]; if (n >= 1 && b[xchAsk.k] >= n) ask = `<div class="xask">Trade ${n} ${x.en} for 💰 ${n * x.rate} coins? <span class="zh">用 ${n} 個${x.zh}換 ${n * x.rate} 金幣，好嗎？</span><div><button class="btn small" data-xok="1">✅ Yes <span class="zh">好</span></button> <button class="btn ghost small" data-xno="1">Not now <span class="zh">先不要</span></button></div></div>`; else xchAsk = null; }
+  setHTML('xchg', `<strong>💱 Trade for coins <span class="zh">換金幣</span></strong><p class="zb" style="margin:2px 0 6px">多的黃金、寶石可以換成金幣。換了就換不回來喔！Trades cannot be undone.</p>${row('gold')}${row('gem')}${ask}`);
+}
+$('xchg').onclick = e => {
+  const t = e.target.closest('button'); if (!t || t.disabled) return;
+  if (t.dataset.xk) { S.tap(); xchAsk = { k: t.dataset.xk, n: t.dataset.xn === 'all' ? 'all' : +t.dataset.xn }; return renderXchg(); }
+  if (t.dataset.xno) { S.tap(); xchAsk = null; return renderXchg(); }
+  if (t.dataset.xok && xchAsk) {
+    const b = bag(), k = xchAsk.k, x = XCH[k], n = xchAsk.n === 'all' ? b[k] : xchAsk.n; xchAsk = null;
+    if (!(n >= 1) || b[k] < n) { S.no(); return renderXchg(); }
+    addLed('xchg', { [k]: -n, coin: n * x.rate }); S.ok(); confetti(['💰']);
+    toast(`You got ${n * x.rate} coins!|換到 ${n * x.rate} 金幣了`); renderXchg(); return;
+  }
+};
 // 種子要用金幣買，一次可以種 1～50 顆，一顆種子長出一個
 const SEEDP = { carrot: 1, cabbage: 1, tomato: 2, berry: 2, corn: 2, eggplant: 2, pumpkin: 3, melon: 4, cucumber: 1, onion: 1, broccoli: 2, potato: 2, wheat: 2, soybean: 2, sweetpot: 2, groundnut: 2, scane: 3, teaplant: 3, shiitake: 2, cotton: 3, cacao: 4, paddy: 2 }, SEED_MAX = 50;
 let seedPick = null, seedN = 10;
@@ -5781,8 +5809,10 @@ renderSeeds();
 $('farm').onclick = async e => {
   const t = e.target.closest('button'); if (!t) return; const w = world();
   if (t.dataset.buy) {
-    if (bag().gold < PLOT_PRICE) { S.no(); return toast(`You need ${PLOT_PRICE} gold. Open chests to get it!|需要 ${PLOT_PRICE} 塊黃金，去開寶箱拿吧`); }
-    addLed('plot', { gold: -PLOT_PRICE }); w.plots.push({ id: uid('p'), crop: null, at: null }); saveWorld(w); S.ok(); renderFarm(); return;
+    if (w.plots.length >= MAX_PLOTS) { S.no(); return toast('You have 35 fields already!|田地已經是最多 35 塊了'); }
+    const pr = plotPrice(w.plots.length);
+    if (bag().gold < pr) { S.no(); return toast(`You need ${pr} gold. Open chests to get it!|需要 ${pr} 塊黃金，去開寶箱拿吧`); }
+    addLed('plot', { gold: -pr }); w.plots.push({ id: uid('p'), crop: null, at: null }); saveWorld(w); S.ok(); renderFarm(); return;
   }
   const i = +t.dataset.p, p = w.plots[i]; if (!p) return;
   if (!p.crop) { seedFor = i; seedPick = null; renderSeeds(); $('seedBox').hidden = false; $('seedBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); S.tap(); return; }
