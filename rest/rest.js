@@ -1,4 +1,4 @@
-/* 學習遊戲樂園：玩 30 分鐘休息 20 分鐘（全站共用）
+/* 學習遊戲樂園：玩 30 分鐘休息 20 分鐘（全站共用，Phonics 單字樂園除外）
    放在 /kids-games/rest/rest.js，樂園首頁、每個遊戲頁、Phonics、繪本、國語生字都載入同一支。
    - 三個網站同一個網域，localStorage 共用，所以不管開哪一頁、開幾個分頁，時間都算在一起
    - 只算「畫面看得到、而且最近 5 分鐘內有點或按」的時間；同時開兩頁不會算兩倍
@@ -27,7 +27,24 @@
 
   var locked = false, warnShown = false;
 
+  /* Phonics 單字樂園（含英文繪本、拼字遊戲）不計時、不提醒休息。
+     直接開 Phonics 頁，或在樂園首頁的遊戲框裡開 Phonics，都算。
+     這段時間不加進其他遊戲的 30 分鐘，也不更新計時點；回到別的遊戲時照原本剩下的時間接著算。 */
+  var PH = /\/phonics-word-game\//;
+  function exempt() {
+    try {
+      if (PH.test(location.pathname)) return true;
+      var f = document.getElementById('frame'), pl = document.getElementById('player');
+      if (f && pl && !pl.hidden) {
+        if (PH.test(f.getAttribute('src') || '')) return true;
+        try { if (PH.test(f.contentWindow.location.pathname)) return true; } catch (e) {}
+      }
+    } catch (e) {}
+    return false;
+  }
+
   function step() {
+    if (exempt()) { setLock(false); hideWarn(); return; }
     var now = Date.now(), s = load(), changed = false;
     if (s.until) {
       if (now < s.until) { setLock(true, s.until - now); if (now - s.tick > 1e3) { s.tick = now; put(KEY, s); } return; }
