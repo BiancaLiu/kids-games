@@ -6784,7 +6784,7 @@ window.pkTest = { // 給自動檢查用
 /* ===== 我的工廠（第 1 階段：食品工廠＋會動的產線）：用農場收成和買來的原料，在工廠做東西來賣 ===== */
 TOWN.push('factory'); PLACES.factory = ['🏭', '我的工廠', 'My factory', '#ff8a65']; TSLOT.push([666, 394, 3]);
 // 產業：[圖, 中文, 英文, 蓋工廠要幾金幣, 開放了沒]
-const FAC_KINDS = { food: ['🍞', '食品工廠', 'Food factory', 1500, 1], trad: ['🧱', '傳統產業工廠', 'Traditional factory', 2000, 1], toy: ['🧸', '玩具文具工廠', 'Toy factory', 2000, 1], appl: ['🔌', '家電工廠', 'Appliance factory', 3000, 1], tech: ['📱', '電子代工廠', 'Electronics factory', 5000, 1] };
+const FAC_KINDS = { food: ['🍞', '食品工廠', 'Food factory', 1500, 1], trad: ['🧱', '傳統產業工廠', 'Traditional factory', 2500, 1], toy: ['🧸', '玩具文具工廠', 'Toy factory', 3500, 1], appl: ['🔌', '家電工廠', 'Appliance factory', 5000, 1], tech: ['📱', '電子代工廠', 'Electronics factory', 8000, 1] };
 // 工廠原料：農場種不到、商店也沒賣，只能下訂單買。[圖, 中文, 英文, 一個幾金幣, 幾天到]
 const FAC_MAT = { clay: ['🟫', '黏土', 'Clay', 5, 1], sand: ['🟨', '沙子', 'Sand', 5, 1], wood: ['🪵', '木頭', 'Wood', 8, 1], wax: ['🕯️', '蠟', 'Wax', 8, 1], plastic: ['🧴', '塑膠粒', 'Plastic', 10, 1], rubber: ['⚫', '橡膠', 'Rubber', 10, 2], copper: ['🟠', '銅線', 'Copper wire', 30, 2], steel: ['🔩', '鋼板', 'Steel', 15, 2], silicon: ['💎', '矽', 'Silicon', 60, 3], parts: ['🔌', '電子零件', 'Electronic parts', 60, 3] };
 // 產品：[物品建造所代號, 原料 {代號: 數量}, 一批做幾個, 一批要幾秒, 一個賣幾金幣]
@@ -6855,7 +6855,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #fcv .fcstat{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}#fcv .fcstat span{background:#fff3e0;border-radius:99px;padding:3px 10px;font-weight:800;font-size:14px}
 </style>`);
 // 第 3 個小功能：付金幣加產線，最多 3 條，同時做不同的東西；說明只念一條（最後開工的那條）
-const FAC_MAXL = 3, FAC_LPRICE = 800; let facTalk = 0;
+const FAC_MAXL = 3, FAC_LBASE = { food: 800, trad: 1200, toy: 1500, appl: 2000, tech: 3000 }; let facTalk = 0;
+// 加產線的價錢：工廠越高級越貴，第 3 條是第 2 條的 2 倍（已經蓋好的產線不受影響）
+const facLPrice = F => (FAC_LBASE[F && F.kind] || 800) * Math.max(1, facLines(F).length);
 function facLines(F) { if (!F.lines) { F.lines = [F.line || null]; delete F.line; } while (F.lines.length < (F.nl || 1)) F.lines.push(null); return F.lines; }
 const facBusy = F => facLines(F).filter(Boolean).length;
 function facLineHtml(w, j) {
@@ -6897,7 +6899,7 @@ function openFactory(keep) {
     h += facBld(F.kind) + `<div class="fcstat"><span>${K[0]} ${esc(K[2])} ${K[1]}</span><span>🏭 Made 做了 ${F.made || 0}</span><span>🪙 Sold 賣了 ${F.sold || 0}</span><span>💰 Earned 賺了 ${F.earned || 0}</span></div>`;
     const LS = facLines(F);
     LS.forEach((L, j) => { h += L ? facLineHtml(w, j) : `<div class="fcline"><strong>⚙️ Line ${j + 1} is ready <span class="zh">產線 ${j + 1} 準備好了</span></strong><div class="fcbelt"><span class="fcitem" style="left:8px">📦</span></div><p class="lead" style="margin:6px 0 0">Pick a product below and tap Start.<span class="zb">在下面選一樣產品，按「開工」。</span></p></div>`; });
-    if (LS.length < FAC_MAXL) h += `<p style="text-align:center"><button class="btn ghost" data-fc="addline">➕ Add a line · ${FAC_LPRICE}🪙 <span class="zh">多蓋一條產線（${FAC_LPRICE} 金幣，最多 ${FAC_MAXL} 條）</span></button></p>`;
+    if (LS.length < FAC_MAXL) { const lp = facLPrice(F); h += `<p style="text-align:center"><button class="btn ghost" data-fc="addline">➕ Add a line · ${lp}🪙 <span class="zh">多蓋一條產線（${lp} 金幣，最多 ${FAC_MAXL} 條）</span></button></p>`; }
     const ords = F.orders || [];
     if (ords.length) h += `<h3>🚚 Orders <span class="zh">訂單（遊戲裡的一天 = 真的 10 分鐘）</span></h3><div class="fcords">${ords.map((o, i) => { const I = facIng(o.k), left = Math.max(0, o.due - Date.now()), k = Math.min(1, 1 - left / (o.due - o.at || 1)); return `<div class="fcorder${left ? '' : ' here'}" data-fcord="${i}"><div class="fcroad"><span class="fctruck" style="left:calc(${Math.round(k * 100)}% - ${Math.round(k * 44)}px)">🚚</span><span class="fchome">🏭</span></div><b>${I.e} ${esc(I.en)} ×${o.n}</b> <span class="zh">${I.zh}</span> <span class="fcoleft">${left ? `${fmtLeft(left)} left <span class="zh">還要 ${fmtZh(left)}</span>` : '📦 Here! <span class="zh">到貨了！</span>'}</span>${left ? '' : ` <button class="btn small" data-fc="recv:${i}">📥 Unload <span class="zh">收貨</span></button>`}</div>`; }).join('')}</div>`;
     h += `<h3>🏬 Warehouse <span class="zh">倉庫</span></h3>` + (has.length ? `<div class="fcstock">${has.map(k => { const m = facM(k), g = facG(k); return `<div>${mkIc(m.e)} ${esc(m.en)} ×${st[k]} <span class="zh">${m.zh}</span><br><button class="btn small" data-fc="sell:${k}">🪙 Sell all +${st[k] * g[4]} <span class="zh">全部賣掉</span></button></div>`; }).join('')}</div>` : '<p class="lead">Empty. Make something!<span class="zb">還是空的，做點東西吧！</span></p>');
@@ -6920,9 +6922,9 @@ function facClick(e) {
   const [cmd, a1] = b.dataset.fc.split(':'); const w = world(), F = facOf(w);
   if (cmd === 'narr') { const j = +a1 || 0, on = !(facNarr() && facTalk === j); put('fc_narr', on ? 'on' : 'off'); facTalk = j; S.tap(); if (!on) { try { AU.pause(); } catch (e) {} } facLastI = -1; return openFactory(true); }
   if (cmd === 'addline') {
-    if (!F || facLines(F).length >= FAC_MAXL) return; if (coins() < FAC_LPRICE) { S.no(); return toast(`You need ${FAC_LPRICE} coins.|加一條產線要 ${FAC_LPRICE} 金幣，你有 ${coins()} 金幣`); }
-    addLed('facline', { coin: -FAC_LPRICE }); const w2 = world(), F2 = facOf(w2); facLines(F2); F2.nl = F2.lines.length + 1; F2.lines.push(null); saveWorld(w2);
-    kgEv(`我的工廠：加蓋產線 ${F2.lines.length} 💰-${FAC_LPRICE}`); S.win(); confetti(['⚙️', '🏭', '✨']); speak('You added a new line!', 'fc_addline'); toast(`New line! Now you have ${F2.lines.length} lines.|多一條產線了！現在有 ${F2.lines.length} 條`); return openFactory(true);
+    if (!F || facLines(F).length >= FAC_MAXL) return; const lp = facLPrice(F); if (coins() < lp) { S.no(); return toast(`You need ${lp} coins.|加一條產線要 ${lp} 金幣，你有 ${coins()} 金幣`); }
+    addLed('facline', { coin: -lp }); const w2 = world(), F2 = facOf(w2); facLines(F2); F2.nl = F2.lines.length + 1; F2.lines.push(null); saveWorld(w2);
+    kgEv(`我的工廠：加蓋產線 ${F2.lines.length} 💰-${lp}`); S.win(); confetti(['⚙️', '🏭', '✨']); speak('You added a new line!', 'fc_addline'); toast(`New line! Now you have ${F2.lines.length} lines.|多一條產線了！現在有 ${F2.lines.length} 條`); return openFactory(true);
   }
   if (cmd === 'see') { S.tap(); facKind = a1; facNew = false; facLastI = -1; facTalk = 0; return openFactory(true); }
   if (cmd === 'new') { S.tap(); facNew = true; return openFactory(true); }
