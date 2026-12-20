@@ -611,6 +611,7 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
 .tside{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
 .tnear{display:flex;flex-direction:column;gap:6px}.tnear .btn{box-shadow:0 3px 0 rgba(0,0,0,.25);text-align:left}
 .tfr{margin:0;background:#c9f0ff;border-radius:12px;padding:4px 10px;font-weight:700;font-size:14px}.tfr:empty{display:none}
+.tsafe{margin-top:6px}.tsafe #tSafe{background:#fff;border-radius:12px;padding:6px 10px;margin-top:4px;font-size:14px;font-weight:700}.tsafe #tSafe p{margin:4px 0}.tsafe #tSafe[hidden]{display:none}
 .dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:3px;background:rgba(255,255,255,.85);border-radius:50%;padding:6px;box-shadow:0 3px 10px rgba(0,0,0,.25);flex:none}
 .dpad button{border:0;border-radius:14px;background:#5b8def;font-size:26px;cursor:pointer;box-shadow:0 3px 0 #3b62b5}
 .dpad button:active{transform:translateY(2px);box-shadow:none}
@@ -1001,7 +1002,7 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
       <div class="tmode" id="tmode" role="group" aria-label="Map style"><button data-tmode="city">🏙️ City map <span class="zh">城市地圖</span></button><button data-tmode="grid">🔲 Grid <span class="zh">方正格子</span></button></div>
       <div class="town tgrid" id="tgrid" hidden></div>
       <div class="tbox" id="tbox"><div class="tzoom" id="tzoom"><button data-z="in" aria-label="Zoom in">＋</button><button data-z="out" aria-label="Zoom out">－</button><button data-z="fit" id="tzfit" aria-label="Whole map" hidden>🗺️</button></div><div class="tview" id="tview"><div class="tsizer" id="tsizer"><div class="tmapwrap" id="tmapwrap"><div class="troads" id="troads"></div><div class="town" id="town"></div><div class="tlayer" id="tlayer"></div><div class="tsnow" aria-hidden="true"><i style="left:0%;animation-delay:-0.0s;animation-duration:7s;font-size:10px">❄</i><i style="left:37%;animation-delay:-1.7s;animation-duration:10s;font-size:15px">❄</i><i style="left:74%;animation-delay:-3.4s;animation-duration:7s;font-size:11px">❄</i><i style="left:11%;animation-delay:-5.1s;animation-duration:10s;font-size:16px">❄</i><i style="left:48%;animation-delay:-6.8s;animation-duration:7s;font-size:12px">❄</i><i style="left:85%;animation-delay:-8.5s;animation-duration:10s;font-size:17px">❄</i><i style="left:22%;animation-delay:-1.2s;animation-duration:7s;font-size:13px">❄</i><i style="left:59%;animation-delay:-2.9s;animation-duration:10s;font-size:18px">❄</i><i style="left:96%;animation-delay:-4.6s;animation-duration:7s;font-size:14px">❄</i><i style="left:33%;animation-delay:-6.3s;animation-duration:10s;font-size:10px">❄</i><i style="left:70%;animation-delay:-8.0s;animation-duration:7s;font-size:15px">❄</i><i style="left:7%;animation-delay:-0.7s;animation-duration:10s;font-size:11px">❄</i><i style="left:44%;animation-delay:-2.4s;animation-duration:7s;font-size:16px">❄</i><i style="left:81%;animation-delay:-4.1s;animation-duration:10s;font-size:12px">❄</i><i style="left:18%;animation-delay:-5.8s;animation-duration:7s;font-size:17px">❄</i><i style="left:55%;animation-delay:-7.5s;animation-duration:10s;font-size:13px">❄</i><i style="left:92%;animation-delay:-0.2s;animation-duration:7s;font-size:18px">❄</i><i style="left:29%;animation-delay:-1.9s;animation-duration:10s;font-size:14px">❄</i></div></div></div></div><p class="tzhint" id="tzhint">＋ Zoom in <span class="zh">按＋放大</span></p></div>
-      <div class="tpad" id="tpad"><div class="tside"><p class="tfr" id="tfriends"></p><div class="tnear" id="tnear"></div></div><div class="dpad" role="group" aria-label="Walk"><button class="up" data-step="N" aria-label="Walk up">⬆️</button><button class="lf" data-step="W" aria-label="Walk left">⬅️</button><button class="rt" data-step="E" aria-label="Walk right">➡️</button><button class="dn" data-step="S" aria-label="Walk down">⬇️</button></div></div>
+      <div class="tpad" id="tpad"><div class="tside"><p class="tfr" id="tfriends"></p><div class="tnear" id="tnear"></div><div class="tsafe"><button class="btn ghost small" id="tHide" aria-pressed="false">🙈 Hide me <span class="zh">躲起來</span></button> <button class="btn ghost small" id="tSafeBtn">⚙️ <span class="zh">小鎮設定</span></button><div id="tSafe" hidden></div></div></div><div class="dpad" role="group" aria-label="Walk"><button class="up" data-step="N" aria-label="Walk up">⬆️</button><button class="lf" data-step="W" aria-label="Walk left">⬅️</button><button class="rt" data-step="E" aria-label="Walk right">➡️</button><button class="dn" data-step="S" aria-label="Walk down">⬇️</button></div></div>
     </div>
     <div id="placeView" hidden></div>
     <div id="roomView" hidden>
@@ -2254,12 +2255,40 @@ async function tmGetGift(id) {
 
 /* --- 一起玩：登入的小朋友在同一張地圖上看到彼此（雲端 town/main/players） --- */
 function tmPresApi() { if (tmBot) return tmBot; try { const T = window.KGCloud && window.KGCloud.town; return T && T.me() ? T : null; } catch (e) { return null; } }
-let tmPresT = 0, tmPresQ = null;
-function tmPresSend(say) {
-  const T = tmPresApi(); if (!T || !tmKid) return; const [x, y] = tmXY(tmKid), p = { gx: x / 100, gy: y / 100, d: tmKid.d, say: say || '' }; // 位置用「世界座標 ÷ 100」送出
-  const go = () => { tmPresT = Date.now(); tmPresQ = null; try { T.move(p); } catch (e) {} };
-  clearTimeout(tmPresQ); if (say || Date.now() - tmPresT > 1000) go(); else tmPresQ = setTimeout(go, 1000);
+let tmPresT = 0, tmPresQ = null, tmPresLast = '';
+/* 安全：小鎮暱稱（從清單選，不用帳號名字）、躲起來、不想看到他；位置最快每 2 秒送一次，沒移動就不送 */
+const TM_NICKS = [['🐰', '快樂兔兔'], ['🐻', '小熊'], ['🐱', '小貓咪'], ['🐶', '小狗狗'], ['🐼', '熊貓'], ['🦊', '小狐狸'], ['🐧', '企鵝'], ['🐸', '青蛙'], ['🦁', '小獅子'], ['🐨', '無尾熊'], ['🐯', '小老虎'], ['🐥', '小雞']];
+function tmNick() { let n = get('kg_tnick', null); if (!n || !TM_NICKS[n.i]) { n = { i: rnd(0, TM_NICKS.length - 1) }; put('kg_tnick', n); } return TM_NICKS[n.i]; }
+const tmHidden = () => get('kg_thide', false) === true;
+const tmBlocked = () => { const b = get('kg_tblock', []); return Array.isArray(b) ? b : []; };
+function tmPresSend(say, force) {
+  const T = tmPresApi(); if (!T || !tmKid) return; const [x, y] = tmXY(tmKid), nk = tmNick(), hide = tmHidden();
+  const p = hide ? { hide: true } : { gx: x / 100, gy: y / 100, d: tmKid.d, say: say || '', nick: nk[1], emo: nk[0] }; // 位置用「世界座標 ÷ 100」送出
+  const key = hide ? 'h' : [p.gx.toFixed(2), p.gy.toFixed(2), p.d, p.nick].join('|');
+  if (hide && !force && tmPresLast === 'h') return;
+  const go = () => { tmPresT = Date.now(); tmPresQ = null; tmPresLast = key; try { T.move(p); } catch (e) {} };
+  clearTimeout(tmPresQ);
+  if (!force && !say && key === tmPresLast && Date.now() - tmPresT < 55000) return; // 沒移動：只每 60 秒報一次平安
+  if (say || force || Date.now() - tmPresT > 2000) go(); else tmPresQ = setTimeout(go, 2000);
 }
+function tmSafeUI() {
+  const h = tmHidden(), nk = tmNick(), bl = tmBlocked(), box = $('tSafe'); if (!box) return;
+  $('tHide').setAttribute('aria-pressed', h); $('tHide').innerHTML = h ? '👀 Show me <span class="zh">不躲了</span>' : '🙈 Hide me <span class="zh">躲起來</span>';
+  const fr = Object.values(tmFriends);
+  box.innerHTML = `<p>我的暱稱：<b>${nk[0]} ${esc(nk[1])}</b> <button class="btn ghost small" data-sf="nick">🔄 換一個</button></p>` +
+    `<p>${h ? '🙈 你躲起來了，朋友看不到你。' : '朋友看得到你的暱稱和位置。'}</p>` +
+    (fr.length ? `<p>不想看到他：</p>` + fr.map(f => `<button class="btn ghost small" data-sf="block" data-pid="${esc(f.pid)}">🚫 ${esc(f.emoji)} ${esc(f.name)}</button>`).join(' ') : '') +
+    (bl.length ? `<p>不看的人（${bl.length}）：<button class="btn ghost small" data-sf="clear">↩️ 全部恢復</button></p>` : '');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('#tHide,#tSafeBtn,[data-sf]'); if (!b) return; S.tap();
+  if (b.id === 'tHide') { put('kg_thide', !tmHidden()); tmPresLast = ''; tmPresSend('', true); }
+  else if (b.id === 'tSafeBtn') { const bx = $('tSafe'); bx.hidden = !bx.hidden; }
+  else if (b.dataset.sf === 'nick') { const n = get('kg_tnick', { i: 0 }); put('kg_tnick', { i: (n.i + 1) % TM_NICKS.length }); tmPresSend('', true); }
+  else if (b.dataset.sf === 'block') { const bl = tmBlocked(); if (!bl.includes(b.dataset.pid)) bl.push(b.dataset.pid); put('kg_tblock', bl.slice(-100)); for (const cid of Object.keys(tmFriends)) if (tmFriends[cid].pid === b.dataset.pid) { const el = $('fr_' + cid); if (el) el.remove(); delete tmFriends[cid]; } }
+  else if (b.dataset.sf === 'clear') put('kg_tblock', []);
+  tmSafeUI();
+});
 function tmPresStart() {
   if (tmPresUnsub) return; const T = tmPresApi();
   if (!T) { clearTimeout(tmPresStart.t); tmPresStart.t = setTimeout(() => { if (!$('v-house').hidden && !$('townView').hidden) tmPresStart(); }, 5000); return; }
@@ -2267,11 +2296,12 @@ function tmPresStart() {
   tmPresUnsub = T.join(list => {
     if (!list) return; const now = Date.now(), seen = new Set();
     for (const p of list) {
-      if (!p || p.id === me.pid || now - (p.t || 0) > 180000) continue; const cid = String(p.id).replace(/[^a-z0-9]/gi, '').slice(-24); seen.add(cid);
-      const old = tmFriends[cid], f = { cid, name: String(p.name || 'Friend').slice(0, 20), emoji: String(p.emoji || '🐶').slice(0, 8).replace('🐹', '\uE0B0'), x: Math.max(0, Math.min(TMW, (+p.gx || 0) * 100)), y: Math.max(0, Math.min(TMH, (+p.gy || 0) * 100)), d: p.d || 'S', say: p.say || '', st: p.t || 0 };
+      if (!p || p.id === me.pid || now - (p.t || 0) > 180000 || tmBlocked().includes(p.id)) continue; const cid = String(p.id).replace(/[^a-z0-9]/gi, '').slice(-24); seen.add(cid);
+      const old = tmFriends[cid], f = { cid, pid: p.id, name: String(p.name || 'Friend').slice(0, 20), emoji: String(p.emoji || '🐶').slice(0, 8).replace('🐹', '\uE0B0'), x: Math.max(0, Math.min(TMW, (+p.gx || 0) * 100)), y: Math.max(0, Math.min(TMH, (+p.gy || 0) * 100)), d: p.d || 'S', say: p.say || '', st: p.t || 0 };
       tmFriends[cid] = f; tmDrawFriend(f, old);
     }
     for (const cid of Object.keys(tmFriends)) if (!seen.has(cid)) { const el = $('fr_' + cid); if (el) el.remove(); delete tmFriends[cid]; }
+    tmSafeUI();
     $('tfriends').innerHTML = Object.keys(tmFriends).length ? `👫 ${Object.values(tmFriends).map(f => esc(f.name)).join(', ')} ${Object.keys(tmFriends).length > 1 ? 'are' : 'is'} in town! <span class="zh">也在小鎮裡！點他們打招呼</span>` : '';
   });
   setInterval(() => { if (!$('v-house').hidden && !$('townView').hidden) tmPresSend(); }, 60000);
