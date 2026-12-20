@@ -3757,13 +3757,19 @@ const BIZ = {
 const BIZ_TYPES = Object.keys(BIZ);
 const WEATHER = { hot: ['🥵', '很熱', 'Hot'], sunny: ['☀️', '晴天', 'Sunny'], cloudy: ['☁️', '陰天', 'Cloudy'], rainy: ['🌧️', '下雨', 'Rainy'], cold: ['🥶', '很冷', 'Cold'] };
 const BIZ_WORDS = [['biz_price', '💲', '價錢', 'Price'], ['biz_cost', '📦', '成本', 'Cost'], ['biz_revenue', '💵', '營收', 'Revenue'], ['biz_profit', '📈', '利潤', 'Profit'], ['biz_customer', '🙋', '客人', 'Customer'], ['biz_rent', '🏠', '租金', 'Rent'], ['biz_inventory', '🗃️', '庫存', 'Inventory'], ['biz_supplier', '🚚', '批發商', 'Supplier'], ['biz_soldout', '🚫', '賣完了', 'Sold out'], ['biz_ad', '📣', '廣告', 'Advertisement'], ['biz_helper', '🧑‍🍳', '幫手', 'Helper'], ['biz_wage', '💰', '薪水', 'Wage'], ['biz_review', '⭐', '評價', 'Review'], ['biz_competitor', '🦊', '對手', 'Competitor'], ['biz_bank', '🏦', '銀行', 'Bank'], ['biz_loan', '🤝', '借款', 'Loan'], ['biz_interest', '💹', '利息', 'Interest'], ['biz_boss', '🧑‍💼', '老闆', 'Boss'], ['biz_open', '🟢', '營業中', 'Open'], ['biz_closed', '🔴', '休息中', 'Closed'], ['biz_discount', '🏷️', '打折', 'Discount'], ['biz_deposit', '📥', '存錢', 'Deposit'], ['biz_withdraw', '📤', '領錢', 'Withdraw'], ['biz_savings', '🐷', '存款', 'Savings'], ['biz_balance', '⚖️', '餘額', 'Balance'], ['biz_passbook', '📒', '存摺', 'Passbook']];
-const BIZ_RUNS = 5, BIZ_MAXSHOP = 3, BIZ_SIGN = [0, 100, 200], AD_COST = 20, HELPER_WAGE = 15, LOAN_RATE = .1, LOAN_DAYS = 3;
+const BIZ_MAXSHOP = 3, BIZ_SIGN = [0, 100, 200], AD_COST = 20, HELPER_WAGE = 15, LOAN_RATE = .1, LOAN_DAYS = 3;
 const BIZ_CUST = ['🐶', '🐱', '🐰', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐹', '🦉'];
 const BIZ_GOALS = [['open', '開第一家店', s => s.shops.length >= 1, 'Open your first shop'], ['sold10', '賣出 10 個東西', s => (s.sold || 0) >= 10, 'Sell 10 things'], ['profit', '第一次賺錢（利潤比 0 多）', s => (s.best || 0) > 0, 'Make a profit for the first time'], ['p200', '總利潤到 200', s => (s.profit || 0) >= 200, 'Reach 200 total profit'], ['star4', '有一家店評價到 4 顆星', s => s.shops.some(x => x.rep >= 4), 'Get a 4-star review'], ['two', '開第二家店', s => s.shops.length >= 2, 'Open a second shop'], ['loan', '跟銀行借錢，而且還清', s => (s.repaid || 0) >= 1, 'Take a loan and pay it back'], ['save100', '銀行存款到 100 金幣', () => bankBal() >= 100, 'Save 100 coins in the bank'], ['three', '開第三家店', s => s.shops.length >= 3, 'Open a third shop'], ['p1000', '總利潤到 1000', s => (s.profit || 0) >= 1000, 'Reach 1000 total profit']];
 const BIZ_TITLES = [[0, '🧒', '小老闆', 'Little boss'], [2, '🧑‍🍳', '店長', 'Shop manager'], [5, '🧑‍💼', '大老闆', 'Big boss'], [8, '🏆', '企業家', 'Entrepreneur']];
 const bizOf = w => (w.biz = w.biz || { mode: null, shops: [], days: 0, sold: 0, profit: 0, best: 0, repaid: 0, loan: null });
 const bizItem = (type, k) => BIZ[type][5].find(i => i[0] === k);
 const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+// 營業次數：每讀完一本英文繪本（pb_books）換一次，不限總數。第一次打開時只記下目前讀過幾本，之前讀的不算。
+const bookReads = () => Object.values(get('pb_books', {}) || {}).reduce((a, r) => a + ((r && r.n) || 0), 0);
+// 營業券的基準和已用張數存在孩子的小鎮存檔（kg_world.biz）裡，跟著孩子帳號走，不是跟著裝置
+const bizBk = () => { const w = world(), s = bizOf(w); if (typeof s.bk0 !== 'number') { s.bk0 = bookReads(); s.bkUsed = 0; saveWorld(w); } return s; };
+const bizCredits = () => { const b = bizBk(); return Math.max(0, bookReads() - b.bk0 - (b.bkUsed || 0)); };
+const goBooks = () => { try { window.top.location.href = '/phonics-word-game/books/'; } catch (e) { location.href = '/phonics-word-game/books/'; } };
 const bizRunsToday = () => Object.values(ledger()).filter(e => e.why === 'bizday' && e.t && new Date(e.t).toDateString() === new Date().toDateString()).length;
 const goalsDone = () => new Set(Object.values(ledger()).filter(e => e.why === 'bizgoal').map(e => e.ref));
 const bizTitle = n => BIZ_TITLES.filter(t => n >= t[0]).pop();
@@ -3786,17 +3792,17 @@ function openBiz(keep) {
   }
   if (bizView === 'shop' && s.shops[bizShop]) return openBizShop(keep);
   if (bizView === 'bank') return openBank(keep);
-  const n = goalsDone().size, T = bizTitle(n), runs = bizRunsToday(), pro = s.mode === 'pro';
+  const n = goalsDone().size, T = bizTitle(n), runs = bizCredits(), pro = s.mode === 'pro';
   const loan = s.loan ? `<div class="bizwarn">🏦 You borrowed ${s.loan.amt} coins and owe ${s.loan.owe}.${s.days >= s.loan.due ? ' It is due now! Each day you open, 5% more is added. Pay it back soon.' : ` Pay it back in ${s.loan.due - s.days} more days.`}<span class="zb">你跟銀行借了 ${s.loan.amt} 金幣，要還 ${s.loan.owe} 金幣${s.days >= s.loan.due ? '，已經到期了！到期後每營業一次多 5% 罰款，快去還錢吧' : `，再營業 ${s.loan.due - s.days} 次要還`}。</span></div>` : '';
   const shops = s.shops.map((x, i) => { const B = BIZ[x.type]; return `<div class="bizcard"><b>${B[0]}</b><div><strong>${esc(B[2])}</strong> <small>${B[1]}</small><br><span>${stars(x.rep)} ・ Sign level ${x.sign} ・ Open ${x.days || 0} days</span><br><span>${pro ? `Total profit ${x.profit || 0}` : `Earned ${x.profit || 0} coins`}</span></div><button class="btn small" data-bizgo="${i}">Go in ➡️ <span class="zh">走進去</span></button></div>`; }).join('');
   const canOpen = s.shops.length < BIZ_MAXSHOP, fee = pro ? BIZ[BIZ_TYPES[0]][3] * (s.shops.length + 1) : 0;
-  showPlace(placeHead('💼', '我的店', 'My shop', 'myshop') + `<div class="bizhead"><span class="ttl">${T[1]} You are a <strong>${T[3]}</strong> <span class="zh">${T[2]}</span> <button class="btn small ghost" data-say="bt_${T[3].replace(/ /g, '').toLowerCase()}" data-en="${esc(T[3])}" data-zh="${T[2]}" data-e="${T[1]}">🔊 ${T[3]}</button></span><span>Open <strong>${Math.max(0, BIZ_RUNS - runs)}</strong> more times today <span class="zh">今天還可以營業</span></span><span>${pro ? '🚀 Pro <span class="zh">進階版</span>' : '🌱 Easy <span class="zh">簡單版</span>'} <button class="btn small ghost" id="bizMode">Change <span class="zh">換玩法</span></button></span></div>${loan}
+  showPlace(placeHead('💼', '我的店', 'My shop', 'myshop') + `<div class="bizhead"><span class="ttl">${T[1]} You are a <strong>${T[3]}</strong> <span class="zh">${T[2]}</span> <button class="btn small ghost" data-say="bt_${T[3].replace(/ /g, '').toLowerCase()}" data-en="${esc(T[3])}" data-zh="${T[2]}" data-e="${T[1]}">🔊 ${T[3]}</button></span><span>📖 Book passes <strong>${runs}</strong> <span class="zh">繪本營業券（讀完一本繪本得 1 張）</span> <button class="btn small ghost" id="bizBooks">Read a book <span class="zh">去讀繪本</span></button></span><span>${pro ? '🚀 Pro <span class="zh">進階版</span>' : '🌱 Easy <span class="zh">簡單版</span>'} <button class="btn small ghost" id="bizMode">Change <span class="zh">換玩法</span></button></span></div>${loan}
     ${shops ? `<div class="bizlist">${shops}</div>` : '<p class="lead">No shops yet. Open one!<span class="zb">還沒有店。開一家吧！</span></p>'}
     ${canOpen ? `<h3>Open a new shop <span class="zh">開一家新的店</span></h3><div class="bizopen">${BIZ_TYPES.map(t => { const B = BIZ[t], f = pro ? B[3] * (s.shops.length + 1) : 0; return `<button class="good" data-bizopen="${t}"><span class="pic" style="display:grid;place-items:center">${B[0]}</span><strong>${esc(B[2])}</strong><span class="en">${B[1]}</span><small>${TXT_EN['bz_' + t]}<span class="zb">${B[7]}</span></small><span class="btn small">${f ? `💰 ${f} Open <span class="zh">開店</span>` : 'Open free <span class="zh">免費開店</span>'}</span></button>`; }).join('')}</div>` : `<p class="lead">You have ${BIZ_MAXSHOP} shops. Amazing!<span class="zb">已經有 ${BIZ_MAXSHOP} 家店了，好厲害！</span></p>`}
     <p style="text-align:center"><button class="btn ghost" id="bizBank">🏦 Go to the bank <span class="zb">去銀行（${pro ? '存錢、借錢' : '存錢'}）</span></button></p>
     <h3>🏅 Boss goals <span class="zb">老闆的目標（每完成一個送 2 顆寶石）</span></h3><div class="goals">${BIZ_GOALS.filter(g => pro || !['loan'].includes(g[0])).map(g => `<span class="${goalsDone().has(g[0]) ? 'ok' : ''}">${goalsDone().has(g[0]) ? '✅' : '⬜'} ${g[3]} <span class="zh">${g[1]}</span></span>`).join('')}</div>
     <h3>📖 Business words <span class="zh">做生意的英文</span></h3><div class="words">${BIZ_WORDS.filter(x => pro || ['biz_price', 'biz_customer', 'biz_soldout', 'biz_open', 'biz_closed', 'biz_boss', 'biz_review', 'biz_profit'].includes(x[0])).map(x => `<button data-say="${x[0]}" data-en="${esc(x[3])}" data-zh="${esc(x[2])}" data-e="${x[1]}"><b>${x[1]}</b>${esc(x[3])}<small>${x[2]}</small></button>`).join('')}</div>
-    <details class="bizhelp"><summary>❓ How to run a shop <span class="zh">怎麼做生意</span></summary><ul>${pro ? '<li><b>Revenue 營收</b>: the money customers pay you.<span class="zb">客人付給你的錢。</span></li><li><b>Cost 成本</b>: stock, rent, ads and helper wages. This is money you spend.<span class="zb">進貨、租金、廣告、幫手薪水，這些是你花掉的錢。</span></li><li><b>Profit 利潤</b> = Revenue − Cost. Above 0 means you made money.<span class="zb">利潤 = 營收 − 成本。利潤比 0 多才是賺錢。</span></li><li>Too high a price and customers leave. Too low and you earn little. Find the right price!<span class="zb">價錢太高，客人會嫌貴走掉；太低，賣很多卻賺很少。找到剛好的價錢！</span></li><li>Check the weather forecast to decide how much to buy. It is not always right.<span class="zb">看天氣預報決定進多少貨。預報不一定準喔。</span></li><li>Better reviews bring more customers.<span class="zb">評價越好，下次來的客人越多。</span></li><li>You can borrow from the bank, but you pay back a bit more (interest).<span class="zb">錢不夠可以跟銀行借，但要多還一點利息。</span></li>' : '<li>Pick a price: Cheap, Just right or Pricey.<span class="zb">選價錢：便宜、剛好、貴。</span></li><li>Tap “Open” and see how many customers come.<span class="zb">按「開門營業」，看看有多少客人來買。</span></li><li>Too pricey and customers leave. Too cheap and you earn less. Find the best price!<span class="zb">太貴客人會走掉，太便宜賺得少。試試看哪一個價錢最好！</span></li>'}<li>You can open ${BIZ_RUNS} times a day. Answer one English word before you open.<span class="zb">每天最多營業 ${BIZ_RUNS} 次，每次開門前要先答對一個英文字。</span></li></ul></details>`, keep);
+    <details class="bizhelp"><summary>❓ How to run a shop <span class="zh">怎麼做生意</span></summary><ul>${pro ? '<li><b>Revenue 營收</b>: the money customers pay you.<span class="zb">客人付給你的錢。</span></li><li><b>Cost 成本</b>: stock, rent, ads and helper wages. This is money you spend.<span class="zb">進貨、租金、廣告、幫手薪水，這些是你花掉的錢。</span></li><li><b>Profit 利潤</b> = Revenue − Cost. Above 0 means you made money.<span class="zb">利潤 = 營收 − 成本。利潤比 0 多才是賺錢。</span></li><li>Too high a price and customers leave. Too low and you earn little. Find the right price!<span class="zb">價錢太高，客人會嫌貴走掉；太低，賣很多卻賺很少。找到剛好的價錢！</span></li><li>Check the weather forecast to decide how much to buy. It is not always right.<span class="zb">看天氣預報決定進多少貨。預報不一定準喔。</span></li><li>Better reviews bring more customers.<span class="zb">評價越好，下次來的客人越多。</span></li><li>You can borrow from the bank, but you pay back a bit more (interest).<span class="zb">錢不夠可以跟銀行借，但要多還一點利息。</span></li>' : '<li>Pick a price: Cheap, Just right or Pricey.<span class="zb">選價錢：便宜、剛好、貴。</span></li><li>Tap “Open” and see how many customers come.<span class="zb">按「開門營業」，看看有多少客人來買。</span></li><li>Too pricey and customers leave. Too cheap and you earn less. Find the best price!<span class="zb">太貴客人會走掉，太便宜賺得少。試試看哪一個價錢最好！</span></li>'}<li>Read one picture book to get 1 book pass. Each opening uses 1 pass. There is no daily limit!<span class="zb">讀完一本英文繪本，得到 1 張營業券；每次開門用 1 張，一天開幾次都可以！</span></li><li>Answer one English word before you open.<span class="zb">每次開門前還要先答對一個英文字。</span></li></ul></details>`, keep);
 }
 function newShop(type) { return { id: uid('b'), type, sign: 1, rep: 3, inv: {}, price: Object.fromEntries(BIZ[type][5].map(i => [i[0], i[5]])), easy: 1, days: 0, profit: 0, sold: 0, last: null }; }
 function planFor(x, pro) {
@@ -3816,7 +3822,7 @@ function payNow(x, p) {
 function openBizShop(keep) {
   const w = world(), s = bizOf(w), x = s.shops[bizShop], B = BIZ[x.type], pro = s.mode === 'pro';
   if (!bizPlan || bizPlan.id !== x.id) bizPlan = Object.assign(planFor(x, pro), { id: x.id });
-  const p = bizPlan, W = WEATHER[p.weather], pay = payNow(x, p), runs = BIZ_RUNS - bizRunsToday();
+  const p = bizPlan, W = WEATHER[p.weather], pay = payNow(x, p), runs = bizCredits();
   let html = `<div class="row" style="margin-bottom:10px"><button class="btn ghost small" id="bizBack">⬅️ My shop <span class="zh">我的店</span></button><strong style="font-size:22px">${B[0]} ${esc(B[2])} <span class="zh">${B[1]}</span></strong><button class="btn ghost small" data-say="bz_${x.type}" data-en="${esc(B[2])}" data-zh="${B[1]}" data-e="${B[0]}">🔊 ${esc(B[2])}</button></div>`;
   html += `<div class="bizbar"><span>${stars(x.rep)} Review <span class="zh">評價</span></span><span>Sign level ${x.sign} <span class="zh">招牌</span>${pro && x.sign < 3 ? ` <button class="btn small ghost" id="bizSign">⬆️ Upgrade 💰${BIZ_SIGN[x.sign]}</button>` : ''}</span><span>💰 ${coins()} coins</span></div>`;
   html += `<div class="fc"><button class="wbtn" data-say="w_${p.weather}" data-en="${W[2]}" data-zh="${W[1]}" data-e="${W[0]}"><b>${W[0]}</b></button><div><strong>Forecast: ${W[2]} <span class="zh">天氣預報：${W[1]}</span></strong><br><small>${TXT_EN['bz_' + x.type]}<span class="zb">${B[7]}</span></small>${p.comp ? `<br><span class="comp">🦊 The fox nearby sells ${esc(bizItem(x.type, p.comp.k)[3].toLowerCase())} for ${p.comp.p} coins.<span class="zb">附近的狐狸也在賣${bizItem(x.type, p.comp.k)[2]}，一個 ${p.comp.p} 金幣。</span></span>` : ''}</div></div>`;
@@ -3827,7 +3833,7 @@ function openBizShop(keep) {
   } else {
     html += `<div class="stock">${B[5].map(it => `<div class="srow easy"><button class="pic" data-say="${it[0]}" data-en="${esc(it[3])}" data-zh="${esc(it[2])}" data-e="${it[1]}">${it[1]}</button><div class="sinfo"><strong>${esc(it[3])}</strong> <small>${it[2]}</small></div><div class="ctl">${['Cheap <span class="zh">便宜</span>', 'Just right <span class="zh">剛好</span>', 'Pricey <span class="zh">貴</span>'].map((n, lv) => `<button class="st${(x.easy ?? 1) === lv ? ' on' : ''}" data-easy="${lv}">${n} ${easyPrice(it, lv)}</button>`).join('')}</div></div>`).join('')}</div><p class="lead">You have 6 of each thing ready. Pick a price and open!<span class="zb">每樣東西都準備好 6 個，選一個價錢就可以開門了。</span></p>`;
   }
-  html += `<p style="text-align:center"><button class="btn green" id="bizGo" ${runs > 0 ? '' : 'disabled'}>🟢 Open <span class="zh">開門營業</span></button></p>${runs > 0 ? '' : '<p class="lead" style="text-align:center">No more openings today. Come back tomorrow, or play learning games for coins!<span class="zb">今天的營業次數用完了，明天再來，或去學習遊戲賺金幣吧！</span></p>'}`;
+  html += `<p style="text-align:center"><button class="btn green" id="bizGo" ${runs > 0 ? '' : 'disabled'}>🟢 Open <span class="zh">開門營業</span></button></p>${runs > 0 ? '' : '<p class="lead" style="text-align:center">You need a book pass. Read a picture book first!<span class="zb">要有營業券才能開門。先去讀一本英文繪本吧！</span><br><button class="btn" id="bizBooks">📖 Read a book <span class="zh">去讀繪本</span></button></p>'}`;
   if (x.last) html += `<details class="bizhelp"><summary>📋 Last report <span class="zh">上一次的報表</span></summary>${reportHtml(x.last, pro)}</details>`;
   showPlace(html, keep);
 }
@@ -3856,16 +3862,17 @@ function simulate(x, p, pro) {
 }
 async function startDay() {
   const w = world(), s = bizOf(w), x = s.shops[bizShop], p = bizPlan, pro = s.mode === 'pro';
-  if (bizRunsToday() >= BIZ_RUNS) return toast('No more openings today. Come back tomorrow!|今天的營業次數用完了，明天再來');
+  if (bizCredits() < 1) { S.no(); return toast('Read a picture book first to get a book pass!|先讀完一本英文繪本，才能開門營業喔'); }
   const pay = pro ? payNow(x, p) : { total: 0, stock: 0, own: 0, rent: 0, ad: 0, wage: 0 };
   if (pro && !Object.values(p.qty).some(q => q > 0) && !Object.values(x.inv).some(q => q > 0)) { S.no(); return toast('Nothing to sell. Buy some stock first!|店裡沒有東西可以賣，先進貨吧'); }
   if (pay.total > coins()) { S.no(); return toast(`You need ${pay.total - coins()} more coins. Buy less, or borrow from the bank.|還差 ${pay.total - coins()} 金幣。少進一點貨，或去銀行借錢`); }
   if (!(await bizQuiz())) return;
+  if (bizCredits() < 1) return; // 答題中途不能多開
   // 從自己的菜籃、牧場拿貨
   if (pro) for (const it of BIZ[x.type][5]) if (it[7] && p.qty[it[0]]) { const st = it[7] === 'basket' ? w.basket : w.pantry, o = Math.min(p.qty[it[0]], st[it[0]] || 0); if (o) st[it[0]] -= o; }
   if (pay.total) addLed('bizpay', { coin: -pay.total }, x.id);
   const r = simulate(x, p, pro); r.pay = pay; r.profit = r.revenue - pay.total;
-  const w2 = world(); Object.assign(w2.basket, w.basket); Object.assign(w2.pantry, w.pantry);
+  const w2 = world(); bizOf(w2).bkUsed = (bizOf(w2).bkUsed || 0) + 1; Object.assign(w2.basket, w.basket); Object.assign(w2.pantry, w.pantry);
   const s2 = bizOf(w2), x2 = s2.shops.find(y => y.id === x.id);
   x2.inv = pro ? r.keep : {}; x2.rep = Math.round((x2.rep * .7 + r.dayStar * .3) * 10) / 10; x2.days = (x2.days || 0) + 1; x2.sold = (x2.sold || 0) + r.sold; x2.profit = (x2.profit || 0) + (pro ? r.profit : r.revenue);
   s2.days = (s2.days || 0) + 1; s2.sold = (s2.sold || 0) + r.sold; s2.profit = (s2.profit || 0) + (pro ? r.profit : r.revenue); s2.best = Math.max(s2.best || 0, pro ? r.profit : r.revenue);
@@ -3964,6 +3971,7 @@ function openBank(keep) {
 async function bizClick(b) {
   const w = world(), s = bizOf(w);
   if (b.dataset.bizmode) { S.tap(); s.mode = b.dataset.bizmode; saveWorld(w); bizView = 'home'; openBiz(); return true; }
+  if (b.id === 'bizBooks') { S.tap(); goBooks(); return true; }
   if (b.id === 'bizMode') { const r = await dialog('<p>Which way to play? Your shops and coins stay.<span class="zb">要換成哪一種玩法？店和金幣都會留著。</span></p>', [['🌱 Easy <span class="zh">簡單版</span>', s.mode === 'easy' ? 'green' : 'ghost'], ['🚀 Pro <span class="zh">進階版</span>', s.mode === 'pro' ? 'blue' : 'ghost'], ['No change <span class="zh">不換</span>', 'ghost']]); if (r < 2) { const w2 = world(); bizOf(w2).mode = r ? 'pro' : 'easy'; saveWorld(w2); bizPlan = null; openBiz(true); } return true; }
   if (b.id === 'bizBack') { S.tap(); bizView = 'home'; bizRun = null; openBiz(); return true; }
   if (b.id === 'bizBank') { S.tap(); bizView = 'bank'; openBank(); return true; }
@@ -4010,9 +4018,9 @@ function bizChange(e) {
   if (e.target.id === 'bizAd' && bizPlan) { bizPlan.ad = e.target.checked; openBizShop(true); }
   if (e.target.id === 'bizHelper' && bizPlan) { bizPlan.helper = e.target.checked; openBizShop(true); }
 }
-const BIZ_IDS = new Set(['bizMode', 'bizBack', 'bizBank', 'bizSign', 'bizGo', 'bizAgain', 'bizSkip', 'bankRepay']);
+const BIZ_IDS = new Set(['bizBooks', 'bizMode', 'bizBack', 'bizBank', 'bizSign', 'bizGo', 'bizAgain', 'bizSkip', 'bankRepay']);
 const isBizBtn = b => BIZ_IDS.has(b.id) || ['bizmode', 'bizgo', 'bizopen', 'q', 'pr', 'easy', 'borrow', 'dep', 'wd'].some(k => b.dataset[k] != null);
-window.__town = { bank: () => bankBal(), coins: () => coins(), bodyQ: () => bodyQ, biz: () => bizOf(world()), goals: () => [...goalsDone()], runs: () => bizRunsToday(), gem: () => bag().gem, data: { SHOPS, DEPTS, HWORDS, ORGANS, BODYP, BIZ, BIZ_WORDS, WEATHER, BIZ_TITLES, ANIMALS } }; // 給自動測試用
+window.__town = { credits: () => bizCredits(), bank: () => bankBal(), coins: () => coins(), bodyQ: () => bodyQ, biz: () => bizOf(world()), goals: () => [...goalsDone()], runs: () => bizRunsToday(), gem: () => bag().gem, data: { SHOPS, DEPTS, HWORDS, ORGANS, BODYP, BIZ, BIZ_WORDS, WEATHER, BIZ_TITLES, ANIMALS } }; // 給自動測試用
 /* ===== 寵物房（立體）：小寵物吃喝玩，用品可以用手拖來拖去 ===== */
 const PRPETS = ['ham', 'rabbit', 'hedgehog', 'turtle', 'parrot'];
 const PRC = 7, PRR = 5, PWH = 96;
