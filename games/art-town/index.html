@@ -5966,6 +5966,16 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #kcAdult .alc p{margin:4px 0 0;font-size:.85em;color:#5d536a}
 </style>`);
 let kcCuis = get('kg_kcuis', 'all');
+let kcQty = Math.min(100, Math.max(1, Math.round(+get('kg_kcqty', 1)) || 1)); // 一次做幾份（1～100）
+function kcQtyBar() {
+  let d = $('kcQty'); if (!d) { $('recipes').insertAdjacentHTML('beforebegin', '<div id="kcQty" class="card" style="margin:8px 0;padding:8px 10px"></div>'); d = $('kcQty'); }
+  if ($('kcQr')) { // 已經畫好：只更新數字，不重畫（不然拖曳到一半滑桿會被換掉）
+    $('kcQn').textContent = kcQty; if (+$('kcQr').value !== kcQty) $('kcQr').value = kcQty;
+    d.querySelectorAll('[data-kq^="="]').forEach(b => b.classList.toggle('ghost', +b.dataset.kq.slice(1) !== kcQty)); return;
+  }
+  d.innerHTML = `<div style="font-weight:800">🍳 How many to cook? <span class="zh">一次做幾份？</span> <b id="kcQn" style="font-size:20px">${kcQty}</b></div><div style="display:flex;align-items:center;gap:8px;margin:6px 0"><button type="button" class="btn small ghost" data-kq="-1" aria-label="Less">−</button><input type="range" id="kcQr" min="1" max="100" value="${kcQty}" style="flex:1" aria-label="How many"><button type="button" class="btn small ghost" data-kq="1" aria-label="More">+</button></div><div style="display:flex;gap:6px;flex-wrap:wrap">${[1, 10, 50, 100].map(n => `<button type="button" class="btn small ${n === kcQty ? '' : 'ghost'}" data-kq="=${n}">${n}</button>`).join('')}<span class="zb" style="align-self:center">每份 1 秒，100 份約 100 秒，可以在背景做</span></div>`;
+}
+function kcSetQty(n) { n = Math.min(100, Math.max(1, Math.round(n) || 1)); if (n === kcQty) return; kcQty = n; put('kg_kcqty', n); renderKitchen(); }
 const KC_ALL = ['all', '', '🌏', '全部', 'All dishes', '', ''];
 const KC_CAN = ['can', '', '✅', '可以做', 'Can cook now', '', '']; // 只看現在就能做的菜（各國都算）
 const KC_DRINK = ['drink', '', '🥤', '飲料', 'Drinks', '', '']; // 各國飲料（都是小朋友能喝的）
@@ -6035,13 +6045,13 @@ function renderKitchen() {
   const cu = kcCu(kcCuis), L = list(kcCuis), can = L.filter(r => canCookR(w, r)).length;
   setHTML('cuisInfo', kcCuis === 'can' ? (can ? `<p class="lead kcreadyp" style="margin:0 0 10px">These ${can} dishes are ready to cook. Tap Cook!<span class="zb">這 ${can} 道菜現在就能做，按「做料理」吧！</span></p>` : `<p class="lead" style="margin:0 0 10px">Nothing is ready yet. Pick a country and tap 🛒 Buy on a dish to get all its food.<span class="zb">現在還沒有能做的菜。選一個國家，在菜上按 🛒 買齊食材就能做了。</span></p>`) : kcCuis === 'drink' ? `<p class="lead" style="margin:0 0 10px">Drinks from around the world: tea, juice, milk and shakes. You can make ${can} of ${L.length} now.<span class="zb">世界各國的飲料：茶、果汁、牛奶和奶昔。現在可以做 ${can} 杯，共 ${L.length} 杯。</span></p>` : kcCuis === 'all' ? `<p class="lead" style="margin:0 0 10px">Tap a country to see its dishes. You can cook ${can} of ${L.length} dishes now.<span class="zb">點一個國家，看那個國家的料理。現在可以做 ${can} 道，共 ${L.length} 道。數字是現在就能做的道數。</span></p>`
     : `<div class="kcinfo">${kcFlag(cu)}<div><h4>${esc(cu[4])} <span class="zh">${cu[3]}${cu[0] === 'home' ? '' : '料理'}</span></h4><p>${esc(cu[5])}<span class="zb">${cu[6]}</span></p><p style="font-weight:800">You can cook ${can} of ${L.length} now. <span class="zh">現在可以做 ${can} 道，共 ${L.length} 道</span></p></div><button type="button" data-cusay="${cu[0]}" aria-label="Listen">🔊</button></div>`);
+  kcQtyBar();
   setHTML('recipes', L.map((r, i) => [r, miss(r), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([r]) => {
-    const ok = canCookR(w, r), c = kcCu(kcOf(r)), rest = ok ? [] : kcRest(w, r), cost = kcRestCost(rest);
+    let cq; const ok = canCookR(w, r), c = kcCu(kcOf(r)), rest = ok ? [] : kcRest(w, r), cost = kcRestCost(rest);
     return `<div class="rec${ok ? ' kcok' : ''}">${ok ? '<span class="kcokb">✅ Ready <span class="zh">可以做</span></span>' : ''}${kcCuis === 'all' || kcCuis === 'can' || kcCuis === 'drink' ? `<span class="kcbadge">${kcFlag(c)}${c[3]}</span>` : ''}<button class="recpic" type="button" data-hear="d:${r[0]}" aria-label="Listen: ${esc(r[3])}"><b>${kcE(r[0], r[1])}</b><strong>${esc(r[3])} 🔊</strong><span class="recen">${r[2]}</span></button>`
       + `<div class="need">${Object.entries(r[4]).map(([k, n]) => { const g = kcIng(k); return `<button type="button" data-hear="${g.t}:${k}" class="${have(w, k) >= n ? '' : 'miss'}" aria-label="Listen: ${esc(g.en)}">${kcE(k, g.e)}${esc(g.en)}×${n}</button>`; }).join('')}</div>`
-      + `<button class="btn small" data-cook="${r[0]}" data-e="${r[1]}" data-zh="做${esc(r[2])}" data-en="Cook ${esc(r[3])}" ${ok ? '' : 'disabled'}>🍳 Cook <span class="zh">做料理</span></button>`
-      + (canCookR(w, r, 100) ? `<button class="btn small" data-cook="${r[0]}" data-qty="100" data-e="🍳" data-zh="一次做 100 份${esc(r[2])}，每份 1 秒" data-en="Cook 100 ${esc(r[3])}">🍳 Cook ×100 <span class="zh">一次做 100 份</span></button>` : `<button class="btn small ghost kcbuyb" data-kbuy="${r[0]}" data-qty="100" data-e="🛒" data-zh="買齊 100 份${esc(r[2])}的食材 ${kcRestCost(kcRest(w, r, 100))} 金幣" ${coins() >= kcRestCost(kcRest(w, r, 100)) ? '' : 'disabled'}>🛒 Buy ×100 💰${kcRestCost(kcRest(w, r, 100))} <span class="zh">買 100 份食材</span></button>`)
-      + (ok ? '' : `<button class="btn small ghost kcbuyb" data-kbuy="${r[0]}" data-e="🛒" data-zh="買齊${esc(r[2])}的食材 ${cost} 金幣" ${coins() >= cost ? '' : 'disabled'}>🛒 Buy 💰${cost} <span class="zh">買齊食材</span></button>`) + '</div>';
+      + (canCookR(w, r, kcQty) ? `<button class="btn small" data-cook="${r[0]}" data-qty="${kcQty}" data-e="${r[1]}" data-zh="做 ${kcQty} 份${esc(r[2])}" data-en="Cook ${kcQty} ${esc(r[3])}">🍳 Cook${kcQty > 1 ? ' ×' + kcQty : ''} <span class="zh">做料理</span></button>` : `<button class="btn small" disabled>🍳 Cook${kcQty > 1 ? ' ×' + kcQty : ''} <span class="zh">做料理</span></button>`)
+      + (canCookR(w, r, kcQty) ? '' : (cq = kcRestCost(kcRest(w, r, kcQty)), `<button class="btn small ghost kcbuyb" data-kbuy="${r[0]}" data-qty="${kcQty}" data-e="🛒" data-zh="買齊 ${kcQty} 份${esc(r[2])}的食材 ${cq} 金幣" ${coins() >= cq ? '' : 'disabled'}>🛒 Buy${kcQty > 1 ? ' ×' + kcQty : ''} 💰${cq} <span class="zh">買齊食材</span></button>`)) + '</div>';
   }).join(''));
   setHTML('dishes', RECIPES.filter(r => w.dishes[r[0]]).map(r => `<span>${kcE(r[0], r[1])} ${esc(r[3])} ×${w.dishes[r[0]]} <span class="zh">${r[2]}</span></span>`).join('') || '<span>None yet. Try cooking one! <span class="zh">還沒有，做一道看看吧</span></span>');
   $('buyMeat').disabled = coins() < MEAT_PRICE;
@@ -6049,6 +6059,8 @@ function renderKitchen() {
 }
 $('cuisBar').onclick = e => { const b = e.target.closest('[data-cuis]'); if (!b) return; S.tap(); kcCuis = b.dataset.cuis; put('kg_kcuis', kcCuis); renderKitchen(); const c = kcCu(kcCuis); speak(c[4], 'cu_' + c[0]); };
 document.addEventListener('click', e => { const b = e.target.closest('.kcready'); if (!b) return; S.tap(); kcCuis = 'can'; put('kg_kcuis', kcCuis); renderKitchen(); speak('Can cook now', 'cu_can'); $('cuisInfo').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+$('f-kitchen').addEventListener('click', e => { const b = e.target.closest('#kcQty [data-kq]'); if (!b) return; S.tap(); const v = b.dataset.kq; kcSetQty(v[0] === '=' ? +v.slice(1) : kcQty + +v); });
+$('f-kitchen').addEventListener('input', e => { if (e.target.id === 'kcQr') kcSetQty(+e.target.value); });
 $('cuisInfo').onclick = e => { const b = e.target.closest('[data-cusay]'); if (!b) return; const c = kcCu(b.dataset.cusay); speak(c[5], 'cu_' + c[0] + '_i'); };
 async function kcBuyRest(id, m = 1) {
   const r = find(RECIPES, id), rows = kcRest(world(), r, m); if (!rows.length) return renderKitchen();
