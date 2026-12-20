@@ -6159,6 +6159,17 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #kcAdult .alc p{margin:4px 0 0;font-size:.85em;color:#5d536a}
 </style>`);
 let kcCuis = get('kg_kcuis', 'all');
+const fmtN = n => { n = +n || 0; if (n < 1e6) return String(n); const u = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M']].find(x => n >= x[0]); return (Math.floor(n / u[0] * 10) / 10) + u[1]; }; // 很大的數字用縮寫：99.9T
+// 一次性禮物：兌換碼只存雜湊（SHA-256），每個孩子的存檔各領一次；數量上限守在安全整數內
+const GIFTS = { '0bbb7862fbae3bf4709cabc3bd0ee23375a4ff14a2e50673dc9d8ca326537e41': { basket: { melon: 100000 }, dishes: { juice: 99999999999999 } } };
+async function kcRedeem(code) {
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(code).trim().toUpperCase())))].map(b => b.toString(16).padStart(2, '0')).join(''), g = GIFTS[h];
+  if (!g) { S.no(); return toast('That code is not right.|兌換碼不對喔'); }
+  const w = world(); w.gifts = w.gifts || {};
+  if (w.gifts[h]) { S.no(); return toast('You already used this code.|這個碼已經用過了'); }
+  for (const m of ['basket', 'dishes']) for (const [k, n] of Object.entries(g[m] || {})) w[m][k] = Math.min(Number.MAX_SAFE_INTEGER / 8, (w[m][k] || 0) + n);
+  w.gifts[h] = Date.now(); saveWorld(w); S.win(); confetti(['🎁', '🍉', '✨']); toast('Gift! 🍉 100000 watermelons and lots of juice!|禮物來了！西瓜和西瓜汁都送給你了'); renderKitchen();
+}
 const KC_MAX = 99999, KC_SLOW = 2000; // 份數上限只是保險；超過 2000 份一次算完，不用等
 let kcQty = Math.min(KC_MAX, Math.max(1, Math.round(+get('kg_kcqty', 1)) || 1)); // 一次做幾份（1～2000）
 function kcQtyBar() {
@@ -6228,9 +6239,9 @@ function kcReadyBar(n) { // 廚房最上面：現在可以做幾道，一按就�
 function renderKitchen() {
   const w = world(); kcFlagsOn();
   const foodThings = [...new Set(RECIPES.flatMap(r => Object.keys(r[4])))].filter(k => !find(CROPS, k) && !find(PRODUCTS, k) && kcThing(k) && (w.things || {})[k] > 0);
-  setHTML('pantry', CROPS.filter(c => w.basket[c[0]]).map(c => `<span>${kcE(c[0], c[1])} ${esc(EN[c[0]] || c[2])} ×${w.basket[c[0]]} <span class="zh">${c[2]}</span></span>`)
-    .concat(PRODUCTS.filter(p => w.pantry[p[0]]).map(p => `<span>${kcE(p[0], p[1])} ${esc(EN[p[0]] || p[2])} ×${w.pantry[p[0]]} <span class="zh">${p[2]}</span></span>`))
-    .concat(foodThings.map(k => { const g = kcIng(k); return `<span>${g.e} ${esc(g.en)} ×${w.things[k]} <span class="zh">${g.zh}</span></span>`; })).join('')
+  setHTML('pantry', CROPS.filter(c => w.basket[c[0]]).map(c => `<span>${kcE(c[0], c[1])} ${esc(EN[c[0]] || c[2])} ×${fmtN(w.basket[c[0]])} <span class="zh">${c[2]}</span></span>`)
+    .concat(PRODUCTS.filter(p => w.pantry[p[0]]).map(p => `<span>${kcE(p[0], p[1])} ${esc(EN[p[0]] || p[2])} ×${fmtN(w.pantry[p[0]])} <span class="zh">${p[2]}</span></span>`))
+    .concat(foodThings.map(k => { const g = kcIng(k); return `<span>${g.e} ${esc(g.en)} ×${fmtN(w.things[k])} <span class="zh">${g.zh}</span></span>`; })).join('')
     || '<span>No ingredients yet. Harvest the field, get eggs and milk at the ranch, or buy food in town.<span class="zb">還沒有食材。先去田地採收、到牧場拿蛋和牛奶，或到小鎮商店買</span></span>');
   if (!kcCu(kcCuis)) kcCuis = 'all';
   const list = c => RECIPES.filter(r => c === 'all' || (c === 'can' ? canCookR(w, r) : c === 'drink' ? KC.drinks.includes(r[0]) : kcOf(r) === c));
@@ -6247,12 +6258,17 @@ function renderKitchen() {
     return `<div class="rec${ok ? ' kcok' : ''}">${ok ? '<span class="kcokb">✅ Ready <span class="zh">可以做</span></span>' : ''}${kcCuis === 'all' || kcCuis === 'can' || kcCuis === 'drink' ? `<span class="kcbadge">${kcFlag(c)}${c[3]}</span>` : ''}<button class="recpic" type="button" data-hear="d:${r[0]}" aria-label="Listen: ${esc(r[3])}"><b>${kcE(r[0], r[1])}</b><strong>${esc(r[3])} 🔊</strong><span class="recen">${r[2]}</span></button>`
       + `<div class="need">${Object.entries(r[4]).map(([k, n]) => { const g = kcIng(k); return `<button type="button" data-hear="${g.t}:${k}" class="${have(w, k) >= n ? '' : 'miss'}" aria-label="Listen: ${esc(g.en)}">${kcE(k, g.e)}${esc(g.en)}×${n}</button>`; }).join('')}</div>`
       + (canCookR(w, r, kcQty) ? `<button class="btn small" data-cook="${r[0]}" data-qty="${kcQty}" data-e="${r[1]}" data-zh="做 ${kcQty} 份${esc(r[2])}" data-en="Cook ${kcQty} ${esc(r[3])}">🍳 Cook${kcQty > 1 ? ' ×' + kcQty : ''} <span class="zh">做料理</span></button>` : `<button class="btn small" disabled>🍳 Cook${kcQty > 1 ? ' ×' + kcQty : ''} <span class="zh">做料理</span></button>`)
-      + (kcCanN(w, r) > 0 && kcCanN(w, r) !== kcQty ? `<button class="btn small ghost" data-cook="${r[0]}" data-qty="${kcCanN(w, r)}" data-e="${r[1]}" data-zh="全部做，共 ${kcCanN(w, r)} 份${esc(r[2])}" data-en="Cook all ${kcCanN(w, r)} ${esc(r[3])}">🍳 Cook all ×${kcCanN(w, r)} <span class="zh">全部做</span></button>` : '')
+      + (kcCanN(w, r) > 0 && kcCanN(w, r) !== kcQty ? `<button class="btn small ghost" data-cook="${r[0]}" data-qty="${kcCanN(w, r)}" data-e="${r[1]}" data-zh="全部做，共 ${kcCanN(w, r)} 份${esc(r[2])}" data-en="Cook all ${kcCanN(w, r)} ${esc(r[3])}">🍳 Cook all ×${fmtN(kcCanN(w, r))} <span class="zh">全部做</span></button>` : '')
       + (canCookR(w, r, kcQty) ? '' : (cq = kcRestCost(kcRest(w, r, kcQty)), `<button class="btn small ghost kcbuyb" data-kbuy="${r[0]}" data-qty="${kcQty}" data-e="🛒" data-zh="買齊 ${kcQty} 份${esc(r[2])}的食材 ${cq} 金幣" ${coins() >= cq ? '' : 'disabled'}>🛒 Buy${kcQty > 1 ? ' ×' + kcQty : ''} 💰${cq} <span class="zh">買齊食材</span></button>`)) + '</div>';
   }).join(''));
-  setHTML('dishes', RECIPES.filter(r => w.dishes[r[0]]).map(r => `<span>${kcE(r[0], r[1])} ${esc(r[3])} ×${w.dishes[r[0]]} <span class="zh">${r[2]}</span></span>`).join('') || '<span>None yet. Try cooking one! <span class="zh">還沒有，做一道看看吧</span></span>');
+  setHTML('dishes', RECIPES.filter(r => w.dishes[r[0]]).map(r => `<span>${kcE(r[0], r[1])} ${esc(r[3])} ×${fmtN(w.dishes[r[0]])} <span class="zh">${r[2]}</span></span>`).join('') || '<span>None yet. Try cooking one! <span class="zh">還沒有，做一道看看吧</span></span>');
   $('buyMeat').disabled = coins() < MEAT_PRICE;
-  kcAdultRender();
+  kcAdultRender(); kcGiftBox();
+}
+function kcGiftBox() {
+  if ($('kcGift')) return;
+  $('f-kitchen').insertAdjacentHTML('beforeend', '<details id="kcGift" style="margin-top:14px"><summary style="font-weight:800;cursor:pointer">🎁 Gift code <span class="zh">兌換碼</span></summary><p style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><input id="kcGiftIn" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX" style="flex:1;min-width:150px;font-size:18px;padding:6px 10px;border:2px solid #ffc24a;border-radius:10px"><button type="button" class="btn small" id="kcGiftBtn">Get <span class="zh">領取</span></button></p></details>');
+  $('kcGiftBtn').onclick = () => { S.tap(); kcRedeem($('kcGiftIn').value).then(() => { $('kcGiftIn').value = ''; }); };
 }
 $('cuisBar').onclick = e => { const b = e.target.closest('[data-cuis]'); if (!b) return; S.tap(); kcCuis = b.dataset.cuis; put('kg_kcuis', kcCuis); renderKitchen(); const c = kcCu(kcCuis); speak(c[4], 'cu_' + c[0]); };
 document.addEventListener('click', e => { const b = e.target.closest('.kcready'); if (!b) return; S.tap(); kcCuis = 'can'; put('kg_kcuis', kcCuis); renderKitchen(); speak('Can cook now', 'cu_can'); $('cuisInfo').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
