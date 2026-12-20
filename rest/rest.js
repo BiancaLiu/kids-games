@@ -116,8 +116,9 @@
       '<circle class="arc" cx="100" cy="100" r="' + R + '" fill="none" stroke="#2fb36b" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="0"/></svg>' +
       '<div class="t"><b class="cd">--:--</b><small>後可以再玩</small></div></div>' +
       '<div class="tip" aria-live="polite"><span class="e"></span><p></p></div>' +
-      '<p class="note">已經玩了 ' + Math.round(CFG.play / 60e3) + ' 分鐘，讓眼睛和身體休息一下。時間到會自動打開。</p></div>';
-    var block = function (e) { e.preventDefault(); e.stopPropagation(); };
+      '<p class="note">已經玩了 ' + Math.round(CFG.play / 60e3) + ' 分鐘，讓眼睛和身體休息一下。時間到會自動打開。</p>' +
+      '<p><a class="books" href="/phonics-word-game/books/" style="display:inline-block;margin-top:10px;padding:12px 22px;border-radius:999px;background:#2fb36b;color:#fff;font-weight:900;font-size:18px;text-decoration:none">📚 去讀英文繪本</a></p></div>';
+    var block = function (e) { if (e.target && e.target.closest && e.target.closest('a.books')) return; e.preventDefault(); e.stopPropagation(); };
     ['pointerdown', 'click', 'touchstart', 'touchmove', 'wheel', 'contextmenu'].forEach(function (t) { ov.addEventListener(t, block, { passive: false }); });
     (document.body || document.documentElement).appendChild(ov);
     showTip(); tipT = setInterval(function () { tipI = (tipI + 1) % TIPS.length; showTip(); }, 30e3);
@@ -138,7 +139,10 @@
   function keyBlock(e) { if (locked) { e.preventDefault(); e.stopPropagation(); } }
   addEventListener('keydown', keyBlock, true); addEventListener('keyup', keyBlock, true); addEventListener('keypress', keyBlock, true);
 
+  /* Phonics 單字樂園、英文繪本不鎖：休息時間也可以讀繪本、玩 Phonics（計時照算，回到樂園才顯示休息） */
+  function inPhonics() { return /\/phonics-word-game\//.test(location.pathname); }
   function setLock(on, left) {
+    if (on && inPhonics()) on = false;
     if (on) {
       if (!locked) { locked = true; hush(); document.documentElement.classList.add('kg-resting'); if (ui) build(); try { dispatchEvent(new CustomEvent('kgrest', { detail: { resting: true } })); } catch (e) {} }
       else hush();
