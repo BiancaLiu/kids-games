@@ -1081,8 +1081,36 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
 /* ===== 存檔：和學習遊戲樂園同一組鍵，之後雲端同步（coin-sync + art-town/wallet-sync.js）直接接上 ===== */
 const mem = {}; let LSok = true;
 try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); } catch (e) { LSok = false; }
-const get = (k, d) => { try { const v = LSok ? localStorage.getItem(k) : mem[k]; return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
-const put = (k, v) => { const s = JSON.stringify(v); if (LSok) { try { localStorage.setItem(k, s); return true; } catch (e) { return false; } } mem[k] = s; return true; };
+/* 空間滿了也不能丟存檔：金幣、帳本、小鎮存進 localStorage 失敗時，先暫存在 shadow（讀的時候優先用它），
+   同時把畫冊的圖搬去 IndexedDB 騰出空間，騰出來就馬上補存進去。以前這種失敗是悄悄的：金幣扣了、田卻沒種下去。 */
+const shadow = {}; let flushing = false, warnAt = 0;
+const get = (k, d) => { try { const v = k in shadow ? shadow[k] : LSok ? localStorage.getItem(k) : mem[k]; return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+function flushShadow() {
+  if (flushing) return; flushing = true;
+  try { for (const k of Object.keys(shadow)) { try { localStorage.setItem(k, shadow[k]); delete shadow[k]; } catch (e) { break; } } } finally { flushing = false; }
+}
+const put = (k, v) => {
+  const s = JSON.stringify(v);
+  if (LSok) {
+    try { localStorage.setItem(k, s); if (k in shadow) delete shadow[k]; if (Object.keys(shadow).length) flushShadow(); return true; }
+    catch (e) {
+      if (k === 'kg_art') return false; // 畫冊自己會改放 IndexedDB
+      shadow[k] = s; makeRoom(); return true;
+    }
+  }
+  mem[k] = s; return true;
+};
+let moving = false;
+async function makeRoom() { // 把畫冊裡還放在 localStorage 的圖搬進 IndexedDB（確定寫進去了才從 localStorage 拿掉）
+  if (Date.now() - warnAt > 30000) { warnAt = Date.now(); try { toast('Storage is almost full. Moving pictures to a safe place. Please wait.|儲存空間快滿了，正在搬圖片，先不要關掉頁面'); } catch (e) {} }
+  if (moving) return; moving = true;
+  try {
+    const list = (get('kg_art', []) || []).filter(a => a.img); const done = new Set();
+    for (const a of list) { try { await ArtDB.put(a.id, a.img); IMG[a.id] = a.img; done.add(a.id); } catch (e) {} }
+    if (done.size) { const cur = get('kg_art', []) || []; put('kg_art', cur.map(a => (a.img && done.has(a.id) ? Object.assign({}, a, { img: undefined, db: 1 }) : a))); }
+  } finally { moving = false; flushShadow(); }
+}
+window.addEventListener('pagehide', () => { try { flushShadow(); } catch (e) {} });
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -6161,14 +6189,17 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 let kcCuis = get('kg_kcuis', 'all');
 const fmtN = n => { n = +n || 0; if (n < 1e6) return String(n); const u = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M']].find(x => n >= x[0]); return (Math.floor(n / u[0] * 10) / 10) + u[1]; }; // 很大的數字用縮寫：99.9T
 // 一次性禮物：兌換碼只存雜湊（SHA-256），每個孩子的存檔各領一次；數量上限守在安全整數內
-const GIFTS = { '0bbb7862fbae3bf4709cabc3bd0ee23375a4ff14a2e50673dc9d8ca326537e41': { basket: { melon: 100000 }, dishes: { juice: 99999999999999 } } };
+const GIFTS = { '0bbb7862fbae3bf4709cabc3bd0ee23375a4ff14a2e50673dc9d8ca326537e41': { basket: { melon: 100000 }, dishes: { juice: 99999999999999 } },
+  'c852cc25569f5b70b14f1113bc3ad898acd1019ddceb5a72841550ce2eb04c42': { coin: 200000 } }; // 補償：存檔失敗，補 20 萬金幣（每個孩子的存檔領一次）
 async function kcRedeem(code) {
   const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(code).trim().toUpperCase())))].map(b => b.toString(16).padStart(2, '0')).join(''), g = GIFTS[h];
   if (!g) { S.no(); return toast('That code is not right.|兌換碼不對喔'); }
   const w = world(); w.gifts = w.gifts || {};
   if (w.gifts[h]) { S.no(); return toast('You already used this code.|這個碼已經用過了'); }
   for (const m of ['basket', 'dishes']) for (const [k, n] of Object.entries(g[m] || {})) w[m][k] = Math.min(Number.MAX_SAFE_INTEGER / 8, (w[m][k] || 0) + n);
-  w.gifts[h] = Date.now(); saveWorld(w); S.win(); confetti(['🎁', '🍉', '✨']); toast('Gift! 🍉 100000 watermelons and lots of juice!|禮物來了！西瓜和西瓜汁都送給你了'); renderKitchen();
+  w.gifts[h] = Date.now(); saveWorld(w);
+  if (g.coin) { addLed('gift', { coin: g.coin }, h); S.win(); confetti(['🎁', '💰', '✨']); toast(`Gift! You got ${g.coin} coins!|禮物來了！送你 ${g.coin} 金幣`); renderKitchen(); return; }
+  S.win(); confetti(['🎁', '🍉', '✨']); toast('Gift! 🍉 100000 watermelons and lots of juice!|禮物來了！西瓜和西瓜汁都送給你了'); renderKitchen();
 }
 const KC_MAX = 99999, KC_SLOW = 2000; // 份數上限只是保險；超過 2000 份一次算完，不用等
 let kcQty = Math.min(KC_MAX, Math.max(1, Math.round(+get('kg_kcqty', 1)) || 1)); // 一次做幾份（1～2000）
