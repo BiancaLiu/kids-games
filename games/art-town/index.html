@@ -4425,7 +4425,7 @@ function itemInfo(k) {
   const t = k[0], id = k.slice(2); let f;
   if (t === 'f') { f = find(FURN, id) || find(LEGACY, id); return f && { e: f[1], n: f[2], en: EN[id], sor: id }; }
   if (t === 't') { f = find(TREASURES, id); return f && { e: f[1], n: f[2], en: EN[id], sor: id }; }
-  if (t === 'c') { f = find(CROPS, id); return f && { e: f[1], ico: CROP_ICO[id], n: f[2], en: EN[id], sor: id }; }
+  if (t === 'c') { f = find(CROPS, id); return f && { e: f[1], ico: CROP_ICO[id], n: f[2], en: EN[id], sor: (typeof HARV !== 'undefined' && HARV[id]) || id }; }
   if (t === 'g') { f = find(PRODUCTS, id); return f && { e: f[1], n: f[2], en: EN[id], sor: id }; }
   if (t === 'd') { f = find(RECIPES, id); return f && { e: f[1], n: f[2], en: f[3], sor: id }; }
   if (t === 'p') { const a = world().animals.find(x => x.id === id), A = a && find(ANIMALS, a.k); return A && { e: A[1], n: A[2], en: A[7], sor: A[0], happy: a.joy && Date.now() - a.joy < JOY_MS }; }
@@ -5850,46 +5850,52 @@ $('xchg').onclick = e => {
   }
 };
 // 一次把所有空田都種同一種作物（預設西瓜 50 顆）：先問一次，錢不夠就提醒，不會扣成負數
-let allAsk = false, allCrop = 'melon', allN = 50;
+let allAsk = false, allCrop = 'melon', allN = 50, allMix = false, allOff = 0;
+// 平均種：空田照順序輪流種不同作物（每種分到差不多多塊田）；單一種就全部種同一種
+const allPlan = (list, n) => list.map((p, i) => allMix ? CROPS[(allOff + i) % CROPS.length] : find(CROPS, allCrop));
+const allCost = (list, n) => allPlan(list).reduce((t, c) => t + bulkTot(SEEDP[c[0]] || 1, n), 0);
 const readyPlots = w => w.plots.filter(p => p.crop && p.at && Date.now() - p.at >= plotMs(p, find(CROPS, p.crop)));
 function renderAllPlant(w) {
   w = w || world();
-  const c = find(CROPS, allCrop), nm = EN[c[0]] || c[2], empty = w.plots.filter(p => !p.crop).length, per = bulkTot(SEEDP[allCrop] || 1, allN), tot = per * empty, have = coins();
+  const c = find(CROPS, allCrop), nm = EN[c[0]] || c[2], empty = w.plots.filter(p => !p.crop).length, tot = allCost(w.plots.filter(p => !p.crop), allN), have = coins();
   let h;
   if (!w.plots.length) h = '';
   else if (!empty) h = `<strong>🌱 Plant every field <span class="zh">全部田一起種</span></strong><p class="zb" style="margin:4px 0 0">沒有空的田了。先採收，再來種吧！No empty fields right now.</p>`;
   else if (!allAsk) h = `<strong>🌱 Plant every field <span class="zh">全部田一起種</span></strong><div class="row" style="margin-top:8px"><button class="btn" data-allp="ask">🌱 ${empty} empty fields <span class="zh">${empty} 塊空田，一次全種</span></button></div>`;
   else h = `<strong>🌱 Plant all ${empty} empty fields <span class="zh">${empty} 塊空田，全部種同一種</span></strong>
-    <div class="seeds" style="margin:8px 0">${CROPS.map(x => `<button data-allc="${x[0]}" style="${x[0] === allCrop ? 'outline:3px solid var(--ink)' : ''}"><b>${cropE(x[0], x[1])}</b>${esc(EN[x[0]] || x[2])}<br><small>${x[2]}</small><em class="sp">💰 ${SEEDP[x[0]] || 1} / seed</em></button>`).join('')}</div>
+    <div class="snquick" style="margin:8px 0"><button data-allmix="0" class="${allMix ? '' : 'on'}">🌱 One kind <span class="zh">全部種同一種</span></button><button data-allmix="1" class="${allMix ? 'on' : ''}">🌈 Mix all crops <span class="zh">每種作物輪流平均種</span></button></div>
+    ${allMix ? `<p class="zb" style="margin:4px 0 8px">Every field gets a different crop, one after another: ${allPlan(w.plots.filter(p => !p.crop)).slice(0, 14).map(x => x[1]).join(' ')}<span class="zb">每塊田輪流種不同的作物，每一種都分到差不多多塊田（總共 ${CROPS.length} 種）</span></p>` : `<div class="seeds" style="margin:8px 0">${CROPS.map(x => `<button data-allc="${x[0]}" style="${x[0] === allCrop ? 'outline:3px solid var(--ink)' : ''}"><b>${cropE(x[0], x[1])}</b>${esc(EN[x[0]] || x[2])}<br><small>${x[2]}</small><em class="sp">💰 ${SEEDP[x[0]] || 1} / seed</em></button>`).join('')}</div>`}
     <p><b>Seeds in each field:</b> <span class="zh">每塊田種幾顆？</span></p>
-    <div class="snquick">${[1, 5, 10, 20, 30, 50].map(n => `<button data-alln="${n}" class="${n === allN ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <p class="sntot">${empty} × 💰${per} = <b>💰 ${tot}</b> <span class="zh">${esc(c[2])}，每塊 ${allN} 顆${bulkOff(allN) ? '（打 ' + zheZh(bulkOff(allN)) + '）' : ''}，共 ${tot} 金幣（你有 ${have}）。每塊田要等 ${fmtZh(growMs(c, allN))}</span></p>
+    <div class="snquick">${[1, 5, 10, 20, 30, 50].map(n => `<button data-alln="${n}" class="${n === allN ? 'on' : ''}">${n}</button>`).join('')}<input type="number" id="allNin" min="1" max="50" value="${allN}" aria-label="Seeds per field" style="width:70px;font-size:18px;padding:4px 8px"></div>
+    <p class="sntot">${empty} fields × ${allN} seeds = <b>💰 ${tot}</b> <span class="zh">${allMix ? '每種作物輪流種' : esc(c[2])}，每塊 ${allN} 顆${bulkOff(allN) ? '（打 ' + zheZh(bulkOff(allN)) + '）' : ''}，共 ${tot} 金幣（你有 ${have}）。每塊田要等的時間依作物不同</span></p>
     ${have >= tot ? '' : `<p class="zb" style="font-weight:700;color:#c62828">金幣不夠，還差 ${tot - have} 金幣。You need ${tot - have} more coins.</p>`}
     <div class="row" style="justify-content:center"><button class="btn ghost" data-allp="no">Not now <span class="zh">先不要</span></button><button class="btn" data-allp="yes" ${have >= tot ? '' : 'disabled'}>✅ Buy and plant all <span class="zh">全部買、全部種</span></button></div>`;
   const rd = readyPlots(w).length;
   if (rd) h += `<div class="row" style="margin-top:10px"><button class="btn green" data-allp="pick">🧺 Pick all ready <span class="zh">全部收成（${rd} 塊田長好了）</span></button></div>`;
   setHTML('allPlant', h); $('allPlant').hidden = !h;
 }
+$('allPlant').onchange = e => { const t = e.target; if (t.id !== 'allNin') return; allN = Math.min(50, Math.max(1, Math.trunc(+t.value) || 1)); renderAllPlant(world()); };
 $('allPlant').onclick = e => {
   const t = e.target.closest('button'); if (!t || t.disabled) return; const w = world(), d = t.dataset;
   if (d.allc) { S.tap(); allCrop = d.allc; return renderAllPlant(w); }
   if (d.alln) { S.tap(); allN = +d.alln; return renderAllPlant(w); }
+  if (d.allmix) { S.tap(); allMix = d.allmix === '1'; return renderAllPlant(w); }
   const k = d.allp; if (!k) return;
   if (k === 'ask') { S.tap(); allAsk = true; return renderAllPlant(w); }
   if (k === 'no') { S.tap(); allAsk = false; return renderAllPlant(w); }
   if (k === 'pick') {
     const list = readyPlots(w); if (!list.length) { S.no(); return renderFarm(); }
-    const got = {}; list.forEach(p => { const n = p.n ? p.n : rnd(1, 3); w.basket[p.crop] = (w.basket[p.crop] || 0) + n; got[p.crop] = (got[p.crop] || 0) + n; p.crop = null; p.at = null; delete p.dur; });
+    const got = {}; list.forEach(p => { const n = p.n ? p.n : rnd(1, 3); harvest(w, p.crop, n); got[p.crop] = (got[p.crop] || 0) + n; p.crop = null; p.at = null; delete p.dur; });
     saveWorld(w); S.win(); confetti(Object.keys(got).map(x => find(CROPS, x)[1]));
     const en = Object.keys(got).map(x => `${got[x]} ${(EN[x] || '').toLowerCase()}`).join(', '), zh = Object.keys(got).map(x => `${got[x]} 個${find(CROPS, x)[2]}`).join('、');
-    toast(`You picked ${en}! They are in your basket.|一次採收了 ${zh}！放進菜籃了`); renderFarm(); return;
+    toast(`You picked ${en}! They are in your basket or kitchen.|一次採收了 ${zh}！放進菜籃或廚房了`); renderFarm(); return;
   }
   if (k === 'yes') {
-    allAsk = false; const c = find(CROPS, allCrop), list = w.plots.filter(p => !p.crop), per = bulkTot(SEEDP[allCrop] || 1, allN), tot = per * list.length;
+    allAsk = false; const list = w.plots.filter(p => !p.crop), plan = allPlan(list), tot = allCost(list, allN), c = plan[0];
     if (!list.length) { S.no(); return renderFarm(); }
     if (coins() < tot) { S.no(); toast(`You need ${tot - coins()} more coins.|還需要 ${tot - coins()} 金幣`); return renderFarm(); }
-    addLed('seed', { coin: -tot }, allCrop); list.forEach(p => { p.crop = allCrop; p.n = allN; p.at = Date.now(); p.dur = growMs(c, allN); }); saveWorld(w); S.ok(); confetti([c[1]]);
-    toast(`You planted ${allN} ${(EN[c[0]] || '').toLowerCase()} seeds in ${list.length} fields! They are growing.|${list.length} 塊田各種了 ${allN} 顆${c[2]}！開始長大了`); renderFarm();
+    addLed('seed', { coin: -tot }, allMix ? 'mix' : allCrop); list.forEach((p, i) => { const x = plan[i]; p.crop = x[0]; p.n = allN; p.at = Date.now(); p.dur = growMs(x, allN); }); if (allMix) allOff = (allOff + list.length) % CROPS.length; saveWorld(w); S.ok(); confetti(allMix ? plan.slice(0, 8).map(x => x[1]) : [c[1]]);
+    toast(allMix ? `You planted ${allN} seeds in each of ${list.length} fields, a different crop each! They are growing.|${list.length} 塊田輪流種了不同作物，每塊 ${allN} 顆！開始長大了` : `You planted ${allN} ${(EN[c[0]] || '').toLowerCase()} seeds in ${list.length} fields! They are growing.|${list.length} 塊田各種了 ${allN} 顆${c[2]}！開始長大了`); renderFarm();
   }
 };
 // 種子要用金幣買，一次可以種 1～50 顆，一顆種子長出一個
@@ -5923,7 +5929,7 @@ $('farm').onclick = async e => {
   if (!p.crop) { seedFor = i; seedPick = null; renderSeeds(); $('seedBox').hidden = false; $('seedBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); S.tap(); return; }
   const c = find(CROPS, p.crop);
   if (Date.now() - p.at >= plotMs(p, c)) {
-    const n = p.n ? p.n : rnd(1, 3); w.basket[p.crop] = (w.basket[p.crop] || 0) + n; p.crop = null; p.at = null; delete p.dur; saveWorld(w); S.win(); confetti([c[1]]); toast(`You picked ${n} ${(EN[c[0]] || '').toLowerCase()}${n > 1 && !/s$/.test(EN[c[0]] || '') ? 's' : ''}! They are in your basket.|採收了 ${n} 個${c[2]}！放進菜籃了`); renderFarm();
+    const n = p.n ? p.n : rnd(1, 3); harvest(w, p.crop, n); p.crop = null; p.at = null; delete p.dur; saveWorld(w); S.win(); confetti([c[1]]); toast(`You picked ${n} ${(EN[c[0]] || '').toLowerCase()}${n > 1 && !/s$/.test(EN[c[0]] || '') ? 's' : ''}! They are in your ${HARV[c[0]] ? 'kitchen' : 'basket'}.|採收了 ${n} 個${c[2]}！放進${HARV[c[0]] ? '廚房食材櫃' : '菜籃'}了`); renderFarm();
     teach(itemInfo('c:' + c[0]));
   } else toast('Still growing. Wait a little longer.|還在長大，再等一下下');
 };
@@ -6128,6 +6134,14 @@ PRODUCTS.push(...KC.newP.map(p => [p[0], p[1], p[2]]));
 KC.newP.concat(KC.oldPShop).forEach(p => { if (!EN[p[0]]) EN[p[0]] = p[3]; if (!SELLP[p[0]]) SELLP[p[0]] = Math.max(5, Math.round(p[4] / 2)); });
 RECIPES.push(...KC.newR);
 // 新果汁：用比較貴、比較難種的作物，賺得比西瓜汁多
+// 廚房食材田裡也能種：代號用 g_ 開頭（不跟商店的東西重複）；收成時直接放進廚房的食材櫃，料理馬上能用
+// [廚房食材代號, 長大秒數, 一顆種子金幣, 賣價]
+const HARV = {}, KC_FIELD = [['greenonion', 60, 1, 8], ['bokchoy', 60, 1, 8], ['lettuce', 60, 1, 8], ['spinach', 60, 1, 8], ['garlic', 90, 1, 10], ['chili', 90, 2, 10], ['ginger', 90, 2, 10], ['basil', 60, 1, 8], ['mint', 60, 1, 8], ['lemongrass', 90, 2, 10], ['peas', 90, 1, 10], ['beans', 90, 1, 10], ['chickpea', 120, 2, 12], ['peanut', 120, 2, 12], ['mushroom', 90, 2, 12], ['bellpepper', 120, 2, 12], ['wintermelon', 180, 3, 14], ['cassava', 150, 2, 12], ['rice', 120, 2, 12], ['stickyrice', 120, 2, 12], ['oats', 120, 2, 12], ['barley', 120, 2, 12], ['sugarcane', 180, 3, 16], ['tealeaf', 180, 3, 18], ['olive', 180, 3, 16], ['apple', 180, 3, 16], ['orange', 180, 3, 16], ['lemon', 180, 3, 16], ['lime', 180, 3, 16], ['cherries', 180, 3, 18], ['banana', 210, 4, 18], ['mango', 210, 4, 20], ['pineapple', 210, 4, 20], ['papaya', 210, 4, 20], ['avocado', 240, 4, 22], ['coconut', 240, 4, 22], ['dates', 240, 4, 22]];
+// 收成：廚房食材（雞蛋類放食材櫃、水果香料放「東西」）直接進廚房，一般作物進菜籃
+function harvest(w, id, n) {
+  const k = HARV[id]; if (!k) { w.basket[id] = (w.basket[id] || 0) + n; return; }
+  if (find(PRODUCTS, k)) w.pantry[k] = (w.pantry[k] || 0) + n; else { w.things = w.things || {}; w.things[k] = (w.things[k] || 0) + n; }
+}
 RECIPES.push(['juice_strawberry', '🍓', '草莓汁', 'Strawberry juice', {berry: 3}], ['juice_pumpkin', '🎃', '南瓜奶昔', 'Pumpkin milkshake', {pumpkin: 2, milk: 1}], ['juice_fruitmix', '🍹', '綜合果汁', 'Fruit mix juice', {melon: 1, berry: 2}], ['juice_melonberry', '🍉', '西瓜草莓冰沙', 'Watermelon strawberry smoothie', {melon: 2, berry: 2}], ['juice_rainbow', '🌈', '彩虹蔬果汁', 'Rainbow fruit and veggie juice', {carrot: 1, tomato: 1, berry: 1, melon: 1, pumpkin: 1}]);
 KC.drinks.push('juice_strawberry', 'juice_pumpkin', 'juice_fruitmix', 'juice_melonberry', 'juice_rainbow');
 KC.ico.juice_strawberry = "<path d='M11 9 L29 9 L26 35 Q26 37 24 37 L16 37 Q14 37 14 35Z' fill='#fff5f5' stroke='#8a6d6d' stroke-width='1.5' stroke-linejoin='round'/><path d='M11.6 14.0 L28.4 14.0 L27.2 25.0 L12.8 25.0 Z' fill='#ff8fa3'/><path d='M12.8 25.0 L27.2 25.0 L25.9 36.0 L14.1 36.0 Z' fill='#ff5c7c'/><path d='M12 14 Q16 12 20 14 T28 14' fill='none' stroke='#fff' stroke-opacity='.55' stroke-width='1.2'/><path d='M30 3 L25 13' stroke='#4caf50' stroke-width='2.5' stroke-linecap='round'/><circle cx='9' cy='11' r='4.5' fill='#e53935'/><path d='M6 8.5 L9 7 L12 8.5 L9 10Z' fill='#43a047'/><circle cx='8' cy='11' r='.7' fill='#ffe082'/><circle cx='10.5' cy='12.5' r='.7' fill='#ffe082'/>";
@@ -6226,6 +6240,10 @@ function kcIng(k) {
   f = kcThing(k); if (f) return { t: 's', e: f[1], zh: f[2], en: f[3] };
   return { t: 'g', e: '', zh: k, en: k };
 }
+KC_FIELD.forEach(([k, sec, sp, sell]) => {
+  const g = kcIng(k), id = 'g_' + k; if (find(CROPS, id)) return;
+  CROPS.push([id, g.e, g.zh, sec]); EN[id] = g.en; SEEDP[id] = sp; SELLP[id] = sell; HARV[id] = k;
+});
 function kcPrice(k) { // 哪一家店買得到、最便宜多少錢
   let best = null;
   for (const S2 of SHOPS) for (const it of S2[5]) if (it[0] === k && ['c', 'g', 's', 'sf'].includes(it[5]) && (!best || it[4] < best.it[4])) best = { it, shop: S2 };
