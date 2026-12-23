@@ -1045,7 +1045,7 @@ h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
       <div class="shop" id="shop"></div>
     </div>
     <div id="f-pond" hidden>
-      <p class="lead">Build a fishing pond and catch fish, crabs and shells! Feed it vegetables. Rare seafood sells for a lot of coins.<span class="zb">蓋一座釣魚池，用蔬菜釣魚、螃蟹和貝類。稀有的海鮮很值錢！</span></p>
+      <p class="lead">Build a fishing pond and catch fish, crabs and shells! Feed it vegetables. Cook the seafood in your kitchen, or sell it for coins!<span class="zb">蓋一座釣魚池，用蔬菜釣魚、螃蟹和貝類。釣到的海鮮可以拿去廚房煮菜，也可以賣錢！</span></p>
       <div id="pondStatus"></div><div id="pondPick"></div><div id="pondDex"></div>
     </div>
     <div id="f-kitchen" hidden>
@@ -6133,6 +6133,36 @@ const KC = {"cuis":[["tw","tw","🧋","台式","Taiwanese food","Taiwan has busy
 PRODUCTS.push(...KC.newP.map(p => [p[0], p[1], p[2]]));
 KC.newP.concat(KC.oldPShop).forEach(p => { if (!EN[p[0]]) EN[p[0]] = p[3]; if (!SELLP[p[0]]) SELLP[p[0]] = Math.max(5, Math.round(p[4] / 2)); });
 RECIPES.push(...KC.newR);
+// 釣魚池新海鮮：4 種新魚＋已經在商店賣的蝦、蛤蜊、魷魚、章魚、牡蠣、螃蟹、鱈魚、鮭魚、龍蝦（釣到的跟買到的是同一種食材）
+{
+  const NEWSEA = [['saury', '🐟', '秋刀魚', 'Pacific saury', 50, 0], ['whitebait', '🐟', '吻仔魚', 'Whitebait', 45, 0], ['pomfret', '🐟', '白鯧', 'Pomfret', 95, 1], ['grouper', '🐟', '石斑魚', 'Grouper', 150, 2]];
+  NEWSEA.forEach(x => { SEA.push(x); PRODUCTS.push([x[0], x[1], x[2]]); EN[x[0]] = x[3]; SELLP[x[0]] = x[4]; });
+  [['shrimp', 0], ['clam', 0], ['squid', 1], ['octopus', 1], ['oyster', 1], ['crab', 1], ['cod', 1], ['salmon', 1], ['lobster', 2]].forEach(([k, t]) => { const P = find(PRODUCTS, k); if (P && !find(SEA, k)) SEA.push([k, P[1], P[2], EN[k] || k, (find(SHOPS.flatMap(S2 => S2[5]), k) || [])[4] || SELLP[k] * 2 || 40, t]); });
+  // 海鮮料理：用釣魚池釣到的海鮮做（小鎮商店沒有賣這些魚，要自己釣）
+  const SR = [
+    ['sea_saury', '🐟', '鹽烤秋刀魚', 'Grilled saury', { saury: 1, salt: 1, rice: 1 }, 'jp'],
+    ['sea_tunasushi', '🍣', '鮪魚壽司', 'Tuna sushi', { tuna: 1, rice: 1, seaweed: 1 }, 'jp'],
+    ['sea_eelrice', '🍱', '鰻魚飯', 'Eel rice bowl', { eel: 1, rice: 1, soysauce: 1 }, 'jp'],
+    ['sea_octoball', '🐙', '章魚燒', 'Octopus balls', { octopus: 1, flour: 1, egg: 1, greenonion: 1 }, 'jp'],
+    ['sea_salmonbowl', '🍣', '鮭魚海苔飯', 'Salmon rice bowl', { salmon: 1, rice: 1, seaweed: 1 }, 'jp'],
+    ['sea_milkfishcongee', '🥣', '虱目魚粥', 'Milkfish congee', { milkfish: 1, rice: 1, ginger: 1, greenonion: 1 }, 'tw'],
+    ['sea_whitebaitegg', '🍳', '吻仔魚煎蛋', 'Whitebait omelet', { whitebait: 1, egg: 2, greenonion: 1 }, 'tw'],
+    ['sea_pomfretfry', '🐟', '香煎白鯧', 'Pan-fried pomfret', { pomfret: 1, flour: 1, garlic: 1 }, 'tw'],
+    ['sea_groupersoup', '🍲', '石斑魚豆腐湯', 'Grouper tofu soup', { grouper: 1, tofu: 1, ginger: 1, greenonion: 1 }, 'tw'],
+    ['sea_mackerel', '🐟', '香煎鯖魚', 'Pan-fried mackerel', { mackerel: 1, flour: 1, ginger: 1 }, 'tw'],
+    ['sea_seabass', '🐟', '清蒸鱸魚', 'Steamed sea bass', { seabass: 1, ginger: 1, greenonion: 1, soysauce: 1 }, 'cn'],
+    ['sea_scallopfried', '🍚', '干貝炒飯', 'Scallop fried rice', { scallop: 1, rice: 1, egg: 1, greenonion: 1 }, 'cn'],
+    ['sea_snapper', '🐠', '紅燒紅鯛魚', 'Braised red snapper', { snapper: 1, ginger: 1, soysauce: 1, tofu: 1 }, 'cn'],
+    ['sea_abalonecongee', '🥣', '鮑魚粥', 'Abalone congee', { abalone: 1, rice: 1, greenonion: 1 }, 'cn'],
+    ['sea_sardinenoodle', '🍝', '沙丁魚番茄麵', 'Sardine tomato noodles', { sardine: 1, tomato: 1, noodles: 1, garlic: 1 }, 'it'],
+    ['sea_mussel', '🥘', '奶油白酒淡菜', 'Creamy mussels', { mussel: 1, butter: 1, garlic: 1, milk: 1 }, 'fr'],
+    ['sea_lobster', '🦞', '奶油焗龍蝦', 'Baked buttery lobster', { lobster: 1, butter: 1, garlic: 1, cheese: 1 }, 'fr'],
+    ['sea_fishchips', '🍟', '炸魚薯條', 'Fish and chips', { flounder: 1, potato: 2, flour: 1 }, 'gb'],
+    ['sea_clamchowder', '🥣', '蛤蜊濃湯', 'Clam chowder', { clam: 1, potato: 1, milk: 1, butter: 1 }, 'us'],
+    ['sea_hotpot', '🍲', '海鮮大鍋', 'Seafood pot', { shrimp: 1, clam: 1, squid: 1, cabbage: 1 }, 'home']
+  ];
+  SR.forEach(r => { RECIPES.push([r[0], r[1], r[2], r[3], r[4]]); KC.recCuis[r[0]] = r[5]; });
+}
 // 新果汁：用比較貴、比較難種的作物，賺得比西瓜汁多
 // 廚房食材田裡也能種：代號用 g_ 開頭（不跟商店的東西重複）；收成時直接放進廚房的食材櫃，料理馬上能用
 // [廚房食材代號, 長大秒數, 一顆種子金幣, 賣價]
@@ -6433,7 +6463,7 @@ window.townCheck = () => { // 給上線前的自動檢查：每樣能買的東�
     if (lost.length) bad.push('寵物房真的畫出來後看不到：' + lost.join('、'));
   } catch (e) { bad.push('寵物房畫不出來：' + e.message); }
   prRoom = keepRoom; prPets = keepPets; prSel = keepSel;
-  if (window.kcTest) { const kc = kcTest(); if (kc.noShop.length) bad.push('料理食材在小鎮買不到：' + kc.noShop.join('、')); if (kc.noMk.length) warn.push('料理食材沒有「怎麼來的」：' + kc.noMk.join('、')); }
+  if (window.kcTest) { const kc = kcTest(); const nf = kc.noShop.filter(k => !find(SEA, k)); if (nf.length) bad.push('料理食材在小鎮買不到（也不是釣魚池釣得到的）：' + nf.join('、')); if (kc.noMk.length) warn.push('料理食材沒有「怎麼來的」：' + kc.noMk.join('、')); }
   return { ok: !bad.length, items: n, kinds, problems: bad, warnings: warn, shops: SHOPS.filter(s => !s[6]).map(s => s[0]), items_: Object.fromEntries(SHOPS.map(s => [s[0], Object.fromEntries(s[5].map(it => [it[0], { kind: it[5], zh: it[2] }]))])), sayKeys: [...new Set(SHOPS.flatMap(s => s[5].map(it => it[0])).concat(Object.keys(ACTS)))] };
 };
 
