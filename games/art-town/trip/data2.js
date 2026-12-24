@@ -1,5 +1,8 @@
 /* 【trip/data2.js】環遊世界第二批：台灣、法國、肯亞、墨西哥、澳洲（句子、行程、紀念品、資料來源） */
 Object.assign(TPS, {
+  hub_done: ['All done! Time to buy a gift.', '三個地方都玩過了，去買紀念品吧！'], know: ['Did you know?', '你知道嗎？'], pc1: ['Choose a photo.', '選一張照片'], pc2: ['What did you do?', '你做了什麼？'], pc3: ['How was it?', '覺得怎麼樣？'],
+  tw_loop: ['We go all the way around Taiwan.', '從台北出發，經過台中、台南、高雄、台東、花蓮、宜蘭，繞一圈。'],
+  jp_km: ['It is about 2,100 kilometers from Taipei to Tokyo.', '台北到東京，直線大約 2,100 公里。'], eg_km: ['It is about 8,700 kilometers from Taipei to Cairo.', '台北到開羅，直線大約 8,700 公里。'], br_km: ['It is about 18,400 kilometers from Taipei to Rio de Janeiro.', '台北到里約熱內盧，直線大約 18,400 公里。'], is_km: ['It is about 9,600 kilometers from Taipei to Reykjavik.', '台北到雷克雅維克，直線大約 9,600 公里。'], fr_km: ['It is about 9,800 kilometers from Taipei to Paris.', '台北到巴黎，直線大約 9,800 公里。'], ke_km: ['It is about 9,500 kilometers from Taipei to Nairobi.', '台北到奈洛比，直線大約 9,500 公里。'], mx_km: ['It is about 13,400 kilometers from Taipei to Mexico City.', '台北到墨西哥城，直線大約 13,400 公里。'], au_km: ['It is about 7,300 kilometers from Taipei to Sydney.', '台北到雪梨，直線大約 7,300 公里。'],
   n0: ['Zero!', '零！'], n13: ['Thirteen!', '十三！'], n14: ['Fourteen!', '十四！'], n15: ['Fifteen!', '十五！'], n16: ['Sixteen!', '十六！'], n17: ['Seventeen!', '十七！'], n18: ['Eighteen!', '十八！'], n19: ['Nineteen!', '十九！'],
   c_red: ['Red', '紅色'], c_yellow: ['Yellow', '黃色'], c_blue: ['Blue', '藍色'], c_white: ['White', '白色'], c_orange: ['Orange', '橘色'], c_green: ['Green', '綠色'], c_purple: ['Purple', '紫色'], c_pink: ['Pink', '粉紅色'], c_lblue: ['Light blue', '淺藍色'],
   left: ['Left', '左邊'], right: ['Right', '右邊'], up: ['Up', '上面'], down: ['Down', '下面'],

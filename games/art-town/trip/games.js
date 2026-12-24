@@ -14,7 +14,7 @@ function tpStart(id, box, onEnd) {
   box.innerHTML = `<canvas id="tpCv" width="${W * D}" height="${H * D}" style="aspect-ratio:${W}/${H}"></canvas><div id="tpUi"></div>`;
   const cv = $('tpCv'), c = cv.getContext('2d'); c.scale(D, D);
   const G = tpG = { id, W, H, c, cv, D, ui: $('tpUi'), hard: tpHard(), t: 0, miss: 0, dead: false, over: false };
-  G.msg = (k, quiet, cls) => { const m = $('tpMsg'); if (m) { m.innerHTML = `${esc(tpEn(k))}<span class="zb">${esc(tpZh(k))}</span>`; m.className = 'tpmsg ' + (cls || ''); } if (!quiet) tpSay(k); };
+  G.msg = (k, quiet, cls) => { const m = $('tpMsg'); if (m) { m.innerHTML = tpT(k); m.className = 'tpmsg ' + (cls || ''); } if (!quiet) tpSay(k); };
   G.goal = (n, all) => { const g = $('tpGoal'); if (g) g.innerHTML = Array.from({ length: all }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); };
   G.end = s => { if (G.over) return; G.over = true; setTimeout(() => { if (!G.dead) { tpStop(); onEnd(Math.max(1, Math.min(3, s))); } }, 900); };
   G.later = (ms, f) => setTimeout(() => { if (!G.dead) f(); }, ms);
