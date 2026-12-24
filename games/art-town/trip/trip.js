@@ -12,7 +12,7 @@ const tpSp = (k, cls) => `<button class="mksay ${cls || ''}" data-tsay="${k}" ar
 const tpStar = n => '⭐'.repeat(n) + '<span class="off">' + '⭐'.repeat(3 - n) + '</span>';
 const tpC = id => inOf(id);
 /* 真實照片：先用國際館的小圖，連得上網路就換成維基共享資源比較清楚的版本 */
-const TP_ZOOM = {jp_we1: 1.81, eg_pl0: 1.33, br_pl2: 2.05, is_pl2: 1.83, is_an0: 1.39}; // 小圖上下或左右有留白的，放大裁掉
+const TP_ZOOM = {tw_pl2: 1.8, tw1_p0: 2.02, au_pl4: 1.75, jp_we1: 1.81, eg_pl0: 1.33, br_pl2: 2.05, is_pl2: 1.83, is_an0: 1.39}; // 小圖上下或左右有留白的，放大裁掉
 function tpPhoto(key, cls) {
   const m = INTL_IMG[key]; if (!m) return ''; const enc = encodeURIComponent(m[0]), ext = /\.tiff?$/i.test(m[0]) ? '.jpg' : '';
   return `<span class="tpph ${cls || ''}"><span style="${TP_ZOOM[key] ? `transform:scale(${TP_ZOOM[key]});` : ''}background-image:url(intl-img/${m[1]}.jpg);background-size:100% ${m[3] * 100}%;background-position:0 ${m[3] > 1 ? (m[2] / (m[3] - 1) * 100).toFixed(3) : 0}%"></span><img alt="" loading="lazy" draggable="false" src="https://upload.wikimedia.org/wikipedia/commons/thumb/${m[4]}/${enc}/500px-${enc}${ext}" onerror="this.remove()"></span>`;
@@ -24,18 +24,31 @@ const TP_TW = [121.56, 25.04];
 
 /* ---- 世界地圖（和國際館同一張） ---- */
 function tpWorld(route) {
-  const M = INTL_MAP; let s = `<svg class="inmap lab tpworld" ${route ? '' : 'data-pz="mini"'} viewBox="${route ? tpRouteBox(route) : '0 0 1000 470'}" role="img" aria-label="World map"><rect x="-3000" y="-3000" width="7000" height="7000" fill="#cfeaf7"/><path class="o" d="${M.other}"/>`;
+  if (route && TRIPS[route].rail) return tpIsland(route);
+  const M = INTL_MAP; let s = `<svg class="inmap lab tpworld" ${route ? '' : 'data-pz="mini"'} viewBox="${route ? tpRouteBox(route) : '0 0 1000 470'}" role="img" aria-label="World map"><rect x="-3000" y="-3000" width="7000" height="7000" fill="#cfeaf7"/><g id="tpMapG"><path class="o" d="${M.other}"/>`;
   for (const c of INTL) if (M.mine[c.id]) { const on = TRIPS[c.id]; s += `<path class="c" data-tpcc="${c.id}" fill="${on ? on.col : '#d9d5c4'}" d="${M.mine[c.id]}"><title>${esc(c.en)} ${c.zh}</title></path>`; }
+  s += '</g>'; if (route && TRIPS[route].pac) s += `<use href="#tpMapG" x="${M.w}"/>`; // 飛越太平洋：地圖右邊再接一張
   if (route) { const [a, b, q] = tpRoute(route); s += `<path id="tpPath" d="M${a[0]} ${a[1]}Q${q[0]} ${q[1]} ${b[0]} ${b[1]}" fill="none" stroke="#ff7043" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round" style="vector-effect:non-scaling-stroke"/>`; }
   const st = tpStamps(), tw = inXY(TP_TW), pin = (id, x, y, col, t, on) => `<g class="pin on tppin" data-tpcc="${id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="ps"><circle class="hit" r="26" fill="transparent"/><path d="M0 0C-5-8-13-13-13-22a13 13 0 0 1 26 0C13-13 5-8 0 0z" fill="${col}" stroke="#fff" stroke-width="2.4"/><circle cy="-22" r="6.5" fill="#fff"/><text x="0" y="16" text-anchor="middle">${on ? '🛂 ' : ''}${t}</text></g></g>`;
-  if (!route) for (const id of TRIP_ORDER) { const [x, y] = inXY(TRIPS[id].at); s += pin(id, x, y, TRIPS[id].col, tpC(id).zh, st[id]); }
-  else { const [x, y] = inXY(TRIPS[route].at); s += pin(route, x, y, TRIPS[route].col, TRIPS[route].city[1]); }
-  s += `<g class="pin on" transform="translate(${tw[0].toFixed(1)} ${tw[1].toFixed(1)})"><g class="ps"><circle r="6" fill="#ffd23f" stroke="#3a2f4d" stroke-width="2"/><text x="-9" y="5" text-anchor="end">台灣</text></g></g>`;
+  const LB = 'x="0" y="16" text-anchor="middle"', lab = (id, h) => h.replace(LB, { fr: 'x="-13" y="-10" text-anchor="end"', is: 'x="-14" y="-16" text-anchor="end"', eg: 'x="14" y="-20"', ke: 'x="13" y="4"', jp: 'x="6" y="15"' }[id] || LB); // 歐洲和非洲的大頭針很近，名字放旁邊才不會疊在一起
+  if (!route) for (const id of TRIP_ORDER) { if (id === 'tw') continue; const [x, y] = inXY(TRIPS[id].at); s += lab(id, pin(id, x, y, TRIPS[id].col, tpC(id).zh, st[id])); }
+  else { const [x, y] = tpAt(route); s += pin(route, x, y, TRIPS[route].col, TRIPS[route].city[1]); }
+  s += route ? `<g class="pin on" transform="translate(${tw[0].toFixed(1)} ${tw[1].toFixed(1)})"><g class="ps"><circle r="6" fill="#ffd23f" stroke="#3a2f4d" stroke-width="2"/><text x="-9" y="5" text-anchor="end">台灣</text></g></g>` : pin('tw', tw[0], tw[1], TRIPS.tw.col, tpC('tw').zh, st.tw).replace(LB, 'x="-9" y="8" text-anchor="end"');
   if (route) s += `<g id="tpPlane"><g class="ps"><path d="M22 0C22-3 18-4 12-4L4-4-6-19h-5l5 15h-9l-5-6h-4l3 10-3 10h4l5-6h9l-5 15h5L4 4h8c6 0 10-1 10-4z" fill="#fff" stroke="#3a2f4d" stroke-width="2.2" stroke-linejoin="round"/></g></g>`;
   return s + '</svg>';
 }
-const tpRoute = id => { const a = inXY(TP_TW), b = inXY(TRIPS[id].at), d = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a, b, [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - d * .2]]; };
+const tpAt = id => { const p = inXY(TRIPS[id].at); return TRIPS[id].pac ? [p[0] + INTL_MAP.w, p[1]] : p; };
+const tpRoute = id => { const a = inXY(TP_TW), b = tpAt(id), d = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a, b, [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - d * .2]]; };
 const tpRouteBox = id => { const [a, b, q] = tpRoute(id), x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1], q[1] * .5 + a[1] * .25 + b[1] * .25), y1 = Math.max(a[1], b[1]); let w = Math.max(150, (x1 - x0) * 1.35), h = Math.max(w * .56, (y1 - y0) * 1.5); w = Math.max(w, h / .56); h = w * .56; return [(x0 + x1 - w) / 2, (y0 + y1 - h) / 2, w, h].map(n => n.toFixed(1)).join(' '); };
+
+/* 環島：火車繞台灣一圈（沿途的站用經緯度算在地圖上的位置） */
+const TP_LOOP = [[121.52, 25.05, '台北', 'Taipei', 1], [121.31, 24.99], [120.97, 24.8], [120.69, 24.14, '台中', 'Taichung', -1], [120.54, 24.08], [120.44, 23.48], [120.21, 23.0, '台南', 'Tainan', -1], [120.3, 22.64, '高雄', 'Kaohsiung', -1], [120.59, 22.37], [120.87, 22.36], [121.12, 22.79, '台東', 'Taitung', 1], [121.37, 23.32], [121.6, 23.99, '花蓮', 'Hualien', 1], [121.86, 24.59], [121.76, 24.75, '宜蘭', 'Yilan', 1], [121.94, 25.02], [121.52, 25.05]];
+function tpIsland(id) {
+  const c = tpC(id), M = c.map, pt = TP_LOOP.map(p => tpFit(c, p)), d = 'M' + pt.map(p => p.map(n => n.toFixed(1)).join(' ')).join('L');
+  let s = `<svg class="inmap lab tpworld tpisl" viewBox="-190 0 ${M.w + 380} ${M.h}" role="img" aria-label="Map of Taiwan"><rect x="-3000" y="-3000" width="7000" height="7000" fill="#cfeaf7"/><path fill="${TRIPS[id].col}" fill-opacity=".5" stroke="#fff" stroke-width="3" d="${M.land}"/><path d="${d}" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round"/><path id="tpPath" d="${d}" fill="none" stroke="#ff7043" stroke-width="6" stroke-dasharray="10 6" stroke-linejoin="round"/>`;
+  TP_LOOP.forEach((p, i) => { if (!p[2]) return; const [x, y] = pt[i]; s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="ps"><circle r="6" fill="#fff" stroke="#3a2f4d" stroke-width="2.4"/><text x="${p[4] * 11}" y="5" text-anchor="${p[4] > 0 ? 'start' : 'end'}" class="tpst">${p[2]} ${p[3]}</text></g></g>`; });
+  return s + `<g id="tpPlane" data-up="1"><g class="ps"><rect x="-17" y="-11" width="34" height="20" rx="7" fill="#fff" stroke="#3a2f4d" stroke-width="2.4"/><rect x="-17" y="0" width="34" height="5" fill="#1e88e5"/><rect x="-11" y="-7" width="7" height="6" rx="1" fill="#90caf9"/><rect x="0" y="-7" width="7" height="6" rx="1" fill="#90caf9"/><circle cx="-9" cy="10" r="3" fill="#3a2f4d"/><circle cx="9" cy="10" r="3" fill="#3a2f4d"/></g></g></svg>`;
+}
 
 /* ---- 出發大廳 ---- */
 function tpHall() {
@@ -61,20 +74,22 @@ function tpPack() {
   return `${tpTop(0)}<p class="tpwx">🗓️ ${tpT(cu.c + '_wx')} ${tpSp(cu.c + '_wx')}</p>
     <div class="tpcase">${T.pack.map((_, i) => tpPick[i] ? `<div class="on">${tpPic(tpPick[i])}</div>` : '<div></div>').join('')}<b>${tpPick.length} / ${T.pack.length}</b></div>
     <div class="tpitems">${it.map(k => `<button data-tp="put:${k}" class="${tpPick.includes(k) ? 'used' : ''}" ${tpPick.includes(k) ? 'disabled' : ''}>${tpPic(k)}<b>${esc(tpEn(k))}</b>${tpZ(tpZh(k))}</button>`).join('')}</div>
-    <div class="tpmsg" id="tpMsg">${tpT(all ? 'packed' : 'pack')}</div>${all ? `<div class="row mkacts"><button class="btn" data-tp="air">🛫 Go to the airport <span class="zb">去機場</span></button></div>` : ''}`;
+    <div class="tpmsg" id="tpMsg">${tpT(all ? 'packed' : 'pack')}</div>${all ? `<div class="row mkacts"><button class="btn" data-tp="air">${T.rail ? '🚉 Go to the station <span class="zb">去火車站</span>' : '🛫 Go to the airport <span class="zb">去機場</span>'}</button></div>` : ''}`;
 }
 /* 旅行走到哪裡了 */
-function tpTop(i) { const cu = tpCur(), c = tpC(cu.c), S = [['🧳', '打包'], ['✈️', '搭飛機'], ['🎪', '去玩'], ['🎁', '紀念品'], ['✉️', '明信片']]; return `<div class="tptop">${inFlag(cu.c)}<b>${esc(c.en)} <span class="zh">${c.zh}</span></b><ol>${S.map((s, n) => `<li class="${n < i ? 'ok' : n === i ? 'on' : ''}">${s[0]}<small>${s[1]}</small></li>`).join('')}</ol></div>`; }
+function tpTop(i) { const cu = tpCur(), c = tpC(cu.c), S = [['🧳', '打包'], TRIPS[cu.c].rail ? ['🚆', '搭火車'] : ['✈️', '搭飛機'], ['🎪', '去玩'], ['🎁', '紀念品'], ['✉️', '明信片']]; return `<div class="tptop">${inFlag(cu.c)}<b>${esc(c.en)} <span class="zh">${c.zh}</span></b><ol>${S.map((s, n) => `<li class="${n < i ? 'ok' : n === i ? 'on' : ''}">${s[0]}<small>${s[1]}</small></li>`).join('')}</ol></div>`; }
 /* ---- 登機門 ＋ 飛行 ---- */
 function tpGate() {
-  const cu = tpCur(), T = TRIPS[cu.c], c = tpC(cu.c), g = tpGate.k === cu.c && tpGate.o ? tpGate.o : (tpGate.k = cu.c, tpGate.o = shuffle([T.gate].concat(shuffle([3, 5, 7, 9, 12, 15, 2].filter(n => n !== T.gate)).slice(0, 3))));
-  return `${tpTop(1)}<div class="tppass"><div><small>PASSENGER 旅客</small><b>${esc(tmAvatar())} Me</b></div><div><small>FROM 從</small><b>Taipei <span class="zh">台北</span></b></div><div><small>TO 到</small><b>${esc(T.city[0])} <span class="zh">${T.city[1]}</span></b></div><div><small>GATE 登機門</small><b>${tpGate.done ? T.gate : '?'}</b></div><i>${inFlag(cu.c)}</i></div>
-    <p class="tpwx">📢 ${tpHard() ? 'Listen!<span class="zb">仔細聽是幾號登機門</span>' : tpT(cu.c + '_gate')} ${tpSp(cu.c + '_gate')}</p>
-    <div class="tpgates">${g.map(n => `<button data-tp="gate:${n}"><small>GATE</small>${n}</button>`).join('')}</div><div class="tpmsg" id="tpMsg">${tpT('gate')}</div>`;
+  const cu = tpCur(), T = TRIPS[cu.c], c = tpC(cu.c), g = tpGate.k === cu.c && tpGate.o ? tpGate.o : (tpGate.k = cu.c, tpGate.o = T.rail ? [1, 2, 3, 4] : shuffle([T.gate].concat(shuffle([3, 5, 7, 9, 12, 15, 2, 11].filter(n => n !== T.gate)).slice(0, 3))));
+  return `${tpTop(1)}<div class="tppass"><div><small>PASSENGER 旅客</small><b>${esc(tmAvatar())} Me</b></div><div><small>FROM 從</small><b>Taipei <span class="zh">台北</span></b></div><div><small>TO 到</small><b>${T.rail ? 'Round Taiwan <span class="zh">環島</span>' : `${esc(T.city[0])} <span class="zh">${T.city[1]}</span>`}</b></div><div><small>${T.rail ? 'PLATFORM 月台' : 'GATE 登機門'}</small><b>${tpGate.done ? T.gate : '?'}</b></div><i>${inFlag(cu.c)}</i></div>
+    <p class="tpwx">📢 ${tpHard() ? `Listen!<span class="zb">仔細聽是${T.rail ? '第幾月台' : '幾號登機門'}</span>` : tpT(cu.c + '_gate')} ${tpSp(cu.c + '_gate')}</p>
+    <div class="tpgates">${g.map(n => `<button data-tp="gate:${n}"><small>${T.rail ? '月台' : 'GATE'}</small>${n}</button>`).join('')}</div><div class="tpmsg" id="tpMsg">${tpT(T.rail ? 'tw_find' : 'gate')}</div>`;
 }
 function tpFace(t, n, zh) { const a = t.h % 12 * 30 + t.m / 2, b = t.m * 6, day = t.h >= 6 && t.h < 18; return `<div class="tpclk ${day ? 'day' : 'night'}"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="${day ? '#fffdf4' : '#25315a'}" stroke="${day ? '#ffb300' : '#9fa8da'}" stroke-width="4"/>${Array.from({ length: 12 }, (_, i) => `<path d="M40 9v5" stroke="${day ? '#3a2f4d' : '#dfe4ff'}" stroke-width="2.4" transform="rotate(${i * 30} 40 40)"/>`).join('')}<path d="M40 40V22" stroke="${day ? '#3a2f4d' : '#fff'}" stroke-width="5" stroke-linecap="round" transform="rotate(${a} 40 40)"/><path d="M40 40V13" stroke="${day ? '#e53935' : '#ff8a80'}" stroke-width="3" stroke-linecap="round" transform="rotate(${b} 40 40)"/></svg><b>${n} <span class="zh">${zh}</span></b><span>${day ? '☀️' : '🌙'} ${String(t.h).padStart(2, '0')}:${String(t.m).padStart(2, '0')}</span></div>`; }
 function tpFly() {
   const cu = tpCur(), T = TRIPS[cu.c], d = tpDiff(T.tz), km = tpKm(TP_TW, T.at), h = Math.abs(d);
+  if (T.rail) return `${tpTop(1)}<div class="inmapw tpflyw isl">${tpWorld(cu.c)}</div><p class="tpwx">🚆 We go all the way around Taiwan.<span class="zb">從台北出發，經過台中、台南、高雄、台東、花蓮、宜蘭，繞一圈</span></p><p class="tpmsg" id="tpMsg">${tpT('tw_same')}</p>
+    <div class="row mkacts"><button class="btn" data-tp="land" id="tpLand">🚉 Get off and explore! <span class="zb">下車去玩</span></button></div>`;
   return `${tpTop(1)}<div class="inmapw tpflyw">${tpWorld(cu.c)}</div><p class="tpwx">✈️ About ${km.toLocaleString('en-US')} km from Taipei to ${esc(T.city[0])}.<span class="zb">台北到${T.city[1]}，直線大約 ${km.toLocaleString('en-US')} 公里</span></p>
     <div class="tpclks">${tpFace(tpClock('Asia/Taipei'), 'Taipei', '台北')}${tpFace(tpClock(T.tz), esc(T.city[0]), T.city[1])}</div>
     <p class="tpmsg" id="tpMsg">${tpT('clocks')}</p><p class="tpdiff">${d === 0 ? '兩邊時間一樣' : `${T.city[1]}比台北${d > 0 ? '快' : '慢'} ${h} 小時`}</p>
@@ -82,7 +97,7 @@ function tpFly() {
 }
 function tpFlyGo() {
   const p = $('tpPath'), g = $('tpPlane'); if (!p || !g) return; const L = p.getTotalLength(), sv = g.closest('svg'), k = sv.viewBox.baseVal.width / Math.max(1, sv.clientWidth); sv.querySelectorAll('.ps').forEach(x => x.setAttribute('transform', `scale(${k.toFixed(4)})`)); let t0 = null;
-  const f = t => { if (!g.isConnected) return; if (t0 == null) t0 = t; const u = Math.min(1, (t - t0) / 6500), e = u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2, a = p.getPointAtLength(L * e), b = p.getPointAtLength(Math.min(L, L * e + 1)), c = p.getPointAtLength(Math.max(0, L * e - 1)); g.setAttribute('transform', `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${(Math.atan2(b.y - c.y, b.x - c.x) * 57.296).toFixed(1)})`); if (u < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
+  const f = t => { if (!g.isConnected) return; if (t0 == null) t0 = t; const u = Math.min(1, (t - t0) / (g.dataset.up ? 9000 : 6500)), e = u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2, a = p.getPointAtLength(L * e), b = p.getPointAtLength(Math.min(L, L * e + 1)), c = p.getPointAtLength(Math.max(0, L * e - 1)); g.setAttribute('transform', `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${g.dataset.up ? 0 : (Math.atan2(b.y - c.y, b.x - c.x) * 57.296).toFixed(1)})`); if (u < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
 }
 /* ---- 當地地圖：三個好玩的地方 ---- */
 function tpFit(c, ll) { // 國際館的國家地圖：用已經有的城市、景點推算其他地方在哪裡
@@ -91,7 +106,7 @@ function tpFit(c, ll) { // 國際館的國家地圖：用已經有的城市、�
   const a = ls(p => p[0][0], p => p[1]), b = ls(p => p[0][1], p => p[2]); return [a[0] * ll[0] + a[1], b[0] * ll[1] + b[1]];
 }
 function tpHub() {
-  const cu = tpCur(), T = TRIPS[cu.c], c = tpC(cu.c), M = c.map, a = cu.a || {}, left = T.act.filter(x => !a[x[0]]).length, IC = { train: '🚄', sushi: '🍣', fish: '🐟', dig: '🏺', glyph: '📜', boat: '⛵', samba: '🥁', jungle: '🌳', ball: '⚽', geyser: '♨️', aurora: '🌌', puffin: '🐧' }, u = M.w / 390;
+  const cu = tpCur(), T = TRIPS[cu.c], c = tpC(cu.c), M = c.map, a = cu.a || {}, left = T.act.filter(x => !a[x[0]]).length, IC = { train: '🚄', sushi: '🍣', fish: '🐟', dig: '🏺', glyph: '📜', boat: '⛵', samba: '🥁', jungle: '🌳', ball: '⚽', geyser: '♨️', aurora: '🌌', puffin: '🐧', toss: '⭕', tea: '🧋', zig: '🚂', crepe: '🥞', paint: '🎨', balloon: '🎈', tracks: '🐾', cross: '🐃', beads: '📿', picado: '✂️', maya: '🔢', pinata: '🪅', roo: '🦘', reef: '🐢', opera: '🎭' }, u = M.w / 390;
   let s = `<svg class="tphub" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="Map of ${esc(c.en)}"><rect width="${M.w}" height="${M.h}" fill="#cfeaf7"/><path fill="#e6e2d3" stroke="#cfc9b3" d="${M.nb}"/><path fill="${T.col}" fill-opacity=".72" stroke="#fff" stroke-width="1.5" d="${M.land}"/><path fill="#9fd3f0" d="${M.lk}"/><path fill="none" stroke="#5aa9e6" stroke-width="1.6" d="${M.rv}"/>`;
   for (const x of T.act) { const [px, py] = tpFit(c, x[1]), R = 27 * u, qx = Math.max(R + 4, Math.min(M.w - R - 4, px + x[4][0] * u * 1.35)), qy = Math.max(R + 4, Math.min(M.h - R - 18 * u, py + x[4][1] * u * 1.35)); s += `<g data-tp="act:${x[0]}" class="tpspot${a[x[0]] ? ' ok' : ''}"><path d="M${px} ${py}L${qx} ${qy}" stroke="#3a2f4d" stroke-width="${3 * u}"/><circle cx="${px}" cy="${py}" r="${5 * u}" fill="#ffd23f" stroke="#3a2f4d" stroke-width="${2 * u}"/><circle cx="${qx}" cy="${qy}" r="${R}" fill="#fff" stroke="${a[x[0]] ? '#2f9a3c' : '#3a2f4d'}" stroke-width="${3.4 * u}"/>${x[0] === 'puffin' ? `<svg x="${qx - 19 * u}" y="${qy - 19 * u}" width="${38 * u}" height="${38 * u}" viewBox="0 0 64 64">${TP_PIC.puffling}</svg>` : `<text x="${qx}" y="${qy + 11 * u}" text-anchor="middle" font-size="${31 * u}">${IC[x[0]]}</text>`}${a[x[0]] ? `<circle cx="${qx + 20 * u}" cy="${qy - 20 * u}" r="${10 * u}" fill="#2f9a3c" stroke="#fff" stroke-width="${2 * u}"/><text x="${qx + 20 * u}" y="${qy - 15 * u}" text-anchor="middle" font-size="${14 * u}" font-weight="900" fill="#fff">✓</text>` : ''}</g>`; }
   return `${tpTop(2)}<div class="tpmsg" id="tpMsg">${left ? tpT('hub') : 'All done! Time to buy a gift.<span class="zb">三個地方都玩過了，去買紀念品吧！</span>'}</div>
@@ -100,7 +115,7 @@ function tpHub() {
     <div class="row mkacts"><button class="btn ghost small" data-tp="hall">🏠 Rest <span class="zh">先休息，進度會留著</span></button><button class="btn ${left ? 'ghost' : ''}" data-tp="shop" ${left ? 'disabled' : ''}>🎁 Gift shop <span class="zb">${left ? `還有 ${left} 個地方沒去` : '去買紀念品'}</span></button></div>`;
 }
 /* ---- 玩一個活動 ---- */
-const TP_PRE = { dig: ['f_pot', 'f_cat', 'f_scarab', 'f_necklace'], glyph: Object.keys(TP_GL).map(k => 'g_' + k), jungle: ['sloth', 'toucan', 'jaguar', 'capybara', 'macaw', 'frog', 'monkey'], puffin: ['puffling'] };
+const TP_PRE = { toss: ['pz_bear', 'pz_duck', 'pz_car', 'pz_dino', 'pz_robot'], tracks: ['lion', 'giraffe', 'zebra', 'rhino', 'flamingo'], cross: ['wildebeest', 'zebra', 'croc'], roo: ['kangaroo'], reef: ['turtle', 'clown', 'ray', 'tang', 'reefshark'], dig: ['f_pot', 'f_cat', 'f_scarab', 'f_necklace'], glyph: Object.keys(TP_GL).map(k => 'g_' + k), jungle: ['sloth', 'toucan', 'jaguar', 'capybara', 'macaw', 'frog', 'monkey'], puffin: ['puffling'] };
 function tpAct() {
   const cu = tpCur(), a = tpCard, x = TRIPS[cu.c].act.find(x => x[0] === a); (TP_PRE[a] || []).forEach(tpImg); // 先把遊戲要用的小圖載好
   return `<div class="tpcardx" style="--c:${TRIPS[cu.c].col}">${tpPhoto(x[2], 'wide')}<h3>${esc(tpEn(a))} <span class="zh">${tpZh(a)}</span> ${tpSp(a)}</h3><p class="tpdo">👉 ${tpT(a + '_do')} ${tpSp(a + '_do')}</p>${x[3].length ? `<div class="tpwords">${x[3].map(w => `<button data-tsay="${w}"><b>${esc(tpEn(w))}</b>${tpZ(tpZh(w))}</button>`).join('')}</div>` : ''}
@@ -135,7 +150,7 @@ function tpPost() {
     <div class="tpch"><h4>1. Choose a photo <span class="zh">選一張照片</span></h4><div class="tpphs">${T.pc.map(k => `<button data-tp="pc:p:${k}" aria-pressed="${p.p === k}">${tpPhoto(k)}</button>`).join('')}</div>
     <h4>2. What did you do? <span class="zh">你做了什麼？</span></h4><div class="tpopts col">${T.act.map(x => `<button class="btn small ${p.a === x[0] ? 'blue' : 'ghost'}" data-tp="pc:a:${x[0]}">${esc(tpEn(x[0] + '_me'))}<span class="zb">${tpZh(x[0] + '_me')}</span></button>`).join('')}</div>
     <h4>3. How was it? <span class="zh">覺得怎麼樣？</span></h4><div class="tpopts">${['f1', 'f2', 'f3'].map(x => `<button class="btn small ${p.f === x ? 'blue' : 'ghost'}" data-tp="pc:f:${x}">${esc(tpEn(x))}<span class="zb">${tpZh(x)}</span></button>`).join('')}</div></div>
-    <div class="row mkacts"><button class="btn" data-tp="send" ${p.a && p.f ? '' : 'disabled'}>📮 Send and fly home <span class="zb">寄出去，回家囉</span></button></div>`;
+    <div class="row mkacts"><button class="btn" data-tp="send" ${p.a && p.f ? '' : 'disabled'}>📮 Send and ${T.rail ? 'go' : 'fly'} home <span class="zb">寄出去，回家囉</span></button></div>`;
 }
 /* ---- 回家 ---- */
 function tpHome() {
@@ -186,7 +201,7 @@ async function tpDo(s, b) {
   }
   if (k === 'put') { const no = T.no.find(n => n[0] === v); if (no) { S.no(); b.classList.add('bad'); b.disabled = true; $('tpMsg').innerHTML = `${esc(tpEn(v))}? ${tpT(no[1])}`; $('tpMsg').className = 'tpmsg no'; return tpSay(no[1]); } S.ok(); tpPick.push(v); openTrip(true); if (tpPick.length >= T.pack.length) { S.win(); tpSay('packed'); } else { tpSay(v); $('tpMsg').innerHTML = tpT(v); } return; }
   if (k === 'air') return tpGo('gate', cu.c + '_gate');
-  if (k === 'gate') { if (+v === T.gate) { if (tpBusy) return; tpBusy = true; S.win(); b.classList.add('ok'); tpGate.done = true; $('tpMsg').innerHTML = tpT('board'); tpSay('board'); setTimeout(() => { tpBusy = false; if ($('tps') && tpView === 'gate') tpGo('fly', 'clocks'); }, 1500); } else { S.no(); b.classList.add('bad'); b.disabled = true; $('tpMsg').innerHTML = tpT('gate_no'); tpSay('gate_no'); setTimeout(() => tpView === 'gate' && !tpBusy && tpSay(cu.c + '_gate'), 2600); } return; }
+  if (k === 'gate') { if (+v === T.gate) { if (tpBusy) return; tpBusy = true; S.win(); b.classList.add('ok'); tpGate.done = true; const w = T.rail ? 'tw_air' : 'board'; $('tpMsg').innerHTML = tpT(w); tpSay(w); setTimeout(() => { tpBusy = false; if ($('tps') && tpView === 'gate') tpGo('fly', T.rail ? 'tw_same' : 'clocks'); }, 1500); } else { S.no(); b.classList.add('bad'); b.disabled = true; const w = T.rail ? 'tw_no' : 'gate_no'; $('tpMsg').innerHTML = tpT(w); tpSay(w); setTimeout(() => tpView === 'gate' && !tpBusy && tpSay(cu.c + '_gate'), 2600); } return; }
   if (k === 'land') { tpSave(t => { t.cur.st = 'hub'; }); tpGo('hub'); const c = tpC(cu.c); confetti([...'✈️🌍⭐'].slice(0, 4)); speak(c.hello[0], 'in_' + cu.c + '_hi'); setTimeout(() => { if (tpView === 'hub' && $('tps')) tpSay('hub'); }, 1700); return; }
   if (k === 'hub') return tpGo('hub');
   if (k === 'act') { tpCard = v; return tpGo('act', v + '_do'); }
@@ -206,7 +221,7 @@ async function tpDo(s, b) {
   }
 }
 function tpAdult() {
-  dialog(`<div class="adultbox"><h2 style="font-size:22px">環遊世界：大人說明</h2><h3>怎麼玩</h3><ul><li>一趟旅行：選國家、打包、登機、玩 3 個當地遊戲、買紀念品、寫明信片、回家蓋旅行章。大約 10 分鐘，中途離開會記住走到哪裡。</li><li>第一次去一個國家拿 20 金幣，加上遊戲的星星數（最多 9）。之後同一國一天可以再拿 5 金幣。</li><li>「挑戰」會少看中文、多聽英文，遊戲也快一點。</li><li>紀念品的價錢是遊戲用的，不是真的行情；鈔票和硬幣的面額是真的。</li><li>旅行章和國際館的章在同一本護照。</li></ul>
+  dialog(`<div class="adultbox"><h2 style="font-size:22px">環遊世界：大人說明</h2><h3>怎麼玩</h3><ul><li>一趟旅行：選國家、打包、登機（台灣是搭火車環島）、玩 3 個當地遊戲、買紀念品、寫明信片、回家蓋旅行章。大約 10 分鐘，中途離開會記住走到哪裡。</li><li>第一次去一個國家拿 20 金幣，加上遊戲的星星數（最多 9）。之後同一國一天可以再拿 5 金幣。</li><li>「挑戰」會少看中文、多聽英文，遊戲也快一點。</li><li>紀念品的價錢是遊戲用的，不是真的行情；鈔票和硬幣的面額是真的。</li><li>旅行章和國際館的章在同一本護照。</li></ul>
     <h3>資料來源</h3><ul>${TP_SRC.map(s => `<li>${esc(s[0])}：<a href="${s[2]}" target="_blank" rel="noopener">${esc(s[1])}</a></li>`).join('')}</ul><h3>照片</h3><ul>${[...new Set(TRIP_ORDER.flatMap(k => TRIPS[k].pc.concat(TRIPS[k].act.map(a => a[2]))))].map(k => `<li><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(INTL_IMG[k][0])}" target="_blank" rel="noopener">${esc(INTL_IMG[k][0].replace(/_/g, ' '))}</a></li>`).join('')}</ul><p style="font-size:14px">照片來自維基共享資源（Wikimedia Commons），點檔名看拍攝者和授權。遊戲裡的圖是自己畫的。</p></div>`, [['Close <span class="zh">關閉</span>', 'ghost']]);
 }
 /* 自動測試和錄音清單用 */
