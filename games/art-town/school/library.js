@@ -3,7 +3,7 @@ function schoolLibraryHtml() {
   const groups = [
  ['🛋️ Furniture 家具', FURN.map(f => [f[0], f[1], f[2], EN[f[0]]])],
  ['👑 Treasures 寶藏', TREASURES.map(t => [t[0], t[1], t[2], EN[t[0]]])],
- ['🥕 Fruits & veggies 蔬果', CROPS.map(c => [c[0], c[1], c[2], EN[c[0]]])],
+ ['🥕 Fruits & veggies 蔬果', CROPS.map(c => [HARV[c[0]] || c[0], c[1], c[2], EN[c[0]]])],
  ['🐔 Animals 動物', ANIMALS.map(a => [a[0], a[1], a[2], a[7]])],
  ['🥚 Ingredients 食材', PRODUCTS.map(p => [p[0], p[1], p[2], EN[p[0]]])],
  ['🍳 Dishes 料理', RECIPES.map(r => [r[0], r[1], r[2], r[3]])],
@@ -26,7 +26,7 @@ function schoolLibraryHtml() {
  ['🏭 Tech park 科技園區', TC.map(c => ['tc_' + c[0], c[1], c[3], c[2]]).concat(TC.flatMap(c => c[9].map((j, i) => ['tcj_' + c[0] + '_' + i, j[0], j[2], j[1]]))).filter((x, i, a) => a.findIndex(y => y[3] === x[3]) === i).concat(TC_ALL.map((j, i) => ['tcg_' + i, j[0], j[2], j[1]]))],
  [
   '🌏 World Hall 國際館',
-  INTL.flatMap(c => [['in_' + c.id, '🌏', c.zh, c.en], ['in_' + c.id + '_cap', '🏛️', c.cap[1], c.cap[0]]].concat(['cities', 'places', 'food', 'fest', 'wear', 'animal'].flatMap(k => c[k].map((x, n) => ['iw_' + c.id + '_' + k.slice(0, 2) + n, x[0], x[2], x[1]]))).filter((w, i, a) => a.findIndex(y => y[3] === w[3]) === i))
+  INTL.flatMap(c => [['in_' + c.id, '🌏', c.zh, c.en], ['in_' + c.id + '_cap', '🏛️', c.cap[1], c.cap[0]]].concat(['cities', 'places', 'food', 'fest', 'wear', 'animal'].flatMap(k => (c[k] || []).map((x, n) => ['iw_' + c.id + '_' + k.slice(0, 2) + n, x[0], x[2], x[1]]))).filter((w, i, a) => a.findIndex(y => y[3] === w[3]) === i))
  ],
  ['🇹🇼 Taiwan 台灣各縣市', INTL_TW.flatMap((r, i) => [['tw' + i, '🇹🇼', r.zh, r.en]].concat(r.places.concat(r.food, [r.fest]).map((x, j) => ['tw' + i + '_w' + j, x[0], x[2], x[1]])))],
  ['🎄 Christmas 聖誕節', shopOf('xmas')[5].map(i => [i[0], i[1], i[2], i[3]])],

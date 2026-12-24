@@ -63,6 +63,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     doc.querySelectorAll('#tankSvg .pg').forEach(g => inRoom.add(g.dataset.k));
     if (!doc.querySelector('#ppHab .pphabs button')) bad.push(`寵物房 ${t}：沒有「需要什麼」檢查表`);
   }
+  // 2a. 學校每一個分頁都打得開；圖書館要有字，每個國家（簡介版也是）都找得到
+  let libWords = 0;
+  try {
+    w.openSchool();
+    for (const t of [...doc.querySelectorAll('.sctabs button')].map(b => b.dataset.sctab)) { const n = pageErrors.length, b = doc.querySelector(`.sctabs [data-sctab="${t}"]`); click(b); await sleep(5); if (pageErrors.length > n || !doc.querySelector('#scBody').textContent.trim()) bad.push(`學校的 ${t} 分頁打不開`); if (doc.querySelector('#scReadAll')) { libWords = Math.max(libWords, doc.querySelectorAll('#scBody .scw [data-say]').length); warnLib(); } }
+    if (!libWords) bad.push('學校圖書館沒有單字');
+  } catch (e) { bad.push('學校打不開：' + e.message); }
+  function warnLib() { const L = [...doc.querySelectorAll('#scBody .scw [data-say]')], blank = L.filter(x => !x.dataset.en || /undefined/.test(x.outerHTML)); if (blank.length) bad.push(`學校圖書館有 ${blank.length} 個空白的字：${blank.slice(0, 5).map(x => x.dataset.say).join('、')}`); const miss = [...new Set(L.map(x => x.dataset.say))].filter(k => !fs.existsSync(path.join(audioDir, k + '.mp3'))); if (miss.length && fs.existsSync(audioDir)) warn.push(`圖書館沒有錄好的發音（${miss.length} 個）：${miss.slice(0, 20).join(', ')}`); }
   // 2b. 寵物公園：每個遊戲簡單、挑戰都真的玩完（自動玩、時間快轉），也試把戲
   let parkPlayed = 0;
   if (r.ppGames && w.openPetPark) {
@@ -99,7 +107,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 3. 發音
   if (fs.existsSync(audioDir)) { const miss = r.sayKeys.filter(k => !fs.existsSync(path.join(audioDir, k + '.mp3'))); if (miss.length) warn.push(`沒有錄好的發音（${miss.length} 個）：${miss.slice(0, 40).join(', ')}${miss.length > 40 ? '…' : ''}`); }
   if (pageErrors.length) bad.push(...pageErrors.map(e => '頁面錯誤：' + e));
-  console.log(`檢查 ${r.items} 樣商品（${Object.entries(r.kinds).map(([k, n]) => k + ' ' + n).join('、')}），真的買了 ${bought} 樣，寵物房看到 ${inRoom.size} 樣用品${r.ppGames ? `，寵物公園玩完 ${parkPlayed} 次` : ''}${r.pkRecipes ? `，寵物廚房做好 ${cooked} 道` : ''}`);
+  console.log(`檢查 ${r.items} 樣商品（${Object.entries(r.kinds).map(([k, n]) => k + ' ' + n).join('、')}），真的買了 ${bought} 樣，寵物房看到 ${inRoom.size} 樣用品，圖書館 ${libWords} 個字${r.ppGames ? `，寵物公園玩完 ${parkPlayed} 次` : ''}${r.pkRecipes ? `，寵物廚房做好 ${cooked} 道` : ''}`);
   for (const x of warn) console.log('⚠️ ' + x);
   for (const x of bad) console.log('❌ ' + x);
   console.log(bad.length ? `❌ 有 ${bad.length} 個問題，先修好再上線` : '✅ 全部通過');
