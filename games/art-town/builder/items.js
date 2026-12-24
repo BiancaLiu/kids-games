@@ -1064,6 +1064,1101 @@ const MK = [
    ["Mast","桅杆","A tall mast goes in, and the sails go up.","立起高高的桅杆，把帆升上去。","⛵","Raise","升帆","⛵ 🔧|slide"],
    ["Float","試航","The boat floats on the water. The wind fills the sails!","船浮在水上，風把帆吹得鼓鼓的！","✅","Sail","出航","⛵ 💨|slide"]
   ]
+ },
+ {
+  "id":"chair",
+  "e":"S:chair",
+  "en":"Chair",
+  "zh":"椅子",
+  "pl":"chairs",
+  "cat":"home",
+  "st":[
+   ["Logs","原木","Big logs come from trees that people planted.","大大的原木，來自人們種的樹。","🪵","Bring","搬原木","🪵|bounce"],
+   ["Saw","鋸子","A saw cuts the logs into legs and flat boards.","鋸子把原木鋸成椅腳和平平的木板。","🪚","Saw","鋸木頭","🪚|bounce"],
+   ["Sand","磨光","Rough wood is rubbed with sandpaper until it is smooth.","粗粗的木頭用砂紙磨，磨到滑滑的。","🧽","Rub","磨一磨","🧽|bounce"],
+   ["Join","組裝","Glue and pegs hold the legs, seat and back together.","用膠和木釘，把椅腳、座墊和椅背接起來。","🔧","Join","接起來","🔧|bounce"],
+   ["Sit test","試坐","A tester sits on it. It does not wobble!","測試員坐坐看，一點都不會搖！","✅","Sit","坐坐看","✅|bounce"]
+  ]
+ },
+ {
+  "id":"desk",
+  "e":"S:desk",
+  "en":"Desk",
+  "zh":"書桌",
+  "pl":"desks",
+  "cat":"home",
+  "st":[
+   ["Boards","木板","Wood is cut into one big board and small boards.","木頭切成一片大木板，和幾片小木板。","🪚","Cut","切木板","🪚|bounce"],
+   ["Legs","桌腳","Steel tubes are bent and welded to make strong legs.","鋼管彎好、焊起來，變成堅固的桌腳。","🔥","Weld","焊桌腳","🔥|bounce"],
+   ["Drawers","抽屜","Workers build a box with three drawers.","工人做一個櫃子，裡面有三個抽屜。","🗄️","Slide","裝抽屜","🗄️|bounce"],
+   ["Put together","組合","The big top is screwed onto the legs and drawers.","把大桌面用螺絲鎖在桌腳和抽屜上。","🔧","Screw","鎖螺絲","🔧|bounce"],
+   ["Ready","完成","Now there is a place to read, draw and do homework.","現在有地方看書、畫畫、寫功課了。","📚","Try","用用看","📚|bounce"]
+  ]
+ },
+ {
+  "id":"bookshelf",
+  "e":"S:bookshelf",
+  "en":"Bookshelf",
+  "zh":"書櫃",
+  "pl":"bookshelves",
+  "cat":"home",
+  "st":[
+   ["Measure","量尺寸","A worker measures the wood and marks it with a pencil.","工人先量木頭，用鉛筆做記號。","📏","Measure","量一量","📏|bounce"],
+   ["Cut","裁切","The saw makes two tall sides and four shelves.","鋸出兩片高高的側板，和四片層板。","🪚","Cut","鋸開","🪚|bounce"],
+   ["Shelves","層板","The shelves slide into slots in the sides.","把層板推進側板的溝槽裡。","👐","Slide in","推進去","👐|bounce"],
+   ["Paint","上漆","Clear paint keeps the wood clean and shiny.","塗上透明漆，木頭就會乾淨又亮亮的。","🖌️","Paint","刷漆","🖌️|bounce"],
+   ["Books","放書","It is tall and strong, and full of books!","又高又穩，可以放滿書！","📚","Fill","放書","📚|bounce"]
+  ]
+ },
+ {
+  "id":"bed",
+  "e":"S:bed",
+  "en":"Bed",
+  "zh":"床",
+  "pl":"beds",
+  "cat":"home",
+  "st":[
+   ["Frame","床架","Workers cut wood and build a strong frame.","工人鋸木頭，做出堅固的床架。","🪵","Build","做床架","🪵|bounce"],
+   ["Slats","床板","Flat boards go across to hold the mattress.","一片一片的木板橫著放，用來撐住床墊。","👐","Lay","鋪床板","👐|bounce"],
+   ["Mattress","床墊","Soft cotton is stuffed inside a big cloth cover.","軟軟的棉花塞進大大的布套裡。","☁️","Stuff","塞棉花","☁️|bounce"],
+   ["Quilt","棉被","A machine sews stars on a thick, warm quilt.","機器在厚厚暖暖的棉被上縫星星。","🪡","Sew","縫棉被","🪡|bounce"],
+   ["Good night","晚安","The bed is ready. Sweet dreams!","床做好了，祝你有個好夢！","🌙","Sleep","睡覺","🌙|bounce"]
+  ]
+ },
+ {
+  "id":"sofa",
+  "e":"S:sofa",
+  "en":"Sofa",
+  "zh":"沙發",
+  "pl":"sofas",
+  "cat":"home",
+  "st":[
+   ["Skeleton","骨架","Every sofa has a wooden frame inside, like bones.","每張沙發裡面都有木頭架子，就像骨頭一樣。","🪵","Build","做骨架","🪵|bounce"],
+   ["Bands","彈力帶","Rubber bands go across, so the seat feels bouncy.","裝上橡膠彈力帶，坐起來就會彈彈的。","⚫","Stretch","拉緊","⚫|bounce"],
+   ["Cushions","坐墊","Soft cotton fills the cushions.","坐墊裡塞滿軟軟的棉花。","☁️","Fill","塞坐墊","☁️|bounce"],
+   ["Cover","布套","Pink cloth is sewn into a cover that fits just right.","粉紅色的布縫成剛剛好的布套。","🪡","Sew","縫布套","🪡|bounce"],
+   ["Sit down","坐下","Pull the cover on, add feet, and sit down. So soft!","套上布套、裝上腳，坐下來。好軟喔！","🛋️","Sit","坐下","🛋️|bounce"]
+  ]
+ },
+ {
+  "id":"windowpane",
+  "e":"S:windowpane",
+  "en":"Window",
+  "zh":"窗戶",
+  "pl":"windows",
+  "cat":"home",
+  "st":[
+   ["Sand","沙子","Glass is made from clean, white sand.","玻璃是用乾淨的白沙做的。","🟨","Pour","倒沙子","🟨|bounce"],
+   ["Melt","融化","A very hot fire melts the sand into glowing glass.","很熱很熱的火，把沙子融成會發亮的玻璃。","🔥","Heat","加熱","🔥|bounce"],
+   ["Flat glass","平板玻璃","The glass floats on hot metal, so it becomes flat.","玻璃漂在熱熱的金屬上，就會變得平平的。","🫧","Float","攤平","🫧|bounce"],
+   ["Frame","窗框","A metal frame holds the glass, with a handle to open it.","金屬窗框把玻璃固定住，再裝上可以打開的把手。","🔧","Fit","裝窗框","🔧|bounce"],
+   ["Clear view","看出去","Now we can see the sun and stay warm inside.","現在看得到太陽，屋子裡也暖暖的。","☀️","Look","看窗外","☀️|bounce"]
+  ]
+ },
+ {
+  "id":"floortile",
+  "e":"S:floortile",
+  "en":"Tile",
+  "zh":"磁磚",
+  "pl":"tiles",
+  "cat":"home",
+  "st":[
+   ["Clay","黏土","Clay and sand are mixed with a little water.","黏土和沙子，加一點水拌在一起。","💧","Mix","攪拌","💧|bounce"],
+   ["Press","壓平","A strong press makes flat, square tiles.","很有力的壓床，壓出方方平平的磁磚。","🔧","Press","壓下去","🔧|bounce"],
+   ["Paint","畫花紋","A machine paints a pretty pattern on each tile.","機器在每片磁磚上畫漂亮的花紋。","🎨","Print","印花紋","🎨|bounce"],
+   ["Bake","燒製","A hot kiln bakes the tiles hard and shiny.","很熱的窯把磁磚燒得又硬又亮。","🔥","Bake","燒一燒","🔥|bounce"],
+   ["Wall","貼牆壁","Tiles are easy to wash. Great for a bathroom wall!","磁磚很好清洗，貼在浴室牆上最棒了！","🧽","Stick on","貼上去","🧽|bounce"]
+  ]
+ },
+ {
+  "id":"guitar",
+  "e":"S:guitar",
+  "en":"Guitar",
+  "zh":"吉他",
+  "pl":"guitars",
+  "cat":"music",
+  "st":[
+   ["Thin wood","薄木板","Special wood is cut very thin, so it can sing.","特別的木頭切得很薄，才會發出好聽的聲音。","🪚","Slice","切薄片","🪚|bounce"],
+   ["Bend","彎木板","The sides are made wet and hot, then bent into curves.","側板弄濕、加熱，再彎成彎彎的形狀。","🔥","Bend","彎一彎","🔥|bounce"],
+   ["Hollow body","空心琴身","Glue the top and back on. The hollow body makes the sound loud.","黏上面板和背板。空空的琴身會讓聲音變大。","🧴","Glue","黏起來","🧴|bounce"],
+   ["Neck","琴頸","A long neck is added, with thin metal lines called frets.","裝上長長的琴頸，上面有一條一條的金屬線，叫做琴格。","🔧","Fix","裝琴頸","🔧|bounce"],
+   ["Strings","琴弦","Six strings go on. Pluck them and play a song!","裝上六條弦，撥一撥，彈首歌吧！","🎵","Play","彈彈看","🎵|bounce"]
+  ]
+ },
+ {
+  "id":"piano",
+  "e":"S:piano",
+  "en":"Piano",
+  "zh":"鋼琴",
+  "pl":"pianos",
+  "cat":"music",
+  "st":[
+   ["Iron frame","鐵架","Inside a piano is a heavy metal frame that looks like a harp.","鋼琴裡面有一個很重的金屬架，長得像豎琴。","🔩","Place","放鐵架","🔩|bounce"],
+   ["Strings","琴弦","More than two hundred steel strings are pulled very tight.","兩百多條鋼弦，每一條都拉得很緊。","🧵","Pull","拉緊","🧵|bounce"],
+   ["Hammers","琴槌","Little soft hammers will hit the strings.","小小軟軟的琴槌，會去敲琴弦。","🔨","Tap","敲一下","🔨|bounce"],
+   ["Keys","琴鍵","There are 88 keys: 52 white and 36 black.","一共有 88 個琴鍵：52 個白鍵、36 個黑鍵。","🎹","Press","按琴鍵","🎹|bounce"],
+   ["Tune","調音","A tuner listens and turns the pins. Now it sounds beautiful.","調音師仔細聽，轉一轉弦軸，聲音就變好聽了。","👂","Listen","聽聲音","👂|bounce"]
+  ]
+ },
+ {
+  "id":"drum",
+  "e":"S:drum",
+  "en":"Drum",
+  "zh":"鼓",
+  "pl":"drums",
+  "cat":"music",
+  "st":[
+   ["Shell","鼓身","Thin wood is rolled into a round shell.","薄薄的木板捲成圓圓的鼓身。","🪵","Roll","捲起來","🪵|bounce"],
+   ["Color","上色","The shell is painted bright red.","把鼓身漆成鮮紅色。","🖌️","Paint","漆紅色","🖌️|bounce"],
+   ["Drumhead","鼓皮","A strong plastic sheet is stretched over the top.","把堅固的塑膠鼓皮，緊緊繃在上面。","👐","Stretch","繃鼓皮","👐|bounce"],
+   ["Hoops","鼓圈","Metal hoops and cords hold it tight.","用金屬圈和繩子把它拉緊。","🔧","Tighten","轉緊","🔧|bounce"],
+   ["Boom","咚咚咚","Hit it with two sticks. Boom, boom, boom!","拿兩根鼓棒敲一敲，咚！咚！咚！","🥁","Hit","打鼓","🥁|bounce"]
+  ]
+ },
+ {
+  "id":"violin",
+  "e":"S:violin",
+  "en":"Violin",
+  "zh":"小提琴",
+  "pl":"violins",
+  "cat":"music",
+  "st":[
+   ["Carve","雕刻","A maker carves the wood by hand into a curved shape.","製琴師用手把木頭刻成彎彎的形狀。","🪚","Carve","刻木頭","🪚|bounce"],
+   ["Holes","音孔","Two holes shaped like the letter F let the sound out.","兩個像字母 F 的洞，讓聲音跑出來。","🔎","Cut","挖音孔","🔎|bounce"],
+   ["Varnish","上漆","Many thin layers of varnish make it shine.","塗上一層又一層薄薄的漆，讓它亮起來。","🖌️","Brush","刷漆","🖌️|bounce"],
+   ["Strings","琴弦","A black neck and four strings go on.","裝上黑色的指板和四條琴弦。","🧵","String","裝琴弦","🧵|bounce"],
+   ["Bow","琴弓","Slide the bow across the strings to make music.","用琴弓在弦上拉一拉，就有音樂了。","🎻","Play","拉琴","🎻|bounce"]
+  ]
+ },
+ {
+  "id":"recorder",
+  "e":"S:recorder",
+  "en":"Recorder",
+  "zh":"直笛",
+  "pl":"recorders",
+  "cat":"music",
+  "st":[
+   ["Pellets","塑膠粒","Little plastic pellets are poured into a machine.","把小小的塑膠粒倒進機器裡。","🧴","Pour","倒進去","🧴|bounce"],
+   ["Mold","模具","Hot plastic fills a mold shaped like a long tube.","熱熱的塑膠灌進長管子形狀的模具。","🔥","Fill","灌模具","🔥|bounce"],
+   ["Three parts","三個部分","The recorder has three parts: head, body and foot.","直笛有三個部分：笛頭、笛身、笛尾。","👐","Join","接起來","👐|bounce"],
+   ["Holes","笛孔","A drill makes finger holes in just the right places.","鑽頭在剛剛好的位置鑽出笛孔。","🔧","Drill","鑽洞","🔧|bounce"],
+   ["Play","吹奏","Cover the holes, blow softly and play a tune.","按住笛孔，輕輕吹，就能吹出曲子。","🎵","Blow","吹吹看","🎵|bounce"]
+  ]
+ },
+ {
+  "id":"xylophone",
+  "e":"S:xylophone",
+  "en":"Xylophone",
+  "zh":"木琴",
+  "pl":"xylophones",
+  "cat":"music",
+  "st":[
+   ["Bars","琴鍵","Hard wood is cut into bars, from long to short.","硬硬的木頭切成一片一片，從長到短。","🪚","Cut","切琴鍵","🪚|bounce"],
+   ["Tune","調音","Long bars sound low. Short bars sound high.","長的琴鍵聲音低，短的琴鍵聲音高。","👂","Listen","聽聲音","👂|bounce"],
+   ["Colors","上色","Each bar is painted a different color.","每一片都漆上不同的顏色。","🎨","Paint","塗顏色","🎨|bounce"],
+   ["Frame","琴架","Bars sit on a frame with soft rubber, so they can ring.","琴鍵放在有軟橡膠的架子上，聲音才會響。","🔧","Set","放上去","🔧|bounce"],
+   ["Ding","叮咚","Tap with two mallets. Ding, dong, ding!","拿兩支小槌敲一敲，叮、咚、叮！","🎶","Tap","敲敲看","🎶|bounce"]
+  ]
+ },
+ {
+  "id":"birthdaycake",
+  "e":"S:birthdaycake",
+  "en":"Cake",
+  "zh":"蛋糕",
+  "pl":"cakes",
+  "cat":"food",
+  "st":[
+   ["Batter","麵糊","Mix flour, eggs, milk and sugar into a smooth batter.","把麵粉、蛋、牛奶和糖，拌成滑滑的麵糊。","🥣","Mix","攪拌","🥣|bounce"],
+   ["Bake","烘烤","In the hot oven, the cake rises up tall and fluffy.","在熱熱的烤箱裡，蛋糕長得又高又蓬。","🔥","Bake","烤一烤","🔥|bounce"],
+   ["Layers","夾層","Cut the cake in half and add strawberries in the middle.","把蛋糕切成兩層，中間夾草莓。","🍓","Fill","夾草莓","🍓|bounce"],
+   ["Cream","鮮奶油","Spread soft white cream all over the cake.","把軟軟白白的鮮奶油塗滿整個蛋糕。","🍦","Spread","塗奶油","🍦|bounce"],
+   ["Decorate","裝飾","Put berries and a candle on top. Time for a party!","放上草莓和蠟燭，可以開派對了！","🎂","Decorate","裝飾","🎂|bounce"]
+  ]
+ },
+ {
+  "id":"choccookie",
+  "e":"S:choccookie",
+  "en":"Cookie",
+  "zh":"餅乾",
+  "pl":"cookies",
+  "cat":"food",
+  "st":[
+   ["Dough","麵團","Flour, egg and sugar turn into sweet dough.","麵粉、蛋和糖，變成甜甜的麵團。","🥣","Mix","揉麵團","🥣|bounce"],
+   ["Chips","巧克力豆","Drop in lots of chocolate chips.","放進好多巧克力豆。","🍫","Drop","放巧克力","🍫|bounce"],
+   ["Shape","壓形狀","Press the dough into little round circles.","把麵團壓成一個個小圓形。","⚪","Press","壓圓形","⚪|bounce"],
+   ["Bake","烘烤","Bake until the edges are brown. It smells so good!","烤到邊邊變成咖啡色，好香喔！","🔥","Bake","烤一烤","🔥|bounce"],
+   ["Pack","裝罐","Cool the cookies and put them in a jar.","餅乾放涼，裝進罐子裡。","🫙","Pack","裝起來","🫙|bounce"]
+  ]
+ },
+ {
+  "id":"glazedonut",
+  "e":"S:glazedonut",
+  "en":"Donut",
+  "zh":"甜甜圈",
+  "pl":"donuts",
+  "cat":"food",
+  "st":[
+   ["Dough","麵團","Yeast makes the dough grow soft and puffy.","酵母讓麵團長得又軟又蓬。","🫧","Wait","等它長大","🫧|bounce"],
+   ["Cut rings","切圈圈","A round cutter makes rings with a hole in the middle.","圓形的切模，切出中間有洞的圈圈。","⭕","Cut","切圈圈","⭕|bounce"],
+   ["Fry","油炸","They float in hot oil and turn golden brown.","甜甜圈浮在熱油上，變成金黃色。","🔥","Fry","炸一炸","🔥|bounce"],
+   ["Glaze","淋糖霜","Dip the top in pink strawberry icing.","把上面沾滿粉紅色的草莓糖霜。","🍓","Dip","沾糖霜","🍓|bounce"],
+   ["Sprinkles","彩色糖粒","Shake on colorful sprinkles. Yum!","撒上彩色的糖粒，好好吃！","🌈","Shake","撒糖粒","🌈|bounce"]
+  ]
+ },
+ {
+  "id":"eggtart",
+  "e":"S:eggtart",
+  "en":"Egg tart",
+  "zh":"蛋塔",
+  "pl":"egg tarts",
+  "cat":"food",
+  "st":[
+   ["Pastry","酥皮","Fold butter into the dough again and again for thin layers.","把奶油包進麵團，一次又一次摺，摺出一層層酥皮。","🧈","Fold","摺一摺","🧈|bounce"],
+   ["Cups","塔皮","Press the pastry into little metal cups.","把酥皮壓進小小的金屬模裡。","👐","Press","壓進去","👐|bounce"],
+   ["Custard","蛋液","Mix eggs, milk and sugar, then pour it in.","蛋、牛奶和糖拌勻，倒進塔皮裡。","🥚","Pour","倒蛋液","🥚|bounce"],
+   ["Bake","烘烤","Bake them hot. Little brown spots mean they are done.","用高溫烤，出現咖啡色小點就好了。","🔥","Bake","烤一烤","🔥|bounce"],
+   ["Warm","熱熱吃","Eat them warm. The crust is crispy and the middle is soft.","趁熱吃，外皮酥脆，中間軟嫩。","😋","Eat","吃一口","😋|bounce"]
+  ]
+ },
+ {
+  "id":"pineapplecake",
+  "e":"S:pineapplecake",
+  "en":"Pineapple cake",
+  "zh":"鳳梨酥",
+  "pl":"pineapple cakes",
+  "cat":"food",
+  "st":[
+   ["Pineapple","鳳梨","Taiwan grows sweet and sour pineapples.","台灣種的鳳梨酸酸甜甜。","🍍","Pick","採鳳梨","🍍|bounce"],
+   ["Jam","鳳梨餡","Cook the pineapple slowly until it is thick and sticky.","鳳梨慢慢煮，煮到又濃又黏。","🍯","Cook","慢慢煮","🍯|bounce"],
+   ["Wrap","包餡","Wrap buttery dough around a ball of jam.","用奶油麵皮把鳳梨餡包起來。","👐","Wrap","包起來","👐|bounce"],
+   ["Square","壓方形","Press it into a square mold and bake both sides.","放進方形模子壓好，兩面都要烤。","🔲","Press","壓成方塊","🔲|bounce"],
+   ["Gift box","禮盒","Cut one open. Golden jam! It is a famous gift from Taiwan.","切開來看，金黃色的餡！這是台灣有名的伴手禮。","🎁","Pack","裝禮盒","🎁|bounce"]
+  ]
+ },
+ {
+  "id":"applejuice2",
+  "e":"S:applejuice2",
+  "en":"Apple juice",
+  "zh":"蘋果汁",
+  "pl":"bottles of apple juice",
+  "cat":"drink",
+  "st":[
+   ["Wash","清洗","Red apples roll into a bath of clean water.","紅紅的蘋果滾進乾淨的水裡洗澡。","💧","Wash","洗蘋果","💧|bounce"],
+   ["Crush","壓碎","A machine cuts the apples into tiny pieces.","機器把蘋果切成碎碎的。","⚙️","Crush","切碎","⚙️|bounce"],
+   ["Squeeze","榨汁","Press hard, and sweet juice comes out.","用力一壓，甜甜的果汁就流出來。","🔧","Press","壓一壓","🔧|bounce"],
+   ["Heat","殺菌","Heat the juice quickly to kill germs.","把果汁快速加熱，殺死細菌。","🌡️","Heat","加熱","🌡️|bounce"],
+   ["Bottle","裝瓶","Fill the bottles and put on green caps. Cheers!","裝進瓶子、蓋上綠色瓶蓋。乾杯！","🧃","Fill","裝瓶子","🧃|bounce"]
+  ]
+ },
+ {
+  "id":"strawberrymilk",
+  "e":"S:strawberrymilk",
+  "en":"Strawberry milk",
+  "zh":"草莓牛奶",
+  "pl":"cups of strawberry milk",
+  "cat":"drink",
+  "st":[
+   ["Berries","草莓","Pick fresh red strawberries from the farm.","從農場採下新鮮的紅草莓。","🍓","Pick","採草莓","🍓|bounce"],
+   ["Mash","壓成泥","Mash the berries with sugar to make a red sauce.","草莓加糖壓成紅紅的果泥。","🥄","Mash","壓一壓","🥄|bounce"],
+   ["Milk","倒牛奶","Pour in cold, fresh milk.","倒進冰冰的新鮮牛奶。","🥛","Pour","倒牛奶","🥛|bounce"],
+   ["Shake","搖一搖","Shake it until everything turns pink.","搖一搖，全部變成粉紅色。","🌀","Shake","搖一搖","🌀|bounce"],
+   ["Drink","喝喝看","Put on a lid and a straw. So cool and sweet!","蓋上杯蓋、插上吸管，又冰又甜！","🥤","Sip","喝一口","🥤|bounce"]
+  ]
+ },
+ {
+  "id":"spacerocket",
+  "e":"S:spacerocket",
+  "en":"Rocket",
+  "zh":"火箭",
+  "pl":"rockets",
+  "cat":"space",
+  "st":[
+   ["Tanks","燃料槽","Workers roll big metal sheets into tall fuel tanks.","工人把大金屬板捲成高高的燃料槽。","🔩","Roll","捲金屬","🔩|bounce"],
+   ["Engine","引擎","The engine burns fuel very fast to push the rocket up.","引擎很快地燃燒燃料，把火箭往上推。","🔥","Fire","點火試試","🔥|bounce"],
+   ["Computer","電腦","A computer inside keeps the rocket flying straight.","裡面的電腦讓火箭飛得直直的。","🧠","Plug in","裝電腦","🧠|bounce"],
+   ["Stack","組合","Cranes stack the parts: engine, body, fins and nose.","起重機把引擎、箭身、尾翼和鼻錐一節一節疊起來。","🏗️","Lift","吊起來","🏗️|bounce"],
+   ["Lift off","發射","Three, two, one, lift off! Up to the stars!","三、二、一，發射！飛向星星！","🚀","Launch","發射","🚀|bounce"]
+  ]
+ },
+ {
+  "id":"satellite2",
+  "e":"S:satellite2",
+  "en":"Satellite",
+  "zh":"衛星",
+  "pl":"satellites",
+  "cat":"space",
+  "st":[
+   ["Clean room","無塵室","Workers wear white suits, because dust can break a satellite.","工人穿著白色衣服，因為灰塵會弄壞衛星。","🥼","Suit up","穿上衣服","🥼|bounce"],
+   ["Gold wrap","金色外衣","Shiny gold sheets keep it from getting too hot or too cold.","亮亮的金色隔熱膜，讓它不會太熱或太冷。","✨","Wrap","包起來","✨|bounce"],
+   ["Solar wings","太陽能翅膀","Blue wings turn sunlight into electricity.","藍色的翅膀把陽光變成電。","☀️","Open","打開翅膀","☀️|bounce"],
+   ["Dish","天線","The dish sends pictures and messages back to Earth.","圓盤天線把照片和訊息傳回地球。","📡","Point","對準地球","📡|bounce"],
+   ["Orbit","繞地球","It flies around the Earth and helps with maps and weather.","它繞著地球飛，幫忙做地圖、看天氣。","🌍","Orbit","繞一圈","🌍|bounce"]
+  ]
+ },
+ {
+  "id":"solarpanel",
+  "e":"S:solarpanel",
+  "en":"Solar panel",
+  "zh":"太陽能板",
+  "pl":"solar panels",
+  "cat":"space",
+  "st":[
+   ["Silicon","矽","Silicon comes from sand. It is melted into a shiny block.","矽是從沙子來的，融化後變成亮亮的矽塊。","💎","Melt","融化","💎|bounce"],
+   ["Slices","切薄片","A wire cuts the block into very thin slices.","用細線把矽塊切成很薄很薄的薄片。","🔪","Slice","切薄片","🔪|bounce"],
+   ["Blue cells","藍色電池片","The slices turn blue so they can catch more light.","薄片變成藍色，可以抓住更多光。","🔵","Coat","變藍色","🔵|bounce"],
+   ["Glass cover","玻璃蓋","Many cells sit under strong glass in a metal frame.","很多片電池片放在堅固的玻璃下，再加上金屬框。","🪟","Cover","蓋上玻璃","🪟|bounce"],
+   ["Sun power","太陽發電","When the sun shines, the light turns on. No smoke at all!","太陽一照，燈就亮了，完全沒有煙！","☀️","Shine","曬太陽","☀️|bounce"]
+  ]
+ },
+ {
+  "id":"windturbine",
+  "e":"S:windturbine",
+  "en":"Wind turbine",
+  "zh":"風力發電機",
+  "pl":"wind turbines",
+  "cat":"space",
+  "st":[
+   ["Tower","塔架","Steel tubes are joined to make a very tall tower.","鋼管一節一節接起來，變成很高的塔。","🔩","Weld","焊塔架","🔩|bounce"],
+   ["Blades","葉片","Three long blades are light but strong.","三片長長的葉片，又輕又堅固。","🪶","Make","做葉片","🪶|bounce"],
+   ["Generator","發電機","Inside, copper wire and magnets make electricity.","裡面的銅線和磁鐵會產生電。","🧲","Spin","轉一轉","🧲|bounce"],
+   ["Build","安裝","A big crane lifts the blades to the top.","大吊車把葉片吊到最上面。","🏗️","Lift","吊上去","🏗️|bounce"],
+   ["Wind","風來了","The wind turns the blades and makes clean power by the sea.","海邊的風轉動葉片，做出乾淨的電。","🌬️","Blow","吹風","🌬️|bounce"]
+  ]
+ },
+ {
+  "id":"spacesuit",
+  "e":"S:spacesuit",
+  "en":"Spacesuit",
+  "zh":"太空衣",
+  "pl":"spacesuits",
+  "cat":"space",
+  "st":[
+   ["Layers","很多層","A spacesuit has many layers of cloth to keep you safe.","太空衣有好多層布，保護你的安全。","🧵","Stack","疊起來","🧵|bounce"],
+   ["Sew","縫製","Workers sew it slowly by hand and machine. No holes allowed!","工人用手和機器慢慢縫，一個洞都不能有！","🪡","Sew","縫起來","🪡|bounce"],
+   ["Helmet","頭盔","The gold window on the helmet blocks strong sunlight.","頭盔上的金色面罩，可以擋住很強的陽光。","🪖","Fit","裝頭盔","🪖|bounce"],
+   ["Backpack","背包","The backpack gives air to breathe and cool water.","背包會供應呼吸的空氣，還有涼涼的水。","💨","Attach","裝背包","💨|bounce"],
+   ["Space walk","太空漫步","Now an astronaut can float outside in space.","現在太空人可以飄在外太空了。","👩‍🚀","Float","飄起來","👩‍🚀|bounce"]
+  ]
+ },
+ {
+  "id":"marsrover",
+  "e":"S:marsrover",
+  "en":"Rover",
+  "zh":"探測車",
+  "pl":"rovers",
+  "cat":"space",
+  "st":[
+   ["Wheels","輪子","Six metal wheels can climb over rocks.","六個金屬輪子，可以爬過石頭。","🛞","Roll","裝輪子","🛞|bounce"],
+   ["Brain","電腦","A computer helps it drive, because Mars is too far for a remote.","火星太遠，沒辦法遙控，所以要靠電腦自己開。","🧠","Install","裝電腦","🧠|bounce"],
+   ["Eyes","眼睛","Two cameras on top work like eyes.","上面兩台相機，就像眼睛一樣。","📷","Look","裝相機","📷|bounce"],
+   ["Arm","機械手臂","A robot arm can pick up stones and look at them.","機械手臂可以撿起石頭，仔細看一看。","🦾","Grab","抓石頭","🦾|bounce"],
+   ["On Mars","在火星上","Beep, beep! It drives on red Mars and sends photos home.","嗶嗶！它開在紅色的火星上，把照片傳回家。","🔴","Drive","開出去","🔴|bounce"]
+  ]
+ },
+ {
+  "id":"bigbattery",
+  "e":"S:bigbattery",
+  "en":"Battery",
+  "zh":"蓄電池",
+  "pl":"batteries",
+  "cat":"space",
+  "st":[
+   ["Metal foil","金屬箔","Metals are rolled as thin as paper.","把金屬壓得跟紙一樣薄。","🔩","Roll","壓薄","🔩|bounce"],
+   ["Layers","捲起來","Two metals and a thin sheet are rolled up like sushi.","兩種金屬和一層薄膜，像壽司一樣捲起來。","🍣","Roll up","捲一捲","🍣|bounce"],
+   ["Case","外殼","Put the rolls into a strong green case.","把電池捲放進堅固的綠色外殼。","📦","Insert","放進去","📦|bounce"],
+   ["Charge","充電","Fill it with electricity and check it.","把電充滿，再檢查一次。","🔌","Charge","充電","🔌|bounce"],
+   ["Save power","存電","It saves sun and wind power, so we have light at night.","把太陽和風的電存起來，晚上就有燈。","💡","Light up","開燈","💡|bounce"]
+  ]
+ },
+ {
+  "id":"berryjam",
+  "e":"S:berryjam",
+  "en":"Strawberry jam",
+  "zh":"草莓果醬",
+  "pl":"jars of jam",
+  "cat":"food",
+  "st":[
+   ["Pick","採草莓","Pick ripe strawberries and pull off the green tops.","採下成熟的草莓，把綠色的蒂頭拔掉。","🍓","Pick","採草莓","🍓|bounce"],
+   ["Cook","熬煮","Cook the berries with sugar. Stir, stir, stir!","草莓加糖一起煮，攪呀攪，不要停！","🥄","Stir","攪一攪","🥄|bounce"],
+   ["Jars","玻璃罐","Glass jars are washed with very hot water.","玻璃罐用很燙的水洗乾淨。","💧","Wash","洗罐子","💧|bounce"],
+   ["Fill","裝罐","A machine fills each jar with hot jam.","機器把熱熱的果醬裝進每個罐子。","🫙","Fill","裝果醬","🫙|bounce"],
+   ["Seal","封蓋","Close the lid tight. Spread it on bread!","把蓋子蓋緊，可以塗在麵包上囉！","🍞","Spread","塗麵包","🍞|bounce"]
+  ]
+ },
+ {
+  "id":"popcornbox",
+  "e":"S:popcornbox",
+  "en":"Popcorn",
+  "zh":"爆米花",
+  "pl":"boxes of popcorn",
+  "cat":"food",
+  "st":[
+   ["Corn","玉米粒","Popcorn starts as small, dry, hard corn seeds.","爆米花一開始是又小又乾又硬的玉米粒。","🌽","Dry","曬乾","🌽|bounce"],
+   ["Heat","加熱","Heat the seeds. The water inside turns to steam.","加熱玉米粒，裡面的水會變成蒸氣。","🔥","Heat","加熱","🔥|bounce"],
+   ["Pop","爆開","Pop! Pop! Pop! They burst open, white and fluffy.","啵！啵！啵！爆開來，變得又白又蓬。","💥","Pop","爆開","💥|bounce"],
+   ["Flavor","調味","Add a little butter and salt, then shake.","加一點奶油和鹽，再搖一搖。","🧈","Shake","加奶油","🧈|bounce"],
+   ["Movie time","看電影","Fill the red box. It is time for a movie!","裝進紅色盒子，一起看電影吧！","🎬","Fill","裝盒子","🎬|bounce"]
+  ]
+ },
+ {
+  "id":"potatochips",
+  "e":"S:potatochips",
+  "en":"Potato chips",
+  "zh":"洋芋片",
+  "pl":"bags of chips",
+  "cat":"food",
+  "st":[
+   ["Wash","清洗","Dig up potatoes and wash off all the dirt.","挖出馬鈴薯，把泥土洗乾淨。","💧","Wash","洗一洗","💧|bounce"],
+   ["Peel","削皮","A machine peels off the brown skin.","機器把咖啡色的皮削掉。","🥔","Peel","削皮","🥔|bounce"],
+   ["Slice","切薄片","Spinning blades cut very thin slices.","轉動的刀片切出很薄的薄片。","🔪","Slice","切薄片","🔪|bounce"],
+   ["Fry","油炸","Fry them until they are golden and crunchy.","炸到金黃酥脆。","🔥","Fry","炸一炸","🔥|bounce"],
+   ["Bag","裝袋","Add salt and seal the bag with air to protect the chips.","撒鹽、裝袋，灌進空氣保護洋芋片不會碎。","🛍️","Seal","封起來","🛍️|bounce"]
+  ]
+ },
+ {
+  "id":"icecreamcone",
+  "e":"S:icecreamcone",
+  "en":"Ice cream",
+  "zh":"冰淇淋",
+  "pl":"ice cream cones",
+  "cat":"food",
+  "st":[
+   ["Mix","混合","Mix milk, cream and sugar together.","把牛奶、鮮奶油和糖混在一起。","🥛","Mix","拌一拌","🥛|bounce"],
+   ["Flavors","口味","Add strawberry, vanilla or mint. Which one do you like?","加草莓、香草或薄荷，你喜歡哪一種？","🌈","Choose","選口味","🌈|bounce"],
+   ["Freeze","冷凍","A cold machine freezes and stirs it, so it stays soft.","冰冰的機器一邊冷凍一邊攪，才會軟綿綿。","❄️","Freeze","冷凍","❄️|bounce"],
+   ["Cone","甜筒","Thin waffles are rolled into cones while they are hot.","薄薄的鬆餅趁熱捲成甜筒。","🧇","Roll","捲甜筒","🧇|bounce"],
+   ["Scoop","挖冰","One, two, three scoops! Lick it fast before it melts.","一球、兩球、三球！快舔，不然要融化了。","🍦","Scoop","挖一球","🍦|bounce"]
+  ]
+ },
+ {
+  "id":"peanutbutter",
+  "e":"S:peanutbutter",
+  "en":"Peanut butter",
+  "zh":"花生醬",
+  "pl":"jars of peanut butter",
+  "cat":"food",
+  "st":[
+   ["Peanuts","花生","Peanuts grow under the ground. Dig them up!","花生長在土裡，把它們挖出來！","⛏️","Dig","挖花生","⛏️|bounce"],
+   ["Shell","剝殼","Take off the shells and the thin red skin.","剝掉外殼，還有薄薄的紅色皮。","🥜","Crack","剝殼","🥜|bounce"],
+   ["Roast","烘烤","Roast the peanuts until they smell wonderful.","把花生烤到香噴噴。","🔥","Roast","烤一烤","🔥|bounce"],
+   ["Grind","磨成醬","Grind them again and again until they turn into a paste.","一直磨、一直磨，就變成滑滑的醬。","⚙️","Grind","磨一磨","⚙️|bounce"],
+   ["Jar","裝罐","Put it in jars. Some people are allergic, so always ask first!","裝進罐子裡。有些人會過敏，請人吃之前要先問喔！","🫙","Fill","裝罐子","🫙|bounce"]
+  ]
+ },
+ {
+  "id":"waxcandle",
+  "e":"S:waxcandle",
+  "en":"Candle",
+  "zh":"蠟燭",
+  "pl":"candles",
+  "cat":"home",
+  "st":[
+   ["Melt wax","融蠟","Hard wax melts into liquid when it gets warm.","硬硬的蠟，加熱以後會融成液體。","🔥","Melt","融化","🔥|bounce"],
+   ["Color","加顏色","Add purple color and a nice flower smell.","加進紫色和香香的花香。","💜","Color","加紫色","💜|bounce"],
+   ["Wick","燭芯","A cotton string goes in the middle. It is called a wick.","棉線放在正中間，叫做燭芯。","🧵","Hang","掛棉線","🧵|bounce"],
+   ["Pour","倒模","Pour the wax into molds and wait until it is hard.","把蠟倒進模子，等它變硬。","⏳","Pour","倒進去","⏳|bounce"],
+   ["Light","點亮","A grown-up lights it. What a warm, soft glow!","請大人點火，暖暖的光好漂亮！","🕯️","Glow","亮起來","🕯️|bounce"]
+  ]
+ },
+ {
+  "id":"rainumbrella",
+  "e":"S:rainumbrella",
+  "en":"Umbrella",
+  "zh":"雨傘",
+  "pl":"umbrellas",
+  "cat":"home",
+  "st":[
+   ["Ribs","傘骨","Thin steel ribs open and close like a spider.","細細的鋼骨會打開、收起來，像蜘蛛一樣。","🕷️","Open","打開傘骨","🕷️|bounce"],
+   ["Fabric","傘布","Plastic cloth is cut into triangles. Water cannot get in.","塑膠防水布剪成三角形，水進不來。","✂️","Cut","剪傘布","✂️|bounce"],
+   ["Sew","縫合","Sew the triangles together to make a round top.","把三角形縫在一起，變成圓圓的傘面。","🪡","Sew","縫傘面","🪡|bounce"],
+   ["Handle","把手","Tie the cloth to the ribs and add a curved handle.","把傘布綁在傘骨上，再裝上彎彎的把手。","🔧","Attach","裝把手","🔧|bounce"],
+   ["Rain test","淋雨測試","Spray water on it. Nice and dry under here!","用水噴噴看，傘下面都是乾的！","🌧️","Rain","下雨了","🌧️|bounce"]
+  ]
+ },
+ {
+  "id":"ricebowl",
+  "e":"S:ricebowl",
+  "en":"Bowl",
+  "zh":"瓷碗",
+  "pl":"bowls",
+  "cat":"home",
+  "st":[
+   ["Soft clay","軟黏土","Push and fold the clay to take out the air.","把黏土壓一壓、摺一摺，擠出空氣。","👐","Push","揉黏土","👐|bounce"],
+   ["Wheel","轉盤","The wheel spins. Wet hands shape a bowl.","轉盤一直轉，濕濕的手把黏土拉成碗。","🌀","Spin","轉一轉","🌀|bounce"],
+   ["First fire","第一次燒","Dry it, then bake it in a very hot kiln.","先晾乾，再放進很熱的窯裡燒。","🔥","Fire","燒一燒","🔥|bounce"],
+   ["Paint","畫圖案","Paint blue flowers and waves on the side.","在碗邊畫上藍色的花和波浪。","🖌️","Paint","畫花","🖌️|bounce"],
+   ["Glaze","上釉","Shiny glaze is baked on. Now it can hold hot rice!","塗上亮亮的釉再燒一次，可以裝熱熱的飯了！","🍚","Serve","裝飯","🍚|bounce"]
+  ]
+ },
+ {
+  "id":"mytoothbrush",
+  "e":"S:mytoothbrush",
+  "en":"Toothbrush",
+  "zh":"牙刷",
+  "pl":"toothbrushes",
+  "cat":"home",
+  "st":[
+   ["Mold","灌模","Melted plastic fills a mold to make the handles.","融化的塑膠灌進模具，變成刷柄。","🧴","Fill","灌模具","🧴|bounce"],
+   ["Tiny holes","小洞","A drill makes tiny holes in the head of the brush.","鑽頭在刷頭上鑽出一排小洞。","🔧","Drill","鑽小洞","🔧|bounce"],
+   ["Bristles","刷毛","Soft bristles are pushed into the holes.","把軟軟的刷毛塞進洞裡。","👐","Push in","塞刷毛","👐|bounce"],
+   ["Trim","修毛","Cut the bristles even and round, so they do not hurt.","把刷毛修得又齊又圓，才不會刺刺的。","✂️","Trim","修一修","✂️|bounce"],
+   ["Brush","刷牙","Brush your teeth every morning and every night!","每天早上和晚上，都要刷牙喔！","😁","Brush","刷刷牙","😁|bounce"]
+  ]
+ },
+ {
+  "id":"metalscrew",
+  "e":"S:metalscrew",
+  "en":"Screw",
+  "zh":"螺絲",
+  "pl":"screws",
+  "cat":"home",
+  "st":[
+   ["Steel wire","鋼線","A long steel wire comes off a big roll.","長長的鋼線從大捲筒拉出來。","🔩","Pull","拉鋼線","🔩|bounce"],
+   ["Head","螺絲頭","Bang! A machine hits the end to make a round head.","碰！機器敲一下，尾端變成圓圓的頭。","💥","Hit","敲一下","💥|bounce"],
+   ["Thread","螺紋","Rollers press a twisting line around it.","滾輪壓出一圈一圈的螺紋。","🌀","Roll","滾螺紋","🌀|bounce"],
+   ["Coat","鍍鋅","A bath of zinc keeps it from rusting.","泡一泡鋅，就不會生鏽。","✨","Dip","泡一泡","✨|bounce"],
+   ["Turn","轉緊","Turn it right to make it tight, left to make it loose.","往右轉會變緊，往左轉會變鬆。","🪛","Turn","轉一轉","🪛|bounce"]
+  ]
+ },
+ {
+  "id":"buildblocks",
+  "e":"S:buildblocks",
+  "en":"Building blocks",
+  "zh":"積木",
+  "pl":"building blocks",
+  "cat":"play",
+  "st":[
+   ["Colors","顏色","Plastic pellets are mixed with bright colors.","塑膠粒加進鮮豔的顏色。","🎨","Mix","加顏色","🎨|bounce"],
+   ["Mold","模具","Hot plastic is pushed into a steel mold.","熱熱的塑膠擠進鋼模裡。","🔧","Push","擠進去","🔧|bounce"],
+   ["Pop out","掉出來","Cool blocks pop out of the machine.","冷卻好的積木，咚咚咚掉出來。","📦","Drop","掉下來","📦|bounce"],
+   ["Click test","扣扣看","Every block must click together just right.","每塊積木都要能剛剛好扣在一起。","🧲","Click","扣起來","🧲|bounce"],
+   ["Build","蓋房子","What will you build? A house? A castle?","你要蓋什麼呢？房子？還是城堡？","🏰","Build","蓋城堡","🏰|bounce"]
+  ]
+ },
+ {
+  "id":"toyrobot",
+  "e":"S:toyrobot",
+  "en":"Toy robot",
+  "zh":"玩具機器人",
+  "pl":"toy robots",
+  "cat":"play",
+  "st":[
+   ["Design","設計","First, draw the robot on paper. What can it do?","先在紙上畫出機器人，它會做什麼呢？","✏️","Draw","畫設計圖","✏️|bounce"],
+   ["Shell","外殼","Plastic arms, legs and a body come out of the mold.","塑膠的手、腳和身體從模具做出來。","🧴","Mold","灌模具","🧴|bounce"],
+   ["Motor","馬達","A little motor and battery go inside to make it move.","裡面裝進小馬達和電池，它就會動。","🔋","Put in","裝馬達","🔋|bounce"],
+   ["Put together","組裝","Screw all the parts together, from feet to head.","從腳到頭，把零件一個個鎖起來。","🔧","Screw","鎖起來","🔧|bounce"],
+   ["Walk","走走看","Turn it on. Beep! Hello! It can walk and light up.","打開開關，嗶！哈囉！它會走路，還會發光。","🤖","Turn on","打開","🤖|bounce"]
+  ]
+ },
+ {
+  "id":"flykite",
+  "e":"S:flykite",
+  "en":"Kite",
+  "zh":"風箏",
+  "pl":"kites",
+  "cat":"play",
+  "st":[
+   ["Sticks","骨架","Two light sticks are tied together like a cross.","兩根輕輕的木棒，綁成十字形。","🪵","Tie","綁起來","🪵|bounce"],
+   ["Cut","剪裁","Thin plastic is cut into a diamond shape.","薄薄的塑膠布剪成菱形。","✂️","Cut","剪菱形","✂️|bounce"],
+   ["Decorate","畫圖案","Paint bright colors and a smiling face.","塗上鮮豔的顏色，再畫一個笑臉。","🎨","Paint","畫笑臉","🎨|bounce"],
+   ["Tail","尾巴","A long tail helps the kite stay steady.","長長的尾巴，讓風箏飛得穩穩的。","🎀","Tie on","綁尾巴","🎀|bounce"],
+   ["Fly","放風箏","Run with the wind and let it fly high!","迎著風跑，讓它飛得高高的！","🌬️","Run","跑起來","🌬️|bounce"]
+  ]
+ },
+ {
+  "id":"jigsawset",
+  "e":"S:jigsawset",
+  "en":"Jigsaw puzzle",
+  "zh":"拼圖",
+  "pl":"jigsaw puzzles",
+  "cat":"play",
+  "st":[
+   ["Picture","圖片","Choose a pretty picture and print it on paper.","選一張漂亮的圖，印在紙上。","🖼️","Print","印圖片","🖼️|bounce"],
+   ["Glue","貼上","Glue the picture onto a thin wood board.","把圖片貼在薄木板上。","🧴","Glue","貼起來","🧴|bounce"],
+   ["Cut","切割","A sharp cutter cuts it into funny shapes.","銳利的刀模，切出彎彎的形狀。","✂️","Press","切下去","✂️|bounce"],
+   ["Mix","打散","Mix up the pieces and put them in a box.","把拼圖片打散，裝進盒子裡。","📦","Shake","打散","📦|bounce"],
+   ["Solve","拼好","Find the last piece. You did it!","找到最後一片，拼好了！","🧩","Finish","放最後一片","🧩|bounce"]
+  ]
+ },
+ {
+  "id":"woodtrain",
+  "e":"S:woodtrain",
+  "en":"Toy train",
+  "zh":"玩具火車",
+  "pl":"toy trains",
+  "cat":"play",
+  "st":[
+   ["Shapes","木塊","Wood is cut into blocks, tubes and circles.","木頭切成方塊、圓柱和圓片。","🪚","Cut","切木塊","🪚|bounce"],
+   ["Smooth","磨圓","Every corner is made round, so it is safe for small hands.","每個角都磨得圓圓的，小手摸才安全。","🧽","Sand","磨一磨","🧽|bounce"],
+   ["Paint","上色","Safe, bright paint: red, green and yellow.","塗上安全又鮮豔的漆：紅色、綠色、黃色。","🎨","Paint","塗顏色","🎨|bounce"],
+   ["Wheels","輪子","Steel pins hold the wheels so they can turn.","用鋼針固定輪子，輪子就能轉。","🔧","Add","裝輪子","🔧|bounce"],
+   ["Choo choo","嘟嘟","Choo choo! Push it along the track.","嘟嘟！在軌道上推著跑。","🚂","Push","推火車","🚂|bounce"]
+  ]
+ },
+ {
+  "id":"spinyoyo",
+  "e":"S:spinyoyo",
+  "en":"Yo-yo",
+  "zh":"溜溜球",
+  "pl":"yo-yos",
+  "cat":"play",
+  "st":[
+   ["Two halves","兩個半邊","Plastic is molded into two round halves.","塑膠做成兩個圓圓的半邊。","🧴","Mold","灌模具","🧴|bounce"],
+   ["Axle","中軸","A small pin joins them, with a gap for the string.","用小軸把它們接起來，中間留縫繞線。","🔧","Join","接起來","🔧|bounce"],
+   ["Star","星星","Print a gold star on the side.","在側面印上金色的星星。","⭐","Print","印星星","⭐|bounce"],
+   ["String","繩子","Tie on a cotton string and wind it up.","綁上棉繩，再一圈一圈繞好。","🧵","Wind","繞線","🧵|bounce"],
+   ["Play","玩一玩","Down and up, down and up! Can you do a trick?","下去、上來，下去、上來！你會玩花式嗎？","🪀","Throw","丟下去","🪀|bounce"]
+  ]
+ },
+ {
+  "id":"microwaveoven",
+  "e":"S:microwaveoven",
+  "en":"Microwave",
+  "zh":"微波爐",
+  "pl":"microwaves",
+  "cat":"appliance",
+  "st":[
+   ["Metal box","金屬箱","Steel sheets are bent into a strong box.","鋼板折成堅固的箱子。","🔩","Bend","折鋼板","🔩|bounce"],
+   ["Heater","磁控管","A special part makes waves that heat up food.","特別的零件會發出微波，把食物變熱。","📡","Add","裝磁控管","📡|bounce"],
+   ["Turning plate","轉盤","The glass plate turns, so the food gets hot all around.","玻璃盤會轉，食物每一面都會熱。","🌀","Turn","轉一轉","🌀|bounce"],
+   ["Buttons","按鈕","A door, a clock and buttons go on the front.","前面裝上門、時鐘和按鈕。","🔘","Press","按一下","🔘|bounce"],
+   ["Ding","叮","Ding! Your food is hot. Never put metal inside!","叮！食物熱好了。記得不能放金屬進去喔！","🔔","Ding","叮一聲","🔔|bounce"]
+  ]
+ },
+ {
+  "id":"toastermachine",
+  "e":"S:toastermachine",
+  "en":"Toaster",
+  "zh":"烤麵包機",
+  "pl":"toasters",
+  "cat":"appliance",
+  "st":[
+   ["Hot wires","電熱線","Thin wires glow red and give off heat.","細細的電熱線會變紅、發熱。","🔥","Heat","變熱","🔥|bounce"],
+   ["Spring","彈簧","A spring pushes the bread up when it is ready.","烤好的時候，彈簧會把麵包推上來。","🌀","Push","壓彈簧","🌀|bounce"],
+   ["Red cover","紅色外殼","A shiny red cover keeps the heat inside.","亮亮的紅色外殼，把熱留在裡面。","🟥","Cover","裝外殼","🟥|bounce"],
+   ["Knob","旋鈕","Turn the knob: light, golden or dark toast.","轉一轉旋鈕，可以選淺色、金黃色或深色。","🎛️","Turn","轉旋鈕","🎛️|bounce"],
+   ["Pop","跳起來","Pop! Two slices of warm toast for breakfast.","啵！兩片熱熱的吐司，早餐好了。","🍞","Pop","跳起來","🍞|bounce"]
+  ]
+ },
+ {
+  "id":"vacuumcleaner",
+  "e":"S:vacuumcleaner",
+  "en":"Vacuum cleaner",
+  "zh":"吸塵器",
+  "pl":"vacuum cleaners",
+  "cat":"appliance",
+  "st":[
+   ["Fan","風扇","A fast fan sucks in air, like drinking with a straw.","很快的風扇把空氣吸進去，就像用吸管喝水。","🌀","Spin","轉風扇","🌀|bounce"],
+   ["Motor","馬達","Copper wire goes around the motor again and again.","銅線在馬達上繞一圈又一圈。","🧲","Wind","繞銅線","🧲|bounce"],
+   ["Dust cup","集塵盒","A clear cup catches the dust, so you can see it.","透明的盒子接住灰塵，看得一清二楚。","👀","Attach","裝盒子","👀|bounce"],
+   ["Hose","軟管","Join the long hose, the head and the wheels.","接上長長的軟管、吸頭和輪子。","🔧","Join","接軟管","🔧|bounce"],
+   ["Clean","吸地板","Whoosh! The crumbs are gone. Who wants to help?","咻！餅乾屑不見了。誰要來幫忙？","🧹","Clean","吸一吸","🧹|bounce"]
+  ]
+ },
+ {
+  "id":"handhairdryer",
+  "e":"S:handhairdryer",
+  "en":"Hair dryer",
+  "zh":"吹風機",
+  "pl":"hair dryers",
+  "cat":"appliance",
+  "st":[
+   ["Fan","小風扇","A small motor turns a fan to push the air.","小馬達轉動風扇，把空氣往前推。","🌀","Spin","轉一轉","🌀|bounce"],
+   ["Hot wire","電熱線","Curly wires make the air warm, not too hot.","捲捲的電熱線讓空氣變暖，但不會太燙。","🔥","Warm","變暖","🔥|bounce"],
+   ["Shell","外殼","Two pink plastic halves close around the parts.","兩片粉紅色塑膠外殼，把零件包起來。","🧴","Close","合起來","🧴|bounce"],
+   ["Switch","開關","Test the switch: off, low and high.","試試開關：關、弱風、強風。","🎚️","Switch","切換","🎚️|bounce"],
+   ["Dry hair","吹頭髮","Wet hair is dry in minutes. Keep it away from water!","濕濕的頭髮很快就乾了。要離水遠一點喔！","💨","Blow","吹一吹","💨|bounce"]
+  ]
+ },
+ {
+  "id":"airconditioner",
+  "e":"S:airconditioner",
+  "en":"Air conditioner",
+  "zh":"冷氣機",
+  "pl":"air conditioners",
+  "cat":"appliance",
+  "st":[
+   ["Copper pipes","銅管","Copper pipes are bent like a long snake.","銅管彎成像一條長長的蛇。","🟠","Bend","彎銅管","🟠|bounce"],
+   ["Fins","散熱片","Many thin metal fins help move the heat.","很多薄薄的金屬片，幫忙把熱帶走。","📏","Slide on","套上去","📏|bounce"],
+   ["Two parts","兩台機器","One part stays inside. The other part goes outside.","一台放在屋子裡，另一台放在外面。","🏠","Connect","接起來","🏠|bounce"],
+   ["Check gas","檢查","Workers check for leaks and test the cold air.","工人檢查有沒有漏氣，再試試冷風。","🔎","Check","檢查","🔎|bounce"],
+   ["Cool","好涼","Ahh, so cool! Close the windows to save power.","啊，好涼！記得關窗戶，省電喔。","❄️","Cool","吹涼風","❄️|bounce"]
+  ]
+ },
+ {
+  "id":"smartwatch",
+  "e":"S:smartwatch",
+  "en":"Smartwatch",
+  "zh":"智慧手錶",
+  "pl":"smartwatches",
+  "cat":"tech",
+  "st":[
+   ["Tiny board","小電路板","All the parts must fit on a board as small as a coin.","所有零件都要放在像硬幣一樣小的板子上。","🔬","Place","放零件","🔬|bounce"],
+   ["Sensor","感測器","A green light on the back feels your heartbeat.","背面的綠光可以感覺你的心跳。","💚","Beat","量心跳","💚|bounce"],
+   ["Screen","螢幕","A small touch screen covers the front.","前面蓋上小小的觸控螢幕。","👆","Cover","裝螢幕","👆|bounce"],
+   ["Strap","錶帶","Soft rubber straps are made to fit your wrist.","軟軟的橡膠錶帶，剛好貼合手腕。","⌚","Attach","裝錶帶","⌚|bounce"],
+   ["Go","動起來","It counts your steps and tells you to stand up and move!","它會數你走幾步，還會提醒你站起來動一動！","🏃","Move","動一動","🏃|bounce"]
+  ]
+ },
+ {
+  "id":"tabletpad",
+  "e":"S:tabletpad",
+  "en":"Tablet",
+  "zh":"平板電腦",
+  "pl":"tablets",
+  "cat":"tech",
+  "st":[
+   ["Glass","玻璃","A big sheet of strong glass is cut and polished.","一大片堅固的玻璃，切好、磨亮。","🪟","Polish","磨亮","🪟|bounce"],
+   ["Touch layer","觸控層","A thin, clear layer feels where your finger is.","薄薄透明的一層，可以感覺手指在哪裡。","👆","Touch","摸一摸","👆|bounce"],
+   ["Battery","電池","A flat battery takes up most of the space inside.","裡面大部分的空間，都是扁扁的電池。","🔋","Put in","裝電池","🔋|bounce"],
+   ["Close","組合","Glue the screen onto the metal back.","把螢幕黏在金屬背蓋上。","🧴","Close","黏起來","🧴|bounce"],
+   ["Learn","學習","Read, draw and learn. Rest your eyes every 30 minutes!","可以看書、畫畫、學習。每 30 分鐘要讓眼睛休息喔！","👀","Learn","學習","👀|bounce"]
+  ]
+ },
+ {
+  "id":"gameconsole",
+  "e":"S:gameconsole",
+  "en":"Game console",
+  "zh":"掌上遊戲機",
+  "pl":"game consoles",
+  "cat":"tech",
+  "st":[
+   ["Idea","想點子","Designers draw the shape so it feels good in your hands.","設計師先畫外形，握起來要舒服。","✏️","Draw","畫設計圖","✏️|bounce"],
+   ["Chip","晶片","A fast chip draws the pictures and plays the music.","很快的晶片負責畫畫面、放音樂。","🧠","Place","裝晶片","🧠|bounce"],
+   ["Buttons","按鈕","Rubber pads under the buttons make them bouncy.","按鈕下面有橡膠墊，按起來彈彈的。","🔴","Press","按按看","🔴|bounce"],
+   ["Put together","組裝","The screen, battery and buttons go into a green case.","把螢幕、電池和按鈕裝進綠色外殼。","🔧","Screw","組裝","🔧|bounce"],
+   ["Play","玩遊戲","Play for a little while, then go outside and run!","玩一下下就好，然後去外面跑一跑！","🎮","Play","玩一下","🎮|bounce"]
+  ]
+ },
+ {
+  "id":"digicamera",
+  "e":"S:digicamera",
+  "en":"Camera",
+  "zh":"數位相機",
+  "pl":"cameras",
+  "cat":"tech",
+  "st":[
+   ["Lens","鏡頭","Glass is polished into round lenses, smooth as water.","玻璃磨成圓圓的鏡片，像水一樣滑。","🔍","Polish","磨鏡片","🔍|bounce"],
+   ["Sensor","感光元件","Light hits a small chip that works like an eye.","光線照到小小的感光晶片，它就像眼睛一樣。","👁️","Shine","照光","👁️|bounce"],
+   ["Body","機身","The strong body keeps out light and dust.","堅固的機身，擋住光線和灰塵。","📦","Build","裝機身","📦|bounce"],
+   ["Click in","裝鏡頭","Turn the lens until it clicks.","把鏡頭轉一轉，喀一聲就裝好了。","🔄","Twist","轉緊","🔄|bounce"],
+   ["Smile","笑一個","Three, two, one, smile! What a great photo!","三、二、一，笑一個！拍得真好看！","📸","Snap","拍照","📸|bounce"]
+  ]
+ },
+ {
+  "id":"dronecam",
+  "e":"S:dronecam",
+  "en":"Drone",
+  "zh":"空拍機",
+  "pl":"drones",
+  "cat":"tech",
+  "st":[
+   ["Light frame","輕機身","Everything must be very light, or it cannot fly.","每樣東西都要很輕，不然飛不起來。","🪶","Weigh","秤一秤","🪶|bounce"],
+   ["Motors","馬達","Four small motors go on the four arms.","四個小馬達，裝在四支手臂上。","🔧","Screw on","裝馬達","🔧|bounce"],
+   ["Propellers","螺旋槳","Two turn left and two turn right to stay steady.","兩個往左轉、兩個往右轉，才會穩。","🌀","Spin","轉起來","🌀|bounce"],
+   ["Camera","相機","A camera hangs below and stays level.","下面掛一台相機，會自己保持平平的。","📷","Hang","裝相機","📷|bounce"],
+   ["Fly","飛起來","Up it goes! Fly it in an open field with a grown-up.","飛上去囉！要跟大人一起，在空曠的地方飛。","🛸","Fly","飛起來","🛸|bounce"]
+  ]
+ },
+ {
+  "id":"ballpen",
+  "e":"S:ballpen",
+  "en":"Pen",
+  "zh":"原子筆",
+  "pl":"pens",
+  "cat":"school",
+  "st":[
+   ["Tiny ball","小鋼珠","A tiny steel ball sits at the tip and rolls the ink.","筆尖有一顆小鋼珠，會把墨水滾出來。","⚪","Roll","滾一滾","⚪|bounce"],
+   ["Ink","墨水","A thin tube is filled with blue ink.","細細的管子裡，裝進藍色墨水。","💧","Fill","灌墨水","💧|bounce"],
+   ["Barrel","筆管","Clear plastic makes the body of the pen.","用透明塑膠做成筆身。","🧴","Mold","做筆管","🧴|bounce"],
+   ["Spring","彈簧","A small spring makes the tip pop in and out. Click!","小彈簧讓筆尖跑出來、縮回去。喀！","🌀","Click","按一下","🌀|bounce"],
+   ["Write","寫寫看","Write your name to test it.","寫自己的名字試試看。","✍️","Write","寫名字","✍️|bounce"]
+  ]
+ },
+ {
+  "id":"gluestick2",
+  "e":"S:gluestick2",
+  "en":"Glue stick",
+  "zh":"口紅膠",
+  "pl":"glue sticks",
+  "cat":"school",
+  "st":[
+   ["Cook glue","煮膠","Mix safe glue with a little soap and water.","把安全的膠和一點點肥皂、水混在一起。","🥄","Mix","拌一拌","🥄|bounce"],
+   ["Tubes","管子","Yellow tubes stand in a long row.","黃色的管子排成長長一排。","🟡","Line up","排好","🟡|bounce"],
+   ["Pour","倒進去","Pour in the warm glue and let it get hard.","倒進溫溫的膠，等它變硬。","⏳","Pour","倒膠","⏳|bounce"],
+   ["Twist","轉一轉","Twist the bottom and the glue goes up.","轉一轉底部，膠就會升上來。","🔄","Twist","轉上來","🔄|bounce"],
+   ["Stick","貼一貼","Rub it on paper and stick your picture. No mess!","塗在紙上，把圖貼好。不會黏黏髒髒！","🖼️","Stick","貼起來","🖼️|bounce"]
+  ]
+ },
+ {
+  "id":"colormarker",
+  "e":"S:colormarker",
+  "en":"Marker",
+  "zh":"彩色筆",
+  "pl":"markers",
+  "cat":"school",
+  "st":[
+   ["Soft core","吸水棉芯","A soft cotton core can hold a lot of ink.","軟軟的棉芯，可以吸很多墨水。","☁️","Roll","捲棉芯","☁️|bounce"],
+   ["Ink bath","吸墨水","The core drinks up the color like a sponge.","棉芯像海綿一樣，把顏色喝進去。","💧","Soak","泡一泡","💧|bounce"],
+   ["Tip","筆頭","A felt tip is pushed into the end.","把毛氈筆頭塞進前端。","🖊️","Push in","裝筆頭","🖊️|bounce"],
+   ["Caps","筆蓋","Put caps on, or the ink will dry out.","要蓋上筆蓋，不然墨水會乾掉。","🔴","Cap","蓋筆蓋","🔴|bounce"],
+   ["Color","畫畫","Draw a rainbow with your new markers!","用新的彩色筆，畫一道彩虹！","🌈","Draw","畫彩虹","🌈|bounce"]
+  ]
+ },
+ {
+  "id":"deskstapler",
+  "e":"S:deskstapler",
+  "en":"Stapler",
+  "zh":"釘書機",
+  "pl":"staplers",
+  "cat":"school",
+  "st":[
+   ["Stamp","沖壓","A heavy press shapes the steel parts.","很重的機器，壓出鋼的零件。","🔩","Stamp","壓一壓","🔩|bounce"],
+   ["Staples","釘書針","Thin wire is bent into tiny bridges called staples.","細鐵線折成小小的ㄇ字形，叫做釘書針。","📎","Bend","折鐵線","📎|bounce"],
+   ["Spring","彈簧","A spring pushes the staples to the front.","彈簧會把釘書針往前推。","🌀","Slide","裝彈簧","🌀|bounce"],
+   ["Cover","外殼","A green plastic cover makes it easy to push.","綠色的塑膠外殼，按起來很輕鬆。","🟢","Cover","裝外殼","🟢|bounce"],
+   ["Click","喀嚓","Click! The papers stay together. Watch your fingers!","喀嚓！紙釘在一起了。小心手指喔！","📄","Click","釘起來","📄|bounce"]
+  ]
+ },
+ {
+  "id":"picturebook",
+  "e":"S:picturebook",
+  "en":"Picture book",
+  "zh":"繪本",
+  "pl":"picture books",
+  "cat":"school",
+  "st":[
+   ["Story","寫故事","An author writes a story. An artist draws the pictures.","作者寫故事，插畫家畫圖。","✍️","Write","寫故事","✍️|bounce"],
+   ["Print","印刷","Big rollers print four colors: blue, pink, yellow and black.","大滾筒印上四種顏色：藍、粉紅、黃、黑。","🖨️","Print","印一印","🖨️|bounce"],
+   ["Fold","摺頁","Big sheets are folded and put in order.","大張的紙摺好，照順序排整齊。","📄","Fold","摺一摺","📄|bounce"],
+   ["Cover","封面","Glue the pages into a hard purple cover.","把書頁黏進硬硬的紫色封面。","📕","Glue","黏封面","📕|bounce"],
+   ["Read","說故事","Once upon a time... Open it and read together!","很久很久以前……打開來，一起讀吧！","📖","Read","讀故事","📖|bounce"]
+  ]
+ },
+ {
+  "id":"tennisball",
+  "e":"S:tennisball",
+  "en":"Tennis ball",
+  "zh":"網球",
+  "pl":"tennis balls",
+  "cat":"play",
+  "st":[
+   ["Half balls","半球","Hot rubber is pressed into half balls.","熱熱的橡膠壓成半顆球。","⚫","Press","壓半球","⚫|bounce"],
+   ["Join","黏起來","Two halves are glued with air inside, so it bounces.","兩個半球黏在一起，裡面有空氣才會彈。","🧴","Join","合起來","🧴|bounce"],
+   ["Fuzzy cloth","毛氈布","Two pieces of fuzzy yellow cloth wrap around it.","兩片毛茸茸的黃布，把球包起來。","🟡","Wrap","包起來","🟡|bounce"],
+   ["White line","白線","Glue fills the gap. That is the white curvy line!","膠把縫填滿，就是那條彎彎的白線！","〰️","Fill","填白線","〰️|bounce"],
+   ["Bounce","彈一彈","Drop it. It must bounce as high as your tummy.","讓它掉下來，要彈到肚子那麼高才合格。","🎾","Drop","丟下去","🎾|bounce"]
+  ]
+ },
+ {
+  "id":"tabletennisbat",
+  "e":"S:tabletennisbat",
+  "en":"Table tennis paddle",
+  "zh":"桌球拍",
+  "pl":"table tennis paddles",
+  "cat":"play",
+  "st":[
+   ["Wood layers","木片","Five thin layers of wood are glued together.","五層薄薄的木片黏在一起。","🪵","Glue","黏木片","🪵|bounce"],
+   ["Cut","切形狀","Cut a round shape with a handle.","切出圓圓的、有把手的形狀。","🪚","Cut","切出來","🪚|bounce"],
+   ["Rubber","膠皮","Red rubber goes on one side and black on the other.","一面貼紅色膠皮，另一面貼黑色。","🔴","Stick","貼膠皮","🔴|bounce"],
+   ["Grip","握柄","Wrap the handle so it does not slip.","把握柄包好，手才不會滑。","🧻","Wrap","包握柄","🧻|bounce"],
+   ["Ping pong","乒乓","Ping, pong, ping, pong! Can you hit it back?","乒、乓、乒、乓！你接得到嗎？","🏓","Hit","打回去","🏓|bounce"]
+  ]
+ },
+ {
+  "id":"divegoggles",
+  "e":"S:divegoggles",
+  "en":"Swim goggles",
+  "zh":"泳鏡",
+  "pl":"swim goggles",
+  "cat":"play",
+  "st":[
+   ["Lenses","鏡片","Clear, strong plastic makes two lenses.","透明又堅固的塑膠，做成兩片鏡片。","🧴","Mold","做鏡片","🧴|bounce"],
+   ["No fog","防霧","A special coat keeps the lenses clear, not cloudy.","特別的塗層，讓鏡片不會霧霧的。","🌫️","Spray","噴一噴","🌫️|bounce"],
+   ["Soft edge","軟墊圈","Soft rubber around the edge keeps water out.","邊邊軟軟的橡膠，把水擋在外面。","💧","Fit","裝軟墊","💧|bounce"],
+   ["Strap","頭帶","A stretchy strap fits big and small heads.","有彈性的頭帶，大頭小頭都能戴。","🔵","Pull","拉一拉","🔵|bounce"],
+   ["Dive","跳水","Splash! Now you can see fish under the water.","撲通！現在在水裡也看得到魚了。","🏊","Swim","游泳","🏊|bounce"]
+  ]
+ },
+ {
+  "id":"swimmingring",
+  "e":"S:swimmingring",
+  "en":"Swim ring",
+  "zh":"游泳圈",
+  "pl":"swim rings",
+  "cat":"play",
+  "st":[
+   ["Plastic sheet","塑膠布","Soft plastic is rolled into a thin, strong sheet.","軟塑膠滾成又薄又堅固的布。","🧴","Roll","滾平","🧴|bounce"],
+   ["Print","印條紋","Pink stripes are printed on the white plastic.","在白色塑膠上印粉紅色條紋。","🎀","Print","印條紋","🎀|bounce"],
+   ["Seal","熱封","Heat joins two circles so no air can get out.","用熱把兩個圓圈黏緊，空氣才不會跑掉。","🔥","Seal","黏緊","🔥|bounce"],
+   ["Blow up","充氣","Open the valve and blow. It gets bigger and bigger!","打開氣嘴吹氣，越來越大！","💨","Blow","吹氣","💨|bounce"],
+   ["Float","浮起來","It helps you float. A grown-up must always watch!","它能幫你浮起來，但一定要有大人看著喔！","🏖️","Float","浮起來","🏖️|bounce"]
+  ]
+ },
+ {
+  "id":"inlineskates",
+  "e":"S:inlineskates",
+  "en":"Inline skates",
+  "zh":"直排輪",
+  "pl":"pairs of inline skates",
+  "cat":"play",
+  "st":[
+   ["Boot","鞋身","A hard plastic boot keeps your ankle safe.","硬硬的塑膠鞋身，保護你的腳踝。","🥾","Mold","做鞋身","🥾|bounce"],
+   ["Soft inside","內靴","Soft padding goes inside so your foot feels good.","裡面放軟墊，腳才舒服。","☁️","Pad","放軟墊","☁️|bounce"],
+   ["Wheels","輪子","Four wheels stand in one straight line.","四個輪子排成一直線，所以叫直排輪。","🟡","Line up","排輪子","🟡|bounce"],
+   ["Buckles","扣帶","Add the wheels, two buckles and a brake.","裝上輪子、兩個扣帶和煞車。","🔧","Add","裝起來","🔧|bounce"],
+   ["Roll","溜一溜","Put on a helmet and pads. Ready, steady, roll!","戴好安全帽和護具，預備，開始溜！","🛼","Roll","溜起來","🛼|bounce"]
+  ]
+ },
+ {
+  "id":"knitscarf",
+  "e":"S:knitscarf",
+  "en":"Scarf",
+  "zh":"圍巾",
+  "pl":"scarves",
+  "cat":"clothes",
+  "st":[
+   ["Yarn","毛線","Cotton is spun into long, soft yarn.","棉花紡成又長又軟的線。","☁️","Spin","紡線","☁️|bounce"],
+   ["Dye","染色","Red dye makes the yarn bright and warm.","紅色染料讓毛線又亮又暖。","🎨","Dye","染紅色","🎨|bounce"],
+   ["Knit","編織","Two needles go in and out, row after row.","兩根棒針進進出出，織完一排又一排。","🧶","Knit","打毛線","🧶|bounce"],
+   ["Tassels","流蘇","Little tassels hang at both ends.","兩端綁上小小的流蘇。","✂️","Tie","綁流蘇","✂️|bounce"],
+   ["Warm","好暖和","Wrap it around your neck. Hello, winter!","圍在脖子上，冬天來吧！","⛄","Wrap","圍起來","⛄|bounce"]
+  ]
+ },
+ {
+  "id":"knitgloves",
+  "e":"S:knitgloves",
+  "en":"Gloves",
+  "zh":"手套",
+  "pl":"pairs of gloves",
+  "cat":"clothes",
+  "st":[
+   ["Yarn","毛線","Soft yarn is dyed blue and yellow.","軟軟的毛線染成藍色和黃色。","🎨","Dye","染色","🎨|bounce"],
+   ["Hand shape","手的形狀","The machine knits a shape with five fingers.","機器織出有五根手指的形狀。","🖐️","Knit","織手套","🖐️|bounce"],
+   ["Fingers","指尖","Close each fingertip so no cold air gets in.","把每個指尖縫起來，冷風才進不去。","🪡","Close","縫指尖","🪡|bounce"],
+   ["Cuff","袖口","A tight yellow cuff keeps your wrist warm.","緊緊的黃色袖口，讓手腕也暖暖的。","🟡","Add","縫袖口","🟡|bounce"],
+   ["Snow day","下雪天","Ten warm fingers! Let us make a snowball.","十根手指都暖暖的！來做雪球吧。","❄️","Wear","戴手套","❄️|bounce"]
+  ]
+ },
+ {
+  "id":"prettydress",
+  "e":"S:prettydress",
+  "en":"Dress",
+  "zh":"洋裝",
+  "pl":"dresses",
+  "cat":"clothes",
+  "st":[
+   ["Draw","畫設計圖","A designer draws the dress and picks the colors.","設計師畫出洋裝，再選顏色。","✏️","Draw","畫一畫","✏️|bounce"],
+   ["Print cloth","印花布","Little flowers are printed on yellow cloth.","在黃色布上印小花。","🌼","Print","印小花","🌼|bounce"],
+   ["Cut","剪裁","Cut the top, the skirt and the belt from paper patterns.","照著紙型，剪出上衣、裙子和腰帶。","✂️","Cut","剪布","✂️|bounce"],
+   ["Sew","縫紉","Sew the pieces together with tiny, neat stitches.","用小小整齊的針腳，把布片縫起來。","🪡","Sew","縫起來","🪡|bounce"],
+   ["Twirl","轉圈圈","Put it on and twirl! The skirt opens like a flower.","穿上它轉一圈！裙子像花一樣打開。","💃","Twirl","轉圈圈","💃|bounce"]
+  ]
+ },
+ {
+  "id":"kidraincoat",
+  "e":"S:kidraincoat",
+  "en":"Raincoat",
+  "zh":"雨衣",
+  "pl":"raincoats",
+  "cat":"clothes",
+  "st":[
+   ["Waterproof","防水布","Cloth gets a thin plastic coat. Water rolls right off!","布上面有薄薄的塑膠膜，水會滾下來！","💧","Coat","加塑膠膜","💧|bounce"],
+   ["Cut","剪裁","Cut out the body, two sleeves and a hood.","剪出身體、兩隻袖子和帽子。","✂️","Cut","剪開","✂️|bounce"],
+   ["Seal","熱壓","Hot tape covers the holes from the needle.","用熱熱的膠帶，把針孔都蓋住。","🔥","Press","壓膠帶","🔥|bounce"],
+   ["Buttons","釦子","Add blue snaps and a pocket.","裝上藍色釦子和口袋。","🔵","Snap","扣釦子","🔵|bounce"],
+   ["Puddle","踩水坑","Rain, rain, come and play! Jump in a puddle!","雨呀雨呀，一起來玩！跳進水坑裡！","🌧️","Jump","跳一跳","🌧️|bounce"]
+  ]
+ },
+ {
+  "id":"patchblanket",
+  "e":"S:patchblanket",
+  "en":"Blanket",
+  "zh":"毯子",
+  "pl":"blankets",
+  "cat":"clothes",
+  "st":[
+   ["Weave","織布","A loom weaves cotton into soft cloth.","織布機把棉線織成軟軟的布。","🧵","Weave","織布","🧵|bounce"],
+   ["Squares","方塊布","Cut squares in many colors.","剪出很多顏色的方塊布。","🟪","Cut","剪方塊","🟪|bounce"],
+   ["Puzzle","拼起來","Put the squares together like a puzzle.","像拼圖一樣，把方塊拼在一起。","🧩","Place","拼一拼","🧩|bounce"],
+   ["Fluffy","鋪棉","Sew fluffy cotton between two layers.","在兩層布中間，縫進蓬蓬的棉花。","☁️","Sew","縫棉花","☁️|bounce"],
+   ["Cuddle","抱抱","Wrap up in it and listen to a story.","裹在毯子裡，聽一個故事。","🧸","Cuddle","裹起來","🧸|bounce"]
+  ]
+ },
+ {
+  "id":"motorbike",
+  "e":"S:motorbike",
+  "en":"Motorcycle",
+  "zh":"機車",
+  "pl":"motorcycles",
+  "cat":"go",
+  "st":[
+   ["Engine","引擎","A small engine makes the power to go fast.","小小的引擎產生力量，讓車子跑得快。","⚙️","Start","發動","⚙️|bounce"],
+   ["Frame","車架","Robots weld steel tubes into a frame.","機器人把鋼管焊成車架。","🔥","Weld","焊車架","🔥|bounce"],
+   ["Wheels","輪子","Two fat rubber tires grip the road.","兩個胖胖的橡膠輪胎，緊緊抓住地面。","🛞","Roll","裝輪子","🛞|bounce"],
+   ["Body","車殼","Red covers, a seat and a light go on.","裝上紅色車殼、座墊和車燈。","🔴","Add","裝車殼","🔴|bounce"],
+   ["Ride safe","騎車","Grown-ups drive it. Everyone wears a helmet!","大人才能騎，每個人都要戴安全帽！","🏍️","Ride","出發","🏍️|bounce"]
+  ]
+ },
+ {
+  "id":"citybus",
+  "e":"S:citybus",
+  "en":"Bus",
+  "zh":"公車",
+  "pl":"buses",
+  "cat":"go",
+  "st":[
+   ["Big frame","大骨架","A bus starts as a big metal cage.","公車一開始是一個大大的金屬框架。","🔩","Weld","焊框架","🔩|bounce"],
+   ["Panels","車身","Robot arms put on the walls and the roof.","機械手臂裝上車身和車頂。","🦾","Attach","裝車身","🦾|bounce"],
+   ["Windows","車窗","Big glass windows, so everyone can look outside.","大大的玻璃窗，大家都能看外面。","🪟","Fit","裝窗戶","🪟|bounce"],
+   ["Seats","座位","Put in seats, bars to hold and a stop bell.","裝上座位、扶手和下車鈴。","💺","Bolt","裝座位","💺|bounce"],
+   ["Next stop","下一站","Beep the card and say thank you to the driver!","刷卡上車，記得跟司機說謝謝！","🚌","Ride","上車","🚌|bounce"]
+  ]
+ },
+ {
+  "id":"fireengine",
+  "e":"S:fireengine",
+  "en":"Fire truck",
+  "zh":"消防車",
+  "pl":"fire trucks",
+  "cat":"go",
+  "st":[
+   ["Strong truck","堅固底盤","It starts with a strong truck, because water is heavy.","水很重，所以要先有堅固的底盤。","🔩","Build","做底盤","🔩|bounce"],
+   ["Water tank","水箱","A big tank carries water to the fire.","大大的水箱，把水載到火場。","💧","Fill","裝水","💧|bounce"],
+   ["Red paint","紅色烤漆","Bright red paint, so everyone can see it coming.","漆成鮮豔的紅色，大家遠遠就看得到。","🔴","Paint","漆紅色","🔴|bounce"],
+   ["Ladder","雲梯","The ladder goes up and up to high windows.","雲梯一直往上升，升到很高的窗戶。","🪜","Raise","升雲梯","🪜|bounce"],
+   ["To the rescue","出動","Woo-woo! Let it pass, it is going to help someone.","喔咿喔咿！快讓路，它要去救人了。","🚒","Go","出動","🚒|bounce"]
+  ]
+ },
+ {
+  "id":"railtrain",
+  "e":"S:railtrain",
+  "en":"Train",
+  "zh":"火車",
+  "pl":"trains",
+  "cat":"go",
+  "st":[
+   ["Long body","車身","Long metal sheets are joined to make a smooth body.","長長的金屬板接起來，做成滑順的車身。","🔩","Weld","焊車身","🔩|bounce"],
+   ["Nose","車頭","A long, smooth nose cuts through the wind.","長長滑滑的車頭，可以切開風。","💨","Test wind","吹風測試","💨|bounce"],
+   ["Electric power","電力","It takes power from a wire above the track.","它從軌道上面的電線取得電力。","⚡","Connect","接電","⚡|bounce"],
+   ["Seats","座位","Rows of seats, tables and big windows go in.","裝上一排排座位、小桌子和大窗戶。","💺","Place","裝座位","💺|bounce"],
+   ["All aboard","出發","All aboard! It goes from Taipei to the south in no time.","上車囉！從台北到南部，一下子就到了。","🚄","Go","開車","🚄|bounce"]
+  ]
+ },
+ {
+  "id":"helicopter2",
+  "e":"S:helicopter2",
+  "en":"Helicopter",
+  "zh":"直升機",
+  "pl":"helicopters",
+  "cat":"go",
+  "st":[
+   ["Light body","輕機身","The body is made of light metal and strong plastic.","機身用輕輕的金屬和堅固的塑膠做成。","🪶","Build","做機身","🪶|bounce"],
+   ["Tail","尾翼","A small tail rotor stops it from spinning around.","小小的尾旋翼，讓機身不會一直打轉。","🌀","Spin","裝尾翼","🌀|bounce"],
+   ["Cockpit","駕駛艙","The pilot needs a big window and many screens.","飛行員需要大窗戶和很多螢幕。","👩‍✈️","Fit","裝螢幕","👩‍✈️|bounce"],
+   ["Rotor","旋翼","Long blades on top push the air down to lift it up.","上面長長的旋翼把空氣往下推，就能飛起來。","🚁","Lift","裝旋翼","🚁|bounce"],
+   ["Hover","停在空中","It can stop in the air and help people in the mountains.","它可以停在空中，到山上去救人。","⛰️","Fly","起飛","⛰️|bounce"]
+  ]
  }
 ];
 const MK_CAT = [
@@ -1075,6 +2170,8 @@ const MK_CAT = [
  ["go", "🚲", "Go", "行"],
  ["play", "🖍️", "Play", "玩"],
  ["school", "✏️", "School", "文具"],
+ ["music", "🎵", "Music", "樂器"],
  ["appliance", "🔌", "Appliances", "電器"],
- ["tech", "📱", "3C and AI", "3C 與 AI"]
+ ["tech", "📱", "3C and AI", "3C 與 AI"],
+ ["space", "🚀", "Space and energy", "太空綠能"]
 ];

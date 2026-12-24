@@ -27,7 +27,7 @@
 | 商店賣的東西 | `town/shops.js`（百貨公司是 `dept/stores.js`、寵物用品是 `petpark/gear.js`） |
 | 寵物公園的遊戲 | `petpark/petpark.js`；寵物廚房食譜 `petpark/petkitchen.js`；寵物房 `petroom/petroom.js` ＋ `petpark/petroom.js` |
 | 一個國家 | `intl/countries.js`（完整）或 `intl/countries-lite.js`（簡介） |
-| 工廠的產品 | `factory/factory.js` |
+| 工廠的產品、新的工廠種類 | `factory/factory.js`（`FAC_KINDS`、`FAC_GOODS`、加產線價錢 `FAC_LBASE`）；產品要先在物品建造所有（見上面「物品建造所的一樣東西」），步驟圖放 `builder/pics-factory.js`；發音 `fc_start_`、`fc_done_`、`fc_built_` 開頭 |
 | 農作物、動物、共用的英文名字 | `core/lists.js` |
 | 一個新地方 | 新資料夾 `<區>/<區>.js`，裡面 `TOWN.push('代號'); PLACES.代號 = [圖, 中文, 英文, 顏色];`，在 `town/town.js` 的 `townAct` 接上打開的函式；地圖位置不夠時加 `TSLOT` |
 
@@ -87,6 +87,7 @@
 | `builder/talk.js` | 物品建造所：對話內容 |
 | `builder/icons.js` | 物品建造所：清單上的小圖示 |
 | `builder/pics.js` | 物品建造所：每一步的手畫圖（很大，要改圖才開）（**很大**，先用 find 找到那一行） |
+| `builder/pics-factory.js` | 物品建造所：工廠新產品（家具、樂器、烘焙、太空綠能，和原有工廠多加的東西）每一步的手畫圖（**很大**，先用 find 找到那一行） |
 | `builder/builder.js` | 物品建造所：畫面、動畫、點擊；各地方掛上對話 |
 | `school/school.js` | 學校：分頁、教室、作業、點擊 |
 | `school/path-data.js` | 升學之路：資料（階段、科目、學群、工作薪水、來源） |
@@ -125,7 +126,7 @@
 | `petpark/petroom.js` | 寵物房裡：各種寵物需要的環境、新用品模型和玩法 |
 | `petpark/petpark.js` | 寵物公園：大廳、把戲、5 個遊戲 |
 | `petpark/petkitchen.js` | 寵物廚房：食譜、做飯、餵寵物 |
-| `factory/factory.js` | 我的工廠：7 種工廠、產線、訂單 |
+| `factory/factory.js` | 我的工廠：13 種工廠、產品和原料、產線、訂單 |
 | `core/start.js` | 大人說明、回樂園按鈕、開始遊戲（一定要放最後一個） |
 
 ### 樣式

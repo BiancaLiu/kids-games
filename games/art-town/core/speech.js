@@ -31,7 +31,7 @@ function speak(t, key) {
   if (!key) { ttsSpeak(t); return; }
   try {
     AU.pause(); AU.src = AUP.url[key] || ('audio/' + key + '.mp3'); AU.currentTime = 0;
-    const p = AU.play(); if (p) p.catch(() => { if (!ttsSpeak(t)) toast('No sound? Turn up the volume or turn off silent mode.|聽不到聲音？請把手機音量調大，或關掉靜音'); });
+    const p = AU.play(); if (p) p.catch(e => { if (e && e.name === 'AbortError') return; /* 被下一句錄音接走，不是播不出來，不要再用機器語音念一次 */ if (!ttsSpeak(t)) toast('No sound? Turn up the volume or turn off silent mode.|聽不到聲音？請把手機音量調大，或關掉靜音'); });
   } catch (e) { ttsSpeak(t); }
 }
 function teach(inf) {

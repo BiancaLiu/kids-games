@@ -1,9 +1,10 @@
-/* 【factory/factory.js】我的工廠：7 種工廠、產線、訂單 */
+/* 【factory/factory.js】我的工廠：13 種工廠、產品和原料、產線、訂單 */
 /* ===== 我的工廠（第 1 階段：食品工廠＋會動的產線）：用農場收成和買來的原料，在工廠做東西來賣 ===== */
 TOWN.push('factory'); PLACES.factory = ['🏭', '我的工廠', 'My factory', '#ff8a65']; TSLOT.push([666, 394, 3]);
 // 產業：[圖, 中文, 英文, 蓋工廠要幾金幣, 開放了沒]
 const FAC_KINDS = { food: ['🍞', '食品工廠', 'Food factory', 1500, 1], trad: ['🧱', '傳統產業工廠', 'Traditional factory', 2500, 1], toy: ['🧸', '玩具文具工廠', 'Toy factory', 3500, 1], appl: ['🔌', '家電工廠', 'Appliance factory', 5000, 1], tech: ['📱', '電子代工廠', 'Electronics factory', 8000, 1],
-  stationery: ['✏️', '文具紙品工廠', 'Stationery factory', 3000, 1], sports: ['🏀', '運動用品工廠', 'Sports factory', 4000, 1], textile: ['🧵', '服飾紡織工廠', 'Textile factory', 4500, 1], vehicle: ['🚗', '交通工具工廠', 'Vehicle factory', 7000, 1] };
+  stationery: ['✏️', '文具紙品工廠', 'Stationery factory', 3000, 1], sports: ['🏀', '運動用品工廠', 'Sports factory', 4000, 1], textile: ['🧵', '服飾紡織工廠', 'Textile factory', 4500, 1], vehicle: ['🚗', '交通工具工廠', 'Vehicle factory', 7000, 1],
+  bakery: ['🍰', '烘焙飲料工廠', 'Bakery factory', 2500, 1], furniture: ['🪑', '家具建材工廠', 'Furniture factory', 4000, 1], music: ['🎸', '樂器工廠', 'Music factory', 5000, 1], space: ['🚀', '太空綠能工廠', 'Space and energy factory', 10000, 1, 'SPACE + ENERGY'] }; // 最後一格是招牌上的字（名字太長才要寫）
 // 工廠原料：農場種不到、商店也沒賣，只能下訂單買。[圖, 中文, 英文, 一個幾金幣, 幾天到]
 const FAC_MAT = {
  clay: ['🟫', '黏土', 'Clay', 5, 1],
@@ -51,10 +52,60 @@ const FAC_GOODS = { food: [
  ['car', { steel: 6, rubber: 4, plastic: 3, parts: 3 }, 2, 300, 320],
  ['airplane', { steel: 8, copper: 3, parts: 6, plastic: 3 }, 2, 360, 700]
 ] };
+// 又多加的東西：原有的 9 種工廠各多幾樣，再加 4 種新工廠
+for (const [k, list] of Object.entries({
+  food: [['berryjam', { berry: 3 }, 4, 90, 36], ['popcornbox', { corn: 2 }, 5, 60, 18], ['potatochips', { potato: 3 }, 5, 75, 24], ['icecreamcone', { milk: 2, scane: 1, wheat: 1 }, 5, 120, 32], ['peanutbutter', { groundnut: 3 }, 4, 90, 34]],
+  trad: [['waxcandle', { wax: 2, cotton: 1 }, 5, 75, 18], ['rainumbrella', { plastic: 2, steel: 1 }, 3, 120, 32], ['ricebowl', { clay: 2, sand: 1 }, 4, 90, 18], ['mytoothbrush', { plastic: 1 }, 5, 60, 9], ['metalscrew', { steel: 1 }, 10, 60, 4]],
+  toy: [['buildblocks', { plastic: 2 }, 5, 75, 16], ['toyrobot', { plastic: 3, parts: 1 }, 2, 180, 95], ['flykite', { wood: 1, cotton: 1, plastic: 1 }, 4, 90, 28], ['jigsawset', { wood: 2 }, 4, 90, 24], ['woodtrain', { wood: 3, steel: 1 }, 3, 120, 42], ['spinyoyo', { plastic: 1, cotton: 1 }, 5, 75, 20]],
+  appl: [['microwaveoven', { steel: 2, copper: 1, parts: 1 }, 2, 150, 120], ['toastermachine', { steel: 1, copper: 1 }, 3, 120, 32], ['vacuumcleaner', { plastic: 2, copper: 2, parts: 1 }, 2, 180, 145], ['handhairdryer', { plastic: 2, copper: 1 }, 3, 120, 34], ['airconditioner', { steel: 3, copper: 3, parts: 1 }, 1, 240, 380]],
+  tech: [['smartwatch', { parts: 1, silicon: 1, rubber: 1 }, 4, 180, 72], ['tabletpad', { parts: 2, silicon: 1, sand: 1 }, 3, 210, 125], ['gameconsole', { parts: 3, plastic: 2, silicon: 1 }, 2, 240, 270], ['digicamera', { sand: 2, plastic: 1, parts: 2 }, 2, 210, 160], ['dronecam', { parts: 3, plastic: 2, copper: 2 }, 2, 240, 245]],
+  stationery: [['ballpen', { plastic: 1, steel: 1 }, 8, 60, 7], ['gluestick2', { wax: 1, plastic: 1 }, 5, 60, 9], ['colormarker', { plastic: 1, cotton: 1 }, 6, 60, 12], ['deskstapler', { steel: 2, plastic: 1 }, 3, 90, 28], ['picturebook', { wood: 3, plastic: 1 }, 4, 120, 26]],
+  sports: [['tennisball', { rubber: 1, cotton: 1 }, 5, 75, 18], ['tabletennisbat', { wood: 1, rubber: 1 }, 3, 90, 22], ['divegoggles', { plastic: 2, rubber: 1 }, 4, 90, 26], ['swimmingring', { plastic: 2 }, 3, 75, 22], ['inlineskates', { plastic: 3, rubber: 2, steel: 1 }, 2, 180, 110]],
+  textile: [['knitscarf', { cotton: 2 }, 4, 90, 28], ['knitgloves', { cotton: 2 }, 3, 90, 36], ['prettydress', { cotton: 4 }, 2, 180, 120], ['kidraincoat', { plastic: 3, cotton: 1 }, 3, 120, 46], ['patchblanket', { cotton: 4 }, 2, 150, 110]],
+  vehicle: [['motorbike', { steel: 4, rubber: 2, plastic: 2, parts: 2 }, 2, 270, 255], ['citybus', { steel: 8, rubber: 4, sand: 3, parts: 3 }, 1, 330, 760], ['fireengine', { steel: 8, rubber: 5, plastic: 2, parts: 3 }, 1, 330, 760], ['railtrain', { steel: 12, copper: 4, parts: 5, sand: 2 }, 1, 390, 1100], ['helicopter2', { steel: 7, copper: 3, parts: 5, plastic: 3 }, 1, 360, 860]]
+})) FAC_GOODS[k].push(...list);
+Object.assign(FAC_GOODS, {
+  bakery: [
+   ['birthdaycake', { wheat: 3, egg: 2, milk: 1 }, 2, 150, 95],
+   ['choccookie', { wheat: 2, cacao: 1, egg: 1 }, 5, 90, 30],
+   ['glazedonut', { wheat: 3, milk: 1 }, 5, 100, 30],
+   ['eggtart', { wheat: 2, egg: 3, milk: 1 }, 4, 100, 52],
+   ['pineapplecake', { pineapple: 1, wheat: 2, egg: 1 }, 5, 120, 40],
+   ['applejuice2', { apple: 3 }, 5, 60, 28],
+   ['strawberrymilk', { berry: 3, milk: 2 }, 5, 75, 42]
+  ],
+  furniture: [
+   ['chair', { wood: 3 }, 3, 120, 26],
+   ['desk', { wood: 4, steel: 1 }, 2, 150, 55],
+   ['bookshelf', { wood: 5 }, 2, 150, 52],
+   ['bed', { wood: 4, cotton: 3 }, 2, 180, 110],
+   ['sofa', { wood: 3, cotton: 5, rubber: 1 }, 1, 240, 340],
+   ['windowpane', { sand: 4, steel: 1 }, 3, 120, 32],
+   ['floortile', { clay: 3, sand: 1 }, 5, 90, 14]
+  ],
+  music: [
+   ['guitar', { wood: 4, plastic: 1 }, 2, 180, 85],
+   ['piano', { wood: 6, steel: 4, cotton: 1 }, 1, 300, 300],
+   ['drum', { wood: 3, plastic: 2, steel: 1 }, 3, 120, 45],
+   ['violin', { wood: 4, cotton: 1 }, 2, 210, 105],
+   ['recorder', { plastic: 2 }, 5, 75, 12],
+   ['xylophone', { wood: 4, rubber: 1 }, 3, 120, 50]
+  ],
+  space: [
+   ['spacerocket', { steel: 12, copper: 3, parts: 6, silicon: 2 }, 1, 420, 1300],
+   ['satellite2', { steel: 4, copper: 3, parts: 5, silicon: 4 }, 1, 360, 1250],
+   ['solarpanel', { silicon: 3, sand: 2, steel: 1 }, 2, 180, 230],
+   ['windturbine', { steel: 8, copper: 4, parts: 2, plastic: 3 }, 1, 300, 780],
+   ['spacesuit', { cotton: 6, plastic: 4, rubber: 2, parts: 2 }, 1, 240, 640],
+   ['marsrover', { steel: 5, copper: 2, parts: 5, silicon: 2 }, 1, 330, 1050],
+   ['bigbattery', { copper: 2, steel: 2, silicon: 1, plastic: 1 }, 3, 150, 110]
+  ]
+});
 const FAC_BLD = `<svg viewBox="0 0 320 170" class="fcbld" role="img" aria-label="Food factory"><rect width="320" height="170" fill="#e3f4ff"/><circle cx="282" cy="30" r="15" fill="#ffd54f"/><g class="fcsteam" fill="#fff"><circle cx="62" cy="22" r="9"/><circle cx="74" cy="14" r="7"/><circle cx="54" cy="10" r="6"/></g><rect x="54" y="32" width="18" height="50" fill="#b0bec5" stroke="#78909c" stroke-width="2"/><rect x="52" y="30" width="22" height="7" rx="2" fill="#90a4ae"/><rect y="140" width="320" height="30" fill="#9ccc65"/><path d="M30 82 L30 140 L290 140 L290 82 L255 60 L255 82 L215 60 L215 82 L175 60 L175 82 L135 60 L135 82 L95 60 L95 82 Z" fill="#fff3e0" stroke="#8d6e63" stroke-width="2.5" stroke-linejoin="round"/><path d="M95 60 L135 82 M135 60 L175 82 M175 60 L215 82 M215 60 L255 82" stroke="#8d6e63" stroke-width="2" fill="none"/><path d="M96 62 L96 80 L131 80Z M136 62 L136 80 L171 80Z M176 62 L176 80 L211 80Z M216 62 L216 80 L251 80Z" fill="#bbdefb"/><rect x="30" y="82" width="65" height="58" fill="#ffe0b2" stroke="#8d6e63" stroke-width="2.5"/><rect x="40" y="94" width="18" height="16" rx="2" fill="#bbdefb" stroke="#8d6e63" stroke-width="1.5"/><rect x="66" y="94" width="18" height="16" rx="2" fill="#bbdefb" stroke="#8d6e63" stroke-width="1.5"/><rect x="118" y="88" width="124" height="22" rx="6" fill="#ff8a65" stroke="#bf360c" stroke-width="2"/><text x="180" y="104" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">FOOD FACTORY</text><rect x="150" y="114" width="60" height="26" fill="#a1887f" stroke="#6d4c41" stroke-width="2"/><path d="M150 120 h60 M150 126 h60 M150 132 h60" stroke="#8d6e63" stroke-width="1.5"/><g transform="translate(252 104)"><circle r="14" fill="#fff8e1" stroke="#ffb300" stroke-width="2.5"/><path d="M-8 4 Q-9 -6 0 -7 Q9 -6 8 4 Z" fill="#e0a85a" stroke="#a1662c" stroke-width="1.5"/><path d="M-4 -2 l2 3 M0 -3 l2 3 M4 -2 l2 3" stroke="#a1662c" stroke-width="1.2"/></g><rect x="100" y="118" width="40" height="22" rx="3" fill="#bbdefb" stroke="#8d6e63" stroke-width="1.5"/><rect x="220" y="118" width="22" height="22" rx="3" fill="#bbdefb" stroke="#8d6e63" stroke-width="1.5"/><g fill="#66bb6a"><circle cx="16" cy="132" r="10"/><circle cx="305" cy="130" r="11"/></g></svg>`;
+const facMany = m => m.pl || m.en.toLowerCase(); // 英文複數（tables、jars of jam）
 let facKind = null; // 現在看的是哪一間工廠
 function facAll(w) { if (w.fac && !w.facs) { w.facs = { [w.fac.kind]: w.fac }; delete w.fac; } return w.facs || {}; }
-let facNew = false; const facBld = k => { if (k === 'food') return FAC_BLD; const a = FAC_BLD.indexOf('<g transform="translate(252 104)">'), b = FAC_BLD.indexOf('<rect x="100" y="118"'); return (FAC_BLD.slice(0, a) + `<g transform="translate(252 104)"><circle r="14" fill="#fff8e1" stroke="#ffb300" stroke-width="2.5"/><text y="6" text-anchor="middle" font-size="16">${FAC_KINDS[k][0]}</text></g>` + FAC_BLD.slice(b)).replace('FOOD FACTORY', esc(FAC_KINDS[k][2].toUpperCase())).replace('<text x="180" y="104"', '<text x="180" y="104" textLength="114" lengthAdjust="spacingAndGlyphs"').replace('aria-label="Food factory"', `aria-label="${esc(FAC_KINDS[k][2])}"`); };
+let facNew = false; const facBld = k => { if (k === 'food') return FAC_BLD; const a = FAC_BLD.indexOf('<g transform="translate(252 104)">'), b = FAC_BLD.indexOf('<rect x="100" y="118"'); return (FAC_BLD.slice(0, a) + `<g transform="translate(252 104)"><circle r="14" fill="#fff8e1" stroke="#ffb300" stroke-width="2.5"/><text y="6" text-anchor="middle" font-size="16">${FAC_KINDS[k][0]}</text></g>` + FAC_BLD.slice(b)).replace('FOOD FACTORY', esc((FAC_KINDS[k][5] || FAC_KINDS[k][2]).toUpperCase())).replace('<text x="180" y="104"', '<text x="180" y="104" textLength="114" lengthAdjust="spacingAndGlyphs"').replace('aria-label="Food factory"', `aria-label="${esc(FAC_KINDS[k][2])}"`); };
 const facOf = w => { const A = facAll(w), ks = Object.keys(A); if (!ks.length) return null; if (!A[facKind]) facKind = ks[0]; return A[facKind]; };
 const facG = id => { for (const k in FAC_GOODS) { const g = FAC_GOODS[k].find(x => x[0] === id); if (g) return g; } return null; };
 const facM = id => (typeof mkOf === 'function' && mkOf(id)) || MK.find(m => m.id === id);
@@ -113,7 +164,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #fcv .fcstat{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}#fcv .fcstat span{background:#fff3e0;border-radius:99px;padding:3px 10px;font-weight:800;font-size:14px}
 </style>`);
 // 第 3 個小功能：付金幣加產線，最多 3 條，同時做不同的東西；說明只念一條（最後開工的那條）
-const FAC_MAXL = 3, FAC_LBASE = { food: 800, trad: 1200, toy: 1500, appl: 2000, tech: 3000, stationery: 1300, sports: 1700, textile: 1900, vehicle: 3500 }; let facTalk = 0;
+const FAC_MAXL = 3, FAC_LBASE = { food: 800, trad: 1200, toy: 1500, appl: 2000, tech: 3000, stationery: 1300, sports: 1700, textile: 1900, vehicle: 3500, bakery: 1200, furniture: 1800, music: 2200, space: 4500 }; let facTalk = 0;
 // 加產線的價錢：工廠越高級越貴，第 3 條是第 2 條的 2 倍（已經蓋好的產線不受影響）
 const facLPrice = F => (FAC_LBASE[F && F.kind] || 800) * Math.max(1, facLines(F).length);
 function facLines(F) { if (!F.lines) { F.lines = [F.line || null]; delete F.line; } while (F.lines.length < (F.nl || 1)) F.lines.push(null); return F.lines; }
@@ -151,7 +202,7 @@ function openFactory(keep) {
   if (!F || facNew) {
     h += (F ? '' : FAC_BLD) + `<p class="lead">${F ? 'Build another factory! Each one makes different things.' : 'Build your own factory! Use food from your farm to make things, then sell them for coins.'}<span class="zb">${F ? '再蓋一間工廠！每一種工廠做的東西都不一樣。' : '蓋一間自己的工廠！用農場種的東西當原料做產品，做好拿去賣，換金幣。'}你有 ${c} 金幣。</span></p>
       <h3>Pick an industry <span class="zh">選一種產業</span></h3><div class="fckinds">${Object.entries(FAC_KINDS).filter(([k]) => !A[k]).map(([k, X]) => `<button class="fckind" data-fc="build:${k}"><b>${X[0]}</b>${esc(X[2])}<small>${X[1]}</small><small>🪙 ${X[3]}</small><small>${FAC_GOODS[k].map(g => mkIc(facM(g[0]).e)).join(' ')}</small></button>`).join('')}</div>
-      <p class="lead">Food: from your farm. Other factories: order materials like clay, steel and chips.<span class="zb">食品工廠用農場種的東西；其他工廠要下訂單買黏土、鋼板、電子零件這些原料，電子零件要等比較久。</span></p>`;
+      <p class="lead">Food and bakery: from your farm. Other factories: order materials like clay, steel and chips.<span class="zb">食品和烘焙飲料工廠用農場種的東西；其他工廠要下訂單買黏土、鋼板、電子零件這些原料，電子零件要等比較久。</span></p>`;
   } else {
     const K = FAC_KINDS[F.kind], st = F.stock || {}, has = Object.keys(st).filter(k => st[k] > 0);
     h += facBld(F.kind) + `<div class="fcstat"><span>${K[0]} ${esc(K[2])} ${K[1]}</span><span>🏭 Made 做了 ${F.made || 0}</span><span>🪙 Sold 賣了 ${F.sold || 0}</span><span>💰 Earned 賺了 ${F.earned || 0}</span></div>`;
@@ -200,7 +251,7 @@ function facClick(e) {
     const miss = facMiss(w, g); if (miss.length) { S.no(); return toast(`Not enough materials.|原料不夠：${miss.map(([k, n]) => facIng(k).zh + ' 還差 ' + n).join('、')}`); }
     for (const [k, n] of Object.entries(g[1])) facUse(w, k, n);
     LS[fj] = { g: a1, at: Date.now(), dur: g[3] }; facTalk = fj; facLastI = -1; saveWorld(w); kgEv(`我的工廠：開工做${m.zh}`);
-    S.ok(); speak(`Start! Let's make ${m.en.toLowerCase()}.`, 'fc_start_' + a1); openFactory(true); const ln = $('fcsts' + fj); if (ln && ln.scrollIntoView) ln.scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
+    S.ok(); speak(`Start! Let's make ${facMany(m)}.`, 'fc_start_' + a1); openFactory(true); const ln = $('fcsts' + fj); if (ln && ln.scrollIntoView) ln.scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
   }
   if (cmd === 'order') {
     const [, k, ns, fs] = b.dataset.fc.split(':'), n = +ns, fast = fs === '1', I = facIng(k), unit = facPrice(k); if (!unit || !(n > 0)) return;
@@ -218,7 +269,7 @@ function facClick(e) {
   if (cmd === 'collect') {
     const LS = facLines(F), j = +a1 || 0, L = LS[j]; if (!L || facLeft(L) > 0) return; const g = facG(L.g), m = facM(L.g);
     F.stock[L.g] = (F.stock[L.g] || 0) + g[2]; F.made = (F.made || 0) + g[2]; LS[j] = null; saveWorld(w);
-    kgEv(`我的工廠：做好 ${g[2]} 個${m.zh}`); S.win(); confetti([mkE0(m), '📦', '✨']); speak(`${g[2]} ${m.en.toLowerCase()} are ready!`, 'fc_done_' + L.g); return openFactory(true);
+    kgEv(`我的工廠：做好 ${g[2]} 個${m.zh}`); S.win(); confetti([mkE0(m), '📦', '✨']); speak(g[2] === 1 && m.pl ? `One ${m.en.toLowerCase()} is ready!` : `${g[2]} ${facMany(m)} are ready!`, 'fc_done_' + L.g); return openFactory(true);
   }
   if (cmd === 'sell') {
     const n = (F.stock || {})[a1] || 0, g = facG(a1), m = facM(a1); if (!n || !g) return; const got = n * g[4];
@@ -233,6 +284,6 @@ window.facTest = { kinds: FAC_KINDS, goods: FAC_GOODS, tick: facTick };
   const r = tc2(), bad = r.problems;
   if (TOWN.indexOf('factory') < 0 || TOWN.indexOf('factory') >= TSLOT.length) bad.push('我的工廠：小鎮地圖上沒有位置');
   if (TOWN.length > TSLOT.length) bad.push(`小鎮地圖：有 ${TOWN.length} 個地方，只有 ${TSLOT.length} 個位置`);
-  for (const [k, list] of Object.entries(FAC_GOODS)) { if (!FAC_KINDS[k]) bad.push(`我的工廠：沒有 ${k} 這種產業`); for (const g of list) { const m = facM(g[0]); if (!m) bad.push(`我的工廠：物品建造所沒有 ${g[0]}`); else if (!m.st.length) bad.push(`我的工廠 ${m.zh}：沒有步驟可以做產線`); for (const i of Object.keys(g[1])) { if (!find(CROPS, i) && !pkShopIt(i) && !FAC_MAT[i]) bad.push(`我的工廠 ${g[0]}：原料 ${i} 種不到也買不到`); if (!facPrice(i)) bad.push(`我的工廠 ${g[0]}：原料 ${i} 沒有訂單價錢`); } } }
+  for (const [k, list] of Object.entries(FAC_GOODS)) { if (!FAC_KINDS[k]) bad.push(`我的工廠：沒有 ${k} 這種產業`); r.sayKeys.push('fc_built_' + k); for (const g of list) { const m = facM(g[0]); if (!m) bad.push(`我的工廠：物品建造所沒有 ${g[0]}`); else if (!m.st.length) bad.push(`我的工廠 ${m.zh}：沒有步驟可以做產線`); if (m) { m.st.forEach((_, i) => { if (!mkPic(m, i)) bad.push(`我的工廠 ${m.zh}：第 ${i + 1} 步沒有圖`); }); r.sayKeys.push('mk_' + g[0], 'fc_start_' + g[0], 'fc_done_' + g[0], ...m.st.flatMap((_, i) => [`mkw_${g[0]}_${i}`, `mks_${g[0]}_${i}`])); } for (const i of Object.keys(g[1])) { if (!find(CROPS, i) && !pkShopIt(i) && !FAC_MAT[i]) bad.push(`我的工廠 ${g[0]}：原料 ${i} 種不到也買不到`); if (!facPrice(i)) bad.push(`我的工廠 ${g[0]}：原料 ${i} 沒有訂單價錢`); } } }
   for (const c of CROPS) { if (!EN[c[0]]) bad.push(`農場 ${c[2]}：沒有英文`); if (!SEEDP[c[0]]) bad.push(`農場 ${c[2]}：沒有種子價錢`); if (!SELLP[c[0]]) bad.push(`農場 ${c[2]}：沒有賣價`); }
   r.ok = !bad.length; return r; }; }
