@@ -114,7 +114,7 @@ JBG.oven = G => {
   G.el.innerHTML = jbBg('bakery', { night: 1 }) + `<div class="jboven">${Array.from({ length: slots }, (_, i) => `<button class="jbslot" data-o="${i}" aria-label="Oven ${i + 1}"><span></span></button>`).join('')}</div><div class="jbtray"></div><div class="jbcount">🥐 <b>0</b> / ${total}</div>`;
   G.ctl.innerHTML = `<div class="jbkey">${[['生', .25], ['快好了', .62], ['金黃色！', 1], ['焦了', 1.6]].map(([t, v]) => `<span>${jbBreadSvg('bolo', jbBakeCol(v), v > 1.4 ? '#2b1c16' : '#b56f28')}${t}</span>`).join('')}</div>`;
   const fill = i => { if (made >= total) { L[i] = null; paint(i); return; } made++; L[i] = { k: KS[made % KS.length], t: 0, v: (G.hard ? .17 : .115) * (.8 + Math.random() * .5) * (1 + G.tired * .4) }; };
-  const paint = i => { const b = L[i], s = G.el.querySelector(`[data-o="${i}"] span`); if (!s) return; if (!b) { s.innerHTML = ''; return; } const q = b.t > hi + .12; s.innerHTML = jbBreadSvg(b.k, jbBakeCol(b.t), b.t > 1.4 ? '#2b1c16' : '#b56f28') + (q ? '<u>💨</u>' : b.t >= lo && b.t <= hi ? '<u class="g">✨</u>' : ''); };
+  const paint = i => { const b = L[i], s = G.el.querySelector(`[data-o="${i}"] span`); if (!s) return; if (!b) { s.innerHTML = ''; return; } const q = b.t > hi + .12, key = Math.round(b.t * 24) + (b.t >= lo && b.t <= hi ? 'g' : ''); if (b.p === key) return; b.p = key; s.innerHTML = jbBreadSvg(b.k, jbBakeCol(b.t), b.t > 1.4 ? '#2b1c16' : '#b56f28') + (q ? '<u>💨</u>' : b.t >= lo && b.t <= hi ? '<u class="g">✨</u>' : ''); };
   for (let i = 0; i < slots; i++) jbWait(G.el, i * 700, () => fill(i));
   G.el.querySelectorAll('.jbslot').forEach(b => (b.onpointerdown = e => {
     e.preventDefault(); const i = +b.dataset.o, x = L[i]; if (!x) return; const px = 14 + i * (72 / (slots - 1));
