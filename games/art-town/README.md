@@ -32,6 +32,7 @@
 | 工作好好玩的一種職業 | `jobs/data.js`：`JB` 加一種（薪水、努力之路 3 關、上班的事、下班後），人物和背景畫在 `jobs/pics.js`，`jobs/list.js` 的職缺加 `play: '代號'`；後來加的職業整個寫在 `jobs/data2.js`～`data7.js`（制服 `JB_FIT`、人物 `JB_WHO`、地方 `JB_SCENE`、`JB_ORDER`，最後呼叫 `jbLink()` 接上職缺清單）；現成的小關卡在 `jobs/games.js`、`jobs/more.js`、`jobs/play.js`～`play3.js`。英文錄音用 `window.jbTest.say()` 列出代號和句子 |
 | 工作好好玩的產業、職缺、種類 | `jobs/list.js` |
 | 命運好好玩 | 每一型的文字 `fate/data.js`、`fate/data-hd.js`、`fate/data-play.js`；介紹和大運流年流月的說明 `fate/data-more.js`；點開看的詳細說明 `fate/data-deep.js`（八字、生肖、靈數、九星、馬雅、誕生石）、`fate/data-deep2.js`（紫微、人類圖、星盤、16 型），怎麼挑句子 `fate/deep.js`；家人名單和測驗紀錄 `fate/fam.js`；I 型 E 型 `fate/data-mb.js`；算法 `fate/engine.js`；畫面 `fate/fate.js`；動手玩 `fate/play.js`。**生日不能放進 `kg_world`、使用紀錄或任何網站**，規則寫在 `fate/fate.js` 最上面 |
+| 數學好好玩 | 小鎮的入口在 `math/math.js`；單元、玩法、手寫辨識都在 `games/math-fun/`（看那裡的 README） |
 | 農作物、動物、共用的英文名字 | `core/lists.js` |
 | 一個新地方 | 新資料夾 `<區>/<區>.js`，裡面 `TOWN.push('代號'); PLACES.代號 = [圖, 中文, 英文, 顏色];`，在 `town/town.js` 的 `townAct` 接上打開的函式；地圖位置不夠時加 `TSLOT` |
 
@@ -186,6 +187,7 @@
 | `trip/games14.js` | 環遊世界：當地遊戲（菲律賓 3 個、新加坡 3 個） |
 | `trip/games15.js` | 環遊世界：當地遊戲（泰國 3 個、南非 3 個） |
 | `trip/trip.js` | 環遊世界：選國家、打包、登機、當地地圖、紀念品、明信片、回家蓋章；和國際館共用地圖、照片、護照 |
+| `math/math.js` | 數學好好玩：小鎮上的入口，打開 games/math-fun/（單元和玩法都在那個資料夾） |
 | `core/start.js` | 大人說明、回樂園按鈕、開始遊戲（一定要放最後一個） |
 
 ### 樣式
