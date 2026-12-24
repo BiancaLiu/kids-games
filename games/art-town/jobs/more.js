@@ -133,3 +133,4 @@ function jbMixAct(a, x) {
   if (a === 'mixn') { M.i++; M.pick = -1; M.first = true; M.op = null; if (M.i >= M.L.length) { S.win(); confetti(['🧩', '⭐']); } jbRender(); if (M.i < M.L.length) jbEn(M.L[M.i][3]); }
 }
 JBG.mark.say = t => (t.size ? ['Pass', 'Reject'] : []);
+JBG.count.say = t => (t.birds ? [0, 1, 2, 3].map(jbBirdMis).concat([4, 5, 6, 7, 8, 9, 10, 11, 12].map(jbBirdEn)) : []); // 沒有鳥的數人數，句子在 jobs.js 的 say()
