@@ -47,3 +47,13 @@ function probe() {
 }
 Object.assign(MF, { home, start, album });
 }
+/* 右上角的登入牌子（cloud.js 只放一次）：換頁會重畫標頭，所以記住它，回到首頁再放回去；作答時收起來，不擋按鈕 */
+(() => {
+  let host, seated;
+  new MutationObserver(() => {
+    const h = document.getElementById('kg-cloud'), s = document.getElementById('kg-cloud-slot');
+    if (h && h !== host) { host = h; seated = h.parentNode !== document.body; }
+    if (!host) return;
+    if (!seated) { const d = s ? '' : 'none'; if (host.style.display !== d) host.style.display = d; } else if (s && !s.contains(host)) s.appendChild(host);
+  }).observe(document.body, { childList: true, subtree: true });
+})();
