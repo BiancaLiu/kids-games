@@ -825,11 +825,11 @@
   }
 
   /* 5) 什麼時候存：打開時、遊戲寫入金幣後幾秒、每 30 秒、離開頁面時 */
-  let authReady, tm = null, wantAdmin = /^#kg-admin$/.test(location.hash); // 舊的管理頁網址會帶 #kg-admin 過來
+  let authReady, authDone = false, tm = null, wantAdmin = /^#kg-admin$/.test(location.hash); // 舊的管理頁網址會帶 #kg-admin 過來
   const soon = () => { clearTimeout(tm); tm = setTimeout(syncNow, 3000); };
   function start() {
     mount();
-    authReady = loadFb().then(() => new Promise(res => { let first = true; fb.auth.onAuthStateChanged(fb.au, u => { user = u; w('cloud_acct', u ? (u.email || u.displayName || '') : null); if (!u) setStatus(null); pill(); if (first) { first = false; res(); } }); }))
+    authReady = loadFb().then(() => new Promise(res => { let first = true; fb.auth.onAuthStateChanged(fb.au, u => { user = u; w('cloud_acct', u ? (u.email || u.displayName || '') : null); authDone = true; if (!u) { setStatus(null); famOut(); } pill(); if (first) { first = false; res(); } }); }))
       .then(async () => {
         if (!user) { // 還沒登入：如果是剛從 Google 整頁登入回來，就完成登入；不然先把 Google 登入準備好
           const r = await pageBack();
@@ -855,6 +855,15 @@
   const townCol = () => fb.fs.collection(fb.db, 'town', 'main', 'players');
   function townJoin(cb) { if (!townMe()) return () => {}; try { return fb.fs.onSnapshot(fb.fs.query(townCol(), fb.fs.where('t', '>', Date.now() - 600000)), s => { const out = []; s.forEach(d => out.push(Object.assign({ id: d.id }, d.data()))); cb(out); }, () => cb(null)); } catch (e) { cb(null); return () => {}; } }
   function townMove(p) { const me = townMe(); if (!me) return; const n = v => Math.max(0, Math.min(99, Math.round((+v || 0) * 1000) / 1000)); if (p && p.hide) return fb.fs.setDoc(fb.fs.doc(townCol(), me.pid), { name: '', emoji: '', gx: 0, gy: 0, d: 'S', say: '', t: 0 }).catch(() => {}); /* 躲起來：t=0，別人看不到 */ const nick = String((p && p.nick) || '小朋友').replace(/[^\u4e00-\u9fffA-Za-z ]/g, '').slice(0, 10) || '小朋友', emo = String((p && p.emo) || '🧒').slice(0, 8); /* 只送暱稱，不送帳號名字 */ return fb.fs.setDoc(fb.fs.doc(townCol(), me.pid), { name: nick, emoji: emo, gx: n(p.gx), gy: n(p.gy), d: ['N', 'S', 'E', 'W'].includes(p.d) ? p.d : 'S', say: p.say === 'hi' ? 'hi' : '', t: Date.now() }).catch(() => {}); }
-  window.KGCloud = { syncNow, soon, open: () => openPanel(), town: { me: townMe, join: townJoin, move: townMove } };
+  /* 命運好好玩的家人名單：家長自己選了「存進帳號」才存。單獨放在 users/{帳號}/private/fate，跟孩子的存檔、紀錄分開，規則只讓本人讀寫（管理者帳號也讀不到） */
+  const famRef = () => fb.fs.doc(fb.db, 'users', user.uid, 'private', 'fate');
+  const famOut = () => { const s = j('kg_fate_fam', null); if (!s || !s.acc) return; let ch = 0; for (const k in s.acc) if (!s.acc[k].dirty) { delete s.acc[k]; ch = 1; } if (ch) w('kg_fate_fam', s); }; // 登出：這台留的帳號名單副本拿掉（還沒存上去的先留著）
+  const famParse = s => { try { return s.exists() ? JSON.parse(s.data().data) : null; } catch (e) { return null; } };
+  const fam = {
+    state: () => (!authDone ? 'load' : !user ? 'out' : status === 'approved' ? 'ok' : status === 'blocked' ? 'off' : 'wait'),
+    read: async () => famParse(await fb.fs.getDoc(famRef())),
+    sync: async fn => { let out = null; await fb.fs.runTransaction(fb.db, async t => { const s = await t.get(famRef()), str = JSON.stringify(fn(famParse(s))); out = str; if (!s.exists() || s.data().data !== str) t.set(famRef(), { data: str, updated: Date.now() }); }); return JSON.parse(out); }
+  };
+  window.KGCloud = { syncNow, soon, open: () => openPanel(), fam, town: { me: townMe, join: townJoin, move: townMove } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

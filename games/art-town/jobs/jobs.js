@@ -2,7 +2,7 @@
 /* 存檔在 kg_world.jobs：{ d: { 職業: { p: 努力之路過幾關, n: 上過幾天班, s: 最多星星, at } }, f: { 職業: [4 個感覺 0～2] }, th: [[職業, 哪一句, 日期]], hw: { 職業: 1 }, en: { 英文: [中文, 圖] }, fit: 穿哪件制服 } */
 /* 薪水：真的一個月 1,000 元 = 遊戲 1 金幣（JB[k].pay）。還沒走完努力之路是「見習生」，領一半；
    加上表現（每 3 顆星 1 金幣）和英文（第一次就選對，1 個 1 金幣，最多 8）。同一份工作一天只領一次 */
-const jbFull = k => Math.round(JB[k].pay / 1000), JB_ENMAX = 8;
+const JB_PAYMAX = 100, jbFull = k => Math.min(JB_PAYMAX, Math.round(JB[k].pay / 1000)), JB_ENMAX = 8; // 一天最多發 100 金幣，免得只玩薪水最高的
 let jbS = null, jbView = 'hall', jbSrcOpen = false;
 const jbSay = {}; // 要錄音的英文：代號 → 句子（tools 的錄音清單從 window.jbTest.say 拿）
 const jbK = (k, en) => { jbSay['jb_' + k] = en; return `data-asay="jb_${k}" data-en="${esc(en)}"`; };
@@ -31,6 +31,12 @@ function jbRender(keep) {
 /* ---------- 大廳：產業 → 職缺 → 種類 ---------- */
 const jbPlays = j => [j[5].play].concat((j[5].kinds || []).map(q => q[5])).filter(k => JB_ORDER.includes(k)); // 這個職缺現在可以上班的職業
 const jbFind = k => { for (const I of JB_IND) for (const j of I[5]) if (jbPlays(j).includes(k)) return [I, j]; return null; };
+let jbAllOn = false; // 「看全部的工作」有沒有打開
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('jball')) jbAllOn = e.target.open; }, true);
+function jbPicks(J) { // 今天推薦 3 種：先放做到一半的，再放今天輪到、還沒做過的（每天不一樣）
+  const N = JB_ORDER.length, d = jbToday().split('-').reduce((t, x) => t * 31 + +x, 7), half = JB_ORDER.filter(k => { const x = J.d[k]; return x && (x.p || 0) < 3 && (x.p || x.n); }).slice(0, 1), R = Array.from({ length: N }, (_, i) => JB_ORDER[(d + i * 17) % N]).filter((k, i, a) => a.indexOf(k) === i && !half.includes(k));
+  return half.concat(R.filter(k => !jbDone(J, k)), R.filter(k => jbDone(J, k))).slice(0, 3);
+}
 function jbHall() {
   const J = jbGet(), n = JB_ORDER.filter(k => jbDone(J, k)).length, hard = jbHard(), fit = J.fit;
   const me = Object.assign({ hs: 0, shirt: '#ffd23f' }, fit && JB[fit] ? { fit } : {}, { face: n ? 'happy' : 'smile' });
@@ -38,8 +44,9 @@ function jbHall() {
   h += `<div class="jbhero"><div>${jbManSvg(me)}</div><div><p><b>What do you want to be today?</b><span class="zb">今天想當什麼？去應徵、上班、領薪水！</span></p><div class="row">${jbHear('hero', 'What do you want to be today?')}${jbZhBtn('今天想當什麼？去應徵、上班、領薪水！')}</div>
     <div class="jbfits">${n ? `<button data-jbfit=""${fit ? '' : ' class="on"'} aria-label="便服">👕</button>` + JB_ORDER.filter(k => jbDone(J, k)).map(k => `<button data-jbfit="${k}"${fit === k ? ' class="on"' : ''} aria-label="${JB[k].zh}的制服">${JB[k].e}</button>`).join('') + '<small>換制服</small>' : '<small>🎽 上完一天班，就能得到制服</small>'}</div></div></div>`;
   h += `<div class="jblv" role="group" aria-label="難度"><button data-jblv="easy" aria-pressed="${!hard}">🌱 Easy <span class="zh">輕鬆</span></button><button data-jblv="hard" aria-pressed="${hard}">🔥 Hard <span class="zh">挑戰</span></button></div>`;
-  h += `<h3 class="jbh">📣 Now hiring <span class="zh">現在徵人，馬上可以上班</span></h3><div class="jbcards">${JB_ORDER.map(k => jbCard(k, J)).join('')}</div>`;
-  h += `<h3 class="jbh">🏙️ All industries <span class="zh">所有產業，點一個看職缺</span></h3><div class="jbinds">${JB_IND.map(I => { const op = I[5].filter(j => jbPlays(j).length).length; return `<button data-jb="ind:${I[0]}" style="--c:${I[4]}">${op ? '<i>徵人中</i>' : ''}<b>${I[1]}</b><span>${esc(I[3])}</span><small>${I[2]}・${I[5].length} 種工作</small></button>`; }).join('')}</div>`;
+  h += `<h3 class="jbh">🏙️ All industries <span class="zh">先選產業，再看有哪些工作</span></h3><div class="jbinds">${JB_IND.map(I => { const P = I[5].flatMap(jbPlays), c = P.filter(k => jbDone(J, k)).length; return `<button data-jb="ind:${I[0]}" style="--c:${I[4]}">${c ? `<i>☀️ ${c}/${P.length}</i>` : ''}<b>${I[1]}</b><span>${esc(I[3])}</span><small>${I[2]}・${I[5].length} 種</small></button>`; }).join('')}</div>`;
+  h += `<h3 class="jbh">📣 Today's jobs <span class="zh">今天推薦，馬上可以上班</span></h3><div class="jbcards">${jbPicks(J).map(k => jbCard(k, J)).join('')}</div>`;
+  h += `<details class="jball"${jbAllOn ? ' open' : ''}><summary>👀 See all ${JB_ORDER.length} jobs <span class="zh">看全部的工作</span></summary><div class="jbcards">${JB_IND.flatMap(I => I[5].flatMap(jbPlays)).map(k => jbCard(k, J)).join('')}</div></details>`;
   h += `<div class="jbtwo"><button data-jb="card">🧭<b>My likes <span class="zb">我的興趣卡</span></b><small>${JB_ORDER.filter(k => J.f[k]).length}/${JB_ORDER.length}</small></button><button data-jb="wall">💌<b>Thank-you wall <span class="zb">謝謝牆</span></b><small>${J.th.length} 張</small></button><button data-jb="words">📒<b>Job English <span class="zb">工作英文本</span></b><small>${Object.keys(J.en).length} 個</small></button><button data-jb="pay">💰<b>Pay and effort <span class="zb">薪水和努力</span></b><small>比一比</small></button></div>`;
   return h + `<p style="text-align:center;margin:14px 0 0"><button class="btn ghost small" data-jb="adult">👨‍👩‍👧 給大人看：設計和資料來源</button></p>`;
 }
@@ -73,7 +80,7 @@ function jbJob(k) {
 /* 薪水和努力比一比 */
 function jbPayHtml() {
   const mx = Math.max(...JB_ORDER.map(k => JB[k].pay));
-  return jbTop('💰 Pay and effort <span class="zh">薪水和努力</span>', 'hall') + `<p class="lead">每份工作的薪水不一樣，要準備的事也不一樣。<span class="zb">遊戲裡 1 金幣，等於真的 1,000 元</span></p><div class="card">${JB_ORDER.map(k => `<div class="jbpay"><p>${JB[k].e} <b>${JB[k].zh}</b><span>${JB[k].prepE}</span></p><i><u style="width:${JB[k].pay / mx * 100}%;background:${JB[k].c}"></u></i><small>${JB[k].paySay}</small></div>`).join('')}</div><div class="card"><h4>💡 為什麼會不一樣？</h4><p class="why" style="margin:0">要讀多久、會不會危險、要不要半夜上班、有多少人會做，都會影響薪水。薪水比較多，不代表那個人比較重要。少了其中一種工作，大家的生活都會亂掉。</p></div>`;
+  return jbTop('💰 Pay and effort <span class="zh">薪水和努力</span>', 'hall') + `<p class="lead">每份工作的薪水不一樣，要準備的事也不一樣。<span class="zb">遊戲裡 1 金幣，等於真的 1,000 元，一天最多發 ${JB_PAYMAX} 金幣</span></p><div class="card">${JB_ORDER.map(k => `<div class="jbpay"><p>${JB[k].e} <b>${JB[k].zh}</b><span>${JB[k].prepE}</span></p><i><u style="width:${JB[k].pay / mx * 100}%;background:${JB[k].c}"></u></i><small>${JB[k].paySay}</small></div>`).join('')}</div><div class="card"><h4>💡 為什麼會不一樣？</h4><p class="why" style="margin:0">要讀多久、會不會危險、要不要半夜上班、有多少人會做，都會影響薪水。薪水比較多，不代表那個人比較重要。少了其中一種工作，大家的生活都會亂掉。</p></div>`;
 }
 /* 工作英文本 */
 function jbWords() {
@@ -216,7 +223,7 @@ try { speechSynthesis.addEventListener('voiceschanged', () => { if (!jbS && $('j
 window.openJobs = openJobs;
 window.jbTest = { mx: () => jbMx, start: (k, m, i) => { jbStart(k, m, i); if (i) { jbS.i = i; jbIntro(); } }, st: () => jbS, G: () => jbS && jbS.G, ids: JB_ORDER, JB, solve: k => jbSolve(jbMapOf(k)), maps: Object.keys(JB_MAPS), say: () => { // 所有會念到的英文
     const E = en => (jbSay[jbEk(en)] = en);
-    for (const k of JB_ORDER) { jbSay['jb_n_' + k] = JB[k].en; jbSay['jb_w_' + k] = JB[k].whatEn; for (const m of ['path', 'day']) JB[k][m].forEach((t, i) => { jbSay[`jb_t_${k}_${m[0]}${i}`] = t.say; (t.items || []).forEach(x => t.g === 'gear' && E(x[2])); (t.lines || []).forEach(L => { E(L[0]); L.slice(2).forEach(o => E(o[0])); }); }); }
+    for (const k of JB_ORDER) { jbSay['jb_n_' + k] = JB[k].en; jbSay['jb_w_' + k] = JB[k].whatEn; for (const m of ['path', 'day']) JB[k][m].forEach((t, i) => { jbSay[`jb_t_${k}_${m[0]}${i}`] = t.say; (t.items || []).forEach(x => t.g === 'gear' && E(x[2])); (t.lines || []).forEach(L => { E(L[0]); L.slice(2).forEach(o => E(o[0])); }); (t.L || []).forEach(x => /[a-z]/i.test(x[2]) && E(x[2])); (t.E || []).forEach(E); if (JBG[t.g] && JBG[t.g].say) JBG[t.g].say(t).forEach(E); }); }
     for (const I of JB_IND) { jbSay['jb_i_' + I[0]] = I[3]; for (const j of I[5]) { jbSay['jb_j_' + j[0]] = j[3]; (j[5].kinds || []).forEach((q, i) => (jbSay[`jb_k_${j[0]}_${i}`] = q[2])); } }
     JB_TRASH.forEach(x => E(x[2])); JB_NEED.forEach(x => E(x[2])); JB_MEMO.concat(JB_GUEST).forEach(x => E(x[2])); JB_CLASS.forEach(x => E(x[0])); JB_SPELL.forEach(x => E(x[1])); JB_SPOT.forEach(x => { E(x[1]); E(x[4]); E(x[8]); }); Object.values(JB_MIX).flat().forEach(x => E(x[2])); Object.values(JB_FRAC).forEach(x => E(x[0])); for (let n = 4; n <= 12; n++) E(jbNumEn(n)); for (let n = 0; n <= 3; n++) E(jbMisEn(n)); Object.values(JB_STEPS).flat().forEach(x => E(x[2])); for (const k in JB_BREAD) { E(JB_BREAD[k][1]); for (const n of [1, 2, 3]) E(jbOrderEn(k, n)); } E('Thank you for your help!'); E('Thank you! It smells great!');
     Object.assign(jbSay, { jb_hall: 'Fun jobs', jb_hero: 'What do you want to be today?', jb_notyet: 'Not yet! Practice makes you better.', jb_good: 'Good job!', jb_a0: 'Pay day! Here is your pay.', jb_a1: 'Look at all the English you used!', jb_a2: 'How did you feel?', jb_a3: 'Thank you for your hard work!', jb_a4: 'See you next time!', jobs: 'Fun jobs' }); return jbSay; } };
