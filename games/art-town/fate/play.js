@@ -1,5 +1,5 @@
 /* 【fate/play.js】命運好好玩：動手玩（性格測驗、塔羅、易經、擲筊求籤、星座配對、五行小高手、血型、星空英文） */
-const FPLAY = [['mb', '🔋', 'I 型 E 型', '16 型性格測驗'], ['quiz', '🧩', '性格小測驗', '15 題，看五種性格'], ['tarot', '🃏', '塔羅翻牌', '抽一張或三張'], ['yi', '🪙', '易經擲銅板', '丟六次變一卦'], ['bei', '🥠', '擲筊求籤', '聖筊、笑筊、陰筊'], ['match', '💞', '星座好朋友', '兩個星座一起玩'], ['wu', '🌀', '五行小高手', '誰幫誰、誰管誰'], ['blood', '🩸', '血型性格', '大家怎麼說'], ['eng', '🔤', '星空英文', '答對賺金幣']];
+const FPLAY = [['quiz', '🧩', '性格小測驗', '15 題，看五種性格'], ['tarot', '🃏', '塔羅翻牌', '抽一張或三張'], ['yi', '🪙', '易經擲銅板', '丟六次變一卦'], ['bei', '🥠', '擲筊求籤', '聖筊、笑筊、陰筊'], ['match', '💞', '星座好朋友', '兩個星座一起玩'], ['wu', '🌀', '五行小高手', '誰幫誰、誰管誰'], ['blood', '🩸', '血型性格', '大家怎麼說'], ['eng', '🔤', '星空英文', '答對賺金幣']];
 let fP = {}, fPT = 0;
 function fpReset() { clearTimeout(fPT); fP = {}; }
 const fShuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -8,21 +8,22 @@ const fpLater = (fn, ms) => { clearTimeout(fPT); const v = fV; fPT = setTimeout(
 const fpIntro = k => { const go = k === 'quiz' || k === 'eng' || k === 'wu' ? fP.i || fP.n || fP.q && k !== 'quiz' : fP.n || fP.l && fP.l.length || fP.b || fP.k || fP.m0 != null; return go ? '' : fIntro(k); }; // 開始玩就先不顯示介紹
 /* ---------- I 型 E 型、16 型 ---------- */
 const fMbSc = A => { const c = [0, 0, 0, 0], n = [0, 0, 0, 0]; fP.qs.forEach((q, i) => { n[q[0]]++; if (A[i] === 0) c[q[0]]++; }); return c.map((x, i) => (n[i] ? x / n[i] : null)); }; // 每組選了左邊字母的比例
+const fMbMore = P => { const n = [0, 0, 0, 0]; P.qs.forEach((q, i) => { n[q[0]] += P.a[i] === 0 ? 1 : -1; }); return P.qs.concat(FMBQ.slice(FMBN).filter(q => Math.abs(n[q[0]]) === 1)); }; // 4 比 3 的那一組，再多問兩題
 FVIEW.mb = () => {
-  let h = fTop('🔋 I 型 E 型測驗'); const Q = fP.qs, i = fP.i || 0, L = FMBL;
+  let h = fTop('🌈 MBTI 風格・16 型'); const Q = fP.qs, i = fP.i || 0, L = FMBL;
   if (!Q) {
-    h += fIntro('mb') + `<div class="fcard"><h3>選一種測驗</h3><p>兩個答案選比較像你的那一個，想太久就選第一個想到的。</p><button class="fbtn fwide" data-fp="mb:5">🔋 只測 I 型還是 E 型（5 題）</button><button class="fbtn b2 fwide" data-fp="mb:20">🌈 測完整的 16 型（20 題）</button></div>`;
-    h += `<div class="fcard"><h3>八個字母是什麼意思？</h3>${L.map(x => `<div class="fpx"><b>${x[8]} ${x[0]} ${x[2]} 或 ${x[1]} ${x[3]}</b><p><b>${x[0]}</b> ${x[6]} ${fHear(x[4], x[2], x[8])}</p><p><b>${x[1]}</b> ${x[7]} ${fHear(x[5], x[3], x[8])}</p></div>`).join('')}</div>`;
-    return h + `<div class="fcard"><h3>16 型小圖鑑</h3><p class="fsub">點一個先看看。</p><div class="fsigns mb16">${Object.keys(FMB).map(k => `<button data-fp="mt:${k}" aria-pressed="${fP.t === k}"><i>${FMB[k].e}</i>${k}</button>`).join('')}</div></div>${fP.t ? fType(FMB[fP.t], '16 型') : ''}` + fMbNote();
+    h += fIntro('mb') + `<div class="fcard"><h3>選一種測驗</h3><p>兩個答案選比較像你的那一個，想太久就選第一個想到的。</p><button class="fbtn fwide" data-fp="mb:28">🌈 測完整的 16 型（28 題）</button><button class="fbtn b2 fwide" data-fp="mb:7">🔋 只測 I 型還是 E 型（7 題）</button><p class="fsub">題目是我們自己寫的練習版，不是官方的 MBTI® 測驗。</p></div>`;
+    h += `<div class="fcard"><h3>16 型圖鑑</h3><p class="fsub">點一個，看那一型的完整介紹。</p><div class="fsigns mb16">${Object.keys(FMB).map(k => `<button data-fp="mt:${k}" aria-pressed="${fP.t === k}"><i>${FMB[k].e}</i>${k}</button>`).join('')}</div></div>${fP.t ? fType(FMB[fP.t], '16 型') + `<div class="fcard"><h3>${fP.t} 的四個字母</h3>${L.map((x, k) => { const r = fP.t[k] === x[1] ? 1 : 0; return `<p><b>${x[r]} ${x[2 + r]}</b>：${x[6 + r]}</p>`; }).join('')}</div>` : ''}`;
+    return h + `<div class="fcard"><h3>八個字母是什麼意思？</h3>${L.map(x => `<div class="fpx"><b>${x[8]} ${x[0]} ${x[2]} 或 ${x[1]} ${x[3]}</b><p><b>${x[0]}</b> ${x[6]} ${fHear(x[4], x[2], x[8])}</p><p><b>${x[1]}</b> ${x[7]} ${fHear(x[5], x[3], x[8])}</p></div>`).join('')}</div>` + fMbNote();
   }
-  if (i < Q.length) return h + `<div class="fcard fq"><div class="fprog"><u style="width:${i / Q.length * 100}%"></u></div><small>第 ${i + 1} 題，共 ${Q.length} 題</small><h3>${Q[i][1]}</h3><div class="fans">${(fP.sw[i] ? [1, 0] : [0, 1]).map(k => `<button data-fp="ma:${k}">${Q[i][2 + k]}</button>`).join('')}</div>${i ? '<button class="fln" data-fp="qb">⬅️ 上一題</button>' : ''}</div>`;
+  if (i < Q.length) return h + `<div class="fcard fq"><div class="fprog"><u style="width:${i / Q.length * 100}%"></u></div><small>${i >= FMBN ? `加問第 ${i - FMBN + 1} 題，共 ${Q.length - FMBN} 題・有的字母很接近，多問一下` : `第 ${i + 1} 題，共 ${Math.min(Q.length, FMBN)} 題`}</small><h3>${Q[i][1]}</h3><div class="fans">${(fP.sw[i] ? [1, 0] : [0, 1]).map(k => `<button data-fp="ma:${k}">${Q[i][2 + k]}</button>`).join('')}</div>${i ? '<button class="fln" data-fp="qb">⬅️ 上一題</button>' : ''}</div>`;
   const sc = fMbSc(fP.a), ie = sc[0] > .5 ? 'I' : 'E', X = FMBI[ie], bar = k => { const x = L[k], v = Math.round(sc[k] * 100), w = v > 50; return `<div class="fmbb"><span class="${w ? 'on' : ''}">${x[0]} ${x[2]}</span><i><u style="${w ? 'left' : 'right'}:0;width:${Math.max(v, 100 - v)}%"></u></i><span class="${w ? '' : 'on'}">${x[1]} ${x[3]}</span><small>${w ? v : 100 - v}% ${w ? x[0] : x[1]}</small></div>`; };
   const ieCard = `<article class="fcard ftype"><div class="fbig">${X[0]}</div><div class="flab">從哪裡充電</div><h3>${X[1]}</h3>${fEn(L[0][ie === 'I' ? 4 : 5], X[1], X[0])}<p class="ftag">${X[2]}</p><p>${X[3]}</p><p class="fsent">${X[6]} ${fHear(X[6], X[1], X[0])}</p><h4>🎯 可以試試</h4><ul>${X[4].map(t => `<li>${t}</li>`).join('')}</ul><p class="ftip">💡 ${X[5]}</p></article>`;
-  if (Q.length < 20) return h + ieCard + `<div class="fcard"><h3>你的條子</h3>${bar(0)}<p>${Math.abs(sc[0] - .5) < .2 ? '你在中間附近，兩邊都會用，有人把這種叫「中間型」。' : '再靠邊也不是全部，每個人都有兩邊。'}</p></div><button class="fbtn fwide" data-fp="mb:20">🌈 再測完整的 16 型</button><button class="fbtn b2 fwide" data-fp="mr">🔁 回到開始</button>` + fMbNote();
-  const ty = L.map((x, k) => (sc[k] > .5 ? x[0] : x[1])).join('');
-  return h + fType(FMB[ty], '你的四個字母') + `<div class="fcard"><h3>四組字母的條子</h3><p class="fsub">越靠中間，表示兩邊你都會用。</p>${[0, 1, 2, 3].map(bar).join('')}${L.map((x, k) => `<p><b>${sc[k] > .5 ? x[0] + ' ' + x[2] : x[1] + ' ' + x[3]}</b>：${sc[k] > .5 ? x[6] : x[7]}</p>`).join('')}</div>` + ieCard + `<button class="fbtn b2 fwide" data-fp="mr">🔁 再測一次</button>` + fMbNote();
+  if (fP.s) return h + ieCard + `<div class="fcard"><h3>你的條子</h3>${bar(0)}<p>${Math.abs(sc[0] - .5) < .2 ? '你在中間附近，兩邊都會用，有人把這種叫「中間型」。' : '再靠邊也不是全部，每個人都有兩邊。'}</p></div><button class="fbtn fwide" data-fp="mb:28">🌈 再測完整的 16 型</button><button class="fbtn b2 fwide" data-fp="mr">🔁 回到開始</button>` + fMbNote();
+  const ty = L.map((x, k) => (sc[k] > .5 ? x[0] : x[1])).join(''), near = L.map((x, k) => (Math.abs(sc[k] - .5) < .15 ? ty.slice(0, k) + (sc[k] > .5 ? x[1] : x[0]) + ty.slice(k + 1) : '')).filter(Boolean);
+  return h + fType(FMB[ty], '你的四個字母') + (near.length ? `<div class="fcard"><h3>也看看這${near.length > 1 ? '幾' : '一'}型</h3><p>有的字母你兩邊差不多，這${near.length > 1 ? '幾' : '一'}型說不定也像你。</p><div class="fsigns mb16">${near.map(k => `<button data-fp="mt:${k}" aria-pressed="${fP.t === k}"><i>${FMB[k].e}</i>${k}</button>`).join('')}</div></div>${fP.t ? fType(FMB[fP.t], '也看看') : ''}` : '') + `<div class="fcard"><h3>四組字母的條子</h3><p class="fsub">越靠中間，表示兩邊你都會用。</p>${[0, 1, 2, 3].map(bar).join('')}${L.map((x, k) => `<p><b>${sc[k] > .5 ? x[0] + ' ' + x[2] : x[1] + ' ' + x[3]}</b>：${sc[k] > .5 ? x[6] : x[7]}</p>`).join('')}</div>` + ieCard + `<button class="fbtn b2 fwide" data-fp="mr">🔁 再測一次</button>` + fMbNote();
 };
-const fMbNote = () => fHow('這個測驗準嗎？', '<p>20 題是我們自己寫的小遊戲，不是正式測驗。過幾個星期再做，字母可能會變，心理學家也提醒：人的個性是一條長長的線，不是只有兩格。</p><p>這裡用的是大家熟悉的四個字母分法，不是官方的 MBTI® 測驗，也跟它沒有關係。MBTI® 是別人的註冊商標。</p><p>不要用四個字母決定誰能當朋友，或自己不能做什麼。</p>') + '<p class="ffoot">答案不會存起來，離開這一頁就沒有了。</p>';
+const fMbNote = () => fHow('這個測驗準嗎？', '<p>題目是我們自己寫的小遊戲，不是正式測驗。完整測驗每一組字母問 7 題，所以不會平手；如果是 4 比 3，會再加問 2 題。</p><p>過幾個星期再做，字母可能會變，心理學家也提醒：人的個性是一條長長的線，不是只有兩格。</p><p>這裡用的是大家熟悉的四個字母分法，不是官方的 MBTI® 測驗，也跟它沒有關係。MBTI® 是別人的註冊商標。</p><p>不要用四個字母決定誰能當朋友，或自己不能做什麼。</p>') + '<p class="ffoot">答案不會存起來，離開這一頁就沒有了。</p>';
 /* ---------- 性格小測驗（五大性格） ---------- */
 const FFACE = ['😣 不像', '🙁 不太像', '😐 普通', '🙂 有點像', '😄 很像'];
 FVIEW.quiz = () => {
@@ -91,11 +92,11 @@ const fEngSay = () => { const q = fP.q && fP.q[fP.n]; if (q) speak(q.c[q.a][0], 
 
 function fpClick(s) {
   const [a, x] = s.split(':'), R = () => fRender(true);
-  if (a === 'mb') { S.tap(); const qs = +x === 5 ? FMBQ.filter(z => z[0] === 0) : FMBQ; fpReset(); fP = { qs, a: [], i: 0, sw: qs.map(() => rnd(0, 1)) }; return fRender(); }
-  if (a === 'ma') { S.tap(); fP.a[fP.i++] = +x; if (fP.i === fP.qs.length) { S.win(); confetti(['🔋', '⭐', '🌈']); } return fRender(fP.i < fP.qs.length); }
+  if (a === 'mb') { S.tap(); fV = 'mb'; $('say').hidden = true; const s = +x === 7, qs = FMBQ.slice(0, FMBN).filter(z => !s || z[0] === 0); fpReset(); fP = { qs, s, a: [], i: 0, sw: FMBQ.map(() => rnd(0, 1)) }; return fRender(); }
+  if (a === 'ma') { S.tap(); fP.a[fP.i++] = +x; if (!fP.s && fP.i === FMBN && fP.qs.length === FMBN) fP.qs = fMbMore(fP); if (fP.i === fP.qs.length) { S.win(); confetti(['🔋', '⭐', '🌈']); } return fRender(fP.i < fP.qs.length); }
   if (a === 'mt') { S.tap(); fP.t = fP.t === x ? null : x; return R(); }
   if (a === 'q') { S.tap(); fP.a = fP.a || []; fP.i = fP.i || 0; fP.a[fP.i++] = +x; if (fP.i === FB5Q.length) { S.win(); confetti(['🧩', '⭐']); } return fRender(fP.i < FB5Q.length); }
-  if (a === 'qb') { S.tap(); fP.i--; return R(); }
+  if (a === 'qb') { S.tap(); fP.i--; if (fP.sw && fP.i < FMBN && fP.qs.length > FMBN) fP.qs = fP.qs.slice(0, FMBN); return R(); }
   if (a === 'qr' || a === 'tr' || a === 'yr' || a === 'wr' || a === 'mr') { S.tap(); fpReset(); return fRender(); }
   if (a === 't') { S.tap(); fP = { n: +x, op: [], deck: fShuf(FTAROT.map((_, i) => i)).map(i => ({ i, r: Math.random() < .3 })) }; return R(); }
   if (a === 'tp') { if (fP.op.includes(+x) || fP.op.length >= fP.n) return; S.ok(); fP.op.push(+x); R(); if (fP.op.length === fP.n) fpLater(() => { fP.show = 1; S.win(); fRender(); }, 1000); return; }
