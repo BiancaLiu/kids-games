@@ -1,7 +1,7 @@
 /* 【fate/fate.js】命運好好玩：大廳、輸入生日、總覽、每一種命盤的頁面、大運、流年、流月 */
 /* 生日是個人資料，規則（改這一區時不能破壞）：
-   1. 只在這台裝置裡算，不傳出去、不放進 kg_world（會跟著雲端存檔走）。
-   2. 預設不存：關掉頁面就沒了。勾「記在這台」才存在 localStorage 的 kg_fate_me（不在雲端同步的清單裡），按「清掉」就刪掉。
+   1. 只在這台裝置裡算，不放進 kg_world（會跟著孩子的存檔走）、使用紀錄、一起玩、管理頁。
+   2. 按「記住」才會存；預設只存這台（kg_fate_fam）。家長登入後自己選了「存進我的帳號」，才放進他帳號裡單獨的一份（見 fate/fam.js）；刪掉的人雲端也會刪。
    3. #fate 裡面的點擊、選單在 window 就攔下來自己處理，使用紀錄（rest/rest.js 會記每個按鈕上的字、再送到雲端）看不到這裡按了什麼。
    4. 每一頁最上面的標題都固定是「命運好好玩」，使用紀錄只會知道孩子來過這一區。 */
 TOWN.push('fate'); PLACES.fate = ['🔮', '命運好好玩', 'Fortune fun', '#8e7cc3']; TSLOT.push([470, 220, 15]);
@@ -17,9 +17,7 @@ const FELC = ['#66bb6a', '#ef5350', '#c79a5b', '#90a4ae', '#42a5f5'];
 
 let fV = 'hall', fMe = null, fR = null, fVote = {}, fF = null, fW = null, fPal = 0, fTry = null, fPick = {};
 const FKEY = 'kg_fate_me', fKid = () => get('cloud_kid', '') || '';
-function fLoad() { const s = get(FKEY, null); if (s && s.k === fKid() && s.me) { fMe = s.me; fVote = s.v || {}; } else if (fMe && fMe.save) { fMe = null; fVote = {}; } fR = null; }
-function fSave() { try { if (fMe && fMe.save) put(FKEY, { k: fKid(), me: fMe, v: fVote }); else if (get(FKEY, null)) localStorage.removeItem(FKEY); } catch (e) {} }
-function fForget() { fMe = null; fR = null; fVote = {}; fTry = null; fPick = {}; try { localStorage.removeItem(FKEY); } catch (e) {} }
+function fForget() { fMe = null; fPid = null; fR = null; fVote = {}; fTry = null; fPick = {}; fLoad(); } // 清掉「只看這次」的人，回到名單
 
 /* ---------- 英文發音 ---------- */
 const fSayKey = en => 'fa_' + en.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60);
@@ -47,13 +45,13 @@ function fTypes() {
 const fZwMain = c => { const p = c.pals[0]; return p.main.length ? { s: p.main } : { s: c.pals[6].main, bor: 1 }; }; // 命宮沒有主星時，看對面的遷移宮
 
 /* ---------- 外框 ---------- */
-function openFate(keep) { fLoad(); fV = 'hall'; fRender(keep); }
+function openFate(keep) { fLoad(); fV = 'hall'; fEd = fAskDel = null; fRender(keep); fmOpen(); }
 const FVIEW = {}; // 頁面代號 → 畫面（play.js 也會加）
 function fRender(keep) {
   stopRide(); const v = fV.split(':'); let h; try { h = (FVIEW[v[0]] || FVIEW.hall)(v[1]); } catch (e) { console.error(e); h = '<p class="fcard">這一頁算到一半卡住了，請回大廳再試一次。</p>'; }
   showPlace(placeHead('🔮', '命運好好玩', 'Fortune fun', 'fa_fortune_fun') + `<div id="fate">${h}</div>`, keep);
 }
-const fTop = (t, back = 'hall') => `<div class="ftop"><button class="fbk" data-fv="${back}">⬅️ ${back === 'hall' ? '大廳' : back === 'all' ? '總覽' : '返回'}</button><b>${t}</b></div>`;
+const fTop = (t, back = 'hall') => `<div class="ftop"><button class="fbk" data-fv="${back}">⬅️ ${back === 'hall' ? '大廳' : back === 'all' ? '總覽' : '返回'}</button><b>${t}</b></div>${FWHO.includes(fV.split(':')[0]) ? fWho() : ''}`;
 const fFoot = '<p class="ffoot">🔮 這是好玩的文化遊戲，不是科學，也不會決定你的未來。像不像，你自己說了算。</p>';
 const fTr = tr => `<div class="ftrs">${tr.map(t => `<span>${FTRAIT[t][0]} ${FTRAIT[t][1]} <small>${FTRAIT[t][2]}</small></span>`).join('')}</div>`;
 function fType(o, lab) { // 一張完整的「你是這一型」
@@ -65,7 +63,7 @@ const fHow = (t, h) => `<details class="fhow"><summary>🧮 ${t}</summary><div>$
 const fSeen = {}; // 這次打開看過的介紹：第一次進來是打開的，再來就收起來
 const fIntro = k => { const I = FINTRO[k]; return I ? `<details class="fcard fint"${fSeen[k] ? '' : ' open'}><summary><span>📖 ${I[0]}</span></summary><p>${I[1]}</p>${I[2] ? `<h4>${/^(run|year|month)$/.test(k) ? '🧮 怎麼算？' : '🌏 從哪裡來？'}</h4><p>${I[2]}</p>` : ''}<h4>👀 怎麼看？</h4><ul>${I[3].split('|').map(x => `<li>${x}</li>`).join('')}</ul></details>` : ''; };
 const fBar = k => fTop({ bazi: '🏯 八字六柱', run: '🛤️ 大運', year: '📅 流年', month: '🗓️ 流月' }[k], fMe ? 'all' : 'hall') + `<div class="fseg fbar" role="group">${FBZ.map(x => `<button data-fv="${x[0]}" aria-pressed="${x[0] === k}">${x[1]} ${x[2]}</button>`).join('')}</div>`;
-const fNeed = () => `<div class="fcard fneed"><p>先告訴我生日，才能算出你的型。</p><button class="fbtn" data-fv="form">✨ 輸入生日</button></div>`;
+const fNeed = () => `<div class="fcard fneed"><p>先告訴我生日，才能算出你的型。</p><button class="fbtn" ${fPid ? `data-fa="edit:${fPid}"` : 'data-fv="form"'}>✨ 輸入生日</button></div>`;
 const FOWL = `<svg viewBox="0 0 120 120" class="fowl" aria-hidden="true"><ellipse cx="60" cy="112" rx="34" ry="5" fill="#000" opacity=".18"/><path d="M24 40 Q22 18 36 26 Q60 12 84 26 Q98 18 96 40 Q104 100 60 106 Q16 100 24 40Z" fill="#b79be8"/><path d="M38 66 Q60 54 82 66 Q84 98 60 101 Q36 98 38 66Z" fill="#efe6ff"/><g fill="#fff" stroke="#6a51a3" stroke-width="3"><circle cx="45" cy="46" r="14"/><circle cx="75" cy="46" r="14"/></g><g class="fblink" fill="#2b2350"><circle cx="46" cy="47" r="6.5"/><circle cx="74" cy="47" r="6.5"/></g><g fill="#fff"><circle cx="48" cy="44" r="2.2"/><circle cx="76" cy="44" r="2.2"/></g><path d="M55 56 L65 56 L60 65Z" fill="#ffb02e"/><path d="M28 26 L60 4 L92 26 Q60 16 28 26Z" fill="#4b3a8c"/><path d="M60 9 l2 4 4 .6 -3 3 .8 4 -3.8 -2 -3.8 2 .8 -4 -3 -3 4 -.6Z" fill="#ffd23f"/><circle cx="60" cy="88" r="13" fill="#8fd8ff" opacity=".9"/><path d="M52 84 Q56 78 62 79" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M46 102 h28 l-4 7 h-20Z" fill="#ffb02e"/></svg>`;
 
 /* ---------- 大廳 ---------- */
@@ -74,51 +72,52 @@ const FSYS = [['ziwei', '🌌', '紫微斗數', 'Purple star', '12 個宮和 14 
 FVIEW.hall = () => {
   const T = fMe ? fTypes() : [], tm = Object.fromEntries(T.map(t => [t[0], t]));
   let h = `<div class="fhero">${FOWL}<div><h2>Who am I? ${fHear('Who am I?', '我是誰？', '🦉')}</h2><p>看看古時候和世界各地的人，怎麼用生日和星星來認識自己！</p></div></div>`;
-  if (fMe) h += `<div class="fcard fme"><div class="fmet"><b>✨ ${fMe.nick ? esc(fMe.nick) : '我'}的結果</b><small>${fMe.save ? '📌 記在這台' : '關掉頁面就會忘記'}</small></div><div class="fchips">${T.filter(t => t[5].length).slice(0, 6).map(t => `<span>${t[2]} ${t[3]}</span>`).join('')}</div><div class="frow"><button class="fbtn" data-fv="all">🌟 看總覽</button><button class="fbtn b2" data-fv="year">📅 看流年</button></div><div class="frow"><button class="fbtn b3" data-fv="form">✏️ 改生日</button><button class="fbtn b3" data-fa="forget">🧹 清掉，換人玩</button></div><button class="fbtn b2 fwide" data-fv="mb">🌈 MBTI 風格 16 型測驗</button></div>`;
-  else h += `<div class="fcard fme"><p><b>輸入生日和時辰，一次算出 9 種「我是哪一型」</b><br>還有性格、可以試試的事，和你的大運、流年、流月。</p><div class="frow"><button class="fbtn" data-fv="form">🎂 輸入生日</button><button class="fbtn b2" data-fa="demo">👀 先看範例</button></div><button class="fbtn b2 fwide" data-fv="mb">🌈 MBTI 風格 16 型測驗</button><small>🔒 生日只在這台裝置裡算，不會傳出去。</small></div>`;
+  if (fMe) h += fHallMe(T) + fAskWhere(true);
+  else if (fPid) h += fHallNo() + fAskWhere(true);
+  else h += `<div class="fcard fme"><p><b>輸入生日和時辰，一次算出 9 種「我是哪一型」</b><br>還有性格、可以試試的事，和你的大運、流年、流月。家人的生日也可以記下來，點一下就換人看。</p><div class="frow"><button class="fbtn" data-fv="form">🎂 輸入生日</button><button class="fbtn b2" data-fa="demo">👀 先看範例</button></div><button class="fbtn b2 fwide" data-fv="mb">🌈 MBTI 風格 16 型測驗</button><small>🔒 在這台裝置裡算。要不要記住、存在哪裡，都由你選。</small></div>`;
   const bt = fMe ? fNowRows() : {};
   h += `<h3 class="fh">🏯 八字六柱 <small>Six pillars</small></h3><div class="fgrid four">${FBZ.map(s => `<button class="ftile z" data-fv="${s[0]}"><i>${s[1]}</i><b>${s[2]}</b><small>${s[0] === 'bazi' && tm.bazi ? tm.bazi[3] : bt[s[0]] || s[4]}</small></button>`).join('')}</div>`;
   h += `<h3 class="fh">🌈 MBTI 風格・16 型人格 <small>不用生日</small></h3><div class="fgrid three"><button class="ftile m" data-fp="mb:28"><i>🌈</i><b>MBTI 16 型</b><small>28 題，測出四個字母</small></button><button class="ftile m" data-fp="mb:7"><i>🔋</i><b>I 型還是 E 型</b><small>7 題快測</small></button><button class="ftile m" data-fv="mb"><i>📖</i><b>16 型圖鑑</b><small>介紹和每一型</small></button></div><p class="fnt">題目是我們自己寫的練習版，不是官方的 MBTI® 測驗。</p>`;
   h += `<h3 class="fh">🎂 其他用生日算的 <small>Birthday charts</small></h3><div class="fgrid">${FSYS.map(s => `<button class="ftile" data-fv="${s[0]}"><i>${tm[s[0]] ? tm[s[0]][2] : s[1]}</i><b>${s[2]}</b><small>${tm[s[0]] ? tm[s[0]][3] : s[4]}</small></button>`).join('')}</div>`;
   h += `<h3 class="fh">🎲 動手玩 <small>Play</small></h3><div class="fgrid">${FPLAY.map(s => `<button class="ftile p" data-fv="${s[0]}"><i>${s[1]}</i><b>${s[2]}</b><small>${s[3]}</small></button>`).join('')}</div>`;
   h += `<details class="fhow fcard"><summary>🤔 這些是真的嗎？</summary><div><p>命理是以前的人想認識自己、安排生活留下來的文化，很有故事，也很好玩。科學家做過實驗，沒有找到「生日可以算出性格或未來」的證據。</p><p>那為什麼常常覺得好準？因為很多句子放在誰身上都有點像，心理學叫「巴納姆效應」（Barnum effect）。所以每一張結果都可以按「像我」或「不太像」，最懂你的人是你自己。</p></div></details>
-    <details class="fhow fcard"><summary>🔒 給大人：生日資料怎麼處理</summary><div><ul><li>全部在這台裝置裡計算，不會傳到任何網站。</li><li>不放進雲端存檔，使用紀錄也只會記「來過命運好好玩」，看不到按了什麼。</li><li>預設關掉頁面就忘記。勾「記在這台」才會存在這個瀏覽器，按「清掉」就刪除。</li><li>這一區不寫生病、意外、死亡或破財的預言，也不拿來決定看病、花錢或交朋友。</li></ul></div></details>`;
+    <details class="fhow fcard"><summary>🔒 給大人：生日資料怎麼處理</summary><div><ul><li>全部在這台裝置裡計算，不會傳去別的網站。</li><li>按「記住」才會存。預設只存在這台；家長登入後可以選「存進我的帳號」，手機和平板就能共用。</li><li>存進帳號的名單跟孩子的遊戲存檔分開放，別的家庭、一起玩和管理頁都看不到。網站的管理者在資料庫後台還是有辦法打開。</li><li>使用紀錄只會記「來過命運好好玩」，看不到按了什麼。</li><li>在「家人名單」可以刪掉任何一個人，帳號裡的也會一起刪。</li><li>這一區不寫生病、意外、死亡或破財的預言，也不拿來決定看病、花錢或交朋友。</li></ul></div></details>`;
   return h;
 };
 
 /* ---------- 輸入生日 ---------- */
-const fDef = () => ({ cal: 'solar', y: '', m: '', d: '', leap: 0, h: '', mi: 0, city: '臺北市', sex: '', zi: 'late', solar: false, save: false, nick: '' });
+const fDef = () => ({ cal: 'solar', y: '', m: '', d: '', leap: 0, h: '', mi: 0, city: '臺北市', sex: '', zi: 'late', solar: false, nick: '', e: '' });
 FVIEW.form = () => {
-  if (!fF) fF = fMe ? Object.assign(fDef(), fMe.f) : fDef(); const f = fF, now = new Date().getFullYear(), opt = (v, t, cur) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${t}</option>`;
+  if (!fF) fF = fDef(); const f = fF, ed = fEd && fmList().some(p => p.id === fEd), now = new Date().getFullYear(), opt = (v, t, cur) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${t}</option>`;
   const sel = (k, first, list, lab) => `<select data-ff="${k}" aria-label="${lab}">${first ? opt('', first, f[k]) : ''}${list.map(([v, t]) => opt(v, t, f[k])).join('')}</select>`, rng = (a, b2, s = '') => Array.from({ length: b2 - a + 1 }, (_, i) => [a + i, a + i + s]);
   const years = rng(1920, now, '').reverse().map(([y]) => [y, `${y}${y > 1911 ? '（民國 ' + (y - 1911) + '）' : ''}`]), dn = f.cal === 'lunar' ? 30 : f.y && f.m ? new Date(f.y, f.m, 0).getDate() : 31;
   const lp = f.cal === 'lunar' && f.y ? (FTE.lyMonths(+f.y).find(x => x[1]) || [])[0] : 0;
   const seg = (k, L) => `<div class="fseg" role="group">${L.map(([v, t]) => `<button data-fs="${k}:${v}" aria-pressed="${String(f[k]) === String(v)}">${t}</button>`).join('')}</div>`;
-  return fTop('輸入生日') + `<div class="fcard fform"><p class="fpriv">🔒 只在這台裝置裡算，不會傳出去，也不會放進雲端存檔。</p>
+  return fTop(ed ? '✏️ 改資料' : '🎂 輸入生日') + `<div class="fcard fform"><p class="fpriv">🔒 在這台裝置裡算，不會傳去別的網站。按「記住」才會存。</p>
+    <h4>這是誰？</h4><input type="text" data-fn="nick" maxlength="10" value="${esc(f.nick || '')}" placeholder="寫小名就好，像：媽媽、小寶" aria-label="名字或小名" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="femo" role="group" aria-label="選一個圖案">${FEMO.map((e, i) => `<button data-fa="emo:${i}" aria-pressed="${f.e === e}">${e}</button>`).join('')}</div>
     <h4>哪一天出生？</h4>${seg('cal', [['solar', '國曆'], ['lunar', '農曆']])}<div class="f3">${sel('y', '年', years, '年')}${sel('m', '月', rng(1, 12, ' 月'), '月')}${sel('d', '日', rng(1, dn, ' 日'), '日')}</div>${lp && +f.m === lp ? `<label class="fck"><input type="checkbox" data-fk="leap"${f.leap ? ' checked' : ''}> 是閏 ${lp} 月</label>` : ''}
     <h4>幾點出生？</h4><div class="f3 f2">${sel('h', '不知道', rng(0, 23, ' 點').map(([v, t]) => [v, (v < 5 ? '半夜 ' : v < 11 ? '早上 ' : v < 13 ? '中午 ' : v < 18 ? '下午 ' : '晚上 ') + t + '・' + FTE.ZHI[Math.floor((v + 1) / 2) % 12] + '時']), '幾點')}${f.h === '' ? '' : sel('mi', '', rng(0, 59, ' 分'), '幾分')}</div><small>不知道也可以玩，紫微和上升星座會請你試試不同的時辰。</small>
     <h4>在哪裡出生？</h4><select data-ff="city" aria-label="出生地">${FCITY.map(([g, L]) => `<optgroup label="${g}">${L.map(c => opt(c[0], c[0], f.city)).join('')}</optgroup>`).join('')}</select><small>沒有你的城市，就選同一個時區、最近的那一個。</small>
     <h4>大運和大限照哪一種排？</h4>${seg('sex', [['m', '男生排法'], ['f', '女生排法'], ['', '不選']])}<small>想看「大運」就要選一個。古時候的排法，男女的方向不同。</small>
     <details class="fhow"><summary>⚙️ 進階：不同老師的算法</summary><div><h4>晚上 11 點以後算哪一天？</h4>${seg('zi', [['late', '算隔天（常見）'], ['mid', '12 點才換天']])}<label class="fck"><input type="checkbox" data-fk="solar"${f.solar ? ' checked' : ''}> 用真太陽時（照出生地太陽的位置校正）</label><small>台灣以前有日光節約時間，會自動扣掉一小時。</small></div></details>
-    <label class="fck"><input type="checkbox" data-fk="save"${f.save ? ' checked' : ''}> 📌 記在這台裝置，下次不用再輸入</label>
-    <button class="fbtn fwide" data-fa="go">🔮 看看我是哪一型</button></div>`;
+    <button class="fbtn fwide" data-fa="go:1">${ed ? '💾 存好，看結果' : '📌 記住，看結果'}</button><p class="fsub fctr">會${fmAcc(fmGet()) ? '存進你的帳號，別台也看得到' : '存在這台裝置'}</p>${ed ? '' : '<button class="fbtn b2 fwide" data-fa="go:0">👀 只看這次，不要記</button>'}</div>`;
 };
-function fGo() {
-  const f = fF, c = FCITYS.find(x => x[0] === f.city) || FCITYS[0]; if (!f.y || !f.m || !f.d) { S.no(); return toast('Pick your birthday first.|先選好年、月、日'); }
+function fBuild(f) { // 填的生日 → 計算要用的資料；填錯就回傳 err
+  const c = FCITYS.find(x => x[0] === f.city) || FCITYS[0]; if (!f.y || !f.m || !f.d) return { err: 'Pick your birthday first.|先選好年、月、日' };
   let y = +f.y, m = +f.m, d = +f.d;
-  if (f.cal === 'lunar') { let j = FTE.jdn(...FTE.newYear(y)), ok = 0; for (const [mm, lp, n] of FTE.lyMonths(y)) { if (mm === m && !!lp === !!(+f.leap)) { if (d > n) { S.no(); return toast(`That month has ${n} days.|農曆那個月只有 ${n} 天`); } j += d - 1; ok = 1; break; } j += n; } if (!ok) { f.leap = 0; return fGo(); } [y, m, d] = FTE.fromJdn(j); }
-  if (new Date(y, m - 1, d) > new Date()) { S.no(); return toast('That day has not come yet.|這一天還沒到喔'); }
-  fMe = { y, m, d, h: f.h === '' ? 12 : +f.h, mi: +f.mi || 0, noHour: f.h === '', zone: c[3], lat: c[1], lon: c[2], sex: f.sex, zi: f.zi, solar: !!f.solar, save: !!f.save, demo: !!f.demo, nick: f.nick, f: Object.assign({}, f) };
-  fR = null; fVote = {}; fTry = null; fPick = {}; fW = null; fPal = 0; fSave(); S.win(); confetti(['🔮', '✨', '⭐', '🌙']); fGoTo('all');
+  if (f.cal === 'lunar') { const lys = FTE.lyMonths(y); if (+f.leap && !lys.some(x => x[0] === m && x[1])) f = Object.assign(f, { leap: 0 }); let j = FTE.jdn(...FTE.newYear(y)), ok = 0; for (const [mm, lp, n] of lys) { if (mm === m && !!lp === !!(+f.leap)) { if (d > n) return { err: `That month has ${n} days.|農曆那個月只有 ${n} 天` }; j += d - 1; ok = 1; break; } j += n; } if (!ok) return { err: 'Pick your birthday first.|先選好年、月、日' }; [y, m, d] = FTE.fromJdn(j); }
+  else { const t = new Date(y, m - 1, d); if (t.getMonth() !== m - 1) return { err: 'That day is not on the calendar.|日曆上沒有這一天' }; }
+  if (new Date(y, m - 1, d) > new Date()) return { err: 'That day has not come yet.|這一天還沒到喔' }; const no = f.h === '' || f.h == null;
+  return { me: { y, m, d, h: no ? 12 : +f.h, mi: no ? 0 : +f.mi || 0, noHour: no, zone: c[3], lat: c[1], lon: c[2], sex: f.sex || '', zi: f.zi || 'late', solar: !!f.solar, f: Object.assign({}, f) } };
 }
-function fDemo() { fF = Object.assign(fDef(), { y: 2016, m: 5, d: 20, h: 10, mi: 30, city: '臺北市', sex: 'f', demo: true, nick: '範例小朋友' }); fGo(); fF = null; }
+function fDemo() { fF = Object.assign(fDef(), { y: 2016, m: 5, d: 20, h: 10, mi: 30, city: '臺北市', sex: 'f', demo: true, nick: '範例小朋友', e: '🐰' }); fSubmit(0); fF = null; }
 
 /* ---------- 總覽 ---------- */
 FVIEW.all = () => {
-  if (!fMe) return fTop('總覽') + fNeed(); const T = fTypes(), cnt = {}; T.forEach(t => t[5].forEach(x => (cnt[x] = (cnt[x] || 0) + 1))); const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]), mx = top[0][1], vs = T.filter(t => t[5].length), yes = vs.filter(t => fVote[t[0]] === 1).length, voted = vs.filter(t => fVote[t[0]] != null).length;
+  if (!fMe) return fTop('總覽') + fqLine() + fNeed(); const T = fTypes(), cnt = {}; T.forEach(t => t[5].forEach(x => (cnt[x] = (cnt[x] || 0) + 1))); const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]), mx = top[0][1], vs = T.filter(t => t[5].length), yes = vs.filter(t => fVote[t[0]] === 1).length, voted = vs.filter(t => fVote[t[0]] != null).length;
   let h = fTop('🌟 總覽') + (fMe.demo ? '<p class="fnote">👀 這是虛構的範例。<button class="fln" data-fa="mine">換成我的生日</button></p>' : '');
   h += `<div class="fcard"><h3>大家最常說你…</h3><p class="fsub">把每一種的特質加起來，看哪個出現最多次。</p><div class="fbars">${top.slice(0, 5).map(([k, n]) => `<div><span>${FTRAIT[k][0]} ${FTRAIT[k][1]}</span><i><u style="width:${n / mx * 100}%"></u></i><b>${n} 種</b>${fHear(FTRAIT[k][2], FTRAIT[k][1], FTRAIT[k][0])}</div>`).join('')}</div></div>`;
-  h += fNowCard() + `<h3 class="fh">9 種「我是哪一型」</h3><p class="fsub w">點卡片看性格和建議，再按像不像你。</p><div class="flist">${T.map(t => `<div class="fcard fitem"><button class="fopen" data-fv="${t[0]}"><i>${t[2]}</i><span><small>${t[1]}</small><b>${t[3]}</b><em>${t[4]}</em></span><u>›</u></button>${t[5].length ? `<div class="fvote" role="group" aria-label="像不像我"><button data-fvo="${t[0]}:1" aria-pressed="${fVote[t[0]] === 1}">👍 像我</button><button data-fvo="${t[0]}:0" aria-pressed="${fVote[t[0]] === 0}">🤔 不太像</button></div>` : ''}</div>`).join('')}</div>`;
+  h += fqLine() + fNowCard() + `<h3 class="fh">9 種「我是哪一型」</h3><p class="fsub w">點卡片看性格和建議，再按像不像你。</p><div class="flist">${T.map(t => `<div class="fcard fitem"><button class="fopen" data-fv="${t[0]}"><i>${t[2]}</i><span><small>${t[1]}</small><b>${t[3]}</b><em>${t[4]}</em></span><u>›</u></button>${t[5].length ? `<div class="fvote" role="group" aria-label="像不像我"><button data-fvo="${t[0]}:1" aria-pressed="${fVote[t[0]] === 1}">👍 像我</button><button data-fvo="${t[0]}:0" aria-pressed="${fVote[t[0]] === 0}">🤔 不太像</button></div>` : ''}</div>`).join('')}</div>`;
   h += `<div class="fcard fsum"><h3>你自己說了算</h3>${voted ? `<p>你按了 ${voted} 張，<b>${yes} 張像你</b>。${voted === vs.length ? (yes === vs.length ? '每一張都像？很多句子放在誰身上都有點像，這就是巴納姆效應！' : yes > vs.length / 2 ? '有像也有不像，很正常。留下你喜歡的，其他當故事聽。' : '不太像也很好，你比命盤有趣多了。') : ''}</p>` : '<p>每一張都按按看，再來看你的答案。</p>'}</div><button class="fbtn fwide" data-fv="year">📅 看今年的流年</button>${fFoot}`;
   return h;
 };
@@ -277,14 +276,14 @@ function fGoTo(v) { if (v !== 'form') fSeen[fV.split(':')[0]] = 1; fV = v; $('sa
 function fClick(e) {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
   if (d.fsay) { S.tap(); return teach({ e: d.fe, n: d.fz, en: d.fsay, sor: fSayKey(d.fsay) }); }
-  if (d.fv) { S.tap(); if (d.fv === 'form') fF = null; fPal = 0; fRunI = null; if (typeof fpReset === 'function') fpReset(); return fGoTo(d.fv); }
+  if (d.fv) { S.tap(); if (d.fv === 'form') { fF = null; fEd = null; } fPal = 0; fRunI = null; if (typeof fpReset === 'function') fpReset(); return fGoTo(d.fv); }
   if (d.fs) { S.tap(); const [k, v] = d.fs.split(':'); fF[k] = v; return fRender(true); }
   if (d.fvo) { S.tap(); const [k, v] = d.fvo.split(':'); if (fVote[k] === +v) delete fVote[k]; else fVote[k] = +v; fSave(); return fRender(true); }
   if (d.fpal) { S.tap(); fPal = +d.fpal; return fRender(true); }
   if (d.fp) return fpClick(d.fp, b);
   if (!d.fa) return; const [a, x, y] = d.fa.split(':');
-  if (a === 'go') return fGo(); if (a === 'demo') return fDemo();
-  if (a === 'forget' || a === 'mine') { S.ok(); fForget(); fF = null; if (a === 'forget') toast('All clear!|生日已經清掉了'); return fGoTo(a === 'mine' ? 'form' : 'hall'); }
+  if (a === 'go') return fSubmit(+x); if (a === 'demo') return fDemo(); if (fmClick(a, x)) return;
+  if (a === 'forget' || a === 'mine') { S.ok(); fForget(); fF = null; if (a === 'forget') toast('All clear!|清掉了'); return fGoTo(a === 'mine' ? 'form' : 'hall'); }
   S.tap();
   if (a === 'try') { fTry = +x; fR = null; fPal = 0; return fRender(true); }
   if (a === 'stone') { fPick.stone = +x; return fRender(true); }
@@ -296,5 +295,6 @@ function fClick(e) {
 }
 function fChange(e) { const t = e.target, d = t.dataset; if (!fF) return; if (d.ff) { fF[d.ff] = t.value; if (d.ff === 'h' || d.ff === 'y' || d.ff === 'm') { if (d.ff !== 'h') { const mx = fF.cal === 'lunar' ? 30 : fF.y && fF.m ? new Date(fF.y, fF.m, 0).getDate() : 31; if (+fF.d > mx) fF.d = ''; } fRender(true); } } if (d.fk) { fF[d.fk] = t.checked ? (d.fk === 'leap' ? 1 : true) : (d.fk === 'leap' ? 0 : false); } }
 const fIn = e => e.target && e.target.closest && e.target.closest('#fate');
+window.addEventListener('input', e => { if (fIn(e)) { e.stopPropagation(); const d = e.target.dataset; if (fF && d.fn) fF[d.fn] = e.target.value; if (d.fq) fP[d.fq] = e.target.value; } }, true);
 window.addEventListener('click', e => { if (fIn(e)) { e.stopPropagation(); fClick(e); } }, true);
 window.addEventListener('change', e => { if (fIn(e)) { e.stopPropagation(); fChange(e); } }, true);
