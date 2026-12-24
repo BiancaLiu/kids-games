@@ -30,6 +30,7 @@
 | 工廠的產品、新的工廠種類 | `factory/factory.js`（`FAC_KINDS`、`FAC_GOODS`、加產線價錢 `FAC_LBASE`）；產品要先在物品建造所有（見上面「物品建造所的一樣東西」），步驟圖放 `builder/pics-factory.js`；發音 `fc_start_`、`fc_done_`、`fc_built_` 開頭 |
 | 工作好好玩的一種職業 | `jobs/data.js`：`JB` 加一種（薪水、努力之路 3 關、上班的事、下班後），人物和背景畫在 `jobs/pics.js`，`jobs/list.js` 的職缺加 `play: '代號'`；現成的 25 種小關卡在 `jobs/games.js`、`jobs/more.js`。英文錄音用 `window.jbTest.say()` 列出代號和句子 |
 | 工作好好玩的產業、職缺、種類 | `jobs/list.js` |
+| 命運好好玩 | 每一型的文字 `fate/data.js`、`fate/data-hd.js`、`fate/data-play.js`；算法 `fate/engine.js`；畫面 `fate/fate.js`；動手玩 `fate/play.js`。**生日不能放進 `kg_world`、使用紀錄或任何網站**，規則寫在 `fate/fate.js` 最上面 |
 | 農作物、動物、共用的英文名字 | `core/lists.js` |
 | 一個新地方 | 新資料夾 `<區>/<區>.js`，裡面 `TOWN.push('代號'); PLACES.代號 = [圖, 中文, 英文, 顏色];`，在 `town/town.js` 的 `townAct` 接上打開的函式；地圖位置不夠時加 `TSLOT` |
 
@@ -135,6 +136,13 @@
 | `jobs/games.js` | 工作好好玩：每一種小關卡怎麼玩（JBG.代號），各種職業都可以重複用 |
 | `jobs/more.js` | 工作好好玩：老師、導遊、工程師用的小關卡（上課、分披薩、改作業、台灣地圖、數人數）和「哪一種？」配對 |
 | `jobs/jobs.js` | 工作好好玩：大廳、努力之路、上一天班、下班後、興趣卡、謝謝牆、存檔 |
+| `fate/sky-lib.js` | 天文計算小程式庫 Astronomy Engine 2.1.19（MIT，Don Cross），算太陽、月亮、行星在哪裡；不要改 |
+| `fate/engine.js` | 命運好好玩：怎麼算（八字六柱、紫微、人類圖、星盤、生肖、靈數、九星、馬雅曆）；只有計算，沒有畫面 |
+| `fate/data.js` | 命運好好玩：用生日算的那幾種，每一型的性格、建議、方向（文字都是自己寫的） |
+| `fate/data-hd.js` | 命運好好玩：人類圖的類型、做決定的方法、六條爻、九個中心、36 條通道（文字都是自己寫的） |
+| `fate/data-play.js` | 命運好好玩：性格小測驗、血型、塔羅、易經、籤的文字（都是自己寫的） |
+| `fate/fate.js` | 命運好好玩：大廳、輸入生日、總覽、每一種命盤的頁面、年月建議 |
+| `fate/play.js` | 命運好好玩：動手玩（性格測驗、塔羅、易經、擲筊求籤、星座配對、五行小高手、血型、星空英文） |
 | `core/start.js` | 大人說明、回樂園按鈕、開始遊戲（一定要放最後一個） |
 
 ### 樣式
@@ -157,4 +165,5 @@
 | `school/school.css` | 學校 |
 | `school/path.css` | 升學之路 |
 | `jobs/jobs.css` | 工作好好玩 |
+| `fate/fate.css` | 命運好好玩 |
 <!-- 檔案表結束 -->

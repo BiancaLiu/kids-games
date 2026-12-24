@@ -84,5 +84,6 @@ async function townAct(t) {
   if (t.dataset.place === 'petkitchen') return openPetKitchen();
   if (t.dataset.place === 'factory') return openFactory();
   if (t.dataset.place === 'jobs') return openJobs();
+  if (t.dataset.place === 'fate') return openFate();
   if (t.dataset.place === 'astro') { astroTab = 'solar'; astroSel = null; astroOrd = null; return openAstro(); }
 };
