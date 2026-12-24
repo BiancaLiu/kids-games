@@ -28,6 +28,7 @@
 | 寵物公園的遊戲 | `petpark/petpark.js`；寵物廚房食譜 `petpark/petkitchen.js`（先查那種寵物能不能吃；圖用 `petpark/petkitchen-pics.js` 拼，新食材要加 `PK_BIT`）；寵物房 `petroom/petroom.js` ＋ `petpark/petroom.js` |
 | 一個國家 | `intl/countries.js`（完整）或 `intl/countries-lite.js`（簡介） |
 | 環遊世界的一個國家 | `trip/data.js`：`TRIPS` 加一國、`TRIP_ORDER` 加代號、句子放 `TPS`（發音 `audio/tp_<代號>.mp3`）；當地遊戲放 `trip/games.js`、`trip/games2.js` 到 `games11.js` 的 `TPG.<代號>`；行李和紀念品的圖放 `trip/pics.js`。照片、地圖、國旗直接用國際館的 |
+| 古文好好玩的一篇 | 新檔 `guwen/p-….js`（古詩）或 `guwen/w-….js`（古文），照 `guwen/guwen.js` 最上面的格式寫 `GWP.代號`；代號和順序在 `GWST`；手畫小圖用 `guwen/pics.js` 的零件組 |
 | 工廠的產品、新的工廠種類 | `factory/factory.js`（`FAC_KINDS`、`FAC_GOODS`、加產線價錢 `FAC_LBASE`）；產品要先在物品建造所有（見上面「物品建造所的一樣東西」），步驟圖放 `builder/pics-factory.js`；發音 `fc_start_`、`fc_done_`、`fc_built_` 開頭 |
 | 工作好好玩的一種職業 | `jobs/data.js`：`JB` 加一種（薪水、努力之路 3 關、上班的事、下班後），人物和背景畫在 `jobs/pics.js`，`jobs/list.js` 的職缺加 `play: '代號'`；後來加的職業整個寫在 `jobs/data2.js`～`data7.js`（制服 `JB_FIT`、人物 `JB_WHO`、地方 `JB_SCENE`、`JB_ORDER`，最後呼叫 `jbLink()` 接上職缺清單）；現成的小關卡在 `jobs/games.js`、`jobs/more.js`、`jobs/play.js`～`play3.js`。英文錄音用 `window.jbTest.say()` 列出代號和句子 |
 | 工作好好玩的產業、職缺、種類 | `jobs/list.js` |
