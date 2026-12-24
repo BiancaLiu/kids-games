@@ -35,6 +35,10 @@ $('f-pond').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const w = world();
   if (b.dataset.pbuild) { if (coins() < POND_COST) { S.no(); return toast(`You need ${POND_COST} coins.|需要 ${POND_COST} 金幣`); } addLed('shop', { coin: -POND_COST }, 'pond'); const w2 = world(); w2.pond = { built: true, seen: {} }; saveWorld(w2); S.win(); confetti(['🎣', '🐟', '✨']); toast('Your pond is ready!|釣魚池蓋好了！'); pondDirty = true; return renderPond(); }
   if (b.dataset.pv) { S.tap(); pondSel = b.dataset.pv; pondDirty = true; return renderPond(); }
+  if (b.dataset.say) { // 海鮮圖鑑：釣過的點圖會念英文，還沒釣到的先保密
+    if (!((w.pond || {}).seen || {})[b.dataset.say]) { S.no(); return toast('Catch it first!|先釣到牠，才知道牠叫什麼喔'); }
+    S.tap(); return teach({ e: b.dataset.e, n: b.dataset.zh, en: b.dataset.en, sor: b.dataset.say });
+  }
   const v = b.dataset.pn; if (v == null) return; S.tap();
   if (v !== 'go') return pnSet(v[0] === '=' ? +v.slice(1) : pondN + +v);
   const P = w.pond, have = w.basket[pondSel] || 0, n = Math.min(pondN, 50, Math.floor(have / POND_FOOD));
