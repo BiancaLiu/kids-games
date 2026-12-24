@@ -46,9 +46,10 @@ window.MF = (() => {
   /* ---------- 念題目：先找錄好的台灣腔錄音，沒有才用裝置裡的台灣中文聲音 ----------
      一句話會切成「文字」和「數字」兩種小段，所以數字每次不同也念得出來 */
   const CN = '零一二三四五六七八九';
-  function numZh(n) { // 0～99999999，台灣習慣念法：200 念兩百、2000 念兩千
+  function numZh(n) { // 0～九千多億，台灣習慣念法：200 念兩百、2000 念兩千
     n = Math.trunc(+n); if (n < 10) return CN[n];
     if (n < 100) return (n >= 20 ? CN[Math.floor(n / 10)] : '') + '十' + (n % 10 ? CN[n % 10] : '');
+    if (n >= 1e8) { const h = Math.floor(n / 1e8), r = n % 1e8; return (h === 2 ? '兩' : numZh(h)) + '億' + (r ? (r < 1e7 ? '零' : '') + (r >= 1e5 && r < 2e5 || r >= 10 && r < 20 ? '一' : '') + numZh(r) : ''); }
     if (n >= 1e4) { const h = Math.floor(n / 1e4), r = n % 1e4; return (h === 2 ? '兩' : numZh(h)) + '萬' + (r ? (r < 1000 ? '零' : '') + (r < 100 && r >= 10 && r < 20 ? '一' : '') + numZh(r) : ''); }
     if (n >= 1000) { const h = Math.floor(n / 1000), r = n % 1000; return (h === 2 ? '兩' : CN[h]) + '千' + (r ? (r < 100 ? '零' : '') + (r < 20 && r >= 10 ? '一' : '') + numZh(r) : ''); }
     const h = Math.floor(n / 100), r = n % 100; return (h === 2 ? '兩' : CN[h]) + '百' + (r ? (r < 10 ? '零' : '') + (r >= 10 && r < 20 ? '一' : '') + numZh(r) : '');
@@ -64,7 +65,8 @@ window.MF = (() => {
     t = t.replace(/\d[\d,]*/g, (m, i, all) => { const n = +m.replace(/,/g, ''), rest = all.slice(i + m.length); return n === 2 && MEAS.test(rest) && !/^\s*分之/.test(rest) ? '兩' : numZh(n); });
     return t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}]/gu, '').replace(/\s+/g, '').replace(/[「」『』（）()【】]/g, '，').replace(/[，、]{2,}/g, '，').replace(/^[，、。]+/, '');
   }
-  const NUMCH = '零一二兩三四五六七八九十百千萬點';
+  const NUMCH = '零一二兩三四五六七八九十百千萬億點';
+  const WHO2 = /^(小明|小美|哥哥|姐姐|弟弟|妹妹)([比和])(小明|小美|哥哥|姐姐|弟弟|妹妹)/; // 「小明比姐姐」切成「小明」「比姐姐」，錄音才不用每一對都錄
   /* 切成錄音小段：標點分開；一段裡如果有數字，數字自己一段（錄音才重複用得到）。固定的詞（一樣、一起、十位、一條…）不切 */
   const KEEP = /(一樣|一起|一共|一個一個|一次|一下|一點|一半|一定|一回|一格|一直|一邊|一圈|第一|第二|第三|十位|百位|千位|萬位|十分位|百分位|十萬位|百萬位|千萬位|再一|一步|千分位|三角|四邊|四角|五邊|六邊|長方|正方|百分率|百分之|萬一|統一|一隊|同一|下一|這一|哪一|每一|另一|一段|唯一|一律|一些|一整|一條一條|十個一|百格)/;
   function segs(t) {
@@ -72,8 +74,9 @@ window.MF = (() => {
     for (const p of sayText(t).split(/[，。？！、：；,.?!:;…\s—]+/)) {
       if (!p) continue; let i = 0, buf = ''; const push = (x, n) => { if (x) out.push({ t: x, n: !!n }); };
       while (i < p.length) {
+        const w2 = p.slice(i).match(WHO2); if (w2) { push(buf + w2[1]); push(w2[2] + w2[3]); buf = ''; i += w2[0].length; continue; }
         const k = p.slice(i).match(new RegExp('^' + KEEP.source)); if (k) { buf += k[0]; i += k[0].length; continue; }
-        const m = p.slice(i).match(new RegExp('^[' + NUMCH + ']+')); if (m && !/^[點百千萬]+$/.test(m[0])) { push(buf); buf = ''; push(m[0], 1); i += m[0].length; continue; }
+        const m = p.slice(i).match(new RegExp('^[' + NUMCH + ']+')); if (m && !/^[點百千萬億]+$/.test(m[0])) { push(buf); buf = ''; push(m[0], 1); i += m[0].length; continue; }
         buf += p[i++];
       }
       push(buf); if (out.length) out[out.length - 1].end = 1;
@@ -83,6 +86,7 @@ window.MF = (() => {
   function clipsOf(seg) { // 數字：0～99 整個一段，更大的用「三百」「四千」接起來
     if (!seg.n || V[seg.t] != null) return [seg.t];
     const o = []; let s = seg.t; const pt = s.indexOf('點'); let tail = ''; if (pt >= 0) { tail = s.slice(pt); s = s.slice(0, pt); }
+    const y = s.indexOf('億'); if (y > 0) { o.push(...clipsOf({ t: s.slice(0, y), n: 1 }), '億'); s = s.slice(y + 1); if (s[0] === '零') { o.push('零'); s = s.slice(1); } }
     const w = s.indexOf('萬'); if (w > 0) { o.push(...clipsOf({ t: s.slice(0, w), n: 1 }), '萬'); s = s.slice(w + 1); }
     s = s.replace(/^(.)千/, (m, a) => { o.push(m); return ''; }).replace(/^零?(.)百/, (m, a) => { if (m[0] === '零' && m.length > 2) o.push('零'); o.push(a + '百'); return ''; });
     if (s[0] === '零' && s.length > 1) { o.push('零'); s = s.slice(1); } if (s) o.push(s);
