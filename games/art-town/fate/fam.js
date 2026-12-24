@@ -182,7 +182,7 @@ FVIEW.mbh = () => { // 一個人的測驗紀錄
   const p = fmPer(); let h = fTop('📈 測驗紀錄'); if (!p) return h + '<div class="fcard"><p>先選一個人，或做一次測驗。</p></div>' + fqGo(); if (!p.q.length) return h + `<div class="fcard"><p>${p.e} ${esc(p.n)}還沒有做過 MBTI 風格測驗。</p></div>` + fqGo();
   const full = p.q.find(q => q.k === '16'), chg = (q, b) => { if (!b) return ''; const d = [...q.ty].filter((c, i) => c !== b.ty[i]); return d.length ? `跟前一次比，${[...q.ty].map((c, i) => (c !== b.ty[i] ? `${b.ty[i]} 變成 ${c}` : '')).filter(Boolean).join('、')}` : '跟前一次一樣'; };
   h += `<div class="fcard"><h3>${p.e} ${esc(p.n)}做過 ${p.q.length} 次</h3><p class="fsub">百分比越接近 50%，表示兩邊都會用，下次很可能會換。</p><div class="fqh">${p.q.map((q, i) => { const b = p.q.slice(i + 1).find(x => x.k === q.k); return `<div><p><b>${fqName(q)}</b><small>${fqDay(q.t)}・${q.k === 'ie' ? '7 題快測' : '完整測驗'}</small></p>${fqPct(q)}${b ? `<small>${chg(q, b)}</small>` : ''}<button class="fln" data-fa="qdel:${q.i}">${fAskDel === q.i ? '再按一次就刪掉' : '🗑️ 刪掉這次'}</button></div>`; }).join('')}</div>${p.q.length >= FQMAX ? `<p class="fsub">最多留最近 ${FQMAX} 次。</p>` : ''}</div>` + fqGo();
-  return h + (full ? fType(FMB[full.ty], '最近一次的 16 型') : '') + '<p class="ffoot">個性會慢慢變，結果不一樣很正常。這是我們自己寫的練習版，不是官方的 MBTI® 測驗。</p>';
+  return h + (full ? fMbCard(full.ty, '最近一次的 16 型') : '') + '<p class="ffoot">個性會慢慢變，結果不一樣很正常。這是我們自己寫的練習版，不是官方的 MBTI® 測驗。</p>';
 };
 const fqGo = () => '<div class="frow"><button class="fbtn" data-fp="mb:28">🌈 測 16 型（28 題）</button><button class="fbtn b2" data-fp="mb:7">🔋 I 型還是 E 型</button></div>';
 function fqClick(a, x) {

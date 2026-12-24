@@ -30,7 +30,7 @@
 | 工廠的產品、新的工廠種類 | `factory/factory.js`（`FAC_KINDS`、`FAC_GOODS`、加產線價錢 `FAC_LBASE`）；產品要先在物品建造所有（見上面「物品建造所的一樣東西」），步驟圖放 `builder/pics-factory.js`；發音 `fc_start_`、`fc_done_`、`fc_built_` 開頭 |
 | 工作好好玩的一種職業 | `jobs/data.js`：`JB` 加一種（薪水、努力之路 3 關、上班的事、下班後），人物和背景畫在 `jobs/pics.js`，`jobs/list.js` 的職缺加 `play: '代號'`；現成的 25 種小關卡在 `jobs/games.js`、`jobs/more.js`。英文錄音用 `window.jbTest.say()` 列出代號和句子 |
 | 工作好好玩的產業、職缺、種類 | `jobs/list.js` |
-| 命運好好玩 | 每一型的文字 `fate/data.js`、`fate/data-hd.js`、`fate/data-play.js`；介紹和大運流年流月的說明 `fate/data-more.js`；I 型 E 型 `fate/data-mb.js`；算法 `fate/engine.js`；畫面 `fate/fate.js`；動手玩 `fate/play.js`。**生日不能放進 `kg_world`、使用紀錄或任何網站**，規則寫在 `fate/fate.js` 最上面 |
+| 命運好好玩 | 每一型的文字 `fate/data.js`、`fate/data-hd.js`、`fate/data-play.js`；介紹和大運流年流月的說明 `fate/data-more.js`；點開看的詳細說明 `fate/data-deep.js`（八字、生肖、靈數、九星、馬雅、誕生石）、`fate/data-deep2.js`（紫微、人類圖、星盤、16 型），怎麼挑句子 `fate/deep.js`；家人名單和測驗紀錄 `fate/fam.js`；I 型 E 型 `fate/data-mb.js`；算法 `fate/engine.js`；畫面 `fate/fate.js`；動手玩 `fate/play.js`。**生日不能放進 `kg_world`、使用紀錄或任何網站**，規則寫在 `fate/fate.js` 最上面 |
 | 農作物、動物、共用的英文名字 | `core/lists.js` |
 | 一個新地方 | 新資料夾 `<區>/<區>.js`，裡面 `TOWN.push('代號'); PLACES.代號 = [圖, 中文, 英文, 顏色];`，在 `town/town.js` 的 `townAct` 接上打開的函式；地圖位置不夠時加 `TSLOT` |
 
@@ -143,7 +143,10 @@
 | `fate/data-play.js` | 命運好好玩：性格小測驗、血型、塔羅、易經、籤的文字（都是自己寫的） |
 | `fate/data-more.js` | 命運好好玩：每一種的介紹（是什麼、從哪裡來、怎麼看）、每一型多的說明、大運流年流月的說明（文字都是自己寫的） |
 | `fate/data-mb.js` | 命運好好玩：I 型 E 型和 16 型的題目、結果（題目和文字都是自己寫的，不是官方 MBTI 測驗） |
+| `fate/data-deep.js` | 命運好好玩：更多說明之一（八字、生肖、靈數、九星、馬雅曆、誕生石）。每一句都對著自己的命盤挑出來用，文字都是自己寫的 |
+| `fate/data-deep2.js` | 命運好好玩：更多說明之二（紫微斗數、人類圖、星盤）。每一句都對著自己的命盤挑出來用，文字都是自己寫的 |
 | `fate/fate.js` | 命運好好玩：大廳、輸入生日、總覽、每一種命盤的頁面、大運、流年、流月 |
+| `fate/deep.js` | 命運好好玩：每一種結果的詳細說明。上面一張重點，下面一項一項點開看；每一句都從這個人的命盤挑出來（文字在 data-deep.js、data-deep2.js） |
 | `fate/fam.js` | 命運好好玩：家人名單（新增、取名、修改、刪除、切換），登入的家長可以選擇存進自己的帳號 |
 | `fate/play.js` | 命運好好玩：動手玩（性格測驗、塔羅、易經、擲筊求籤、星座配對、五行小高手、血型、星空英文） |
 | `core/start.js` | 大人說明、回樂園按鈕、開始遊戲（一定要放最後一個） |
