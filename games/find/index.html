@@ -8,8 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/kg.css">
 <style>
-/* 中文語音還沒選好，先不放朗讀，所以把喇叭按鈕收起來（見下面） */
-#kgVoice,.kg-say .ear{display:none}
+.kg-say .ear{order:2;margin:-6px -8px -6px auto;flex:none}
 .kg-say{min-height:76px;display:flex;align-items:center}
 .kg-lv{min-height:104px;justify-content:center}
 .kg-lv i{font-size:18px;order:3}
@@ -27,8 +26,7 @@
 <!--site--><script src="../../cloud/config.js"></script><script src="../../cloud/cloud.js"></script><script src="/kids-games/rest/rest.js"></script><!--/site-->
 </head>
 <body>
-<script>/* 中文語音要用選好的台灣腔錄音；還沒選好以前，不用裝置自己的聲音，免得念出別的腔調。選好後拿掉這一行和上面那行樣式 */
-try { Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true }); } catch (e) {}</script>
+<script src="voice.js"></script>
 <script src="../shared/kg.js"></script>
 <script src="pics.js"></script>
 <script>
@@ -71,7 +69,8 @@ function fit() {
 function render(q) {
   cur = q;
   const odd = Math.floor(Math.random() * q.n), same = svg(q.p, q.pal, q.inv ? q.v[3] : {}), diff = svg(q.p, q.pal, q.inv ? {} : q.v[3]);
-  KG.talk(`${q.n} ${q.p.u}${q.p.n}，哪一${q.p.u}和大家不一樣？`);
+  KG.talk(`哪一${q.p.u}${q.p.n}和大家不一樣？`);
+  if (window.FIND_WARM) FIND_WARM(['找到了！' + tell(q), '這張和大家一樣喔，再找找看！', `提示：比一比「${q.v[0]}」。`]);
   const A = document.getElementById('kgArea');
   A.innerHTML = `<div class="cells" role="group" aria-label="點出不一樣的那一張">${Array.from({ length: q.n }, (_, i) => `<button type="button" class="cell" data-i="${i}" aria-label="第 ${i + 1} 張">${i === odd ? diff : same}</button>`).join('')}</div>`;
   fit();
