@@ -25,7 +25,7 @@
 | 物品建造所的一樣東西 | 文字 `builder/items.js`、步驟圖 `builder/pics.js`、小圖示 `builder/icons.js`、對話 `builder/talk.js` |
 | 學校的內容 | `school/data.js`；升學之路 `school/path-data.js` |
 | 商店賣的東西 | `town/shops.js`（百貨公司是 `dept/stores.js`、寵物用品是 `petpark/gear.js`） |
-| 寵物公園的遊戲 | `petpark/petpark.js`；寵物廚房食譜 `petpark/petkitchen.js`；寵物房 `petroom/petroom.js` ＋ `petpark/petroom.js` |
+| 寵物公園的遊戲 | `petpark/petpark.js`；寵物廚房食譜 `petpark/petkitchen.js`（先查那種寵物能不能吃；圖用 `petpark/petkitchen-pics.js` 拼，新食材要加 `PK_BIT`）；寵物房 `petroom/petroom.js` ＋ `petpark/petroom.js` |
 | 一個國家 | `intl/countries.js`（完整）或 `intl/countries-lite.js`（簡介） |
 | 工廠的產品、新的工廠種類 | `factory/factory.js`（`FAC_KINDS`、`FAC_GOODS`、加產線價錢 `FAC_LBASE`）；產品要先在物品建造所有（見上面「物品建造所的一樣東西」），步驟圖放 `builder/pics-factory.js`；發音 `fc_start_`、`fc_done_`、`fc_built_` 開頭 |
 | 工作好好玩的一種職業 | `jobs/data.js`：`JB` 加一種（薪水、努力之路 3 關、上班的事、下班後），人物和背景畫在 `jobs/pics.js`，`jobs/list.js` 的職缺加 `play: '代號'`；現成的 25 種小關卡在 `jobs/games.js`、`jobs/more.js`。英文錄音用 `window.jbTest.say()` 列出代號和句子 |
@@ -128,6 +128,7 @@
 | `core/town-check.js` | 上線前自動檢查：每樣能買的東西都有地方出現 |
 | `petpark/petroom.js` | 寵物房裡：各種寵物需要的環境、新用品模型和玩法 |
 | `petpark/petpark.js` | 寵物公園：大廳、把戲、5 個遊戲 |
+| `petpark/petkitchen-pics.js` | 寵物廚房：每道料理的圖（用「盤子的樣子」＋「切好的食材」拼出來） |
 | `petpark/petkitchen.js` | 寵物廚房：食譜、做飯、餵寵物 |
 | `factory/factory.js` | 我的工廠：13 種工廠、產品和原料、產線、訂單 |
 | `jobs/data.js` | 工作好好玩：每種職業的內容、關卡設定、資料來源（要加一種職業就改這裡，圖在 jobs/pics.js） |
