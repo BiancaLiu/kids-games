@@ -28,7 +28,7 @@
 | 寵物公園的遊戲 | `petpark/petpark.js`；寵物廚房食譜 `petpark/petkitchen.js`（先查那種寵物能不能吃；圖用 `petpark/petkitchen-pics.js` 拼，新食材要加 `PK_BIT`）；寵物房 `petroom/petroom.js` ＋ `petpark/petroom.js` |
 | 一個國家 | `intl/countries.js`（完整）或 `intl/countries-lite.js`（簡介） |
 | 工廠的產品、新的工廠種類 | `factory/factory.js`（`FAC_KINDS`、`FAC_GOODS`、加產線價錢 `FAC_LBASE`）；產品要先在物品建造所有（見上面「物品建造所的一樣東西」），步驟圖放 `builder/pics-factory.js`；發音 `fc_start_`、`fc_done_`、`fc_built_` 開頭 |
-| 工作好好玩的一種職業 | `jobs/data.js`：`JB` 加一種（薪水、努力之路 3 關、上班的事、下班後），人物和背景畫在 `jobs/pics.js`，`jobs/list.js` 的職缺加 `play: '代號'`；現成的 25 種小關卡在 `jobs/games.js`、`jobs/more.js`。英文錄音用 `window.jbTest.say()` 列出代號和句子 |
+| 工作好好玩的一種職業 | `jobs/data.js`：`JB` 加一種（薪水、努力之路 3 關、上班的事、下班後），人物和背景畫在 `jobs/pics.js`，`jobs/list.js` 的職缺加 `play: '代號'`；後來加的職業整個寫在 `jobs/data2.js`～`data7.js`（制服 `JB_FIT`、人物 `JB_WHO`、地方 `JB_SCENE`、`JB_ORDER`，最後呼叫 `jbLink()` 接上職缺清單）；現成的小關卡在 `jobs/games.js`、`jobs/more.js`、`jobs/play.js`～`play3.js`。英文錄音用 `window.jbTest.say()` 列出代號和句子 |
 | 工作好好玩的產業、職缺、種類 | `jobs/list.js` |
 | 命運好好玩 | 每一型的文字 `fate/data.js`、`fate/data-hd.js`、`fate/data-play.js`；介紹和大運流年流月的說明 `fate/data-more.js`；點開看的詳細說明 `fate/data-deep.js`（八字、生肖、靈數、九星、馬雅、誕生石）、`fate/data-deep2.js`（紫微、人類圖、星盤、16 型），怎麼挑句子 `fate/deep.js`；家人名單和測驗紀錄 `fate/fam.js`；I 型 E 型 `fate/data-mb.js`；算法 `fate/engine.js`；畫面 `fate/fate.js`；動手玩 `fate/play.js`。**生日不能放進 `kg_world`、使用紀錄或任何網站**，規則寫在 `fate/fate.js` 最上面 |
 | 農作物、動物、共用的英文名字 | `core/lists.js` |
@@ -136,6 +136,15 @@
 | `jobs/pics.js` | 工作好好玩：手畫圖（SVG）：人物和制服、上班的地方、麵包 |
 | `jobs/games.js` | 工作好好玩：每一種小關卡怎麼玩（JBG.代號），各種職業都可以重複用 |
 | `jobs/more.js` | 工作好好玩：老師、導遊、工程師用的小關卡（上課、分披薩、改作業、台灣地圖、數人數）和「哪一種？」配對 |
+| `jobs/play.js` | 工作好好玩：後來加的職業共用的小關卡（顧火、開車、塗滿一片、接管子、數錢、對帳、輸送帶、描線、調色、改圖） |
+| `jobs/data2.js` | 工作好好玩第二批：廚師、公車司機、農夫、水電師傅、品管員、插畫家、動物保育員、銀行行員（內容、制服、地方的圖、資料來源） |
+| `jobs/play2.js` | 工作好好玩：第三批職業的小關卡（照單子做、端盤子、找線索、排書、找人、指揮交通、跟節拍、開飛機） |
+| `jobs/data3.js` | 工作好好玩第三批（上）：小兒科醫師、牙醫師、獸醫師、警察、救護員 |
+| `jobs/data4.js` | 工作好好玩第三批（下）：機師、火車駕駛、圖書館員、飲料店員、服務生、外送員 |
+| `jobs/play3.js` | 工作好好玩：第四批職業的小關卡（釣魚、補中間的畫面、記旋律、排房間、當小老闆） |
+| `jobs/data5.js` | 工作好好玩第四批（一）：漁夫、酪農、建築師、木工、油漆師傅、機器人工程師、作業員 |
+| `jobs/data6.js` | 工作好好玩第四批（二）：機械維修員、店員、美髮師、郵差、音樂家、記者、動畫師 |
+| `jobs/data7.js` | 工作好好玩第四批（三）：飯店櫃台、空服員、科學家、氣象預報員、會計師、小老闆 |
 | `jobs/jobs.js` | 工作好好玩：大廳、努力之路、上一天班、下班後、興趣卡、謝謝牆、存檔 |
 | `fate/sky-lib.js` | 天文計算小程式庫 Astronomy Engine 2.1.19（MIT，Don Cross），算太陽、月亮、行星在哪裡；不要改 |
 | `fate/engine.js` | 命運好好玩：怎麼算（八字六柱、紫微、人類圖、星盤、生肖、靈數、九星、馬雅曆）；只有計算，沒有畫面 |

@@ -1,15 +1,17 @@
 /* 【jobs/pics.js】工作好好玩：手畫圖（SVG）：人物和制服、上班的地方、麵包 */
+/* 後來加的職業，制服和地方寫在這兩個表（jobs/data-b.js 起）：JB_FIT.代號 = { top 上衣, leg 褲子, arm 袖子, hair 要不要藏長髮, extra 身上的東西, hat 帽子 }；JB_SCENE.代號 = o => 360×240 的背景 */
+const JB_FIT = {}, JB_SCENE = {};
 /* 人物：100×130。o = { fit: 制服, face: smile happy tired sad angry sleepy, skin, hair, hs: 髮型 0 短 1 長 2 丸子 3 白髮, shirt } */
 function jbMan(o = {}) {
-  const sk = o.skin || '#ffd9b8', hr = o.hair || '#4a3426', f = o.fit, face = o.face || 'smile', L = '#4a3a55';
+  const sk = o.skin || '#ffd9b8', hr = o.hair || '#4a3426', f = o.fit, face = o.face || 'smile', L = '#4a3a55', X = JB_FIT[f] || {};
   let s = '';
   // 腳
-  const leg = { baker: '#90a4ae', clean: '#37474f', nurse: '#26a69a', game: '#455a8a', fire: '#3b3f46', teacher: '#5d6b8a', guide: '#8d7b5c' }[f] || o.pants || '#5c7cba';
+  const leg = { baker: '#90a4ae', clean: '#37474f', nurse: '#26a69a', game: '#455a8a', fire: '#3b3f46', teacher: '#5d6b8a', guide: '#8d7b5c' }[f] || X.leg || o.pants || '#5c7cba';
   s += `<ellipse cx="50" cy="126" rx="25" ry="4" fill="#000" opacity=".12"/><rect x="38" y="102" width="10" height="20" rx="4" fill="${leg}"/><rect x="52" y="102" width="10" height="20" rx="4" fill="${leg}"/><rect x="34" y="118" width="15" height="7" rx="3.5" fill="${L}"/><rect x="51" y="118" width="15" height="7" rx="3.5" fill="${L}"/>`;
   // 長髮在後面
-  if (o.hs === 1 && !(f === 'baker' || f === 'clean' || f === 'fire')) s += `<path d="M22 38 Q20 74 32 76 H68 Q80 74 78 38Z" fill="${hr}"/>`;
+  if (o.hs === 1 && !(f === 'baker' || f === 'clean' || f === 'fire' || X.hair)) s += `<path d="M22 38 Q20 74 32 76 H68 Q80 74 78 38Z" fill="${hr}"/>`;
   // 手和身體
-  const top = { baker: '#ffffff', clean: '#ff8f3a', nurse: '#4db6ac', game: '#9575cd', fire: '#c98a3a', teacher: '#5c9ded', guide: '#ff8a65' }[f] || o.shirt || '#ffd23f', arm = f === 'clean' ? '#3f51b5' : top, hand = f === 'clean' ? '#fdd835' : f === 'fire' ? '#37474f' : sk;
+  const top = { baker: '#ffffff', clean: '#ff8f3a', nurse: '#4db6ac', game: '#9575cd', fire: '#c98a3a', teacher: '#5c9ded', guide: '#ff8a65' }[f] || X.top || o.shirt || '#ffd23f', arm = f === 'clean' ? '#3f51b5' : X.arm || top, hand = f === 'clean' ? '#fdd835' : f === 'fire' ? '#37474f' : sk;
   s += `<path d="M33 76 Q20 84 22 98" stroke="${arm}" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M67 76 Q80 84 78 98" stroke="${arm}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="22" cy="101" r="5.5" fill="${hand}"/><circle cx="78" cy="101" r="5.5" fill="${hand}"/>`;
   s += `<path d="M32 76 Q32 68 42 68 H58 Q68 68 68 76 L70 106 Q50 112 30 106Z" fill="${top}"${f === 'baker' ? ' stroke="#d7ccc8" stroke-width="1"' : ''}/>`;
   if (f === 'baker') s += `<path d="M41 68 Q50 78 59 68 L55 74 L50 71 L45 74Z" fill="#e53935"/>${[82, 90, 98].map(y => `<circle cx="45" cy="${y}" r="1.7" fill="#90a4ae"/><circle cx="55" cy="${y}" r="1.7" fill="#90a4ae"/>`).join('')}`;
@@ -17,6 +19,7 @@ function jbMan(o = {}) {
   if (f === 'fire') s += `<path d="M31 88 H69 L69.6 94 H30.6Z" fill="#fff176"/><path d="M31 90 H69 V92 H31Z" fill="#cfd8dc"/><path d="M50 69 V108" stroke="#8d5d1f" stroke-width="2"/><path d="M38 69 L36 106 M62 69 L64 106" stroke="#37474f" stroke-width="3.4"/><rect x="38" y="96" width="8" height="7" rx="1.5" fill="#b0762c"/><path d="M18 93 l9 2 M82 93 l-9 2" stroke="#fff176" stroke-width="4"/>`;
   if (f === 'nurse') s += `<path d="M43 68 L50 78 L57 68" fill="${sk}"/><path d="M41 69 Q40 88 50 88 Q60 88 59 69" fill="none" stroke="#37474f" stroke-width="2.2"/><circle cx="50" cy="90" r="3.4" fill="#cfd8dc" stroke="#37474f" stroke-width="1.4"/><rect x="57" y="82" width="9" height="6" rx="1" fill="#fff"/><path d="M35 97 h11 v6 h-11z" fill="#37998f"/>`;
   if (f === 'game') s += `<path d="M42 68 Q50 78 58 68" fill="none" stroke="#7e57c2" stroke-width="3"/><path d="M46 74 v8 M54 74 v8" stroke="#ede7f6" stroke-width="1.6"/><path d="M39 94 H61 L63 104 H37Z" fill="#7e57c2"/>`;
+  if (X.extra) s += X.extra;
   if (f === 'teacher') s += `<path d="M42 68 L50 80 L58 68Z" fill="#fff"/><path d="M50 78 V108" stroke="#3f7fd0" stroke-width="2"/><circle cx="54" cy="88" r="1.6" fill="#fff"/><circle cx="54" cy="97" r="1.6" fill="#fff"/><g transform="rotate(-8 78 92)"><rect x="68" y="84" width="21" height="26" rx="2" fill="#ef5350"/><rect x="71" y="88" width="15" height="6" rx="1" fill="#fff"/><path d="M69 84 V110" stroke="#c62828" stroke-width="2"/></g><circle cx="76" cy="103" r="5" fill="${sk}"/>`;
   if (f === 'guide') s += `<path d="M31 76 Q32 68 42 68 L46 107 Q36 109 30 106Z M69 76 Q68 68 58 68 L54 107 Q64 109 70 106Z" fill="#00897b"/><rect x="34" y="92" width="9" height="8" rx="1.5" fill="#00695c"/><rect x="57" y="92" width="9" height="8" rx="1.5" fill="#00695c"/><path d="M43 69 L50 86 L57 69" fill="none" stroke="#fdd835" stroke-width="2"/><rect x="45" y="85" width="10" height="12" rx="1.5" fill="#fff" stroke="#b0bec5"/><circle cx="50" cy="89.5" r="2" fill="#90a4ae"/><path d="M47 94 h6" stroke="#90a4ae" stroke-width="1.4"/><path d="M79 101 V52" stroke="#8d6e63" stroke-width="2.6" stroke-linecap="round"/><path d="M80 52 L99 58 L80 66Z" fill="#e53935"/>`;
   // 頭
@@ -33,6 +36,7 @@ function jbMan(o = {}) {
   if (f === 'clean') s += `<path d="M25 30 Q26 7 50 7 Q74 7 75 30 Q50 22 25 30Z" fill="#fdd835" stroke="#f9a825" stroke-width="1.2"/><path d="M22 32 Q50 20 78 32 Q82 36 76 36 Q50 26 24 36 Q18 36 22 32Z" fill="#fbc02d"/><path d="M47 8 h6 v14 h-6z" fill="#fff59d"/>`;
   if (f === 'fire' && !o.nohat) s += `<path d="M24 31 Q24 5 50 5 Q76 5 76 31Z" fill="#fbc02d" stroke="#c49000" stroke-width="1.4"/><path d="M17 33 Q50 19 83 33 Q84 38 76 37 Q50 27 24 37 Q16 38 17 33Z" fill="#f9a825"/><path d="M43 12 Q50 9 57 12 V22 Q50 27 43 22Z" fill="#e53935"/>`;
   if (f === 'game') s += `<path d="M24 42 Q22 9 50 9 Q78 9 76 42" fill="none" stroke="#37474f" stroke-width="4"/><rect x="18" y="37" width="10" height="16" rx="5" fill="#26c6da"/><rect x="72" y="37" width="10" height="16" rx="5" fill="#26c6da"/>`;
+  if (X.hat && !o.nohat) s += X.hat;
   if (f === 'guide') s += `<path d="M25 44 Q22 60 40 62" fill="none" stroke="#37474f" stroke-width="2.4"/><circle cx="41" cy="62" r="3" fill="#37474f"/><rect x="20" y="38" width="8" height="12" rx="4" fill="#37474f"/>`;
   return s;
 }
@@ -46,7 +50,7 @@ const JB_WHO = { // 每種職業的主角（男生女生、老少都有，不讓
 const JB_CUST = [{ hs: 1, shirt: '#f48fb1', hair: '#6d4c41' }, { hs: 3, shirt: '#a1887f', skin: '#f6cda6' }, { hs: 0, shirt: '#64b5f6' }, { hs: 2, shirt: '#aed581', hair: '#212121', skin: '#e0ac7e' }];
 /* 地方的背景：360×240 */
 function jbScene(k, o = {}) {
-  let s = '';
+  let s = ''; if (JB_SCENE[k]) return JB_SCENE[k](o);
   if (k === 'bakery') {
     s += `<rect width="360" height="240" fill="#ffe9cc"/>${Array.from({ length: 12 }, (_, i) => `<path d="M${i * 30} 0 V150" stroke="#ffdcb0" stroke-width="2"/>`).join('')}<rect y="150" width="360" height="90" fill="#c98f5a"/><rect y="150" width="360" height="8" fill="#b0713f"/>`;
     s += `<rect x="16" y="22" width="92" height="66" rx="6" fill="${o.night ? '#1a2a52' : '#bfe6ff'}" stroke="#8d5a34" stroke-width="5"/><path d="M62 22 V88 M16 55 H108" stroke="#8d5a34" stroke-width="3"/>${o.night ? '<circle cx="86" cy="40" r="8" fill="#fff3b0"/><circle cx="34" cy="38" r="1.6" fill="#fff"/><circle cx="46" cy="70" r="1.4" fill="#fff"/>' : '<circle cx="86" cy="40" r="9" fill="#ffd23f"/>'}`;
