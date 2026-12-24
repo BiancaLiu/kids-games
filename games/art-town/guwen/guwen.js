@@ -17,7 +17,7 @@ const gwNext = () => { const s = gwGet().s; return gwAll().find(k => !s[k]) || '
 
 /* ---------- 小零件 ---------- */
 const gwZ1 = (c, z) => { const t = (z.match(/[ˊˇˋ˙]/) || [''])[0], s = z.replace(/[ˊˇˋ˙]/g, ''); return `<span class="gwc" data-c><b>${c}</b><span class="gwz"><span>${t === '˙' ? '<i class="d">˙</i>' : ''}${[...s].map(x => `<i>${x}</i>`).join('')}</span>${t && t !== '˙' ? `<u>${t}</u>` : ''}</span></span>`; };
-const gwZs = (o, z) => { const Z = z.split(' '); let i = 0; return [...o].map(c => (/[\u3400-\u9fff]/.test(c) ? gwZ1(c, Z[i++] || '') : `<span class="gwpu">${c}</span>`)).join(''); };
+const gwZs = (o, z) => { const Z = z.split(' '); let i = 0; return (o.match(/[「『《〈]*[\u3400-\u9fff][^\u3400-\u9fff「『《〈]*|./g) || []).map(w => { const h = [...w].map(c => (/[\u3400-\u9fff]/.test(c) ? gwZ1(c, Z[i++] || '') : `<span class="gwpu">${c}</span>`)).join(''); return w.length > 1 ? `<span class="gwnb">${h}</span>` : h; }).join(''); };
 const gwBig = (s, z) => `<div class="gwbig4" style="--n:${[...s].length}">${gwZs(s, z)}</div>`; // 大大的幾個字
 const gwFmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const gwStar = n => `<span class="gwst3">${[1, 2, 3].map(i => `<svg viewBox="0 0 24 24" class="${i <= n ? 'on' : ''}"><path d="M12 2l3 6.6l7 .8l-5.2 4.8l1.4 7L12 17.6l-6.2 3.6l1.4-7L2 9.4l7-.8z"/></svg>`).join('')}</span>`;
