@@ -16,7 +16,8 @@ const jbMin = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m;
 /* 中文朗讀：只有這台裝置有「台灣中文」的聲音才出現按鈕，沒有就不放（不用別種口音） */
 const jbTwV = () => { try { return speechSynthesis.getVoices().find(v => /^zh[-_]TW/i.test(v.lang)) || null; } catch (e) { return null; } };
 const jbZhBtn = t => (jbTwV() ? `<button class="jbzh" data-jbzh="${esc(t)}" aria-label="聽中文">👂<small>中文</small></button>` : '');
-function jbZhSay(t) { try { AU.pause(); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF▶️]/gu, '')), v = jbTwV(); if (!v) return; u.voice = v; u.lang = 'zh-TW'; u.rate = .9; speechSynthesis.speak(u); } catch (e) {} }
+function jbZhSay(t, cb) { try { AU.pause(); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF▶️]/gu, '')), v = jbTwV(); if (!v) return; u.voice = v; u.lang = 'zh-TW'; u.rate = .9; if (cb) u.onend = u.onerror = cb; window.__utz = u; speechSynthesis.speak(u); } catch (e) {} }
+const jbHush = () => { try { AU.pause(); speechSynthesis.cancel(); } catch (e) {} }; // 離開時不要繼續念
 const jbHear = (k, en) => `<button class="btn ghost small jbhear" ${jbK(k, en)} aria-label="Listen">🔊</button>`;
 const jbTop = (t, back, r = '') => `<div class="jbtop"><button class="btn ghost small" data-jb="${back}">⬅️<span class="zh">${back === 'hall' ? '大廳' : back === 'quit' ? '離開' : '職缺'}</span></button><strong>${t}</strong>${r}</div>`;
 const jbDone = (J, k) => (J.d[k] || {}).n > 0;
@@ -200,7 +201,7 @@ function jbClick(b) {
   if (a === 'hw') { jbSet(J => { J.hw[x] = 1; }); S.win(); confetti(['🏠', '❤️', '⭐']); toast('Wonderful! Thank you!|太棒了！你讓今天變得更好了'); jbRender(true); return true; }
   if (a === 'play') { jbStart(jbView, x, +y); return true; }
   if (!jbS) return true;
-  if (a === 'quit') { const k = jbS.k; if (jbS.mode === 'day' && jbS.i > 0) { dialog('<div class="big">🎒</div><p>Leave work now?<span class="zb">現在離開，今天上班的進度不會留下來喔</span></p>', [['🎒 Stay <span class="zh">繼續上班</span>', 'green'], ['Leave <span class="zh">離開</span>', 'ghost']]).then(r => { if (r === 1) { jbS = null; jbView = k; jbRender(); } }); return true; } jbS = null; jbView = k; jbRender(); return true; }
+  if (a === 'quit') { jbHush(); const k = jbS.k; if (jbS.mode === 'day' && jbS.i > 0) { dialog('<div class="big">🎒</div><p>Leave work now?<span class="zb">現在離開，今天上班的進度不會留下來喔</span></p>', [['🎒 Stay <span class="zh">繼續上班</span>', 'green'], ['Leave <span class="zh">離開</span>', 'ghost']]).then(r => { if (r === 1) { jbS = null; jbView = k; jbRender(); } }); return true; } jbS = null; jbView = k; jbRender(); return true; }
   if (a === 'go') { jbGo(); return true; }
   if (a === 'retry') { jbIntro(); return true; }
   if (a === 'ready') { const k = jbS.k; jbStart(k, 'day', 0); return true; }
@@ -217,7 +218,7 @@ window.jbTest = { mx: () => jbMx, start: (k, m, i) => { jbStart(k, m, i); if (i)
     const E = en => (jbSay[jbEk(en)] = en);
     for (const k of JB_ORDER) { jbSay['jb_n_' + k] = JB[k].en; jbSay['jb_w_' + k] = JB[k].whatEn; for (const m of ['path', 'day']) JB[k][m].forEach((t, i) => { jbSay[`jb_t_${k}_${m[0]}${i}`] = t.say; (t.items || []).forEach(x => t.g === 'gear' && E(x[2])); (t.lines || []).forEach(L => { E(L[0]); L.slice(2).forEach(o => E(o[0])); }); }); }
     for (const I of JB_IND) { jbSay['jb_i_' + I[0]] = I[3]; for (const j of I[5]) { jbSay['jb_j_' + j[0]] = j[3]; (j[5].kinds || []).forEach((q, i) => (jbSay[`jb_k_${j[0]}_${i}`] = q[2])); } }
-    JB_TRASH.forEach(x => E(x[2])); JB_NEED.forEach(x => E(x[2])); JB_MEMO.concat(JB_GUEST).forEach(x => E(x[2])); JB_CLASS.forEach(x => E(x[0])); JB_SPELL.forEach(x => E(x[1])); JB_SPOT.forEach(x => { E(x[1]); E(x[4]); }); Object.values(JB_MIX).flat().forEach(x => E(x[2])); Object.values(JB_FRAC).forEach(x => E(x[0])); for (let n = 4; n <= 12; n++) E(jbNumEn(n)); for (let n = 0; n <= 3; n++) E(jbMisEn(n)); Object.values(JB_STEPS).flat().forEach(x => E(x[2])); for (const k in JB_BREAD) { E(JB_BREAD[k][1]); for (const n of [1, 2, 3]) E(jbOrderEn(k, n)); } E('Thank you for your help!'); E('Thank you! It smells great!');
+    JB_TRASH.forEach(x => E(x[2])); JB_NEED.forEach(x => E(x[2])); JB_MEMO.concat(JB_GUEST).forEach(x => E(x[2])); JB_CLASS.forEach(x => E(x[0])); JB_SPELL.forEach(x => E(x[1])); JB_SPOT.forEach(x => { E(x[1]); E(x[4]); E(x[8]); }); Object.values(JB_MIX).flat().forEach(x => E(x[2])); Object.values(JB_FRAC).forEach(x => E(x[0])); for (let n = 4; n <= 12; n++) E(jbNumEn(n)); for (let n = 0; n <= 3; n++) E(jbMisEn(n)); Object.values(JB_STEPS).flat().forEach(x => E(x[2])); for (const k in JB_BREAD) { E(JB_BREAD[k][1]); for (const n of [1, 2, 3]) E(jbOrderEn(k, n)); } E('Thank you for your help!'); E('Thank you! It smells great!');
     Object.assign(jbSay, { jb_hall: 'Fun jobs', jb_hero: 'What do you want to be today?', jb_notyet: 'Not yet! Practice makes you better.', jb_good: 'Good job!', jb_a0: 'Pay day! Here is your pay.', jb_a1: 'Look at all the English you used!', jb_a2: 'How did you feel?', jb_a3: 'Thank you for your hard work!', jb_a4: 'See you next time!', jobs: 'Fun jobs' }); return jbSay; } };
 { const tc3 = window.townCheck; window.townCheck = () => { // 上線前檢查：地圖有位置、每一關都有玩法、程式關卡都走得到、感覺和工作代號都存在
   const r = tc3(), bad = r.problems;

@@ -65,21 +65,33 @@ JBG.mark = G => {
   G.hint = () => (busy || i >= N ? null : { tap: G.ctl.querySelector(`[data-m="${(G.bad && i % 3 === 0) !== Q[i].ok ? 1 : 0}"]`) });
 };
 
-/* 台灣地圖：聽英文，點出地方。G.o.ask：聽客人想做什麼 */
+/* 台灣地圖：聽英文，點出地方，點對以後自動念介紹（先英文錄音；裝置有台灣中文聲音就再念中文），念完換下一題。G.o.ask：聽客人想做什麼 */
 JBG.twmap = G => {
   const N = G.hard ? 7 : 5, L = shuffle(JB_SPOT.slice()).slice(0, N); let i = 0, bad = 0, miss = 0, busy = false; const en = x => (G.o.ask ? x[4] : x[1]);
   G.el.classList.add('tall'); const land = Object.entries(INTL_TWMAP).filter(([k]) => k !== '金門縣' && k !== '連江縣').map(([k, m], n) => `<path d="${m.d}" fill="${['#a5d6a7', '#c5e1a5', '#b2dfb0'][n % 3]}" stroke="#fff" stroke-width="1.6"/>`).join('');
   G.el.innerHTML = `<svg class="jbbg" viewBox="0 0 390 540" preserveAspectRatio="xMidYMid meet"><rect x="-600" y="-200" width="1600" height="1000" fill="#cfeefc"/>${land}</svg><div class="jbmap">${JB_SPOT.map((x, k) => { const [a, b] = inTwXY(x[3]); return `<button data-sp="${k}" class="${x[7] || ''}" style="left:${a / 3.9}%;top:${b / 5.4}%"><b>${x[0]}</b><small>${G.hard ? '' : x[2]}</small></button>`; }).join('')}</div><button class="jbask2" id="jbHr"></button><div class="jbcount">🚩 <b>1</b> / ${N}</div>`;
   G.ctl.innerHTML = '';
-  const ask = () => { busy = false; miss = 0; const x = L[i]; jbQ(G.el, '#jbHr').innerHTML = `<i>🔊</i> <b>${esc(en(x))}</b>${G.hard ? '' : `<small>${G.o.ask ? x[5] : x[2]}</small>`}`; jbQ(G.el, '.jbcount b').textContent = i + 1; G.say(G.o.do); jbEn(en(x)); };
-  jbQ(G.el, '#jbHr').onclick = () => jbEn(en(L[i]));
+  const ask = () => { busy = false; miss = 0; const x = L[i]; jbQ(G.el, '#jbHr').classList.remove('tell'); jbQ(G.el, '#jbHr').innerHTML = `<i>🔊</i> <b>${esc(en(x))}</b>${G.hard ? '' : `<small>${G.o.ask ? x[5] : x[2]}</small>`}`; jbQ(G.el, '.jbcount b').textContent = i + 1; G.say(G.o.do); jbEn(en(x)); };
+  let play = null; jbQ(G.el, '#jbHr').onclick = () => (play ? play() : jbEn(en(L[i])));
+  const tell = x => { // 念介紹，念完（或按下一個）才換題
+    let done = false, turn = 0, safe, end = null; const hr = jbQ(G.el, '#jbHr'), off = () => end && AU.removeEventListener('ended', end), nx = document.createElement('button');
+    const go = () => { if (done) return; done = true; play = null; clearTimeout(safe); off(); if (!G.el.isConnected) return; nx.remove(); jbHush(); i < N ? ask() : fin(); };
+    const wait = ms => { clearTimeout(safe); safe = setTimeout(go, ms); };
+    play = () => { // 再點喇叭就重念一次
+      if (done) return; const me = ++turn, ok = () => !done && me === turn && G.el.isConnected; off(); jbHush(); wait(16000); // 萬一沒有聲音，也會自己換題
+      end = () => { off(); if (!ok()) return; if (jbTwV()) { wait(15000); jbZhSay(x[2] + '。' + x[6], () => ok() && wait(900)); } else wait(900); }; AU.addEventListener('ended', end); jbEn(x[8]);
+    };
+    hr.classList.add('tell'); hr.innerHTML = `<i>🔊</i> <b>${esc(x[8])}</b>`; nx.className = 'btn green small jbnx2'; nx.innerHTML = '➡️ Next <span class="zb">下一個</span>'; nx.onclick = () => { S.tap(); go(); }; G.el.appendChild(nx);
+    wait(16000); jbWait(G.el, 450, play);
+  };
+  const fin = () => G.end({ stars: jbStars(-bad, -1, -4), msg: G.o.ask ? '客人想去的地方，你都帶他們到了！' : '台灣地圖記在你的腦袋裡了！', n: { '介紹的地方': N } });
   G.el.querySelectorAll('[data-sp]').forEach(b => (b.onclick = () => {
     if (busy) return; const x = JB_SPOT[+b.dataset.sp];
     if (x !== L[i]) { bad++; miss++; S.no(); b.classList.add('shake2'); setTimeout(() => b.classList.remove('shake2'), 400); G.say(`這裡是${x[2]}（${x[1]}）${miss > 1 ? `。${L[i][2]}在閃閃發亮的地方` : '，再找找看'}`); if (miss > 1) G.el.querySelector(`[data-sp="${JB_SPOT.indexOf(L[i])}"]`).classList.add('glow'); return; }
-    busy = true; S.ok(); b.classList.remove('glow'); b.classList.add('ok'); b.querySelector('small').textContent = x[2]; if (G.o.ask) jbEn(x[1]); G.word(x[1], x[2], x[0], !miss); G.say(`${x[1]} ${x[2]}：${x[6]}`); i++; jbWait(G.el, 2300, () => (i < N ? ask() : G.end({ stars: jbStars(-bad, -1, -4), msg: G.o.ask ? '客人想去的地方，你都帶他們到了！' : '台灣地圖記在你的腦袋裡了！', n: { '介紹的地方': N } })));
+    busy = true; S.ok(); b.classList.remove('glow'); b.classList.add('ok'); b.querySelector('small').textContent = x[2]; G.word(x[1], x[2], x[0], !miss); G.say(`${x[1]} ${x[2]}：${x[6]}`); i++; tell(x);
   }));
   ask();
-  G.hint = () => { if (busy || i >= N) return null; const k = JB_SPOT.indexOf(L[i]); return { tap: G.el.querySelector(`[data-sp="${G.bad && miss < 2 && i === 0 ? (k + 1) % JB_SPOT.length : k}"]`) }; };
+  G.hint = () => { const nb = jbQ(G.el, '.jbnx2'); if (nb && !window.__jbSlow) return { tap: nb }; if (busy || i >= N) return null; const k = JB_SPOT.indexOf(L[i]); return { tap: G.el.querySelector(`[data-sp="${G.bad && miss < 2 && i === 0 ? (k + 1) % JB_SPOT.length : k}"]`) }; };
 };
 
 /* 數人數：客人上車，一個都不能少 */

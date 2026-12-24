@@ -235,15 +235,15 @@ const JB_GUEST = [['🥬', '吃素', 'Who is vegetarian?'], ['🦐', '吃蝦子�
 const JB_CLASS = [['I know the answer!', '我知道答案！'], ['I have a question.', '我有問題。'], ['Can you say it again?', '可以再說一次嗎？'], ['I have an idea!', '我有一個想法！'], ['Can you help me?', '可以幫我嗎？'], ['I like this story.', '我喜歡這個故事。'], ['It is my turn!', '輪到我了！'], ['I think it is a bear.', '我覺得是一隻熊。']];
 /* 改作業的英文單字：[圖, 對的, 寫錯的, 中文, 難的] */
 const JB_SPELL = [['🍎', 'apple', 'aple', '蘋果'], ['🐶', 'dog', 'bog', '狗'], ['🐟', 'fish', 'fihs', '魚'], ['📖', 'book', 'bok', '書'], ['🌳', 'tree', 'tere', '樹'], ['🥛', 'milk', 'mlik', '牛奶'], ['🏫', 'school', 'shcool', '學校', 1], ['👩‍🏫', 'teacher', 'techer', '老師', 1], ['🌈', 'rainbow', 'rianbow', '彩虹', 1], ['🐘', 'elephant', 'elefant', '大象', 1]];
-/* 台灣的地方：[圖, 英文, 中文, 經緯度, 客人說, 客人說的中文, 小故事, 名字放哪邊] */
+/* 台灣的地方：[圖, 英文, 中文, 經緯度, 客人說, 客人說的中文, 中文介紹, 名字放哪邊, 英文介紹（點對以後自動念）] */
 const JB_SPOT = [
-  ['🏙️', 'Taipei 101', '台北 101', [121.565, 25.034], 'I want to see a very tall building.', '我想看很高的大樓。', '它曾經是世界最高的大樓，跨年會放煙火。'],
-  ['🚣', 'Sun Moon Lake', '日月潭', [120.915, 23.92], 'I want to ride a boat on a big lake.', '我想在大湖上坐船。', '台灣最大的湖，一邊像太陽，一邊像月亮。', 'r'],
-  ['🚂', 'Alishan', '阿里山', [120.80, 23.45], 'I want to ride a mountain train.', '我想坐高山小火車。', '小火車繞來繞去爬上山，1912 年就開始跑了。', 'l'],
-  ['🏯', 'Tainan', '臺南', [120.21, 22.99], 'I want to see old temples and forts.', '我想看古老的廟和城堡。', '台灣最古老的城市之一，小吃也很有名。'],
-  ['🏖️', 'Kenting', '墾丁', [120.78, 21.99], 'I want to swim at a warm beach.', '我想在溫暖的海邊玩水。', '台灣的最南端，有沙灘、珊瑚礁和白色燈塔。', 'r'],
-  ['🎈', 'Taitung', '臺東', [121.1, 22.86], 'I want to see hot-air balloons.', '我想看熱氣球。', '夏天，鹿野高台的天空會飛滿熱氣球。'],
-  ['🌉', 'Penghu', '澎湖', [119.6, 23.6], 'I want to cross a long bridge over the sea.', '我想走過海上的長橋。', '坐船或坐飛機才能到，有長長的跨海大橋。']];
+  ['🏙️', 'Taipei 101', '台北 101', [121.565, 25.034], 'I want to see a very tall building.', '我想看很高的大樓。', '它曾經是世界最高的大樓，跨年會放煙火。', '', "Taipei 101 was once the tallest building in the world. There are fireworks here on New Year's Eve."],
+  ['🚣', 'Sun Moon Lake', '日月潭', [120.915, 23.92], 'I want to ride a boat on a big lake.', '我想在大湖上坐船。', '台灣最大的湖，一邊像太陽，一邊像月亮。', 'r', 'Sun Moon Lake is the biggest lake in Taiwan. One side is round like the sun, and the other side is curved like the moon.'],
+  ['🚂', 'Alishan', '阿里山', [120.80, 23.45], 'I want to ride a mountain train.', '我想坐高山小火車。', '小火車繞來繞去爬上山，1912 年就開始跑了。', 'l', 'At Alishan, a little train climbs round and round up the mountain. It started running in 1912.'],
+  ['🏯', 'Tainan', '臺南', [120.21, 22.99], 'I want to see old temples and forts.', '我想看古老的廟和城堡。', '台灣最古老的城市之一，小吃也很有名。', '', 'Tainan is one of the oldest cities in Taiwan. It is famous for its temples and yummy snacks.'],
+  ['🏖️', 'Kenting', '墾丁', [120.78, 21.99], 'I want to swim at a warm beach.', '我想在溫暖的海邊玩水。', '台灣的最南端，有沙灘、珊瑚礁和白色燈塔。', 'r', 'Kenting is at the southern tip of Taiwan. It has sandy beaches, coral reefs, and a white lighthouse.'],
+  ['🎈', 'Taitung', '臺東', [121.1, 22.86], 'I want to see hot-air balloons.', '我想看熱氣球。', '夏天，鹿野高台的天空會飛滿熱氣球。', '', 'In summer, colorful hot-air balloons fill the sky in Taitung.'],
+  ['🌉', 'Penghu', '澎湖', [119.6, 23.6], 'I want to cross a long bridge over the sea.', '我想走過海上的長橋。', '坐船或坐飛機才能到，有長長的跨海大橋。', '', 'Penghu is a group of islands. You can get there by boat or by plane, and cross a long bridge over the sea.']];
 /* 「哪一種？」配對：順序跟 jobs/list.js 的 kinds 一樣。[圖, 中文, 英文] */
 const JB_MIX = {
   teacher: [['🧒', '4 歲的小晴第一天上學，好想媽媽。', 'A four-year-old misses her mom on the first day.'], ['🎒', '三年級要學國語和數學，也要學怎麼打掃教室。', 'Third graders need help with many subjects.'], ['⚛️', '高中生想把物理學得更深。', 'High school students want to learn more physics.'], ['🤲', '小宇看不見，想學用手摸的點字。', 'A student who can\'t see wants to read by touch.'], ['🔬', '大學生想跟著做研究。', 'College students want to do research.'], ['🏀', '球隊想把投籃練得更準。', 'The team wants to shoot better.']],
