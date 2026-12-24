@@ -18,6 +18,13 @@ const gwPath = (x, svg, R, on, o = {}) => new Promise(res => {
   if (B) { B.hidden = false; B.onclick = e => { e.stopPropagation(); for (let i = 0; i < (o.by || 1) && !fin; i++) st(); }; } x.hint = w => (w && B ? { tap: B } : { drag: svg, pts: R.slice(Math.max(0, n - 1)) });
 });
 const gwPb = (t, id = 'gwPb') => `<div class="frow"><button class="gwbtn b3" id="${id}">${t}</button></div>`;
+/* 拿一個東西（燈籠、窗戶）在圖上找：p 現在在哪；T = [[代號, x, y]]，照 seq 一個一個找，或隨便找到哪個都算；draw(p)、got(代號) */
+const gwSeek = (x, svg, T, o) => new Promise(res => {
+  let p = o.p.slice(), g = [0, 0], fin = 0; const left = T.slice(), r = o.r || 28, mv = (a, b) => { if (fin) return; p = [Math.max(o.x0 || 0, Math.min(360 - (o.x0 || 0), a)), Math.max(0, Math.min(230, b))]; const i = left.findIndex(t => Math.hypot(t[1] - p[0], t[2] - p[1]) < r); if (i >= 0) { const t = left.splice(i, 1)[0]; o.got(t[0]); } o.draw(p); if (!left.length) { fin = 1; x.hint = null; res(); } };
+  gwDrag(x, svg, ([a, b], t) => { if (fin) return false; if (t === 'down') g = Math.hypot(a - p[0], b - p[1]) < 60 ? [p[0] - a, p[1] - b] : [0, 0]; if (t !== 'up') mv(a + g[0], b + g[1]); return true; });
+  if (o.btn) o.btn.onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; e.stopPropagation(); const [a, c] = b.dataset.m.split(':').map(Number); mv(p[0] + a * 26, p[1] + c * 24); }; x.hint = () => ({ drag: svg, pts: [p.slice(), [left[0][1], left[0][2]]] }); o.draw(p);
+});
+const gwArr = '<div class="gwact" style="--n:4" id="gwAr"><button data-m="-1:0" aria-label="往左">⬅</button><button data-m="0:-1" aria-label="往上">⬆</button><button data-m="0:1" aria-label="往下">⬇</button><button data-m="1:0" aria-label="往右">➡</button></div>';
 /* 古文劇場：一幕選一個字的意思，演員照你選的演出來。A = [{ k 題目的代號, l 第幾句, s: [還沒選, 演對的, 演錯的(…)], b 前面先說的話 }]；選項是 k+'a'（對的）、k+'b'…，答對說 k+'y'，答錯說 k+'n' */
 const gwThe = (A, win) => async x => {
   x.mo(x.P.st[gwN].o, 'quiet'); let first = 1;
