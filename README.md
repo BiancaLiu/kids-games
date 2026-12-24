@@ -22,6 +22,7 @@
 | 錢幣收銀台（🔒 金幣兌換） | 數學 | 小一～小二 | https://biancaliu.github.io/kids-games/games/money/ |
 | 九九乘法打怪（🔒 金幣兌換） | 數學 | 小二～小三 | https://biancaliu.github.io/kids-games/games/times/ |
 | 垃圾分類大作戰（🔒 金幣兌換） | 生活 | 小一～小二 | https://biancaliu.github.io/kids-games/games/trash/ |
+| 大家來找找（🔒 金幣兌換） | 生活 | 6～12 歲 | https://biancaliu.github.io/kids-games/games/find/ |
 | 均衡餐盤（🔒 金幣兌換） | 健康 | 小一～小四 | https://biancaliu.github.io/kids-games/games/plate/ |
 | 安全小英雄（🔒 金幣兌換） | 健康 | 小一～小三 | https://biancaliu.github.io/kids-games/games/safety/ |
 | 心情氣象台（🔒 金幣兌換） | 綜合 | 小一～小三 | https://biancaliu.github.io/kids-games/games/mood/ |
