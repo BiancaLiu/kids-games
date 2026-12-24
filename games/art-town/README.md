@@ -28,7 +28,7 @@
 | 寵物公園的遊戲 | `petpark/petpark.js`；寵物廚房食譜 `petpark/petkitchen.js`；寵物房 `petroom/petroom.js` ＋ `petpark/petroom.js` |
 | 一個國家 | `intl/countries.js`（完整）或 `intl/countries-lite.js`（簡介） |
 | 工廠的產品、新的工廠種類 | `factory/factory.js`（`FAC_KINDS`、`FAC_GOODS`、加產線價錢 `FAC_LBASE`）；產品要先在物品建造所有（見上面「物品建造所的一樣東西」），步驟圖放 `builder/pics-factory.js`；發音 `fc_start_`、`fc_done_`、`fc_built_` 開頭 |
-| 工作好好玩的一種職業 | `jobs/data.js`：`JB` 加一種（薪水、努力之路 3 關、上班的事、下班後），人物和背景畫在 `jobs/pics.js`，`jobs/list.js` 的職缺加 `play: '代號'`；現成的 20 種小關卡在 `jobs/games.js`。英文錄音用 `window.jbTest.say()` 列出代號和句子 |
+| 工作好好玩的一種職業 | `jobs/data.js`：`JB` 加一種（薪水、努力之路 3 關、上班的事、下班後），人物和背景畫在 `jobs/pics.js`，`jobs/list.js` 的職缺加 `play: '代號'`；現成的 25 種小關卡在 `jobs/games.js`、`jobs/more.js`。英文錄音用 `window.jbTest.say()` 列出代號和句子 |
 | 工作好好玩的產業、職缺、種類 | `jobs/list.js` |
 | 農作物、動物、共用的英文名字 | `core/lists.js` |
 | 一個新地方 | 新資料夾 `<區>/<區>.js`，裡面 `TOWN.push('代號'); PLACES.代號 = [圖, 中文, 英文, 顏色];`，在 `town/town.js` 的 `townAct` 接上打開的函式；地圖位置不夠時加 `TSLOT` |
@@ -133,6 +133,7 @@
 | `jobs/list.js` | 工作好好玩：產業 → 職缺 → 種類 的清單（還沒做好的職業，在這裡加名字就會出現「之後開放」） |
 | `jobs/pics.js` | 工作好好玩：手畫圖（SVG）：人物和制服、上班的地方、麵包 |
 | `jobs/games.js` | 工作好好玩：每一種小關卡怎麼玩（JBG.代號），各種職業都可以重複用 |
+| `jobs/more.js` | 工作好好玩：老師、導遊、工程師用的小關卡（上課、分披薩、改作業、台灣地圖、數人數）和「哪一種？」配對 |
 | `jobs/jobs.js` | 工作好好玩：大廳、努力之路、上一天班、下班後、興趣卡、謝謝牆、存檔 |
 | `core/start.js` | 大人說明、回樂園按鈕、開始遊戲（一定要放最後一個） |
 

@@ -17,7 +17,7 @@ const jbEn = en => { jbSay[jbEk(en)] = en; speak(en, jbEk(en)); };
 /* 認工具：聽英文，點對的東西（挑戰：只看英文） */
 JBG.gear = G => {
   const it = shuffle(G.o.items.slice()), N = G.hard ? 6 : 5; let i = 0, bad = 0, busy = false, miss = false; const say = () => jbEn(it[i][2]);
-  G.el.innerHTML = jbBg(JB[jbS.k].bg, { dawn: 1, night: jbS.k !== 'clean' }) + `<div class="jbme">${jbManSvg(JB_WHO[jbS.k])}</div><button class="jbword" id="jbHr"></button><div class="jbbagl">🎒<span></span></div><div class="jbcount">🎒 <b>0</b> / ${N}</div>`;
+  G.el.innerHTML = jbBg(JB[jbS.k].bg, { dawn: jbS.k === 'clean', night: jbMin(G.o.start) < 300 }) + `<div class="jbme">${jbManSvg(JB_WHO[jbS.k])}</div><button class="jbword" id="jbHr"></button><div class="jbbagl">🎒<span></span></div><div class="jbcount">🎒 <b>0</b> / ${N}</div>`;
   G.ctl.innerHTML = `<div class="jbgear">${shuffle(G.o.items.slice()).map(x => `<button data-g="${x[2]}"><b>${x[0]}</b><small></small></button>`).join('')}</div>`;
   const ask = () => { busy = false; miss = false; jbQ(G.el, '#jbHr').innerHTML = `<i>🔊</i><b>${esc(it[i][2])}</b>${G.hard ? '' : `<small>${it[i][1]}</small>`}`; say(); };
   jbQ(G.el, '#jbHr').onclick = say;
@@ -165,8 +165,8 @@ JBG.orders = G => {
 
 /* 遇到問題，你會怎麼做 */
 JBG.choice = G => {
-  let first = 0, end = false; const bg = { baker: 'bakery', clean: 'street', angry: 'ward', game: 'office' }[G.o.who], op = G.o.opts;
-  const scene = face => { const me = JB_WHO[G.o.who === 'angry' ? 'nurse' : G.o.who]; G.el.innerHTML = jbBg(bg, { night: bg === 'office' }) + `<div class="jbtalk">${G.o.who === 'angry' ? jbManSvg(Object.assign({}, JB_WHO.angry, face === 'happy' ? { face: 'smile' } : {})) : `<b class="jbprop">${{ baker: jbBreadSvg('bolo', jbBakeCol(1.75), '#2b1c16').replace('<svg', '<svg class="s"').repeat(3), clean: '<i>🛍️</i>', game: '<i>🐞</i>' }[G.o.who]}</b>`}${jbManSvg(Object.assign({}, me, { face }))}</div>`; };
+  let first = 0, end = false; const bg = JB[jbS.k].bg, op = G.o.opts;
+  const scene = face => { const me = JB_WHO[G.o.who === 'angry' ? 'nurse' : G.o.who]; G.el.innerHTML = jbBg(bg, { night: bg === 'office' }) + `<div class="jbtalk">${G.o.who === 'angry' ? jbManSvg(Object.assign({}, JB_WHO.angry, face === 'happy' ? { face: 'smile' } : {})) : `<b class="jbprop">${{ baker: jbBreadSvg('bolo', jbBakeCol(1.75), '#2b1c16').replace('<svg', '<svg class="s"').repeat(3), clean: '<i>🛍️</i>', game: '<i>🐞</i>' }[G.o.who] || `<i>${G.o.prop || '❗'}</i>`}</b>`}${jbManSvg(Object.assign({}, me, { face }))}</div>`; };
   scene('sad');
   const list = () => {
     G.ctl.innerHTML = `<div class="jbopts">${op.map((o, i) => `<button data-c="${i}"${o.used ? ' class="used"' : ''}><b>${o[0]}</b><span>${o[1]}</span></button>`).join('')}</div>`;
@@ -293,11 +293,11 @@ JBG.pulse = G => {
 
 /* 交班：記住每一床 */
 JBG.memo = G => {
-  const N = G.hard ? 4 : 3, F = shuffle(JB_MEMO.slice()).slice(0, N); let q = 0, bad = 0, peek = 0, asking = false; const qs = shuffle(F.map((_, i) => i)).slice(0, 3);
-  const beds = show => { G.el.innerHTML = jbBg('ward') + `<div class="jbbeds n${N}">${F.map((f, i) => `<button class="jbbed" data-bed="${i}"><em>${i + 1} 床</em>${jbManSvg(Object.assign({}, JB_CUST[i], { face: 'sleepy' }), 'inbed')}<span class="jbnd">${show ? `<b>${f[0]}</b>${f[1]}` : '🗒️'}</span></button>`).join('')}</div>`; G.el.querySelectorAll('[data-bed]').forEach(b => (b.onclick = () => pick(+b.dataset.bed, b))); };
-  const look = first => { asking = false; beds(true); G.say(first ? '記住每一床的事，記好了就按按鈕' : '再看一次筆記'); G.ctl.innerHTML = jbBtn('id="jbMem"', '📝 Got it <span class="zb">記好了</span>', 'jbbig green'); jbQ(G.ctl, '#jbMem').onclick = () => { S.tap(); ask(); }; };
-  const ask = () => { asking = true; beds(false); const f = F[qs[q]]; G.say(G.hard ? '聽英文，是哪一床？' : `哪一床「${f[1]}」？點那一床`); jbEn(f[2]); G.ctl.innerHTML = `<p class="jbask">${G.hard ? '' : `<b>${f[0]}</b>`} ${esc(f[2])}</p>` + jbBtn('id="jbPk"', '📒 Look at my notes <span class="zb">看筆記</span>', 'ghost small'); jbQ(G.ctl, '#jbPk').onclick = () => { peek++; S.tap(); look(); }; };
-  const pick = (i, b) => { if (!asking) return; if (i !== qs[q]) { bad++; S.no(); b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); if (bad % 2 === 0) G.say('不確定的時候，看筆記最安全！'); return; } S.ok(); b.classList.add('ok'); asking = false; G.word(F[i][2], F[i][1], F[i][0]); q++; jbWait(G.el, 700, () => (q < qs.length ? ask() : G.end({ stars: jbStars(-bad, 0, -2), msg: peek ? '不確定就看筆記，這樣最安全，真的護理師也是這樣！' : '每一床都記得好清楚！', n: { '交班的病人': N } }))); };
+  const gs = G.o.set === 'guest', bg = gs ? 'inn' : 'ward', u = gs ? '號' : '床', N = G.hard ? 4 : 3, F = shuffle((gs ? JB_GUEST : JB_MEMO).slice()).slice(0, N); let q = 0, bad = 0, peek = 0, asking = false; const qs = shuffle(F.map((_, i) => i)).slice(0, 3);
+  const beds = show => { G.el.innerHTML = jbBg(bg) + `<div class="jbbeds n${N}${gs ? ' seat' : ''}">${F.map((f, i) => `<button class="jbbed" data-bed="${i}"><em>${i + 1} ${u}</em>${jbManSvg(Object.assign({}, JB_CUST[i], { face: gs ? 'smile' : 'sleepy' }), 'inbed')}<span class="jbnd">${show ? `<b>${f[0]}</b>${f[1]}` : '🗒️'}</span></button>`).join('')}</div>`; G.el.querySelectorAll('[data-bed]').forEach(b => (b.onclick = () => pick(+b.dataset.bed, b))); };
+  const look = first => { asking = false; beds(true); G.say(first ? `記住每一${gs ? '位客人' : '床'}的事，記好了就按按鈕` : '再看一次筆記'); G.ctl.innerHTML = jbBtn('id="jbMem"', '📝 Got it <span class="zb">記好了</span>', 'jbbig green'); jbQ(G.ctl, '#jbMem').onclick = () => { S.tap(); ask(); }; };
+  const ask = () => { asking = true; beds(false); const f = F[qs[q]]; G.say(G.hard ? `聽英文，是哪一${gs ? '位' : '床'}？` : `哪一${gs ? '位' : '床'}「${f[1]}」？點${gs ? '他' : '那一床'}`); jbEn(f[2]); G.ctl.innerHTML = `<p class="jbask">${G.hard ? '' : `<b>${f[0]}</b>`} ${esc(f[2])}</p>` + jbBtn('id="jbPk"', '📒 Look at my notes <span class="zb">看筆記</span>', 'ghost small'); jbQ(G.ctl, '#jbPk').onclick = () => { peek++; S.tap(); look(); }; };
+  const pick = (i, b) => { if (!asking) return; if (i !== qs[q]) { bad++; S.no(); b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); if (bad % 2 === 0) G.say('不確定的時候，看筆記最安全！'); return; } S.ok(); b.classList.add('ok'); asking = false; G.word(F[i][2], F[i][1], F[i][0]); q++; jbWait(G.el, 700, () => (q < qs.length ? ask() : G.end({ stars: jbStars(-bad, 0, -2), msg: peek ? `不確定就看筆記，這樣最安全，真的${JB[jbS.k].zh}也是這樣！` : `每一${gs ? '位客人' : '床'}都記得好清楚！`, n: { [gs ? '記住的客人' : '交班的病人']: N } }))); };
   look(true);
   G.hint = () => { const m = jbQ(G.ctl, '#jbMem'); if (m) return { tap: m }; const b = asking && G.el.querySelector(`[data-bed="${qs[q]}"]`); return b ? { tap: b } : null; };
 };

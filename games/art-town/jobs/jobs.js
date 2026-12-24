@@ -11,24 +11,25 @@ const jbOf = w => { const J = w.jobs = w.jobs || {}; J.d = J.d || {}; J.f = J.f 
 const jbGet = () => jbOf(world());
 const jbSet = fn => { const w = world(); fn(jbOf(w)); saveWorld(w); };
 const jbToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-const jbClock = m => { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), n = String(m % 60).padStart(2, '0'); return (h < 5 ? '半夜 ' : h < 8 ? '清晨 ' : h < 12 ? '早上 ' : h < 18 ? '下午 ' : '晚上 ') + ((h + 11) % 12 + 1) + ':' + n; };
+const jbClock = m => { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), n = String(m % 60).padStart(2, '0'); return (h < 5 ? '半夜 ' : h < 7 ? '清晨 ' : h < 12 ? '早上 ' : h < 18 ? '下午 ' : '晚上 ') + ((h + 11) % 12 + 1) + ':' + n; };
 const jbMin = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 /* 中文朗讀：只有這台裝置有「台灣中文」的聲音才出現按鈕，沒有就不放（不用別種口音） */
 const jbTwV = () => { try { return speechSynthesis.getVoices().find(v => /^zh[-_]TW/i.test(v.lang)) || null; } catch (e) { return null; } };
 const jbZhBtn = t => (jbTwV() ? `<button class="jbzh" data-jbzh="${esc(t)}" aria-label="聽中文">👂<small>中文</small></button>` : '');
 function jbZhSay(t) { try { AU.pause(); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF▶️]/gu, '')), v = jbTwV(); if (!v) return; u.voice = v; u.lang = 'zh-TW'; u.rate = .9; speechSynthesis.speak(u); } catch (e) {} }
 const jbHear = (k, en) => `<button class="btn ghost small jbhear" ${jbK(k, en)} aria-label="Listen">🔊</button>`;
-const jbTop = (t, back, r = '') => `<div class="jbtop"><button class="btn ghost small" data-jb="${back}">⬅️<span class="zh">${back === 'hall' ? '大廳' : '離開'}</span></button><strong>${t}</strong>${r}</div>`;
+const jbTop = (t, back, r = '') => `<div class="jbtop"><button class="btn ghost small" data-jb="${back}">⬅️<span class="zh">${back === 'hall' ? '大廳' : back === 'quit' ? '離開' : '職缺'}</span></button><strong>${t}</strong>${r}</div>`;
 const jbDone = (J, k) => (J.d[k] || {}).n > 0;
 
 function openJobs(keep) { jbView = 'hall'; jbS = null; jbRender(keep); }
 function jbRender(keep) {
   stopRide(); if (jbS) return;
   const V = { hall: jbHall, card: jbCardHtml, wall: jbWall, adult: jbAdult, words: jbWords, pay: jbPayHtml }[jbView];
-  showPlace(`<div id="jbs">${V ? V() : (jbView.startsWith('ind:') ? jbInd(jbView.slice(4)) : jbJob(jbView))}</div>`, keep);
+  showPlace(`<div id="jbs">${V ? V() : (jbView.startsWith('ind:') ? jbInd(jbView.slice(4)) : jbView.startsWith('mix:') ? jbMixHtml(jbView.slice(4)) : jbJob(jbView))}</div>`, keep);
 }
 /* ---------- 大廳：產業 → 職缺 → 種類 ---------- */
-const jbFind = k => { for (const I of JB_IND) for (const j of I[5]) if (j[5].play === k) return [I, j]; return null; };
+const jbPlays = j => [j[5].play].concat((j[5].kinds || []).map(q => q[5])).filter(k => JB_ORDER.includes(k)); // 這個職缺現在可以上班的職業
+const jbFind = k => { for (const I of JB_IND) for (const j of I[5]) if (jbPlays(j).includes(k)) return [I, j]; return null; };
 function jbHall() {
   const J = jbGet(), n = JB_ORDER.filter(k => jbDone(J, k)).length, hard = jbHard(), fit = J.fit;
   const me = Object.assign({ hs: 0, shirt: '#ffd23f' }, fit && JB[fit] ? { fit } : {}, { face: n ? 'happy' : 'smile' });
@@ -37,7 +38,7 @@ function jbHall() {
     <div class="jbfits">${n ? `<button data-jbfit=""${fit ? '' : ' class="on"'} aria-label="便服">👕</button>` + JB_ORDER.filter(k => jbDone(J, k)).map(k => `<button data-jbfit="${k}"${fit === k ? ' class="on"' : ''} aria-label="${JB[k].zh}的制服">${JB[k].e}</button>`).join('') + '<small>換制服</small>' : '<small>🎽 上完一天班，就能得到制服</small>'}</div></div></div>`;
   h += `<div class="jblv" role="group" aria-label="難度"><button data-jblv="easy" aria-pressed="${!hard}">🌱 Easy <span class="zh">輕鬆</span></button><button data-jblv="hard" aria-pressed="${hard}">🔥 Hard <span class="zh">挑戰</span></button></div>`;
   h += `<h3 class="jbh">📣 Now hiring <span class="zh">現在徵人，馬上可以上班</span></h3><div class="jbcards">${JB_ORDER.map(k => jbCard(k, J)).join('')}</div>`;
-  h += `<h3 class="jbh">🏙️ All industries <span class="zh">所有產業，點一個看職缺</span></h3><div class="jbinds">${JB_IND.map(I => { const op = I[5].filter(j => JB_ORDER.includes(j[5].play)).length; return `<button data-jb="ind:${I[0]}" style="--c:${I[4]}">${op ? '<i>徵人中</i>' : ''}<b>${I[1]}</b><span>${esc(I[3])}</span><small>${I[2]}・${I[5].length} 種工作</small></button>`; }).join('')}</div>`;
+  h += `<h3 class="jbh">🏙️ All industries <span class="zh">所有產業，點一個看職缺</span></h3><div class="jbinds">${JB_IND.map(I => { const op = I[5].filter(j => jbPlays(j).length).length; return `<button data-jb="ind:${I[0]}" style="--c:${I[4]}">${op ? '<i>徵人中</i>' : ''}<b>${I[1]}</b><span>${esc(I[3])}</span><small>${I[2]}・${I[5].length} 種工作</small></button>`; }).join('')}</div>`;
   h += `<div class="jbtwo"><button data-jb="card">🧭<b>My likes <span class="zb">我的興趣卡</span></b><small>${JB_ORDER.filter(k => J.f[k]).length}/${JB_ORDER.length}</small></button><button data-jb="wall">💌<b>Thank-you wall <span class="zb">謝謝牆</span></b><small>${J.th.length} 張</small></button><button data-jb="words">📒<b>Job English <span class="zb">工作英文本</span></b><small>${Object.keys(J.en).length} 個</small></button><button data-jb="pay">💰<b>Pay and effort <span class="zb">薪水和努力</span></b><small>比一比</small></button></div>`;
   return h + `<p style="text-align:center;margin:14px 0 0"><button class="btn ghost small" data-jb="adult">👨‍👩‍👧 給大人看：設計和資料來源</button></p>`;
 }
@@ -47,9 +48,9 @@ function jbInd(id) {
   const I = JB_IND.find(x => x[0] === id), J = jbGet(); jbSay['jb_i_' + id] = I[3];
   let h = jbTop(`${I[1]} ${esc(I[3])} <span class="zh">${I[2]}</span>`, 'hall', `<button class="btn ghost small" data-asay="jb_i_${id}" data-en="${esc(I[3])}" aria-label="Listen">🔊</button>`) + `<p class="lead">Job openings<span class="zb">這個產業的職缺。點名字可以聽英文</span></p><div class="jbopen">`;
   h += I[5].map(j => {
-    const [c, e, zh, en, w, o] = j, on = JB_ORDER.includes(o.play), E = o.ep && EP_JOB[o.ep]; jbSay['jb_j_' + c] = en;
-    let x = `<div class="jbjob${on ? ' on' : ''}" style="--c:${I[4]}"><div class="jbjh"><b>${e}</b><button class="jbjn" data-asay="jb_j_${c}" data-en="${esc(en)}">${esc(en)} 🔊<span>${zh}</span></button>${on ? `<button class="btn small green" data-jb="job:${o.play}">應徵</button>` : '<em>之後開放</em>'}</div><p>${w}</p>${on ? `<p class="jbneed">🎒 要準備：${JB[o.play].prep}</p><p class="jbneed">💰 ${JB[o.play].paySay}</p>` : E ? `<p class="jbneed">💰 平均一個月${epMoney(E[4])}（勞動部，所有年資平均）</p>` : ''}`;
-    if (o.kinds) x += `<details class="jbkinds"${jbKinds === c ? ' open' : ''}><summary>🔀 ${zh}有 ${o.kinds.length} 種，看看哪裡不一樣</summary>${o.kinds.map((q, i) => { const Q = q[4] && EP_JOB[q[4]]; jbSay[`jb_k_${c}_${i}`] = q[2]; return `<div><b>${q[0]}</b><button data-asay="jb_k_${c}_${i}" data-en="${esc(q[2])}">${esc(q[2])} 🔊<span>${q[1]}</span><small>${q[3]}${Q ? `<br>💰 平均一個月${epMoney(Q[4])}` : ''}</small></button></div>`; }).join('')}</details>`;
+    const [c, e, zh, en, w, o] = j, on = JB_ORDER.includes(o.play), kp = jbPlays(j).length, E = o.ep && EP_JOB[o.ep]; jbSay['jb_j_' + c] = en;
+    let x = `<div class="jbjob${on || kp ? ' on' : ''}" style="--c:${I[4]}"><div class="jbjh"><b>${e}</b><button class="jbjn" data-asay="jb_j_${c}" data-en="${esc(en)}">${esc(en)} 🔊<span>${zh}</span></button>${on ? `<button class="btn small green" data-jb="job:${o.play}">應徵</button>` : kp ? '' : '<em>之後開放</em>'}</div><p>${w}</p>${on ? `<p class="jbneed">🎒 要準備：${JB[o.play].prep}</p><p class="jbneed">💰 ${JB[o.play].paySay}</p>` : E ? `<p class="jbneed">💰 平均一個月${epMoney(E[4])}（勞動部，所有年資平均）</p>` : ''}`;
+    if (o.kinds) x += `<details class="jbkinds"${jbKinds === c || kp ? ' open' : ''}><summary>🔀 ${zh}有 ${o.kinds.length} 種，看看哪裡不一樣</summary>${o.kinds.map((q, i) => { const Q = q[4] && EP_JOB[q[4]]; jbSay[`jb_k_${c}_${i}`] = q[2]; return `<div><b>${q[0]}</b><button data-asay="jb_k_${c}_${i}" data-en="${esc(q[2])}">${esc(q[2])} 🔊<span>${q[1]}</span><small>${q[3]}${Q ? `<br>💰 平均一個月${epMoney(Q[4])}` : ''}</small></button>${JB_ORDER.includes(q[5]) ? `<button class="btn small green" data-jb="job:${q[5]}">應徵</button>` : kp ? '<em>之後開放</em>' : ''}</div>`; }).join('')}</details>${JB_MIX[c] ? `<button class="btn ghost small" data-jb="mix:${c}">🧩 Which one? <span class="zh">玩「哪一種${zh}？」</span></button>` : ''}`;
     if (o.go) x += `<button class="btn ghost small" data-jb="go:${o.go}">${o.go === 'tech' ? '🏭 去科技園區看他們怎麼工作' : '🏪 去「我的店」當老闆'}</button>`;
     return x + '</div>';
   }).join('') + '</div>';
@@ -176,7 +177,7 @@ function jbWall() {
 }
 /* ---------- 給大人看 ---------- */
 function jbAdult() {
-  return jbTop('👨‍👩‍👧 給大人看', 'hall') + `<div class="card jbad"><h4>想讓孩子得到什麼</h4><ul><li><b>上一天班：</b>先用見習生的身分去做。6、7 件真的會做的事，包括一次出狀況。體力會用完，累了就容易出錯，要自己決定什麼時候休息。</li><li><b>英文：</b>認工具、聽客人和病人說話、選一句回答，都是上班會用到的。挑戰模式會把中文收起來。</li><li><b>努力之路：</b>要領全薪，就要像真的一樣去學、去考。會失敗；練習越多次，關卡會變得越容易。</li><li><b>下班後：</b>分開問「喜歡哪一部分」和「哪種辛苦能接受」，慢慢累積成興趣卡。它是聊天的開始，不是測驗結果。</li><li><b>珍惜：</b>看看沒有這份工作會怎樣，寫一張謝卡，再做一件真的回家任務。</li></ul><h4>我們守住的原則</h4><ul><li>每種工作一樣值得尊敬。薪水照台灣真的薪水比例，旁邊一起放「要準備什麼」，讓孩子看到努力和收入的關係，不拿來排高低。</li><li>同一份工作一天領一次薪水，金幣不會越刷越多。</li><li>不用「不讀書就會變成那樣」來嚇孩子。</li><li>護理師的關卡不出現藥名和劑量；遇到真的急事，請找大人和 119。</li></ul><h4>可以跟孩子聊的 3 個問題</h4><ul><li>今天哪一件事最累？如果每天都要做，你會怎麼照顧自己？</li><li>我們家今天用到了誰的工作？</li><li>如果你很想做這份工作，明天可以先練習什麼？</li></ul><details class="epsrc"${jbSrcOpen ? ' open' : ''}><summary>📎 資料來源（2026 年 12 月 24 日查證）</summary><ul>${JB_SRC.map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul><p>薪水、上班時間會因公司、縣市和年資不同；考試規定每年可能調整，請以主辦單位最新公告為準。遊戲把一天縮成幾分鐘，有些地方簡化了。</p></details></div>`;
+  return jbTop('👨‍👩‍👧 給大人看', 'hall') + `<div class="card jbad"><h4>想讓孩子得到什麼</h4><ul><li><b>上一天班：</b>先用見習生的身分去做。6、7 件真的會做的事，包括一次出狀況。體力會用完，累了就容易出錯，要自己決定什麼時候休息。</li><li><b>英文：</b>認工具、聽客人和病人說話、選一句回答，都是上班會用到的。挑戰模式會把中文收起來。</li><li><b>努力之路：</b>要領全薪，就要像真的一樣去學、去考。會失敗；練習越多次，關卡會變得越容易。</li><li><b>同一種職業有很多種：</b>老師、導遊、工程師、廚師、醫師都可以玩「哪一種？」，看看差在哪裡、要準備的有什麼不同。</li><li><b>下班後：</b>分開問「喜歡哪一部分」和「哪種辛苦能接受」，慢慢累積成興趣卡。它是聊天的開始，不是測驗結果。</li><li><b>珍惜：</b>看看沒有這份工作會怎樣，寫一張謝卡，再做一件真的回家任務。</li></ul><h4>我們守住的原則</h4><ul><li>每種工作一樣值得尊敬。薪水照台灣真的薪水比例，旁邊一起放「要準備什麼」，讓孩子看到努力和收入的關係，不拿來排高低。</li><li>同一份工作一天領一次薪水，金幣不會越刷越多。</li><li>不用「不讀書就會變成那樣」來嚇孩子。</li><li>護理師的關卡不出現藥名和劑量；遇到真的急事，請找大人和 119。</li></ul><h4>可以跟孩子聊的 3 個問題</h4><ul><li>今天哪一件事最累？如果每天都要做，你會怎麼照顧自己？</li><li>我們家今天用到了誰的工作？</li><li>如果你很想做這份工作，明天可以先練習什麼？</li></ul><details class="epsrc"${jbSrcOpen ? ' open' : ''}><summary>📎 資料來源（2026 年 12 月 24 日查證）</summary><ul>${JB_SRC.map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul><p>薪水、上班時間會因公司、縣市和年資不同；考試規定每年可能調整，請以主辦單位最新公告為準。遊戲把一天縮成幾分鐘，有些地方簡化了。</p></details></div>`;
 }
 /* ---------- 點擊 ---------- */
 function jbClick(b) {
@@ -192,6 +193,8 @@ function jbClick(b) {
   if (a === 'job') { jbS = null; jbView = x; jbRender(); speak(JB[x].en, 'jb_n_' + x); return true; }
   if (['card', 'wall', 'adult', 'words', 'pay'].includes(a)) { jbS = null; jbView = a; jbRender(); return true; }
   if (a === 'ind') { jbS = null; jbView = c; jbRender(); const I = JB_IND.find(q => q[0] === x); speak(I[3], 'jb_i_' + x); return true; }
+  if (a === 'mix') { jbS = null; jbMx = null; jbView = c; jbRender(); jbEn(jbMx.L[0][3]); return true; }
+  if (a.startsWith('mix')) { jbMixAct(a, x); return true; }
   if (a === 'go') { if (x === 'tech') { tcSel = null; tcOrd = null; openTech(); return true; } if (x === 'biz') { bizView = 'home'; openBiz(); return true; } }
   if (a === 'path') { jbS = null; scTab = 'path'; openSchool(true); return true; }
   if (a === 'hw') { jbSet(J => { J.hw[x] = 1; }); S.win(); confetti(['🏠', '❤️', '⭐']); toast('Wonderful! Thank you!|太棒了！你讓今天變得更好了'); jbRender(true); return true; }
@@ -210,11 +213,11 @@ function jbClick(b) {
 $('placeView').addEventListener('click', e => { const b = e.target.closest('#jbs button'); if (!b || !(b.dataset.jb || b.dataset.jbf || b.dataset.jbth != null || b.dataset.jblv || b.dataset.jbfit != null || b.dataset.jbzh || b.dataset.asay)) return; e.stopPropagation(); jbClick(b); }, true);
 try { speechSynthesis.addEventListener('voiceschanged', () => { if (!jbS && $('jbs') && !$('placeView').hidden) jbRender(true); }); } catch (e) {}
 window.openJobs = openJobs;
-window.jbTest = { st: () => jbS, G: () => jbS && jbS.G, ids: JB_ORDER, JB, solve: k => jbSolve(jbMapOf(k)), maps: Object.keys(JB_MAPS), say: () => { // 所有會念到的英文
+window.jbTest = { mx: () => jbMx, start: (k, m, i) => { jbStart(k, m, i); if (i) { jbS.i = i; jbIntro(); } }, st: () => jbS, G: () => jbS && jbS.G, ids: JB_ORDER, JB, solve: k => jbSolve(jbMapOf(k)), maps: Object.keys(JB_MAPS), say: () => { // 所有會念到的英文
     const E = en => (jbSay[jbEk(en)] = en);
     for (const k of JB_ORDER) { jbSay['jb_n_' + k] = JB[k].en; jbSay['jb_w_' + k] = JB[k].whatEn; for (const m of ['path', 'day']) JB[k][m].forEach((t, i) => { jbSay[`jb_t_${k}_${m[0]}${i}`] = t.say; (t.items || []).forEach(x => t.g === 'gear' && E(x[2])); (t.lines || []).forEach(L => { E(L[0]); L.slice(2).forEach(o => E(o[0])); }); }); }
     for (const I of JB_IND) { jbSay['jb_i_' + I[0]] = I[3]; for (const j of I[5]) { jbSay['jb_j_' + j[0]] = j[3]; (j[5].kinds || []).forEach((q, i) => (jbSay[`jb_k_${j[0]}_${i}`] = q[2])); } }
-    JB_TRASH.forEach(x => E(x[2])); JB_NEED.forEach(x => E(x[2])); JB_MEMO.forEach(x => E(x[2])); Object.values(JB_STEPS).flat().forEach(x => E(x[2])); for (const k in JB_BREAD) { E(JB_BREAD[k][1]); for (const n of [1, 2, 3]) E(jbOrderEn(k, n)); } E('Thank you for your help!'); E('Thank you! It smells great!');
+    JB_TRASH.forEach(x => E(x[2])); JB_NEED.forEach(x => E(x[2])); JB_MEMO.concat(JB_GUEST).forEach(x => E(x[2])); JB_CLASS.forEach(x => E(x[0])); JB_SPELL.forEach(x => E(x[1])); JB_SPOT.forEach(x => { E(x[1]); E(x[4]); }); Object.values(JB_MIX).flat().forEach(x => E(x[2])); Object.values(JB_FRAC).forEach(x => E(x[0])); for (let n = 4; n <= 12; n++) E(jbNumEn(n)); for (let n = 0; n <= 3; n++) E(jbMisEn(n)); Object.values(JB_STEPS).flat().forEach(x => E(x[2])); for (const k in JB_BREAD) { E(JB_BREAD[k][1]); for (const n of [1, 2, 3]) E(jbOrderEn(k, n)); } E('Thank you for your help!'); E('Thank you! It smells great!');
     Object.assign(jbSay, { jb_hall: 'Fun jobs', jb_hero: 'What do you want to be today?', jb_notyet: 'Not yet! Practice makes you better.', jb_good: 'Good job!', jb_a0: 'Pay day! Here is your pay.', jb_a1: 'Look at all the English you used!', jb_a2: 'How did you feel?', jb_a3: 'Thank you for your hard work!', jb_a4: 'See you next time!', jobs: 'Fun jobs' }); return jbSay; } };
 { const tc3 = window.townCheck; window.townCheck = () => { // 上線前檢查：地圖有位置、每一關都有玩法、程式關卡都走得到、感覺和工作代號都存在
   const r = tc3(), bad = r.problems;
@@ -222,6 +225,7 @@ window.jbTest = { st: () => jbS, G: () => jbS && jbS.G, ids: JB_ORDER, JB, solve
   for (const m of Object.keys(JB_MAPS)) if (!jbSolve(jbMapOf(m))) bad.push(`工作好好玩：程式關卡 ${m} 走不到`);
   for (const k of JB_ORDER) { const D = JB[k]; if (!D || !JB_WHO[k]) { bad.push(`工作好好玩：沒有 ${k}`); continue; } if (D.path.length !== 3 || D.day.length < 3) bad.push(`工作好好玩 ${D.zh}：關卡數不對`); for (const t of D.path.concat(D.day)) if (!JBG[t.g]) bad.push(`工作好好玩 ${D.zh}：沒有 ${t.g} 這種玩法`); for (const f of D.feel) if (f[2][0] === '!' ? !JB_BADGE[f[2].slice(1)] : !JB_LIKE[f[2]]) bad.push(`工作好好玩 ${D.zh}：沒有 ${f[2]} 這種感覺`); }
   for (const I of JB_IND) for (const j of I[5]) { if (j[5].play && !JB[j[5].play]) bad.push(`工作好好玩 ${j[2]}：沒有 ${j[5].play} 這種職業`); for (const e of [j[5].ep].concat((j[5].kinds || []).map(q => q[4]))) if (e && !EP_JOB[e]) bad.push(`工作好好玩 ${j[2]}：升學之路沒有 ${e}`); }
+  for (const c in JB_MIX) { const j = jbMixJob(c); if (!j || j[1][5].kinds.length !== JB_MIX[c].length) bad.push(`工作好好玩 ${c}：「哪一種？」的題目和種類對不起來`); }
   for (const k of JB_ORDER) if (!jbFind(k)) bad.push(`工作好好玩 ${JB[k].zh}：沒有放進產業清單`);
   for (const [k, L] of Object.entries(JB_LIKE)) for (const i of L[3]) if (!EP_JOB[i]) bad.push(`工作好好玩 ${k}：升學之路沒有 ${i}`);
   r.sayKeys.push(...Object.keys(window.jbTest.say())); r.ok = !bad.length; return r; }; }
