@@ -54,7 +54,7 @@ GWP.jiang = {
       await x.wait(gvAuto() ? 2000 : 300); x.win('w4');
     } },
     { i: '🔐', n: '藏字祕密', o: 'o5', run: async x => {
-      let n = 0; x.el.innerHTML = `<div class="gwtx p">${x.P.L.map((l, i) => { const Z = l.z.split(' '); return `<p class="gwl">${[...l.o].map((c, j) => (/[，。]/.test(c) ? `<span class="gwpu">${c}</span>` : `<button class="gwpk" data-f="${i}:${j}">${gwZ1(c, Z[j])}</button>`)).join('')}</p>`; }).join('')}</div>`;
+      let n = 0; x.el.innerHTML = `<div class="gwtx p">${x.P.L.map((l, i) => { const Z = l.z.split(' '); return `<p class="gwl${gwFit(l)}>${[...l.o].map((c, j) => (/[，。]/.test(c) ? `<span class="gwpu">${c}</span>` : `<button class="gwpk" data-f="${i}:${j}">${gwZ1(c, Z[j])}</button>`)).join('')}</p>`; }).join('')}</div>`;
       await gwOn(x, x.el, (f, b) => { if (f !== n + ':0') return void (b.classList.contains('ok') || x.no('nf')); b.classList.add('ok'); n++; beep([[330 + n * 70, .14]]); return n >= 4; }, w => x.el.querySelector(`[data-f="${w ? n + ':2' : n + ':0'}"]`));
       x.el.insertAdjacentHTML('beforeend', gwBig('千萬孤獨', 'ㄑㄧㄢ ㄨㄢˋ ㄍㄨ ㄉㄨˊ')); x.ok('sc'); await x.nextBtn('再想一想 ▶'); x.el.innerHTML = ''; await gwQuiz(['q1', 'q2'].map(q => ({ q, o: [q + 'a', q + 'b', q + 'c'], y: q + 'y', n: q + 'n' })), 'w5')(x);
     } }

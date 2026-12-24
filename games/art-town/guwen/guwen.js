@@ -71,7 +71,7 @@ function gwCover(P) {
       <button class="gwbtn wide" data-gw="play:${gwK}:${go}">${s ? '再玩一次' : q ? `接著玩第 ${go + 1} 關` : '開始玩'} ▶</button>
       <div class="gwlv">${P.st.map((t, i) => `<button data-gw="play:${gwK}:${i}"${i > q ? ' disabled' : ''} class="${i < q ? 'ok' : i === q ? 'cur' : ''}"><i>${t.i}</i><span>${t.n}</span>${i < q ? '<u>✓</u>' : i > q ? '<u>🔒</u>' : ''}</button>`).join('')}</div>
       ${P.L && s ? `<button class="gwbtn b2 wide" data-gw="play:${gwK}:99">🎤 背背看</button>` : ''}</article>
-    ${P.L && q > 1 ? `<section class="gwbox"><h3>原文和白話</h3><div class="gwtx ${P.k}">${P.L.map((l, i) => `<div class="gwpair"><p class="gwl">${gwZs(l.o, l.z)}</p><p class="gwm">${l.m}</p></div>`).join('')}</div><button class="gwbtn b2" data-gw="ln">🔊 聽整篇</button></section>` : ''}
+    ${P.L && q > 1 ? `<section class="gwbox"><h3>原文和白話</h3><div class="gwtx ${P.k}">${P.L.map((l, i) => `<div class="gwpair"><p class="gwl${gwFit(l)}>${gwZs(l.o, l.z)}</p><p class="gwm">${l.m}</p></div>`).join('')}</div><button class="gwbtn b2" data-gw="ln">🔊 聽整篇</button></section>` : ''}
     ${(P.more || []).map(([t, h]) => `<details class="gwmore"><summary>${t}</summary><div>${h}</div></details>`).join('')}`;
 }
 /* ---------- 一關的外框 ---------- */
@@ -123,7 +123,7 @@ const gwStory = (C, Q) => async x => {
 /* 點燈籠：聽一句亮一盞，全部亮了才過關；點一個詞會說它的意思 */
 const gwRead = k => async x => {
   const L = x.P.L, lit = L.map(() => 0); let busy = 0;
-  x.el.innerHTML = `<div class="gwtx ${x.P.k}">${L.map((l, i) => `<div class="gwrow" data-r="${i}"><button class="gwlamp" data-lamp="${i}" aria-label="聽第 ${i + 1} 句">${gwLamp}</button><p class="gwl">${gwLn(l, i)}</p></div>`).join('')}</div><div class="gwgl" id="gwGl" hidden></div>`;
+  x.el.innerHTML = `<div class="gwtx ${x.P.k}">${L.map((l, i) => `<div class="gwrow" data-r="${i}"><button class="gwlamp" data-lamp="${i}" aria-label="聽第 ${i + 1} 句">${gwLamp}</button><p class="gwl${gwFit(l)}>${gwLn(l, i)}</p></div>`).join('')}</div><div class="gwgl" id="gwGl" hidden></div>`;
   const R = x.el.querySelectorAll('.gwrow'), G = $('gwGl');
   x.el.addEventListener('click', async e => {
     const b = e.target.closest('[data-lamp]'), w = e.target.closest('[data-w]');
@@ -139,7 +139,7 @@ async function gwRecite(x) {
   const L = x.P.L, N = L.reduce((n, l) => n + l.z.split(' ').length, 0), ord = gwShuf(Array.from({ length: N }, (_, i) => i));
   for (let r = 0; r < 3; r++) {
     const hid = new Set(ord.slice(0, Math.ceil(N * [.34, .67, 1][r]))); let c = 0; x.mo(['r1', 'r2', 'r3'][r]);
-    x.el.innerHTML = `<div class="gwtx ${x.P.k} rec">${L.map(l => `<p class="gwl">${gwZs(l.o, l.z).replace(/data-c/g, () => `data-c="${c}" ${hid.has(c++) ? 'data-hid role="button"' : ''}`)}</p>`).join('')}</div>`;
+    x.el.innerHTML = `<div class="gwtx ${x.P.k} rec">${L.map(l => `<p class="gwl${gwFit(l)}>${gwZs(l.o, l.z).replace(/data-c/g, () => `data-c="${c}" ${hid.has(c++) ? 'data-hid role="button"' : ''}`)}</p>`).join('')}</div>`;
     x.el.onclick = e => { const b = e.target.closest('[data-hid]'); if (b) { S.tap(); b.classList.add('peek'); setTimeout(() => b.classList.remove('peek'), 1500); } };
     await x.nextBtn('我念好了，打開看看'); gvStop(); x.el.querySelectorAll('[data-hid]').forEach(b => b.removeAttribute('data-hid')); gvSay(L.map(l => l.o), { w: (i, j) => gwLit(i, j) }); await x.nextBtn(r < 2 ? '再難一點 ▶' : '完成 ▶'); gvStop(); gwLit(-1);
   }

@@ -1,6 +1,7 @@
 /* 【guwen/kit.js】古文好好玩：每一篇的遊戲都會用到的小工具（點圖、沿著線畫、古文劇場、用用看、小聲音） */
+const gwFit = l => { const n = l.z.split(' ').length; return n < 9 && GWP[gwK].k === 'p' ? ` fit" style="--n:${n}"` : '"'; }; // 詩的一句放在同一行，不要剩一個字掉到下一行
 /* 把第幾句原文放在最上面 */
-const gwLnB = (x, i, sm) => `<div class="gwln1">${[].concat(i).map(j => `<p class="gwl${sm ? ' sm' : ''}">${gwZs(x.P.L[j].o, x.P.L[j].z)}</p>`).join('')}</div>`;
+const gwLnB = (x, i, sm) => `<div class="gwln1">${[].concat(i).map(j => `<p class="gwl${sm ? ' sm' : ''}${gwFit(x.P.L[j])}>${gwZs(x.P.L[j].o, x.P.L[j].z)}</p>`).join('')}</div>`;
 const gwT = (f, x, y, r, h = '') => `<g data-f="${f}" class="gwtap"><circle cx="${x}" cy="${y}" r="${r}" fill="transparent"/>${h}</g>`; // 圖裡面可以點的東西，外面包一圈看不見的，小手指才點得到
 const gwLab = (x, y, t, s = 20, c = GI) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="900" fill="${c}" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">${t}</text>`;
 const gwSay2 = (x, y, w, t, o = {}) => { const h = o.h || 40, d = o.d || 0; return `<g transform="translate(${x} ${y})"><path d="M${-w / 2 + 12} ${-h}H${w / 2 - 12}Q${w / 2} ${-h} ${w / 2} ${-h + 12}V-12Q${w / 2} 0 ${w / 2 - 12} 0H${d + 12}L${d + (o.t || 0)} 16L${d - 6} 0H${-w / 2 + 12}Q${-w / 2} 0 ${-w / 2} -12V${-h + 12}Q${-w / 2} ${-h} ${-w / 2 + 12} ${-h}Z" fill="${o.c || '#fff'}" stroke="${GI}" stroke-width="3" stroke-linejoin="round"/>${[].concat(t).map((q, i, A) => `<text x="0" y="${-h / 2 + 7 + (i - (A.length - 1) / 2) * 23}" font-size="${o.s || 19}" font-weight="900" fill="${GI}" text-anchor="middle">${q}</text>`).join('')}</g>`; }; // 說話的泡泡（尖尖在下面）
