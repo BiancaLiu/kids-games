@@ -1,0 +1,21 @@
+/* 【chest/chest.css】寶箱 */
+/* 寶箱 */
+.chestStage{display:grid;place-items:center;padding:10px 0;position:relative}
+#chest{width:min(300px,72vw);height:auto;cursor:pointer}
+#chest .lid{transform-origin:150px 128px;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+#chest.open .lid{transform:rotate(-24deg) translate(-22px,-30px)}
+#chest.shake{animation:shake .45s}
+@keyframes shake{20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+.buyrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:14px auto 0;max-width:720px}
+.buybox{flex:1 1 260px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.buybox span{font-size:15px;color:#7a6a55}
+.phxl{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.phxl .btn{justify-content:space-between}
+.loot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.loot div{background:#fff;border-radius:18px;padding:8px 14px;font-weight:900;font-size:20px;box-shadow:0 4px 12px rgba(120,80,20,.12);animation:pop .5s backwards}
+@keyframes pop{from{transform:scale(.2) translateY(40px);opacity:0}}
+.trs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.trs div{background:#fff;border-radius:16px;padding:8px;text-align:center;font-weight:700;font-size:14px;box-shadow:0 3px 8px rgba(120,80,20,.08)}
+.trs div b{display:block;font-size:34px;line-height:1.2}
+.trs div.no{opacity:.35;filter:grayscale(1)}
+

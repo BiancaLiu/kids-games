@@ -1,0 +1,16 @@
+/* 【core/dialog.css】對話框、提示、小螢幕調整 */
+/* 對話框、提示 */
+#dlg{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(42,35,64,.45);padding:16px}
+#dlg .card{max-width:440px;width:100%;text-align:center;padding:20px}
+#dlg .big{font-size:56px;line-height:1.1}
+#dlg p{font-weight:700;font-size:19px;margin:8px 0 16px}
+.zh{font-size:.78em;font-weight:600;opacity:.75}.zb{display:block;font-size:.8em;font-weight:600;opacity:.72;margin-top:1px}.lead .zb{font-size:.86em}.btn{flex-wrap:wrap;column-gap:6px;row-gap:0;text-align:center}.btn .zb{flex-basis:100%;margin-top:-2px}.btn .zh{font-weight:700}#toast small{display:block;font-size:.8em;font-weight:600;opacity:.85}#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;font-weight:700;border-radius:99px;padding:10px 20px;box-shadow:0 6px 16px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.adultbox{text-align:left!important;max-height:86vh;overflow:auto}
+.adultbox h3{margin:10px 0 4px;font-size:17px}
+.adultbox ul{margin:0;padding-left:20px;font-size:15px;color:var(--soft)}
+.adultbox .row{margin:8px 0}
+.confetti{position:fixed;top:-20px;z-index:44;font-size:24px;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:520px){.farm{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;padding:10px}.plot{font-size:32px;border-radius:12px}.plot.buy{font-size:12px;padding:3px}.plot .tag{font-size:10px;left:2px;right:2px;bottom:3px}.plot .pn{font-size:11px}.plot .drop{font-size:16px}}
+@media(max-width:520px){.town{gap:6px;padding:6px;border-width:4px}.cell{min-height:96px}.cell b{font-size:34px}.cell .tag{font-size:11.5px;padding:2px 3px}.tool{width:46px;height:46px;font-size:23px}}

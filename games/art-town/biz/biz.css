@@ -1,0 +1,48 @@
+/* 【biz/biz.css】我的店、銀行 */
+/* 我的店 */
+.bizpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.bizpick .btn{flex-direction:column;padding:16px;font-size:22px;border-radius:24px;min-height:120px}
+.bizpick small{font-size:14px;font-weight:700;opacity:.95}
+.bizhead,.bizbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#fff;border-radius:18px;padding:8px 14px;font-weight:700;margin-bottom:10px}
+.bizhead .ttl strong{font-size:20px}
+.bizwarn{background:#fff3d6;border-radius:14px;padding:8px 12px;font-weight:700;margin-bottom:10px}
+.bizlist{display:grid;gap:10px;margin-bottom:12px}
+.bizcard{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:10px 12px;font-weight:700}
+.bizcard>b{font-size:44px}.bizcard>div{flex:1;font-size:14px}.bizcard strong{font-size:19px}
+.bizopen,.bankopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bizopen .good,.bankopts .good{border:0;font:inherit;cursor:pointer}
+.bizopen small,.bankopts small{font-size:12px;color:var(--soft);line-height:1.4}
+.goals{display:flex;flex-wrap:wrap;gap:6px}.goals span{background:#fff;border-radius:99px;padding:5px 10px;font-weight:700;font-size:14px}.goals .ok{background:#e4f7d6}
+.bizhelp{background:#fff;border-radius:16px;padding:8px 14px;margin:12px 0;font-weight:700}.bizhelp summary{cursor:pointer}.bizhelp li{margin:4px 0}
+.fc{display:flex;gap:12px;align-items:center;background:#e9f5ff;border-radius:18px;padding:10px 12px;margin-bottom:10px;font-weight:700}
+.fc .wbtn{background:#fff;border:0;border-radius:16px;width:64px;height:64px;font-size:40px;cursor:pointer;flex:none}
+.comp{color:#c0392b}
+.stock{display:grid;gap:8px}
+.srow{display:grid;grid-template-columns:64px 1fr;gap:4px 10px;align-items:center;background:#fff;border-radius:18px;padding:8px 10px}
+.srow .pic{grid-row:span 3;font-size:40px;border:0;background:#fff4e0;border-radius:16px;width:64px;height:64px;cursor:pointer}
+.srow.easy .pic{grid-row:span 2}
+.sinfo small{color:var(--soft);font-weight:700}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700}
+.ctl>span{min-width:36px;color:var(--soft);font-size:14px}.ctl b{min-width:30px;text-align:center;font-size:20px}
+.st{border:0;background:#fff3d6;border-radius:12px;min-width:44px;min-height:40px;font:inherit;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.st.on{background:var(--sun);color:#fff}
+.up{color:#2a8a36}.dn{color:#c0392b}
+.extras{display:grid;gap:6px;margin:10px 0;font-weight:700}.extras label{background:#fff;border-radius:14px;padding:8px 12px;display:flex;gap:8px;align-items:center}.extras input{width:24px;height:24px}
+.paybox{background:#fff;border-radius:16px;padding:10px 14px;font-weight:700;line-height:1.6}
+.stall{display:flex;gap:10px;align-items:stretch;background:#dff3d0;border-radius:20px;padding:10px;min-height:220px}
+.booth{flex:none;width:120px;background:#fff;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:56px;border-top:14px solid #ff8a65}
+.booth span{font-size:14px;font-weight:900}
+.line{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overflow:hidden}
+.cust{background:#fff;border-radius:14px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:13px;animation:pop .3s}
+.cust b{font-size:30px}.cust.buy span{color:#2a8a36}.cust.pricey span,.cust.soldout span,.cust.wait span{color:#c0392b}.cust.comp span{color:#e67e22}
+.report{background:#fff;border-radius:18px;padding:10px 14px;font-weight:700}
+.report table{width:100%;border-collapse:collapse;margin:6px 0}.report td{padding:4px 2px;border-bottom:1px dashed #eee}.report td:last-child{text-align:right;font-size:20px;white-space:nowrap}
+.report .tot td{border-top:3px solid var(--ink);font-size:18px}
+.report button[data-say]{background:#f2f7ff;border:0;border-radius:99px;padding:4px 10px;font:inherit;font-weight:700;cursor:pointer}
+.report button small{color:var(--soft)}
+.revs{display:flex;flex-wrap:wrap;gap:6px}.revs span{background:#fff8e6;border-radius:14px;padding:4px 10px}
+.tips p{margin:6px 0;background:#eef9ff;border-radius:12px;padding:6px 10px}
+@media(max-width:520px){.srow{grid-template-columns:52px 1fr}.srow .pic{width:52px;height:52px;font-size:32px}.booth{width:84px;font-size:42px}.st{min-width:40px}}
+.bankbox{background:#fff;border-radius:18px;padding:10px 14px;margin-bottom:12px}.bankbox h3{margin:4px 0 6px}
+.bankbig{display:flex;justify-content:center;gap:24px;font-weight:900;font-size:18px;margin:6px 0 10px}.bankbig b{font-size:30px;color:var(--sun2)}
+.pbook{width:100%;border-collapse:collapse;font-weight:700;font-size:15px}.pbook th{text-align:left;color:var(--soft);font-size:13px}.pbook td,.pbook th{padding:5px 4px;border-bottom:1px dashed #eee}.pbook small{font-size:11px;color:var(--soft)}

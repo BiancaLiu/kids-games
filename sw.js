@@ -1,13 +1,59 @@
 // 離線快取：樂園首頁和遊戲開過後，沒有網路也能打開
 // 有網路時先拿最新版（首頁、遊戲頁、kg.js、kg.css）；網路超過 1.5 秒沒回來或沒網路，才用快取
-const CACHE = 'kids-games-v79';
+const CACHE = 'kids-games-v80';
+// 畫畫小鎮拆成很多小檔（games/art-town/<區>/*.js、*.css，網址後面的 ?v= 是檔案內容的指紋）：
+// 存在自己的快取，換版本號時不清掉，沒改過的檔就不用再下載一次；整組都拿到、指紋都對，才把新的小鎮首頁存起來，
+// 所以沒網路或網路慢的時候，不會新的首頁配到舊的程式
+const TOWN = 'kids-games-town-files';
 const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('kids-games-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(async ks => {
+    const old = ks.filter(k => k.startsWith('kids-games-') && k !== CACHE && k !== TOWN);
+    try { await carryTown(old); } catch (err) {}
+    await Promise.all(old.map(k => caches.delete(k)));
+  }).then(() => self.clients.claim()));
 });
+/* ---------- 畫畫小鎮的小檔 ---------- */
+const townHome = () => new URL('games/art-town/', self.registration.scope).href;
+const townFiles = html => [...html.matchAll(/["']([\w\/.-]+\.(?:js|css))\?v=([0-9a-f]{10})["']/g)].map(m => new URL(m[1] + '?v=' + m[2], townHome()).href);
+async function rightFile(href, r) { // 內容的指紋對不對
+  const d = await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer());
+  return [...new Uint8Array(d, 0, 5)].map(b => b.toString(16).padStart(2, '0')).join('') === new URL(href).searchParams.get('v');
+}
+const going = {}; // 正在下載的檔：頁面和 keepTown 同時要同一個檔時，只下載一次
+async function townFile(href, req) { // 存過的就直接用（指紋一樣＝內容一樣）；沒有才上網拿，對了才存
+  const c = await caches.open(TOWN), hit = await c.match(href); if (hit) return hit;
+  const again = !!req && req.cache === 'reload', id = href + (again ? '#again' : '');
+  const p = going[id] = going[id] || fetch(href, { cache: again ? 'reload' : 'no-cache' }).then(async r => {
+    if (r && r.ok && r.type === 'basic' && await rightFile(href, r)) await c.put(href, r.clone()).catch(() => {}); // 空間滿了就不存，照樣能玩
+    return r;
+  });
+  try { return (await p).clone(); } finally { delete going[id]; }
+}
+async function keepTown(key, r) { // 小鎮首頁有新版：先把它要的檔都存好，才換掉存著的首頁
+  const html = await r.clone().text(), want = townFiles(html), c = await caches.open(TOWN), main = await caches.open(CACHE);
+  if (want.length) {
+    await Promise.all(want.map(f => townFile(f)));
+    for (const f of want) if (!(await c.match(f))) return;
+  }
+  const before = await main.match(key), last = before ? townFiles(await before.text()) : []; // 上一版的檔先留著，可能有分頁正在用
+  await main.put(key, r);
+  const keep = new Set(want.concat(last)); for (const q of await c.keys()) if (!keep.has(q.url)) await c.delete(q);
+}
+async function carryTown(old) { // 換 sw.js 版本號時，把存著的小鎮首頁（和它要的檔）帶到新的快取，沒網路還是能玩
+  const key = townHome(), main = await caches.open(CACHE), c = await caches.open(TOWN); if (await main.match(key)) return;
+  for (const k of old.reverse()) {
+    const o = await caches.open(k), page = await o.match(key); if (!page) continue;
+    for (const f of townFiles(await page.clone().text())) {
+      if (await c.match(f)) continue;
+      const r = await o.match(f.split('?')[0]); if (!r || !(await rightFile(f, r))) return; await c.put(f, r);
+    }
+    return main.put(key, page);
+  }
+}
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -21,11 +67,12 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(CACHE).then(async c => (await c.match(req)) || fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; })));
     return;
   }
+  if (url.searchParams.has('v') && url.href.startsWith(townHome())) { e.respondWith(townFile(url.href, req)); return; }
   // 每一頁、每個檔案各自存，不會把遊戲頁存成首頁
   const key = url.origin + url.pathname.replace(/index\.html$/, '');
   // 網路慢的時候（超過 1.5 秒）先拿這台存好的版本，免得白畫面等很久；新版在背景存好，下次打開就是新的
   const net = (req.mode === 'navigate' ? fetch(req) : fetch(req, { cache: 'no-cache' })).then(r => {
-    if (r && r.ok && r.type === 'basic') { const cp = r.clone(); caches.open(CACHE).then(c => c.put(key, cp)); }
+    if (r && r.ok && r.type === 'basic') { const cp = r.clone(); const kept = key === townHome() ? keepTown(key, cp) : caches.open(CACHE).then(c => c.put(key, cp)); e.waitUntil(kept.catch(() => {})); }
     return r;
   });
   const saved = () => caches.open(CACHE).then(async c => (await c.match(key)) || (await c.match(req, { ignoreSearch: true })));

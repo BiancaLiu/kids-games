@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* 畫畫小鎮上線前的自動檢查（每次推 games/art-town/ 之前跑一次）
    用法：cd tools && npm install && node check-art-town.js [../games/art-town/index.html]
+   0. 每個小檔的指紋、清單、語法都對（tools/town.js lint）；然後把小檔接起來，像瀏覽器一樣執行。
    1. 呼叫頁面裡的 window.townCheck()：每家商店、百貨公司每一樣能買的東西，買了都要有地方出現
       （菜籃、廚房、房子的「買的」、寵物房要有立體圖、寵物吃的、牧場），寵物房真的畫一次看每樣都在。
    2. 真的到每家商店點「買」：買到的數量要增加；寵物房用品要真的出現在寵物房裡。
@@ -9,11 +10,14 @@
    有問題就印出來、結束代碼 1，不要推上去。 */
 const fs = require('fs'), path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
+const { readTown, single, TOWN } = require('./town-lib.js'), { lint } = require('./town.js');
 const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'games', 'art-town', 'index.html'));
 const audioDir = path.join(path.dirname(file), 'audio');
+const town = readTown(path.dirname(file)), lintBad = path.dirname(file) === TOWN ? lint(true) : [];
+if (lintBad.length) { lintBad.forEach(x => console.log('❌ ' + x)); process.exit(1); }
 const vc = new VirtualConsole(), pageErrors = [];
 vc.on('jsdomError', e => { const m = String((e && e.message) || e); if (!/Not implemented/.test(m)) pageErrors.push(m.slice(0, 300)); });
-const dom = new JSDOM(fs.readFileSync(file, 'utf8'), {
+const dom = new JSDOM(path.basename(file) === 'index.html' ? single(town) : fs.readFileSync(file, 'utf8'), {
   url: 'https://biancaliu.github.io/kids-games/games/art-town/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
   beforeParse(w) {
     w.localStorage.setItem('kg_coins', '99999999');

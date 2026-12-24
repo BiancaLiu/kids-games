@@ -1,0 +1,150 @@
+# 畫畫小鎮：哪一區在哪一個檔
+
+`index.html` 只有畫面的骨架（約 25 KB）和檔案清單。每一區的程式、資料、圖、樣式都在自己的資料夾裡，**要改哪裡就只開那一個檔**。
+
+這個資料夾就是唯一的來源。Claude 專案共用資料夾 `art-town/` 裡的舊 `index.html`、`make_public.py`、`patch.js`、`build.py` 是拆檔以前的東西，不要再拿來產生這裡的檔案。
+
+## 改東西的步驟
+
+1. 從下面的表找到檔案；不確定就在 `kids-games/` 執行 `node tools/town.js find 臭豆腐`，它會說在哪個檔的第幾行。
+2. 只改那一個檔。
+3. `node tools/town.js stamp`：更新 `index.html` 裡那個檔的指紋（`?v=`）。**沒跑的話孩子會拿到舊檔**，上線前檢查也不會過。
+4. `sw.js` 的快取版本加一。
+5. `cd tools && npm install && node check-art-town.js`，要看到 ✅ 才能上線。
+6. 想給人先試：`node tools/town.js preview 資料夾` 會做一份私人試玩版（發音要另外打包放 `audio-pack/`）。
+
+兩個人同時改、`index.html` 的 `?v=` 衝突時：兩邊的程式檔都留著，再跑一次 `stamp` 就好。
+
+## 要加東西時改哪裡
+
+| 要加什麼 | 改哪裡 |
+| --- | --- |
+| 一道料理 | `kitchen/dishes.js`：`KC.newR` 加一行，`KC.recCuis` 寫是哪一國；圖放 `kitchen/pics.js`（`KC.ico`，40×40 的 SVG）；發音 `audio/<代號>.mp3` |
+| 一種廚房食材 | `kitchen/dishes.js` 的 `KC.newP`（世界食材行會自動賣）；怎麼來的寫在 `builder/ingredients.js`，步驟圖放 `builder/pics.js` |
+| 海鮮、果汁、田裡能種的食材 | `kitchen/more-dishes.js`；魚的價錢和常見度在 `market/market.js` 的 `SEA` |
+| 物品建造所的一樣東西 | 文字 `builder/items.js`、步驟圖 `builder/pics.js`、小圖示 `builder/icons.js`、對話 `builder/talk.js` |
+| 學校的內容 | `school/data.js`；升學之路 `school/path-data.js` |
+| 商店賣的東西 | `town/shops.js`（百貨公司是 `dept/stores.js`、寵物用品是 `petpark/gear.js`） |
+| 寵物公園的遊戲 | `petpark/petpark.js`；寵物廚房食譜 `petpark/petkitchen.js`；寵物房 `petroom/petroom.js` ＋ `petpark/petroom.js` |
+| 一個國家 | `intl/countries.js`（完整）或 `intl/countries-lite.js`（簡介） |
+| 工廠的產品 | `factory/factory.js` |
+| 農作物、動物、共用的英文名字 | `core/lists.js` |
+| 一個新地方 | 新資料夾 `<區>/<區>.js`，裡面 `TOWN.push('代號'); PLACES.代號 = [圖, 中文, 英文, 顏色];`，在 `town/town.js` 的 `townAct` 接上打開的函式；地圖位置不夠時加 `TSLOT` |
+
+新增檔案時：第一行寫 `/* 【區/檔名.js】說明 */`，把 `'區/檔名.js?v=0000000000'` 加進 `index.html` 的 `FILES`（放在 `core/start.js` 前面），再跑 `stamp`。樣式檔加一行 `<link rel="stylesheet" href="區/檔名.css?v=0000000000">`。
+
+## 怎麼組起來的
+
+- `index.html` 最下面的載入程式把 `FILES` 依照順序抓下來，接成一支程式再執行，跟以前全部寫在同一個檔完全一樣。所以每一區都能用別區的函式和清單；`function` 放在哪個檔都可以先用，`const`／`let` 要等那個檔執行過才能用。
+- **順序有意義**：`TOWN.push(...)` 的先後決定地方在地圖上的位置，也關係到孩子蓋好的房子在哪塊地，不要調換。
+- 每個檔都有指紋（`?v=` 是內容的 SHA-256 前 10 碼）。沒改過的檔不用重新下載；`sw.js` 要整組檔案都拿到、指紋都對，才會換成新版給離線用，所以不會新舊混在一起。
+- 瀏覽器的錯誤訊息寫 `art-town.js:5321` 時，用 `node tools/town.js where 5321` 查是哪個檔的第幾行。
+- 沒有拆出去的：每一區的 HTML 外框（白板、農場、廚房的標題和按鈕）還在 `index.html`；廚房、國際館、工廠有一部分樣式寫在自己的 `.js` 裡。
+
+## 每一區共用的東西
+
+| 要用什麼 | 在哪裡 |
+| --- | --- |
+| 存檔 `get(key)`／`put(key, 值)`、`$()`、`esc()` | `core/save.js` |
+| 小鎮資料 `world()`／`saveWorld(w)`、加減金幣 `addLed()`、`coins()` | `core/wallet.js` |
+| 音效 `S`、提示 `toast()`、對話框 `dialog()`、換分頁 `show()` | `core/ui.js` |
+| 念英文 `speak()`、單字泡泡 `teach()` | `core/speech.js` |
+| 地方頁的外框 `placeHead()`、`showPlace()` | `town/shop-page.js` |
+| 地方頁的點擊先問哪一區 | `town/clicks.js` |
+| 聽對話、小測驗 | `talk/talk.js`（內容 `talk/data.js`） |
+
+## 全部的檔案
+
+<!-- 檔案表開始（stamp 自動產生，請改每個檔第一行的說明） -->
+### 程式（照載入順序）
+
+| 檔案 | 裡面有什麼 |
+| --- | --- |
+| `core/save.js` | 存檔（localStorage）、共用小函式 $ esc rnd uid |
+| `core/lists.js` | 共用清單：房子大小、寶藏、農作物、家具、動物、農產品、英文名字 EN |
+| `core/wallet.js` | 錢包和帳本：金幣、寶石、黃金、畫冊、小鎮資料 world() / saveWorld() |
+| `core/ui.js` | 音效、提示、對話框、彩帶、下面的分頁 show() |
+| `draw/draw.js` | 畫圖白板、把畫放進畫冊、接著畫 |
+| `draw/puzzle.js` | 畫冊和拼圖 |
+| `chest/chest.js` | 寶箱、寶藏、金幣從哪裡來 |
+| `town/shops.js` | 小鎮有哪些地方（TOWN、PLACES）、每家商店賣什麼（SHOPS）、汽車行、粉圓公仔 |
+| `techpark/data.js` | 科技園區：公司、職缺、工作流程、名詞（文字資料） |
+| `techpark/pics.js` | 科技園區：零件小圖（SVG） |
+| `techpark/techpark.js` | 科技園區：畫面和點擊 |
+| `house/ready.js` | 裝潢好的大房子 |
+| `dept/stores.js` | 百貨公司：每層樓的店和商品（DEPT）、公園設施 |
+| `petpark/gear.js` | 寵物專用用品和飼料（在寵物店賣） |
+| `town/town.js` | 小鎮首頁：畫地圖格子、點地方打開哪裡（townAct）、空地蓋房子 |
+| `town/map.js` | 城市地圖：路、走路、縮放、聖誕老公公、和朋友一起玩 |
+| `town/shop-page.js` | 商店頁：打開商店、買東西、買多少 |
+| `school/library.js` | 學校圖書館 |
+| `town/park.js` | 公園 |
+| `school/data.js` | 學校：各教室的內容（課文、保健中心、球場、實驗、電腦、體育…） |
+| `talk/data.js` | 對話：商店、職場的對話內容（**很大**，先用 find 找到那一行） |
+| `school/talk.js` | 學校：更多對話內容 |
+| `talk/talk.js` | 對話：畫面、小測驗、領金幣；汽車小知識 |
+| `builder/items.js` | 物品建造所：每樣東西和步驟的文字（MK）、分類 |
+| `builder/talk.js` | 物品建造所：對話內容 |
+| `builder/icons.js` | 物品建造所：清單上的小圖示 |
+| `builder/pics.js` | 物品建造所：每一步的手畫圖（很大，要改圖才開）（**很大**，先用 find 找到那一行） |
+| `builder/builder.js` | 物品建造所：畫面、動畫、點擊；各地方掛上對話 |
+| `school/school.js` | 學校：分頁、教室、作業、點擊 |
+| `school/path-data.js` | 升學之路：資料（階段、科目、學群、工作薪水、來源） |
+| `school/path.js` | 升學之路：畫面和點擊 |
+| `intl/countries.js` | 國際館：26 個完整國家的內容（**很大**，先用 find 找到那一行） |
+| `intl/countries-lite.js` | 國際館：169 個簡介版國家（詳細內容在 intl-lite.json） |
+| `intl/taiwan.js` | 國際館：台灣 22 縣市的內容 |
+| `intl/maps.js` | 國際館：世界地圖、台灣地圖的形狀 |
+| `intl/flags.js` | 國際館：國旗（SVG）（**很大**，先用 find 找到那一行） |
+| `intl/photos.js` | 國際館：照片對照表（照片在 intl-img/） |
+| `intl/intl.js` | 國際館：畫面、地圖、護照章、小測驗、點擊 |
+| `town/clicks.js` | 地方頁的點擊總機：先問每一區這是不是它的按鈕 |
+| `town/text-en.js` | 醫院、我的店用的英文說明句 |
+| `hospital/hospital.js` | 醫院：科別、認識身體 |
+| `biz/biz.js` | 我的店：學做生意；銀行 |
+| `petroom/petroom.js` | 寵物房：立體房間、用品模型、寵物動作 |
+| `house/room.js` | 房子裡面：立體房間的畫法、家具模型 |
+| `house/xmas.js` | 聖誕大房子：擺設模型和氣氛 |
+| `house/play.js` | 房子裡面：畫房間、佈置、走路、玩家具 |
+| `market/market.js` | 農夫市集：賣價、海鮮清單、買賣 |
+| `funpark/funpark.js` | 兒童遊樂園：8 種遊戲 |
+| `astro/why.js` | 天文館：為什麼（月亮、日食、恐龍…） |
+| `astro/astro.js` | 天文館：太陽系、星座、銀河、四季星空、小測驗 |
+| `dept/dept.js` | 百貨公司：樓層、逛街、買東西、吃東西 |
+| `core/speech.js` | 英文發音：錄音、備用語音、下面的單字泡泡 teach() |
+| `farm/farm.js` | 農場：田地、種子、收成、黃金寶石換金幣 |
+| `farm/ranch.js` | 牧場：餵動物 |
+| `farm/pond.js` | 釣魚池 |
+| `farm/animals.js` | 牧場：加工、選食材、動物商店 |
+| `kitchen/dishes.js` | 廚房：所有料理（RECIPES、KC.newR）、各國分類、飲料、世界食材行的食材 |
+| `kitchen/pics.js` | 廚房：料理和食材的手畫圖（很大，要改圖才開）（**很大**，先用 find 找到那一行） |
+| `builder/ingredients.js` | 物品建造所：廚房食材是怎麼來的（KC.mk，會接到 MK 後面） |
+| `kitchen/more-dishes.js` | 廚房：海鮮料理、新果汁、田裡能種的食材；把食材放進商店 |
+| `kitchen/kitchen.js` | 廚房：畫面、做料理、買齊食材、背景做菜 |
+| `core/town-check.js` | 上線前自動檢查：每樣能買的東西都有地方出現 |
+| `petpark/petroom.js` | 寵物房裡：各種寵物需要的環境、新用品模型和玩法 |
+| `petpark/petpark.js` | 寵物公園：大廳、把戲、5 個遊戲 |
+| `petpark/petkitchen.js` | 寵物廚房：食譜、做飯、餵寵物 |
+| `factory/factory.js` | 我的工廠：7 種工廠、產線、訂單 |
+| `core/start.js` | 大人說明、回樂園按鈕、開始遊戲（一定要放最後一個） |
+
+### 樣式
+
+| 檔案 | 裡面有什麼 |
+| --- | --- |
+| `core/core.css` | 共用：顏色、按鈕、卡片、上下列 |
+| `draw/draw.css` | 畫圖白板 |
+| `draw/puzzle.css` | 畫冊和拼圖 |
+| `chest/chest.css` | 寶箱 |
+| `town/town.css` | 小鎮、商店頁、房子裡面、百貨公司、天文館、科技園區、物品建造所 |
+| `farm/farm.css` | 農場、牧場、廚房的基本樣子 |
+| `core/dialog.css` | 對話框、提示、小螢幕調整 |
+| `hospital/hospital.css` | 醫院 |
+| `biz/biz.css` | 我的店、銀行 |
+| `funpark/funpark.css` | 兒童遊樂園 |
+| `town/map.css` | 城市地圖、聖誕節 |
+| `petpark/petpark.css` | 寵物公園、寵物廚房 |
+| `petroom/petroom.css` | 寵物房 |
+| `school/school.css` | 學校 |
+| `school/path.css` | 升學之路 |
+<!-- 檔案表結束 -->

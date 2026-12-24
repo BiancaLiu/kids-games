@@ -1,0 +1,61 @@
+/* 【town/map.css】城市地圖、聖誕節 */
+/* 小鎮大地圖 */
+.tbox{position:relative;border-radius:22px;overflow:hidden;border:5px solid #7cc95b;background:#bfe3a0}
+.tview{position:relative;overflow:auto;height:calc(100svh - 250px);min-height:340px;max-height:1100px;touch-action:pan-x pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tsizer{position:relative;overflow:hidden}
+.tmapwrap{position:absolute;left:0;top:0;width:1200px;height:2000px;transform-origin:0 0;isolation:isolate;--k:1}
+.tmapwrap .town{position:absolute;inset:0;display:block;background:transparent;background-image:none;padding:0;border:0;border-radius:0;cursor:pointer}
+.tmapwrap .cell{position:absolute;width:112px;min-height:112px;transform:translate(-50%,-50%);cursor:pointer}
+.tbox.far .cell .tag{display:none}.tbox.far .cell b{font-size:62px}.tbox.far .cell.home svg{width:100%}.tbox.far .cell{justify-content:center}
+.troads{position:absolute;inset:0;z-index:-1}.troads svg{display:block}
+.tzoom{position:absolute;right:8px;top:8px;z-index:20;display:flex;flex-direction:column;gap:6px}
+.tzoom button{width:46px;height:46px;border:0;border-radius:14px;background:#fff;font-size:24px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:pointer;line-height:1}
+.tzoom button small{display:block;font-size:10px;font-weight:700}
+.tzhint{position:absolute;left:6px;bottom:6px;z-index:20;background:rgba(255,255,255,.88);border-radius:10px;padding:2px 7px;font-size:11px;font-weight:700;pointer-events:none;max-width:70%}
+.tzhint .zh{font-size:10px}
+.tnear .btn{font-size:14px;padding:6px 10px;line-height:1.2}
+.tlayer{position:absolute;inset:0;z-index:3;pointer-events:none}
+.tlayer>*{pointer-events:auto}
+.tkid,.tfriend{position:absolute;transform:translate(-50%,-78%);scale:var(--k);transform-origin:50% 78%;line-height:1;z-index:6;pointer-events:none;text-align:center}
+.tkid i,.tfriend i{display:block;font-style:normal;font-size:40px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.tkid.flip i,.tfriend.flip i{transform:scaleX(-1)}
+.tkid.walk i{animation:dhop .22s infinite alternate}.tkid.flip.walk i{animation-name:dhopf}
+.tkid em,.tfriend em{display:block;font-style:normal;font-size:11px;font-weight:800;background:#fff;border-radius:8px;padding:1px 5px;margin-top:-2px;white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.tkid em{background:#ffd23f}.tkid em .zh{font-size:10px}
+.tkid::before{position:absolute;left:50%;top:-12px;transform:translateX(-50%);font-size:14px;color:#e5533d;font-weight:900;text-shadow:0 0 3px #fff}
+.tkid[data-d=N]::before{content:'▲'}.tkid[data-d=S]::before{content:'▼'}.tkid[data-d=E]::before{content:'▶';left:calc(50% + 22px);top:10px}.tkid[data-d=W]::before{content:'◀';left:calc(50% - 22px);top:10px}
+.tfriend{pointer-events:auto;border:0;background:none;padding:0;font:inherit;cursor:pointer;transition:left 1.4s linear,top 1.4s linear;z-index:5}
+.tfriend em{background:#c9f0ff}
+.tbub{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-6px) scale(.6);background:#fff;border:3px solid #333;border-radius:14px;padding:4px 9px;font-size:15px;font-weight:800;white-space:nowrap;opacity:0;transition:.18s;pointer-events:none;z-index:9;color:#222}
+.tbub small{display:block;font-size:12px;font-weight:700;color:#666}
+.tbub.on{opacity:1;transform:translate(-50%,-6px) scale(1)}
+.tsanta{position:absolute;transform:translate(-50%,-70%);scale:var(--k);border:0;background:none;padding:0;cursor:pointer;z-index:4;font-size:26px;line-height:1}
+.tsanta .tsl{width:1.9em;height:1.96em;vertical-align:bottom}
+.tsanta i{display:block;font-style:normal;white-space:nowrap;animation:sbob .5s infinite alternate}.tsanta.flip i{transform:scaleX(-1);animation-name:sbobf}
+@keyframes sbob{to{translate:0 -4px}}@keyframes sbobf{to{translate:0 -4px}}
+.tgift{position:absolute;transform:translate(-50%,-60%);scale:var(--k);border:0;background:none;padding:0;font-size:28px;cursor:pointer;z-index:4;animation:gbob 1s infinite alternate;filter:drop-shadow(0 0 6px #fff)}
+.tgift.drop{animation:gdrop .6s ease-out,gbob 1s .6s infinite alternate}
+@keyframes gbob{to{translate:0 -5px}}@keyframes gdrop{from{translate:0 -60px;opacity:0}}
+.tsnow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;display:none}
+.xmas .tsnow{display:block}
+.tsnow i{position:absolute;top:-20px;color:#fff;font-style:normal;text-shadow:0 0 3px #9ab;animation:snowf linear infinite}
+@keyframes snowf{to{transform:translateY(2400px) translateX(30px)}}
+.tpad{position:relative;z-index:30;display:flex;gap:8px;align-items:flex-end;justify-content:space-between;margin-top:10px;pointer-events:none}
+.tpad>*{pointer-events:auto}
+.tside{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.tnear{display:flex;flex-direction:column;gap:6px}.tnear .btn{box-shadow:0 3px 0 rgba(0,0,0,.25);text-align:left}
+.tfr{margin:0;background:#c9f0ff;border-radius:12px;padding:4px 10px;font-weight:700;font-size:14px}.tfr:empty{display:none}
+.tsafe{margin-top:6px}.tsafe #tSafe{background:#fff;border-radius:12px;padding:6px 10px;margin-top:4px;font-size:14px;font-weight:700}.tsafe #tSafe p{margin:4px 0}.tsafe #tSafe[hidden]{display:none}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:3px;background:rgba(255,255,255,.85);border-radius:50%;padding:6px;box-shadow:0 3px 10px rgba(0,0,0,.25);flex:none}
+.dpad button{border:0;border-radius:14px;background:#5b8def;font-size:26px;cursor:pointer;box-shadow:0 3px 0 #3b62b5}
+.dpad button:active{transform:translateY(2px);box-shadow:none}
+.dpad .up{grid-area:1/2}.dpad .lf{grid-area:2/1}.dpad .rt{grid-area:2/3}.dpad .dn{grid-area:3/2}
+.cell .rdy{position:absolute;top:4px;right:6px;font-style:normal;font-size:22px}
+.bobaim{width:1.15em;height:1.15em;vertical-align:-.22em;display:inline-block}
+/* 聖誕節 */
+.xban{background:linear-gradient(90deg,#d62828,#2a9d4b);color:#fff;border-radius:16px;padding:8px 12px;font-weight:800;font-size:18px;margin:0 0 10px;text-align:center}
+.xban small{display:block;font-size:13px;font-weight:700;margin-top:2px}.xban .zh{color:#fff}
+.xmas .cell::before{content:'';position:absolute;left:3px;right:3px;top:-7px;height:11px;background:#fff;border-radius:10px 10px 8px 8px;box-shadow:0 2px 0 rgba(0,0,0,.08);z-index:2}
+.xmas .cell::after{content:'';position:absolute;left:8px;right:8px;top:3px;height:9px;z-index:2;background:radial-gradient(circle,#ff4d4d 0 3px,transparent 3.6px) 0 0/27px 9px repeat-x,radial-gradient(circle,#ffd23f 0 3px,transparent 3.6px) 9px 0/27px 9px repeat-x,radial-gradient(circle,#36c26b 0 3px,transparent 3.6px) 18px 0/27px 9px repeat-x;animation:xblink 1.4s steps(2) infinite}
+.xmas .cell.shopb::before{top:-27px}.xmas .cell.shopb::after{top:-2px}
+@keyframes xblink{50%{filter:hue-rotate(140deg) brightness(1.2)}}

@@ -1,0 +1,18 @@
+/* 【hospital/hospital.css】醫院 */
+/* 醫院 */
+.depts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.dept{background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 3px 8px rgba(120,80,20,.08)}
+.dept .dh{display:flex;gap:10px;align-items:center;background:none;border:0;padding:0;font:inherit;text-align:left;cursor:pointer;width:100%}
+.dept .dh b{font-size:40px;line-height:1}.dept .dh strong{font-size:20px;display:block}.dept .dh small{color:var(--soft);font-weight:700}
+.dept p{margin:6px 0;font-size:15px;line-height:1.5}
+.dt{display:flex;flex-wrap:wrap;gap:6px}.dt button{background:#f2f7ff;border:0;border-radius:99px;padding:6px 10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:36px}
+.bodywrap{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;justify-content:center;margin-bottom:10px}
+.bodysvg{width:min(260px,66vw);height:auto;background:#ddf1ff;border-radius:22px;padding:6px}
+.bodysvg .org{cursor:pointer;transition:opacity .2s}.bodysvg .org:hover{opacity:.85}
+.bodysvg .org.on{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 6px #ffcc00);animation:orgPulse 1s ease-in-out infinite alternate}
+@keyframes orgPulse{to{opacity:.7}}
+.orginfo{flex:1;min-width:220px;max-width:420px;background:#fff;border-radius:20px;padding:14px;box-shadow:0 3px 8px rgba(120,80,20,.08);font-weight:700}
+.orginfo strong{font-size:24px;margin-right:8px}.orginfo p{line-height:1.6;font-size:17px}
+.words button.on{outline:3px solid var(--sun)}
+.words b svg{width:44px;height:36px}
+.bqask{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:10px;font-weight:900;font-size:20px}

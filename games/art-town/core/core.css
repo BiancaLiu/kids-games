@@ -1,0 +1,39 @@
+/* 【core/core.css】共用：顏色、按鈕、卡片、上下列 */
+:root{color-scheme:light;--bg:#fff8ec;--ink:#2a2340;--soft:#5f5878;--card:#fff;--line:#efe3cf;--sun:#ff9f43;--sun2:#e57f16;--y:#ffd23f;--ok:#2f9a3c;--sky:#bfe6ff;--grass:#8fd16a;--grass2:#6bb54a;--soil:#a86f43;--soil2:#7d4f2c;--gem:#3aa8f0;--gold:#f2b705}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img,svg{-webkit-user-drag:none;-webkit-touch-callout:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans TC","Fredoka",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid #3aa8f0;outline-offset:3px;border-radius:12px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:var(--sun);color:#fff;box-shadow:0 3px 0 var(--sun2);position:sticky;top:0;z-index:20}
+header h1{margin:0 auto 0 2px;font:900 clamp(19px,5vw,26px)/1.2 "Noto Sans TC"}
+#kg-cloud-slot{min-width:0;display:flex}
+header h1 small{font:700 12px "Noto Sans TC";background:#fff;color:var(--sun2);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.pill{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.24);border-radius:999px;padding:3px 11px;font-weight:700;font-size:16px;color:#fff;min-height:34px}
+.pill b{font-family:Fredoka;font-size:18px}
+.pill.adult{background:#fff;color:var(--ink);font-size:14px;min-height:34px}
+.ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em}
+main{flex:1;width:100%;max-width:900px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left)) 96px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:3px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:0;font-weight:800;font-size:13px;line-height:1.15;border-radius:14px;padding:4px 0;color:var(--soft)}
+nav button i{font-style:normal;font-size:26px;line-height:1.1}
+nav button[aria-current=page]{background:#fff0dc;color:var(--sun2)}
+h2{font:900 clamp(22px,5.4vw,30px)/1.15 "Noto Sans TC";margin:4px 0 6px}
+.lead{margin:0 0 12px;color:var(--soft);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:8px 22px;font-weight:900;font-size:18px;min-height:52px;background:var(--sun);color:#fff;box-shadow:0 5px 0 var(--sun2)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--sun2)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn.green{background:#3cb44b;box-shadow:0 5px 0 #2a8a36}
+.btn.blue{background:var(--gem);box-shadow:0 5px 0 #1f7fc2}
+.btn.small{min-height:44px;font-size:16px;padding:6px 16px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.card{background:#fff;border-radius:22px;padding:14px;box-shadow:0 4px 14px rgba(120,80,20,.08)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.meter{height:18px;border-radius:99px;background:#f1e6d2;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--y),var(--sun));border-radius:99px;transition:width .4s}
+

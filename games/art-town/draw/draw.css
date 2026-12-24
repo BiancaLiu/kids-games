@@ -1,0 +1,18 @@
+/* 【draw/draw.css】畫圖白板 */
+/* 畫圖 */
+.board{position:relative;width:100%;max-width:820px;margin:0 auto;border-radius:20px;overflow:hidden;box-shadow:0 0 0 6px #fff,0 0 0 9px var(--line),0 8px 22px rgba(120,80,20,.12);background:#fff}
+#cv{display:block;width:100%;height:auto;aspect-ratio:4/3;touch-action:none;cursor:crosshair}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:14px 0 8px}
+.tool{width:52px;height:52px;border-radius:16px;background:#fff;box-shadow:0 3px 0 var(--line);font-size:26px;display:grid;place-items:center;line-height:1}
+.tool[aria-pressed=true]{background:#fff0dc;box-shadow:0 0 0 3px var(--sun) inset,0 3px 0 var(--sun2)}
+.tool small{display:block;font-size:11px;font-weight:700;color:var(--soft)}
+.sw{width:40px;height:40px;min-height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink);transform:scale(1.08)}
+.colors{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.dot{border-radius:50%;background:var(--ink);display:block}
+.stamps{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.stamps button{font-size:28px;width:48px;border-radius:12px;background:#fff}
+.stamps button[aria-pressed=true]{background:#fff0dc;box-shadow:0 0 0 3px var(--sun) inset}
+.chestline{display:flex;align-items:center;gap:10px;margin:10px auto 0;max-width:620px}
+.chestline .meter{flex:1}
+
