@@ -187,7 +187,7 @@ function inCountryHtml() {
     <div class="row mkacts"><button class="btn ghost small" data-indot="0">🔁 Visit again <span class="zh">再玩一次</span></button><button class="btn" data-inback="1">🌏 Next country <span class="zh">去下一個國家</span></button><button class="btn ghost small" data-intab="passport">🛂 My passport <span class="zh">我的護照</span></button></div>`;
   else h += `<div class="inst"><div class="inhd"><small>Stop ${inStep + 1} of ${N} <span class="zh">第 ${inStep + 1} 站／共 ${N} 站</span></small><h3>${S2[0]} ${esc(S2[1])} <span class="zh">${S2[2]}</span></h3><button class="btn small" id="inPageRA">🔊 Read this page <small class="zb">念這一頁</small></button></div><div id="inStepBody">${inStepHtml(c, inStep)}</div></div>
     <div class="row mkacts">${inStep ? '<button class="btn ghost small" data-inprev="1">⬅️ Back <span class="zh">上一站</span></button>' : ''}<button class="btn mkgo" data-ingo="1">${S2[3]} ${esc(S2[4])}<small class="zb">${S2[5]}${inStep === N - 1 ? (done ? '（已經有章了）' : `，拿 ${c.lite ? 5 : 10} 金幣！`) : ''}</small></button></div>`;
-  h += `${c.id === 'tw' ? '<div class="row" style="margin-top:10px"><button class="btn blue" data-intab="tw">🗺️ Explore Taiwan’s cities and counties <span class="zh">認識台灣 22 個縣市</span></button></div>' : ''}</div>
+  h += `${TRIPS[c.id] ? `<div class="row" style="margin-top:10px"><button class="btn blue" data-intrip="${c.id}">✈️ Travel to ${esc(c.en)} <span class="zh">環遊世界：去${c.zh}玩遊戲</span></button></div>` : ''}${c.id === 'tw' ? '<div class="row" style="margin-top:10px"><button class="btn blue" data-intab="tw">🗺️ Explore Taiwan’s cities and counties <span class="zh">認識台灣 22 個縣市</span></button></div>' : ''}</div>
     <div class="scbox mkvocab"><h4>📖 Words <span class="zh">單字</span></h4><div class="row"><button class="btn small" id="inRA">🔊 Read all <small class="zb">全部念</small></button></div><div class="inwords" id="inWords">${inWords(c).map(inWordBtn).join('')}</div></div>
     <div class="intk"></div>`;
   return h;
@@ -235,9 +235,9 @@ function inTwHtml() {
 }
 const inTwVisited = () => { const s = {}; for (const e of Object.values(ledger())) if (e && e.why === 'intl-tw' && e.ref) s[e.ref] = 1; return s; };
 function inPassHtml() {
-  const D = inStamps(), n = Object.keys(D).filter(k => inOf(k)).length;
-  return `<p class="lead">🛂 My passport: ${n} / ${INTL.length} stamps. Finish all the stops in a country to get its stamp: 10 coins for a big trip (10 stops), 5 coins for a short trip (6 stops).<span class="zb">我的護照：${n} / ${INTL.length} 個章。走完一個國家的每一站就能蓋章：長途旅行（10 站）拿 10 金幣，短程旅行（6 站）拿 5 金幣。</span></p>
-    <div class="inpass">${INTL.map(c => `<button data-incc="${c.id}" class="${D[c.id] ? '' : 'no'}">${inFlag(c.id)}${c.zh}<small>${esc(c.en)}</small>${D[c.id] ? '<em>✔ VISITED</em>' : ''}</button>`).join('')}</div>`;
+  const D = inStamps(), V = tpStamps(), n = Object.keys(D).filter(k => inOf(k)).length; // V：環遊世界的旅行章
+  return `<p class="lead">🛂 My passport: ${n} / ${INTL.length} stamps. Finish all the stops in a country to get its stamp: 10 coins for a big trip (10 stops), 5 coins for a short trip (6 stops).<span class="zb">我的護照：${n} / ${INTL.length} 個章。走完一個國家的每一站就能蓋章：長途旅行（10 站）拿 10 金幣，短程旅行（6 站）拿 5 金幣。藍色的 ✈️ 是在「環遊世界」玩過的旅行章。</span></p>
+    <div class="inpass">${INTL.map(c => `<button data-incc="${c.id}" class="${D[c.id] || V[c.id] ? '' : 'no'}">${inFlag(c.id)}${c.zh}<small>${esc(c.en)}</small>${D[c.id] ? '<em>✔ VISITED</em>' : ''}${V[c.id] ? '<em style="color:#0277bd">✈️ TRAVELED</em>' : ''}</button>`).join('')}</div>`;
 }
 /* 小測驗：國旗、首都、景點、食物、打招呼、在哪一洲、神話 */
 function inQuestion() {
@@ -299,7 +299,7 @@ function inMainHtml() {
   else if (inTab === 'passport') h += inPassHtml();
   else if (inTab === 'cred') h += inCredHtml();
   else h += inQuizHtml();
-  if (inTab !== 'cred') h += `<div style="text-align:center;margin-top:12px"><button class="btn small ghost" data-intab="cred">📷 Photo credits <span class="zh">照片來源</span></button></div>`;
+  if (inTab !== 'cred') h += `<div style="text-align:center;margin-top:12px"><button class="btn small blue" data-intrip="1">✈️ Around the World <span class="zh">環遊世界：出發去玩</span></button> <button class="btn small ghost" data-intab="cred">📷 Photo credits <span class="zh">照片來源</span></button></div>`;
   return h;
 }
 function openIntl(keep) {
@@ -370,6 +370,7 @@ function intlClick(e) {
   if (d.incc && !d.inans) { let id = d.incc; if (t.classList.contains('pin')) { let best = 1e9; document.querySelectorAll('#placeView .pin').forEach(g => { if (g.closest('svg') !== t.closest('svg')) return; const r = g.querySelector('circle:not(.hit)').getBoundingClientRect(), dd = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY); if (dd < best) { best = dd; id = g.dataset.incc; } }); } inOpenCountry(id); return true; }
   if (d.intw != null) { S.tap(); raStop(); if (inSel) { inSel = null; inTab = 'tw'; } inTwSel = +d.intw; const r = INTL_TW[inTwSel]; if (!inTwVisited()[r.zh]) { addLed('intl-tw', { coin: 2 }, r.zh); toast(`+2 coins! Welcome to ${r.en}.|+2 金幣！歡迎來到${r.zh}`); } openIntl(true); const sv = document.querySelector('#placeView svg[data-pz="tw"]'); if (sv && sv._pz) sv._pz.to(inTwBox(r)); const cd = $('inTwCard'); if (cd && innerWidth < 700) cd.scrollIntoView({ block: 'start', behavior: 'smooth' }); const sel = inTwSel, sp = () => { if (inTwSel === sel) speak(r.about[0], 'tw' + sel + '_ab'); }; inPack(inTwPk(sel)).then(sp, sp); return true; }
   if (d.intwa) { S.tap(); inTwArea = d.intwa; if (inTwSel != null && inTwArea !== 'all' && INTL_TW[inTwSel].area !== inTwArea) inTwSel = null; openIntl(true); const an = { north: 'Northern Taiwan', central: 'Central Taiwan', south: 'Southern Taiwan', east: 'Eastern Taiwan', islands: 'Outlying islands' }[d.intwa]; if (an) speak(an, 'in_area_' + d.intwa); return true; }
+  if (d.intrip) { S.tap(); raStop(); $('say').hidden = true; if (TRIPS[d.intrip]) { tpCard = d.intrip; tpGo('dest', d.intrip + '_go'); } else tpGo('hall', 'hall'); return true; }
   if (d.intab) { S.tap(); raStop(); inTab = d.intab; inSel = null; if (inTab === 'quiz') { inQ = null; const D = inStamps(); INTL.forEach(c => { if (c.lite && D[c.id]) inPack(c.g); }); } openIntl(); if (inTab === 'tw') speak("Let's explore the cities and counties of Taiwan!", 'in_twgo'); if (inTab === 'map') speak('Tap a country on the map.', 'in_map'); if (inTab === 'quiz') setTimeout(() => { if (inQ && !inQ.done) speak(inQ.cur.say[1], inQ.cur.say[0]); }, 300); return true; }
   if (d.incont) { S.tap(); inCont = d.incont; const mp = document.querySelector('#placeView svg[data-pz="world"]'); if (mp && mp._pz && inTab === 'map') { document.querySelectorAll('[data-incont]').forEach(x => x.classList.toggle('on', x.dataset.incont === inCont)); mp._pz.to(IN_VB[inCont] || IN_VB.all); } else openIntl(true); if (d.incont !== 'all') speak(inCo(d.incont)[2], 'in_co_' + d.incont); return true; }
   if (d.inback) { S.tap(); raStop(); inSel = null; inTab = inTab === 'map' || inTab === 'passport' ? inTab : 'list'; openIntl(); return true; }
