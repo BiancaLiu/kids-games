@@ -27,7 +27,7 @@
 | 商店賣的東西 | `town/shops.js`（百貨公司是 `dept/stores.js`、寵物用品是 `petpark/gear.js`） |
 | 寵物公園的遊戲 | `petpark/petpark.js`；寵物廚房食譜 `petpark/petkitchen.js`（先查那種寵物能不能吃；圖用 `petpark/petkitchen-pics.js` 拼，新食材要加 `PK_BIT`）；寵物房 `petroom/petroom.js` ＋ `petpark/petroom.js` |
 | 一個國家 | `intl/countries.js`（完整）或 `intl/countries-lite.js`（簡介） |
-| 環遊世界的一個國家 | `trip/data.js`：`TRIPS` 加一國、`TRIP_ORDER` 加代號、句子放 `TPS`（發音 `audio/tp_<代號>.mp3`）；當地遊戲放 `trip/games.js`、`trip/games2.js` 到 `games5.js` 的 `TPG.<代號>`；行李和紀念品的圖放 `trip/pics.js`。照片、地圖、國旗直接用國際館的 |
+| 環遊世界的一個國家 | `trip/data.js`：`TRIPS` 加一國、`TRIP_ORDER` 加代號、句子放 `TPS`（發音 `audio/tp_<代號>.mp3`）；當地遊戲放 `trip/games.js`、`trip/games2.js` 到 `games8.js` 的 `TPG.<代號>`；行李和紀念品的圖放 `trip/pics.js`。照片、地圖、國旗直接用國際館的 |
 | 工廠的產品、新的工廠種類 | `factory/factory.js`（`FAC_KINDS`、`FAC_GOODS`、加產線價錢 `FAC_LBASE`）；產品要先在物品建造所有（見上面「物品建造所的一樣東西」），步驟圖放 `builder/pics-factory.js`；發音 `fc_start_`、`fc_done_`、`fc_built_` 開頭 |
 | 工作好好玩的一種職業 | `jobs/data.js`：`JB` 加一種（薪水、努力之路 3 關、上班的事、下班後），人物和背景畫在 `jobs/pics.js`，`jobs/list.js` 的職缺加 `play: '代號'`；後來加的職業整個寫在 `jobs/data2.js`～`data7.js`（制服 `JB_FIT`、人物 `JB_WHO`、地方 `JB_SCENE`、`JB_ORDER`，最後呼叫 `jbLink()` 接上職缺清單）；現成的小關卡在 `jobs/games.js`、`jobs/more.js`、`jobs/play.js`～`play3.js`。英文錄音用 `window.jbTest.say()` 列出代號和句子 |
 | 工作好好玩的產業、職缺、種類 | `jobs/list.js` |
@@ -162,13 +162,18 @@
 | `fate/play.js` | 命運好好玩：動手玩（性格測驗、塔羅、易經、擲筊求籤、星座配對、五行小高手、血型、星空英文） |
 | `trip/data.js` | 環遊世界：每一國的行程、行李、紀念品、旅行小知識、資料來源（文字都在這裡） |
 | `trip/data2.js` | 環遊世界第二批：台灣、法國、肯亞、墨西哥、澳洲（句子、行程、紀念品、資料來源） |
+| `trip/data3.js` | 環遊世界第三批：韓國、越南、印尼、印度、希臘（句子、行程、紀念品、資料來源） |
 | `trip/pics.js` | 環遊世界：手畫小圖（行李、紀念品、挖到的寶物、象形文字、動物） |
 | `trip/pics2.js` | 環遊世界第二批的手畫小圖（紀念品、非洲動物、海底動物、夜市獎品） |
+| `trip/pics3.js` | 環遊世界第三批的手畫小圖（紀念品、木偶、紅毛猩猩） |
 | `trip/games.js` | 環遊世界：遊戲的共用部分，和日本、埃及的當地遊戲（每國 3 個，玩法都不一樣） |
 | `trip/games2.js` | 環遊世界：當地遊戲（巴西 3 個、冰島 3 個） |
 | `trip/games3.js` | 環遊世界：當地遊戲（法國 3 個、肯亞 3 個） |
 | `trip/games4.js` | 環遊世界：當地遊戲（澳洲 3 個、墨西哥 3 個） |
 | `trip/games5.js` | 環遊世界：當地遊戲（台灣 3 個） |
+| `trip/games6.js` | 環遊世界：當地遊戲（韓國 3 個、越南 3 個） |
+| `trip/games7.js` | 環遊世界：當地遊戲（印尼 3 個、印度 3 個） |
+| `trip/games8.js` | 環遊世界：當地遊戲（希臘 3 個） |
 | `trip/trip.js` | 環遊世界：選國家、打包、登機、當地地圖、紀念品、明信片、回家蓋章；和國際館共用地圖、照片、護照 |
 | `core/start.js` | 大人說明、回樂園按鈕、開始遊戲（一定要放最後一個） |
 
