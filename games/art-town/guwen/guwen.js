@@ -138,12 +138,12 @@ const gwQuiz = (QS, k) => async x => { for (let i = 0; i < QS.length; i++) { if 
 async function gwRecite(x) {
   const L = x.P.L, N = L.reduce((n, l) => n + l.z.split(' ').length, 0), ord = gwShuf(Array.from({ length: N }, (_, i) => i));
   for (let r = 0; r < 3; r++) {
-    const hid = new Set(ord.slice(0, Math.ceil(N * [.34, .67, 1][r]))); let c = 0; x.mo(['r1', 'r2', 'r3'][r]);
+    const hid = new Set(ord.slice(0, Math.ceil(N * [.34, .67, 1][r]))); let c = 0; x.mo(['rc1', 'rc2', 'rc3'][r]);
     x.el.innerHTML = `<div class="gwtx ${x.P.k} rec">${L.map(l => `<p class="gwl${gwFit(l)}>${gwZs(l.o, l.z).replace(/data-c/g, () => `data-c="${c}" ${hid.has(c++) ? 'data-hid role="button"' : ''}`)}</p>`).join('')}</div>`;
     x.el.onclick = e => { const b = e.target.closest('[data-hid]'); if (b) { S.tap(); b.classList.add('peek'); setTimeout(() => b.classList.remove('peek'), 1500); } };
     await x.nextBtn('我念好了，打開看看'); gvStop(); x.el.querySelectorAll('[data-hid]').forEach(b => b.removeAttribute('data-hid')); gvSay(L.map(l => l.o), { w: (i, j) => gwLit(i, j) }); await x.nextBtn(r < 2 ? '再難一點 ▶' : '完成 ▶'); gvStop(); gwLit(-1);
   }
-  x.win('r4');
+  x.win('rc4');
 }
 /* 拖動：f(目前位置的比例 {x, y}, 'down'|'move'|'up')，座標換成 svg 裡的 */
 function gwDrag(x, svg, f) {
@@ -152,5 +152,5 @@ function gwDrag(x, svg, f) {
   svg.addEventListener('pointerdown', dn); svg.addEventListener('pointermove', mv); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up); svg.addEventListener('touchmove', e => on && e.preventDefault(), { passive: false });
 }
 /* 大家共用的話 */
-GWP.com = { T: { hi: '嗨，我是小墨，是一滴會說話的墨水。古時候的人，就是用墨水寫字的。跟我一起去玩吧！', r1: '有些字躲起來了！大聲念一遍，念好了再打開看。', r2: '躲起來的字變多了，再念一遍。', r3: '全部都躲起來了，你背得出來嗎？', r4: '太厲害了，整篇都會背了！', rd: '按一下燈籠，聽一句，燈籠就會亮。把燈籠全部點亮吧！點一個詞，還會告訴你意思。' } };
+GWP.com = { T: { hi: '嗨，我是小墨，是一滴會說話的墨水。古時候的人，就是用墨水寫字的。跟我一起去玩吧！', rc1: '有些字躲起來了！大聲念一遍，念好了再打開看。', rc2: '躲起來的字變多了，再念一遍。', rc3: '全部都躲起來了，你背得出來嗎？', rc4: '太厲害了，整篇都會背了！', rd: '按一下燈籠，聽一句，燈籠就會亮。把燈籠全部點亮吧！點一個詞，還會告訴你意思。' } };
 window.gwTest = { GWP, GWST, GV, go: gwGo, st: () => ({ v: gwV, k: gwK, n: gwN }), x: () => gwX, words: k => { const P = GWP[k]; return Object.values(P.T).concat((P.L || []).flatMap(l => [l.o, l.m, ...l.w.filter(w => w[1]).map(w => gwWd(w[0], w[1]))])).concat(P.say || []).map(gvCln); }, key: gvKey };
