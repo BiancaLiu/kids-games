@@ -58,10 +58,10 @@ const gwLit = (i, j) => { const R = $('gw'); if (!R) return; R.querySelectorAll(
 function gwHall() {
   const g = gwGet(), n = gwNext(), all = gwAll(), done = all.filter(k => g.s[k]).length, cur = g.p && GWP[g.p] && !g.s[g.p] && g.q[g.p] ? g.p : '';
   const card = k => { const P = GWP[k], s = g.s[k], poem = GWPO.includes(k); if (!P) return `<button class="gwcard soon ${poem ? 'p' : 'w'}" data-gw="soon"><span class="gwart"><em>${GWNM[k]}</em></span><b>${GWNM[k]}</b><small>還在做</small></button>`; return `<button class="gwcard ${P.k}${k === n ? ' next' : ''}" data-gw="open:${k}"><span class="gwart">${P.art()}</span><b>${P.t}</b><small>${P.k === 'p' ? '古詩' : P.k === 'w' ? '古文' : '先玩這個'}${P.who ? '・' + P.who : ''}</small>${s ? gwStar(s) : k === n ? '<i class="gwnx">玩這個</i>' : ''}</button>`; };
-  return `<div class="gwhero"><div class="gwmow">${gwMo()}</div><div><h2>跟著小墨，去聽古時候的故事</h2><p>${gwFmt(GWP.com.T.hi)} ${gvBtn(GWP.com.T.hi)}</p></div></div>${GVV ? '' : '<p class="gwnote">🔈 試玩版還沒有放朗讀，錄好就會補上。</p>'}
+  return `<div class="gwhero"><div class="gwmow">${gwMo()}</div><div><h2>跟著小墨，去聽古時候的故事</h2><p>${gwFmt(GWP.com.T.hi)} ${gvBtn(GWP.com.T.hi)}</p></div></div>${GVV && !GVP ? '' : `<p class="gwnote">🔈 ${GVV ? '有些篇的朗讀還在錄，錄好就會補上。' : '試玩版還沒有放朗讀，錄好就會補上。'}</p>`}
     ${cur || n ? `<button class="gwbtn wide" data-gw="${cur ? `play:${cur}:${Math.min(g.q[cur], GWP[cur].st.length - 1)}` : 'open:' + n}">${cur ? `接著玩〈${GWP[cur].t}〉` : done ? `下一篇〈${GWP[n].t}〉` : `開始：${GWP[n].t}`} ▶</button>` : '<p class="gwnote">🎉 每一篇都玩過了！可以挑喜歡的再玩一次，也可以試試「背背看」。</p>'}
     ${GWST.map(([t, s, L]) => `<section class="gwsec"><h3>${t}<small>${s}</small></h3><div class="gwgrid${L.length === 1 ? ' one' : ''}">${L.map(card).join('')}</div></section>`).join('')}
-    <details class="gwmore"><summary>給大人的說明</summary><div><p>每一篇都有五關：聽故事、點燈籠聽原文、把意思演出來、只有這一篇才有的遊戲，最後想想現在怎麼用。玩完得到 ${GWPAY} 金幣，每一篇只給一次。</p><p>原文用兩份以上的電子古籍互相比對，注音照教育部《重編國語辭典修訂本》。白話、故事和圖都是我們自己寫、自己畫的。</p>${GVV ? '' : '<p>台灣腔的中文錄音還在準備。現在先用這台裝置自己的中文聲音，有的手機會聽不到。</p>'}</div></details>`;
+    <details class="gwmore"><summary>給大人的說明</summary><div><p>每一篇都有五關：聽故事、點燈籠聽原文、把意思演出來、只有這一篇才有的遊戲，最後想想現在怎麼用。玩完得到 ${GWPAY} 金幣，每一篇只給一次。</p><p>原文用兩份以上的電子古籍互相比對，注音照教育部《重編國語辭典修訂本》。白話、故事和圖都是我們自己寫、自己畫的。</p><p>中文朗讀是電腦合成的台灣腔聲音：用聯發科技的 BreezyVoice（Apache-2.0），聲音樣本來自 Common Voice（CC0）。如果念錯了，請告訴我們。</p></div></details>`;
 }
 /* ---------- 每一篇的封面 ---------- */
 function gwCover(P) {
