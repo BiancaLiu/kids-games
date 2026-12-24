@@ -88,12 +88,15 @@ async function fmLeave() { // 從帳號拿掉，只留在這台：帳號裡的�
     const cur = fPid; s.L = s.L.concat(fmKeep.map(p => { const id = fmId(); if (p.id === cur) s.cur[fKid()] = id; return Object.assign({}, p, { id }); })); s.mode[a] = 'dev'; delete s.acc[a]; fmPut(s); fNet = ''; fPid = null; fMe = null; fLoad(); S.ok(); toast('Removed from the account.|帳號裡的刪掉了，只留在這台'); }
   catch (e) { fNet = fmErr(e); S.no(); toast('It did not work. Try again.|沒有成功，等一下再試一次'); } fRender(true);
 }
-let fmKeep = [], fmOpenT = 0;
+function fmOut() { // 登出或換了帳號：畫面上、記憶體裡、填到一半的，全部清掉，回大廳
+  fmStart(); fMe = null; fPid = null; fVote = {}; fR = null; fF = null; fEd = fAskDel = null; fNet = ''; fmKeep = []; if (typeof fpReset === 'function') fpReset(); fLoad(); fV = 'hall'; const t = $('toast'); if (t) t.hidden = true;
+}
+let fmKeep = [], fmOpenT = 0, fmWas = fAcct(); // fmWas：上次看到的帳號
 function fmOpen() { // 打開這一區：等登入狀態好了，跟帳號對一次
   // 之後每秒看一下：中途登入、登出、剛核准，畫面和按鈕都要跟著換，不然會以為不能存進帳號
   let old = ''; const go = () => {
     if (!$('fate')) return clearInterval(fmOpenT); const st = fmSt(), k = st + '|' + fAcct(); if (k === old) return; old = k; if (st === 'load') return;
-    if (st === 'ok') fmSync(); else if (st === 'out' && (fV === 'fam' || fV === 'hall')) { const s = JSON.stringify(fmList()); fmStart(); if (JSON.stringify(fmList()) !== s || (fPid && !fmList().some(p => p.id === fPid))) { fPid = null; fMe = null; fLoad(); } }
+    const a2 = fAcct(); if (fmWas && fmWas !== a2) fmOut(); fmWas = a2; if (st === 'ok') fmSync();
     if (fV === 'form') { const e = $('fsv'); if (e) e.innerHTML = fSaveBtns(); } else if (fV === 'hall' || fV === 'fam' || fV === 'all') fRender(true);
   };
   clearInterval(fmOpenT); fmOpenT = setInterval(go, 1000); go();
