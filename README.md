@@ -11,7 +11,7 @@
 | Phonics 單字樂園 | 英語 | 6～12 歲 | https://biancaliu.github.io/phonics-word-game/ |
 | 國語生字闖關 | 國語 | 小一～小六 | https://biancaliu.github.io/chinese-shengzi-game/ |
 | 閩南語常用詞 | 閩南語 | 小一～小六 | 同上，網址加 `?sub=tw` |
-| 數學練功房 | 數學 | 小二、小五 | 同上，網址加 `?sub=ma` |
+| 數學練功房 | 數學 | 小一～小六 | 同上，網址加 `?sub=ma` |
 | 自然小科學家 | 自然 | 小三～小六 | 同上，網址加 `?sub=zr` |
 | 社會小達人 | 社會 | 小三～小六 | 同上，網址加 `?sub=sh` |
 | 健康好習慣 | 健康 | 小一～小六 | 同上，網址加 `?sub=jk` |

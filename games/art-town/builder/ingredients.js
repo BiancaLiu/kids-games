@@ -1013,5 +1013,185 @@ KC.mk = [
    ["Boil","煮","Boil it until it is soft.","放進鍋裡煮，煮到軟軟的。","🔥","Boil","煮一煮","🍲 🐙 🔥|bubble"],
    ["Ready","完成","Slice it into a salad, or grill it with sauce!","切片拌進沙拉，或刷上醬汁烤來吃！","😋","Eat","開動","🐙 🥗 🔥 😋|bounce"]
   ]
+ },
+ {
+  "id":"blueberry",
+  "e":"S:blueberry",
+  "en":"Blueberries",
+  "zh":"藍莓",
+  "cat":"ingr",
+  "st":[
+   ["Bush","藍莓樹叢","Blueberries grow on bushes, about as tall as you!","藍莓長在矮矮的樹叢上，大概跟你一樣高！","🌱","Plant","種下去","🌱 🌿|grow"],
+   ["Flower","花","In spring, little white flowers open. They look like tiny bells.","春天開出小白花，看起來像小鈴鐺。","🐝","Buzz","傳花粉","🌿 🐝|bounce"],
+   ["Green","綠果子","The flowers turn into small green berries. They are still sour.","花謝了，長出綠綠的小果子，這時候還很酸。","⏰","Wait","等一等","🌿 🟢 🟢|grow"],
+   ["Blue","變藍","The sun turns them from green to pink to blue.","太陽把它們從綠色曬成粉紅色，再變成藍色。","☀️","Sunshine","曬太陽","☀️ S:blueberry|glow"],
+   ["Pick","採收","Farmers pick the ripe blueberries. The white powder on them is natural.","農夫把成熟的藍莓摘下來。上面白白的粉是天然的。","🤏","Pick","摘下來","🤏 S:blueberry 🧺|bounce"],
+   ["Ready","完成","Wash them and eat! Many pets can have one or two as well.","洗一洗就能吃！很多寵物也可以吃一兩顆。","😋","Eat","開動","💧 S:blueberry 😋|bounce"]
+  ]
+ },
+ {
+  "id":"cantaloupe",
+  "e":"S:cantaloupe",
+  "en":"Cantaloupe",
+  "zh":"哈密瓜",
+  "cat":"ingr",
+  "st":[
+   ["Seed","種子","Melon seeds go into warm, sandy soil.","把瓜的種子種在溫暖的沙土裡。","🌱","Plant","種下去","🌱|grow"],
+   ["Vine","藤蔓","A long vine grows along the ground.","長長的藤蔓沿著地上爬。","💧","Water","澆水","🌿 🌿 💧|grow"],
+   ["Flower","花","Yellow flowers open, and bees visit them.","開出黃色的花，蜜蜂飛來拜訪。","🐝","Buzz","傳花粉","🌼 🐝|bounce"],
+   ["Net","網紋","The melon gets big. Lines like a net grow on its skin.","瓜越長越大，皮上長出像網子一樣的紋路。","☀️","Sunshine","曬太陽","🍈 ☀️|grow"],
+   ["Smell","聞一聞","A ripe melon smells sweet. Farmers pick it then.","成熟的瓜聞起來甜甜的，這時候就可以採收。","👃","Smell","聞一聞","🍈 👃|glow"],
+   ["Ready","完成","Cut it open, take out the seeds, and enjoy the orange fruit!","切開、挖掉籽，享用橘色的果肉！","🔪","Cut","切開","🔪 S:cantaloupe 😋|bounce"]
+  ]
+ },
+ {
+  "id":"greenbean",
+  "e":"S:greenbean",
+  "en":"Green beans",
+  "zh":"四季豆",
+  "cat":"ingr",
+  "st":[
+   ["Seed","種子","Bean seeds are big and easy to plant.","豆子的種子大大的，很好種。","🌱","Plant","種下去","🫘 🌱|grow"],
+   ["Climb","往上爬","The vine climbs up a pole, round and round.","藤蔓繞著竿子，一圈一圈往上爬。","🧗","Climb","爬上去","🌿 🌿|grow"],
+   ["Flower","花","Small white or purple flowers open.","開出白色或紫色的小花。","🐝","Buzz","傳花粉","🌸 🐝|bounce"],
+   ["Pods","豆莢","Long green pods hang down from the vine.","一條條長長的綠豆莢，從藤蔓上垂下來。","💧","Water","澆水","🌿 S:greenbean|grow"],
+   ["Pick","採收","Pick them young, when they snap. Snap!","趁嫩的時候摘下來，一折就斷，啪！","✋","Snap","折斷","✋ S:greenbean|shake"],
+   ["Ready","完成","Cook green beans well before you eat them.","四季豆一定要煮熟才能吃喔。","🔥","Cook","煮一煮","🍳 S:greenbean 😋|bubble"]
+  ]
+ },
+ {
+  "id":"zucchini",
+  "e":"S:zucchini",
+  "en":"Zucchini",
+  "zh":"櫛瓜",
+  "cat":"ingr",
+  "st":[
+   ["Seed","種子","Zucchini seeds are flat and white.","櫛瓜的種子扁扁的、白白的。","🌱","Plant","種下去","🌱|grow"],
+   ["Leaves","大葉子","The plant grows huge leaves, like umbrellas.","長出很大的葉子，像雨傘一樣。","💧","Water","澆水","🌿 ☂️|grow"],
+   ["Flower","花","Big yellow flowers open in the morning.","早上開出大大的黃花。","🐝","Buzz","傳花粉","🌼 🐝|bounce"],
+   ["Grow","長大","Behind the flower, a little zucchini grows very fast.","花的後面長出小櫛瓜，長得很快。","☀️","Sunshine","曬太陽","🌼 S:zucchini|grow"],
+   ["Cut","採收","Farmers cut it while it is small and soft.","農夫趁它還小、還嫩的時候剪下來。","✂️","Cut","剪下來","✂️ S:zucchini|slide"],
+   ["Ready","完成","It looks like a cucumber, but it is a kind of squash!","它看起來像小黃瓜，其實是南瓜的親戚！","😋","Eat","開動","S:zucchini 🍳 😋|bounce"]
+  ]
+ },
+ {
+  "id":"kale",
+  "e":"S:kale",
+  "en":"Kale",
+  "zh":"羽衣甘藍",
+  "cat":"ingr",
+  "st":[
+   ["Seed","種子","Kale grows from tiny round seeds.","羽衣甘藍是從小小的圓種子長出來的。","🌱","Plant","種下去","🌱|grow"],
+   ["Sprout","小苗","Little leaves come up. Give them some water.","冒出小小的葉子，幫它澆澆水。","💧","Water","澆水","🌱 💧|grow"],
+   ["Curly","捲捲葉","The leaves grow big and curly, like lace.","葉子越長越大，邊邊捲捲的，像蕾絲。","☀️","Sunshine","曬太陽","S:kale ☀️|grow"],
+   ["Cold","天氣變冷","Kale likes cold weather. It gets sweeter!","羽衣甘藍喜歡冷天，天氣冷會變得更甜！","❄️","Cool","變涼","S:kale ❄️|glow"],
+   ["Pick","採收","Pick the outside leaves. New leaves keep growing in the middle.","先摘外面的葉子，中間會一直長出新葉子。","✋","Pick","摘下來","✋ S:kale|bounce"],
+   ["Ready","完成","Make a salad or a green smoothie!","可以做沙拉，或打成綠色果昔！","🥗","Mix","拌一拌","S:kale 🥗 😋|bounce"]
+  ]
+ },
+ {
+  "id":"cilantro",
+  "e":"S:cilantro",
+  "en":"Cilantro",
+  "zh":"香菜",
+  "cat":"ingr",
+  "st":[
+   ["Seed","種子","Cilantro seeds are little round balls.","香菜的種子是一顆顆小圓球。","🌱","Plant","種下去","🌱|grow"],
+   ["Sprout","發芽","Thin stems come up in about a week or two.","大約一兩個星期，就冒出細細的莖。","💧","Water","澆水","🌱 💧|grow"],
+   ["Leaves","葉子","The leaves have pretty edges, like little hands.","葉子的邊邊很漂亮，像小小的手。","☀️","Sunshine","曬太陽","S:cilantro ☀️|grow"],
+   ["Smell","聞一聞","It has a strong smell. Some people love it, and some do not!","味道很特別，有人超愛，有人不敢吃！","👃","Smell","聞一聞","S:cilantro 👃|glow"],
+   ["Pick","採收","Farmers pull it up and wash off the soil.","農夫把它拔起來，洗掉泥土。","💦","Wash","洗乾淨","S:cilantro 💦|shake"],
+   ["Ready","完成","Put a little on noodles and soup. Rabbits like it too!","撒一點在麵和湯上面。兔子也喜歡吃！","😋","Eat","開動","S:cilantro 🍜 🐰|bounce"]
+  ]
+ },
+ {
+  "id":"quinoa",
+  "e":"S:quinoa",
+  "en":"Quinoa",
+  "zh":"藜麥",
+  "cat":"ingr",
+  "st":[
+   ["Mountain","高山","Quinoa first came from high mountains in South America.","藜麥最早來自南美洲的高山。","⛰️","Climb","爬上去","⛰️ 🌱|grow"],
+   ["Plant","植物","It grows tall. Taiwan has its own colorful kind, called djulis.","它長得很高。台灣也有自己的彩色品種，叫做紅藜。","💧","Water","澆水","🌿 🌿|grow"],
+   ["Colors","變顏色","The tops turn red, orange and yellow.","上面的穗會變成紅色、橘色和黃色。","☀️","Sunshine","曬太陽","🌾 ☀️|glow"],
+   ["Dry","曬乾","Farmers cut the tops and dry them in the sun.","農夫把穗剪下來，放在太陽下曬乾。","✂️","Cut","剪下來","✂️ 🌾 ☀️|slide"],
+   ["Wash","洗","Shake out the tiny seeds and wash them well.","把小小的種子抖下來，好好洗乾淨。","💦","Wash","洗一洗","S:quinoa 💦|shake"],
+   ["Ready","完成","Cook it like rice. Each seed grows a little tail!","像煮飯一樣煮熟，每一顆都會長出小尾巴！","🔥","Cook","煮一煮","🍲 S:quinoa 😋|bubble"]
+  ]
+ },
+ {
+  "id":"turkey",
+  "e":"S:turkey",
+  "en":"Turkey meat",
+  "zh":"火雞肉",
+  "cat":"ingr",
+  "st":[
+   ["Farm","農場","Turkeys are big birds that live on farms.","火雞是住在農場的大鳥。","🦃","Gobble","咕嚕咕嚕","🦃 🌾|bounce"],
+   ["Eat","吃東西","They eat corn, seeds and grass.","牠們吃玉米、種子和青草。","🌽","Feed","餵一餵","🌽 🦃|bounce"],
+   ["Grow","長大","A turkey can grow heavier than a small child!","火雞可以長得比小小孩還重！","⏰","Wait","等一等","🦃 🦃|grow"],
+   ["Meat","肉","The meat is kept clean and cold, and sent to the store.","肉要保持乾淨、冰涼，再送到商店。","❄️","Cool","冰起來","🥩 ❄️ 🛒|slide"],
+   ["Cook","煮熟","Cook it all the way through. Chiayi in Taiwan is famous for turkey rice!","一定要整塊煮熟。台灣的嘉義最有名的就是火雞肉飯！","🔥","Cook","煮一煮","🔥 S:turkey|glow"],
+   ["Ready","完成","Many families eat turkey at Christmas and Thanksgiving.","很多家庭在聖誕節和感恩節吃火雞。","😋","Eat","開動","S:turkey 🎄 😋|bounce"]
+  ]
+ },
+ {
+  "id":"hay",
+  "e":"🌾",
+  "en":"Hay",
+  "zh":"乾草",
+  "cat":"ingr",
+  "st":[
+   ["Grass","草","Hay starts as tall green grass.","乾草本來是高高的青草。","🌱","Grow","長大","🌱 🌿 🌿|grow"],
+   ["Cut","割草","A farmer cuts the grass on a sunny day.","農夫挑一個大晴天割草。","🚜","Cut","割下來","🚜 🌿|slide"],
+   ["Dry","曬乾","The sun dries the grass for a few days.","太陽把草曬個幾天，就變乾了。","☀️","Dry","曬乾","☀️ 🌾|glow"],
+   ["Turn","翻一翻","Turn it over, so every side gets dry.","翻一翻，讓每一面都乾透。","🔄","Turn","翻一翻","🔄 🌾|shake"],
+   ["Bale","打包","A machine packs the hay into big blocks, called bales.","機器把乾草壓成大大的一捆。","📦","Pack","打包","🚜 📦|squish"],
+   ["Ready","完成","Rabbits and ponies eat hay every day. It keeps their teeth healthy!","兔子和小馬每天都要吃乾草，牙齒才會健康！","🐰","Munch","嚼一嚼","🌾 🐰 🐴|bounce"]
+  ]
+ },
+ {
+  "id":"mealworm",
+  "e":"🐛",
+  "en":"Mealworms",
+  "zh":"麵包蟲",
+  "cat":"ingr",
+  "st":[
+   ["Beetle","甲蟲","A small dark beetle lays tiny eggs.","小小的黑色甲蟲生下很小的卵。","🪲","Look","看一看","🪲 ⚪|glow"],
+   ["Hatch","孵出來","Baby mealworms come out of the eggs. They are baby beetles, not worms!","麵包蟲從卵裡孵出來。牠們是甲蟲的寶寶，不是蚯蚓喔！","🥚","Hatch","孵出來","⚪ 🐛|bounce"],
+   ["Eat","吃東西","They live in oats and eat bits of carrot.","牠們住在燕麥裡，也吃小塊的紅蘿蔔。","🥕","Feed","餵一餵","🥕 🐛|bounce"],
+   ["Skin","脫皮","When they grow, they take off their old skin many times.","長大的時候，會脫掉舊的皮，脫好多次。","👕","Change","脫皮","🐛 ✨|shake"],
+   ["Pack","包裝","Some are dried and packed for pets.","有些會烘乾、包裝起來，給寵物吃。","📦","Pack","打包","🐛 📦|slide"],
+   ["Ready","完成","Hedgehogs, turtles and birds love this snack!","刺蝟、烏龜和鳥都愛這個點心！","🦔","Crunch","咔滋","🐛 🦔 🐢|bounce"]
+  ]
+ },
+ {
+  "id":"pear",
+  "e":"🍐",
+  "en":"Pear",
+  "zh":"梨子",
+  "cat":"ingr",
+  "st":[
+   ["Tree","梨樹","Pears grow on trees in cool places.","梨子長在涼涼地方的樹上。","🌳","Plant","種下去","🌱 🌳|grow"],
+   ["Flower","花","White flowers cover the tree in spring.","春天，整棵樹開滿白花。","🐝","Buzz","傳花粉","🌳 🌸 🐝|bounce"],
+   ["Baby","小梨子","Tiny green pears start to grow.","開始長出小小的綠梨子。","💧","Water","澆水","🌳 💧|grow"],
+   ["Bag","套袋","Farmers put a paper bag on each pear to keep bugs away.","農夫幫每顆梨子套上紙袋，不讓蟲咬。","🛍️","Cover","套起來","🛍️ 🍐|slide"],
+   ["Pick","採收","Take off the bag and pick the pear gently.","把袋子拿掉，輕輕地把梨子摘下來。","🤲","Pick","摘下來","🤲 🍐|bounce"],
+   ["Ready","完成","Juicy and sweet! Take out the seeds before you share it with a pet.","水水甜甜的！分給寵物以前，要先把籽拿掉。","😋","Eat","開動","🍐 😋|bounce"]
+  ]
+ },
+ {
+  "id":"seeds",
+  "e":"🌻",
+  "en":"Sunflower seeds",
+  "zh":"葵花子",
+  "cat":"ingr",
+  "st":[
+   ["Seed","種子","Plant one sunflower seed in the soil.","在土裡種下一顆葵花子。","🌱","Plant","種下去","🌱|grow"],
+   ["Tall","長高","It can grow taller than a grown-up!","它可以長得比大人還高！","💧","Water","澆水","🌿 💧|grow"],
+   ["Flower","開花","A big yellow flower opens. Young sunflowers follow the sun.","開出大大的黃花。年輕的向日葵會跟著太陽轉。","☀️","Sunshine","曬太陽","🌻 ☀️|glow"],
+   ["Seeds","結種子","The middle is full of seeds, hundreds and hundreds!","花的中間長滿種子，有好幾百顆！","🔍","Look","看一看","🌻 🔍|glow"],
+   ["Dry","曬乾","The flower hangs its head and dries. Then the seeds fall out.","花垂下頭、慢慢變乾，種子就可以拿下來了。","👋","Shake","搖一搖","🌻 ⚫ ⚫|drop"],
+   ["Ready","完成","Hamsters and parrots love them. Just a few, they are oily!","三線鼠和鸚鵡都很愛。只能吃幾顆，因為很油！","🐹","Crunch","咔滋","🌻 🐹 🦜|bounce"]
+  ]
  }
 ];

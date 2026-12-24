@@ -538,7 +538,15 @@ const KC = {
   ["sugarcane","🎋","甘蔗","Sugarcane",20],
   ["dates","🟤","椰棗","Dates",25],
   ["clam","🐚","蛤蜊","Clams",30],
-  ["octopus","🐙","章魚","Octopus",50]
+  ["octopus","🐙","章魚","Octopus",50],
+  ["blueberry","🫐","藍莓","Blueberries",30],
+  ["cantaloupe","🍈","哈密瓜","Cantaloupe",40],
+  ["greenbean","🫛","四季豆","Green beans",15],
+  ["zucchini","🥒","櫛瓜","Zucchini",15],
+  ["kale","🥬","羽衣甘藍","Kale",15],
+  ["cilantro","🌿","香菜","Cilantro",10],
+  ["quinoa","🌾","藜麥","Quinoa",20],
+  ["turkey","🦃","火雞肉","Turkey meat",40]
  ],
  "oldPShop":[["duckegg","🥚","鴨蛋","Duck egg",25],["gooseegg","🥚","鵝蛋","Goose egg",35],["goatmilk","🥛","羊奶","Goat milk",30]],
  "newR":[
