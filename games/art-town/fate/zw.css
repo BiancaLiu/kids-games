@@ -41,5 +41,5 @@
 .zsrd{text-align:left;margin-top:6px}
 .zstab td b{white-space:nowrap}@media(max-width:350px){#fate .zspoem{font-size:16px;padding:8px 4px}}
 /* 自己念：右上角一顆按鈕（zw-voice.js） */
-#fate .zvf{position:sticky;top:var(--yvh,0px);z-index:15;background:#4b2fa8;border-radius:0 0 16px 16px;padding:6px 8px;margin:0 -8px 10px}#fate .zvf b{flex:1;min-width:0;font-size:19px}#fate .zvb{flex:none;min-height:44px;min-width:78px;padding:4px 12px;border-radius:999px;background:#ffd84d;color:#3b2a6b;font-size:16px;font-weight:900;line-height:1.2;white-space:nowrap}#fate .zvb.on{background:#fff}#fate .zvb.off{background:#e3dcf5}#fate .zvb:active{transform:scale(.95)}
+#fate .zvf{position:sticky;top:var(--yvh,0px);z-index:15;background:#4b2fa8;border-radius:0 0 16px 16px;padding:6px 8px;margin:0 -8px 10px}#fate .zvf b{flex:1;min-width:0;font-size:19px}#fate .zvb{flex:none;min-height:44px;min-width:78px;padding:4px 12px;border-radius:999px;background:#ffd84d;color:#3b2a6b;font-size:16px;font-weight:900;line-height:1.2;white-space:nowrap}#fate .zvb.on{background:#fff}#fate .zvb.mute{background:#e3dcf5}#fate .zvb:active{transform:scale(.95)}
 #fate .zvnow{outline:3px solid #ffb02e;outline-offset:3px;border-radius:12px}

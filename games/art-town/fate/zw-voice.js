@@ -42,7 +42,7 @@ const zvBtn = () => document.querySelector('#fate .zvb');
 const zvTop = () => { const b = document.querySelector('header'), f = document.querySelector('#fate .ftop'); return (b && getComputedStyle(b).position === 'sticky' ? b.offsetHeight : 0) + (f ? f.offsetHeight : 0); };
 function zvMark() { // 那一顆按鈕的字，還有正在念的那一塊
   const b = zvBtn(), q = ZV.on && ZV.on[ZV.i], off = !ZV.auto; document.querySelectorAll('#fate .zvnow').forEach(e => e.classList.remove('zvnow'));
-  if (b) { b.classList.toggle('on', !!ZV.on); b.classList.toggle('off', off && !ZV.on); b.textContent = ZV.on ? '⏹ 停' : off ? '🔊 念給我聽' : '🔊 再念一次'; b.setAttribute('aria-label', ZV.on ? '停止，先不要念' : '從頭念這一頁'); }
+  if (b) { b.classList.toggle('on', !!ZV.on); b.classList.toggle('mute', off && !ZV.on); b.textContent = ZV.on ? '⏹ 停' : off ? '🔊 念給我聽' : '🔊 再念一次'; b.setAttribute('aria-label', ZV.on ? '停止，先不要念' : '從頭念這一頁'); }
   const e = q && (ZV.b.find(x => x[1] === q.s) || [])[0]; if (!e) return; e.classList.add('zvnow'); if (ZV.eye === q) return; ZV.eye = q; if (ZV.hand) return;
   const r = e.getBoundingClientRect(), T = zvTop() + 10, B = innerHeight - 90; if (r.top < T || (r.bottom > B && r.top > T + 60)) window.scrollBy({ top: r.top - T - 20, behavior: 'smooth' }); // 念到畫面外面就捲過去
 }
