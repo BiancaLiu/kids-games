@@ -54,7 +54,7 @@ GWP.base = {
       await x.wait(5200); x.win('w4');
     } },
     { i: '💡', n: '字少意思多', o: 'o5', run: async x => {
-      await x.wait(gvAuto() ? 5600 : 300); await gwQuiz([{ q: 'q5', o: ['q5a', 'q5b', 'q5c'], y: 'y_5', n: 'n_5', pic: gwBig('日出而作', 'ㄖˋ ㄔㄨ ㄦˊ ㄗㄨㄛˋ') }, { q: 'q6', o: ['q6a', 'q6b', 'q6c'], y: 'y_6', n: 'n_6', pic: gwBig('日入而息', 'ㄖˋ ㄖㄨˋ ㄦˊ ㄒㄧˊ') }], 'w5')(x);
+      await x.rest(300); await gwQuiz([{ q: 'q5', o: ['q5a', 'q5b', 'q5c'], y: 'y_5', n: 'n_5', pic: gwBig('日出而作', 'ㄖˋ ㄔㄨ ㄦˊ ㄗㄨㄛˋ') }, { q: 'q6', o: ['q6a', 'q6b', 'q6c'], y: 'y_6', n: 'n_6', pic: gwBig('日入而息', 'ㄖˋ ㄖㄨˋ ㄦˊ ㄒㄧˊ') }], 'w5')(x);
     } }
   ]
 };

@@ -54,13 +54,13 @@ GWP.zhou = {
       const pic = o => `<svg viewBox="0 0 360 230" class="gwpic" role="img" aria-label="江邊有大樹、房子、橋、石頭"><rect width="360" height="240" fill="#bfe6ff"/>${gwCloud(180, 26, .8)}${gwBg.land(84)}${gwTree(X[0], 96, .82)}${gwHouse(X[1], 96, .6)}<g ${gwST()}><path d="M${X[2] - 36} 96Q${X[2]} 44 ${X[2] + 36} 96H${X[2] + 22}Q${X[2]} 70 ${X[2] - 22} 96Z" fill="#d9785f"/></g>${tk(X[3], 96)}${gwBg.water(104, '#6fb6d2')}<path d="M0 196H360V240H0Z" fill="#4f93b3"/>${o.zone ? X.map((a, i) => `<g data-f="z${i}" class="gwtap"><rect x="${a - 40}" y="164" width="80" height="60" rx="14" fill="#fff" fill-opacity="${o.bad && o.bad.has(i) ? .1 : .3}" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/>${o.bad && o.bad.has(i) ? `<text x="${a}" y="204" font-size="26" text-anchor="middle">🌿</text>` : ''}</g>`).join('') : ''}${o.sw != null ? gwSword(X[o.sw], o.swy || 206, 165, .5) : ''}<g class="gwpan" style="transform:translateX(${o.b}px)">${gwChu({ y: 138, k: .6, a: 'point', f: o.f || 'smile' })}${gwBoat({ y: 148, k: .92 })}${o.mk ? '<path d="M-6 134l10 16M6 134l-12 16" stroke="#ff3b2f" stroke-width="5" stroke-linecap="round"/>' : ''}</g></svg>`;
       x.el.innerHTML = '<div id="gwPc"></div><div class="gwact" style="--n:1" id="gwDo"></div>'; const P = o => { $('gwPc').innerHTML = pic(o); };
       for (let r = 0; r < 3; r++) {
-        const [a, e, t] = RD[r]; let b = a; $('gwDo').innerHTML = ''; P({ b: X[a] }); if (t) { x.mo(t); await x.wait(gvAuto() ? 2600 : 900); } else await x.wait(gvAuto() ? 5600 : 900);
+        const [a, e, t] = RD[r]; let b = a; $('gwDo').innerHTML = ''; P({ b: X[a] }); if (t) { x.mo(t); await x.rest(900); } else await x.rest(900);
         $('gwPc').querySelector('.gwpan'); P({ b: X[a], sw: a, swy: 190, f: 'wow' }); gwSfx('splash'); x.mo('dr'); await x.nextBtn('我記住了 ▶'); P({ b: X[a], mk: 1 }); x.mo('mk'); $('gwDo').innerHTML = `<button data-f="g"><i>⛵</i>${e > a ? '往前走 ➡' : '⬅ 往回走'}</button>`;
         await gwOn(x, $('gwDo'), () => { b += e > a ? 1 : -1; $('gwPc').querySelector('.gwpan').style.transform = `translateX(${X[b]}px)`; gwSfx('splash'); return b === e; }, () => $('gwDo').firstChild); $('gwDo').innerHTML = ''; await x.wait(800); const bad = new Set(), Z = () => P({ b: X[e], mk: 1, zone: 1, bad }); Z(); x.mo('wh');
         await gwOn(x, $('gwPc'), f => { const i = +f[1]; if (i === a) return true; if (bad.has(i)) return; bad.add(i); Z(); x.no(i === e ? 'no1' : 'no2'); }, w => $('gwPc').querySelector(`[data-f=z${w && !bad.has(e) ? e : a}]`));
         P({ b: X[e], mk: 1, sw: a, f: 'laugh' }); x.ok(say[r]); if (r < 2) await x.nextBtn('再來一次 ▶');
       }
-      await x.wait(gvAuto() ? 2600 : 300); x.win('w4');
+      await x.rest(300); x.win('w4');
     } },
     { i: '💡', n: '用用看', o: 'o5', mute: 1, run: gwUse('刻舟求劍', 'ㄎㄜˋ ㄓㄡ ㄑㄧㄡˊ ㄐㄧㄢˋ', 'o5', ['q1', 'q2'], 'w5') }
   ],

@@ -87,6 +87,7 @@ function gwRun(P) {
   const x = gwX = {
     P, T: P.T, el: E, miss: 0, on: f => off.push(f), off: () => { dead = true; off.forEach(f => { try { f(); } catch (e) {} }); }, dead: () => dead,
     wait: ms => new Promise(r => { const i = setTimeout(() => dead || r(), ms); off.push(() => clearTimeout(i)); }),
+    rest: async ms => { if (!gvAuto()) return x.wait(ms); await x.wait(300); const t = Date.now(); while (!dead && GV.b && Date.now() - t < 25000) await x.wait(80); await x.wait(400); }, // 等這一段念完，再往下
     txt: k => (k in P.T ? P.T[k] : k in GWP.com.T ? GWP.com.T[k] : k),
     btn: k => gvBtn([].concat(k).map(x.txt)), p: (k, c = '') => `<p class="${c}">${gwFmt(x.txt(k))} ${x.btn(k)}</p>`,
     say: (k, o) => (gvAuto() || (o && o.w) || (o && o.must) ? gvSay([].concat(k).map(x.txt), o) : Promise.resolve(true)), // 自動念；念完是 true

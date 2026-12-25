@@ -41,7 +41,7 @@ GWP.e = {
       const left = () => ['w', 'g', 'r'].find(k => !C[k]), q = s => x.el.querySelector(s === 'p:g' ? '[data-h]' : `[data-f="${s}"]`);
       await gwOn(x, x.el, (f, b) => { const [a, k] = f.split(':'); if (a === 'c') { if (C[k]) return; sel = k; S.tap(); x.el.querySelectorAll('.gwpots .sel').forEach(z => z.classList.remove('sel')); b.classList.add('sel'); return; } if (C[k]) return; if (!sel) { x.el.querySelectorAll('.gwpots button').forEach(z => z.classList.add('gwnud')); return; } if (sel !== k) return void x.no('nc'); C[k] = V[k][1]; sel = ''; x.el.querySelectorAll('.gwpots .sel').forEach(z => { z.classList.remove('sel'); z.disabled = true; }); $('gwPc').innerHTML = pic(); x.ok({ w: 'cw', g: 'cg', r: 'cr' }[k]); return !left(); }, w => (w && !sel ? q('c:' + left()) : w ? q('p:' + ['w', 'g', 'r'].find(k => k !== sel && !C[k])) : sel ? q('p:' + sel) : q('c:' + left())));
       await x.nextBtn('還有一句 ▶'); x.el.innerHTML = `${gwLnB(x, 1)}<svg viewBox="0 0 360 230" class="gwpic drag" id="gwC"></svg>${gwPb('⬆ 頭往上抬')}`; const D = () => { const t = document.createElement('div'); t.innerHTML = pic(1); $('gwC').innerHTML = t.firstChild.innerHTML; }; D(); x.mo('g4');
-      await gwPath(x, $('gwC'), [[250, 168], [246, 128], [240, 92], [230, 52]], n => { nk = n < 2 ? 'low' : n < 4 ? 'fwd' : 'sing'; D(); }, { r: 44 }); beep([[392, .16], [523, .16], [440, .3]]); x.ok('g4y'); await x.wait(gvAuto() ? 2600 : 300); x.win('w3');
+      await gwPath(x, $('gwC'), [[250, 168], [246, 128], [240, 92], [230, 52]], n => { nk = n < 2 ? 'low' : n < 4 ? 'fwd' : 'sing'; D(); }, { r: 44 }); beep([[392, .16], [523, .16], [440, .3]]); x.ok('g4y'); await x.rest(300); x.win('w3');
     } },
     { i: '🦢', n: '划水', o: 'o4', run: async x => {
       const ft = `<svg viewBox="-20 -22 40 34" width="46" height="38" style="margin:0 auto"><path d="M0-20V-8" stroke="${GI}" stroke-width="8" stroke-linecap="round"/><path d="M0-10L-17 6Q-9 5-6 10Q0 4 6 10Q9 5 17 6Z" fill="#e8452f" ${gwST(2.6)}/></svg>`; let p = 0, last = '', spin = 0, fr = 0; const F = [330, 640, 950], stp = 78, N = 12;
@@ -49,7 +49,7 @@ GWP.e = {
       const ui = () => { $('gwPc').innerHTML = pic(); $('gwCn').innerHTML = F.map((_, i) => `<span class="${i < fr ? 'ok' : ''}">鵝</span>`).join(''); };
       x.el.innerHTML = '<div id="gwPc"></div><div class="gwgot" id="gwCn"></div><div class="gwact" style="--n:2"><button data-f="l">' + ft + '左掌</button><button data-f="r">' + ft + '右掌</button></div>'; ui();
       await gwOn(x, x.el, f => { if (f === last) { if (!spin) { spin = 1; ui(); x.no('tw'); setTimeout(() => { spin = 0; if (!x.dead()) ui(); }, 900); } return; } last = f; spin = 0; p++; gwSfx('splash'); const n = F.filter(a => 60 + p * stp >= a - 60).length; if (n > fr) { fr = n; x.ok('f' + n); } ui(); return fr >= 3; }, w => x.el.querySelector(`[data-f=${w ? last || 'l' : last === 'l' ? 'r' : 'l'}]`));
-      await x.wait(gvAuto() ? 3000 : 400); await gvSay(x.P.L.map(l => l.o)); if (!x.dead()) x.win('w4');
+      await x.rest(400); await gvSay(x.P.L.map(l => l.o)); if (!x.dead()) x.win('w4');
     } },
     { i: '✍️', n: '我也會寫', o: 'o5', run: async x => {
       const A = { ca: '🐱', fi: '🐟', ro: '🐓' }, NM = { ca: '貓', fi: '魚', ro: '公雞' }, G = []; let an = '';

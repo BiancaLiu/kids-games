@@ -44,7 +44,7 @@ GWP.xi = {
       for (tg = 0; tg < 2; tg++) { x.mo('g' + (tg + 1)); x.hint = () => { const d = (tg ? 90 : 0) - nz(a), dd = Math.abs(d) < 90 ? d : d - Math.sign(d) * 180; return { tap: $('gwAr').children[dd > 0 ? 1 : 0] }; }; await new Promise(r => (done = r)); x.hint = null; x.ok('y' + (tg + 1)); await x.nextBtn(tg ? '去別的地方看 ▶' : '再走走看 ▶'); }
       $('gwLn').innerHTML = gwLnB(x, 1); $('gwAr').outerHTML = '<div class="gwact" style="--n:4" id="gwQ"><button data-f="v1">遠</button><button data-f="v2">近</button><button data-f="v3">高</button><button data-f="v4">低</button></div>'; $('gwC').classList.remove('drag'); x.mo('g3'); a = 24; const sn = {};
       const V = { v1: () => { zm = .34; by = 150; ex = gwSu({ x: 90, y: 224, k: .8, a: 'point' }); }, v2: () => { zm = 1.6; by = 226; ex = ''; }, v3: () => { zm = .78; by = 246; ex = `${gwCloud(80, 120, 1.3)}${gwCloud(286, 104, 1.4)}<path d="M-4 40H120Q140 60 120 78H-4Z" fill="#a9cf7f" ${gwST()}/>${gwSu({ x: 74, y: 52, k: .56, a: 'point' })}`; }, v4: () => { zm = 1.28; by = 200; ex = gwSu({ x: 64, y: 226, k: .36, a: 'up', f: 'wow' }); } };
-      await gwOn(x, $('gwQ'), (f, b) => { V[f](); D(); b.classList.add('ok'); sn[f] = 1; x.ok(f); return Object.keys(sn).length > 3; }, () => $('gwQ').querySelector('button:not(.ok)')); await x.wait(gvAuto() ? 3000 : 300); x.win('w3');
+      await gwOn(x, $('gwQ'), (f, b) => { V[f](); D(); b.classList.add('ok'); sn[f] = 1; x.ok(f); return Object.keys(sn).length > 3; }, () => $('gwQ').querySelector('button:not(.ok)')); await x.rest(300); x.win('w3');
     } },
     { i: '🔍', n: '退後一步', o: 'o4', run: async x => {
       const G = [['z1', '鵝', ['鴨子的腳', '太陽'], () => `<rect width="360" height="240" fill="#a9cf7f"/>${gwGoose({ x: 150, y: 214, k: 1.6 })}`, 236, 54], ['z2', '老虎', ['斑馬', '橘子'], () => `<rect width="360" height="240" fill="#8fc46f"/>${gwTig({ x: 160, y: 214, k: 1.9 })}`, 118, 118], ['z3', '一座廟', ['一枝筆', '一條蛇'], () => `<rect width="360" height="240" fill="#bfe6ff"/><path d="M0 200H360V240H0Z" fill="#a9cf7f"/>${gwTemple(180, 212, 1.6)}`, 126, 164]];
@@ -53,7 +53,7 @@ GWP.xi = {
         x.el.innerHTML = `<div id="gwPc"></div><div class="gwact" style="--n:1"><button data-f="b"><i>👣</i>${x.T.bk}</button></div><div class="gwact" style="--n:3" id="gwQ">${O.map(o => `<button data-f="${o}">${o}</button>`).join('')}</div>`; D();
         await gwOn(x, x.el, (f, b) => { if (f === 'b') { if (l < 3) { l++; S.tap(); D(); if (l === 3) b.disabled = true; } return; } if (f !== ok) { b.disabled = true; return void x.no('nn'); } l = 3; D(); x.ok(t); return true; }, w => (w ? x.el.querySelector(`[data-f="${bad[0]}"]:not(:disabled)`) : l < 2 ? x.el.querySelector('[data-f=b]') : [...$('gwQ').children].find(b => b.dataset.f === ok))); x.el.querySelectorAll('.gwact').forEach(e => e.remove()); if (i < 2) await x.nextBtn('猜下一個 ▶');
       }
-      await x.wait(gvAuto() ? 2400 : 300); x.win('w4');
+      await x.rest(300); x.win('w4');
     } },
     { i: '💡', n: '用用看', o: 'o5', mute: 1, run: gwUse('廬山真面目', 'ㄌㄨˊ ㄕㄢ ㄓㄣ ㄇㄧㄢˋ ㄇㄨˋ', 'o5', ['q1', 'q2'], 'w5') }
   ],

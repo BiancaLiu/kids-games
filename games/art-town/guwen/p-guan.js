@@ -57,7 +57,7 @@ GWP.guan = {
     { i: '🏯', n: '爬高樓', o: 'o4', run: async x => {
       const L = x.P.L, pure = i => [...L[i].o].filter(c => /[\u3400-\u9fff]/.test(c)), R = [[0], [1], [2, 3]], F = [['cat', '貓', 'f1'], ['boat', '小船', 'f2'], ['bird', '鸛雀', 'f3']];
       x.el.innerHTML = `<div class="gwfl" id="gwFl"></div><svg viewBox="0 0 360 240" class="gwpic" id="gwVw" role="img" aria-label="從樓上看出去的風景">${gwView(0)}</svg><div id="gwSta"></div>`; const flr = n => { $('gwFl').innerHTML = [3, 2, 1, 0].reverse().map(i => `<span class="${i === n ? 'on' : i < n ? 'ok' : ''}">${i ? '第 ' + i + ' 層' : '門口'}</span>`).join('<i>›</i>'); }; flr(0);
-      await x.wait(gvAuto() ? 6200 : 200); x.mo('c0');
+      await x.rest(200); x.mo('c0');
       for (let n = 0; n < 3; n++) {
         const W = R[n].flatMap(pure), Z = R[n].flatMap(i => L[i].z.split(' ')), N = W.length, tiles = gwShuf(W.map((c, i) => [c, i])), H = 14, sw = 360 / (N + 1.6);
         const hop = k => `<svg viewBox="0 0 360 150" class="gwstairs">${W.map((c, i) => { const y = 140 - (i + 1) * (N > 5 ? 9 : H), a = (i + 1) * sw; return `<rect x="${a}" y="${y}" width="${sw + 1}" height="${150 - y}" fill="${i < k ? '#fff3d0' : '#d9c6a0'}" stroke="${GI}" stroke-width="2.6"/>${i < k ? `<text x="${a + sw / 2}" y="${y + (N > 5 ? 24 : 32)}" text-anchor="middle" font-size="${N > 5 ? 21 : 30}" font-weight="900" class="gwkai" fill="${GI}">${c}</text>` : ''}`; }).join('')}<g class="gwhop" style="transform:translate(${k ? k * sw + sw / 2 : sw / 2}px,${k ? 140 - k * (N > 5 ? 9 : H) : 142}px)">${gwMan({ k: .5, h: 'cap', c: '#5b86c4', b: '#3a3140' })}</g></svg>`;
@@ -67,7 +67,7 @@ GWP.guan = {
         x.mo('c' + (n + 1)); const [k, , f] = F[n], g = $('gwVw').querySelector(`[data-f=${k}]`), bx = g.getBBox(), hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle'), m = g.getCTM(), q = $('gwVw').getCTM(), M = q.inverse().multiply(m); hit.setAttribute('r', 34); hit.setAttribute('fill', 'transparent'); hit.setAttribute('cx', M.a * (bx.x + bx.width / 2) + M.e); hit.setAttribute('cy', M.d * (bx.y + bx.height / 2) + M.f); hit.id = 'gwHit'; hit.style.cursor = 'pointer'; $('gwVw').appendChild(hit);
         const nud = setTimeout(() => hit.classList.add('gwping'), 7000); x.on(() => clearTimeout(nud)); await new Promise(r => { hit.addEventListener('click', e => { e.stopPropagation(); r(); }); }); clearTimeout(nud); hit.remove(); g.classList.add('gwfound'); x.ok(f); if (n < 2) await x.nextBtn('再爬高一層 ▶');
       }
-      await x.wait(gvAuto() ? 2600 : 300); x.win('w4');
+      await x.rest(300); x.win('w4');
     } },
     { i: '💡', n: '用用看', o: 'o5', mute: 1, run: async x => { const H = document.createElement('div'); x.el.appendChild(H); H.innerHTML = gwBig('更上一層樓', 'ㄍㄥˋ ㄕㄤˋ ㄧˋ ㄘㄥˊ ㄌㄡˊ'); x.say('o5'); await x.nextBtn('出題吧 ▶'); H.remove(); await gwQuiz([{ q: 'q1', o: ['q1a', 'q1b', 'q1c'], y: 'y1', n: 'n1' }, { q: 'q2', o: ['q2a', 'q2b', 'q2c'], y: 'y2', n: 'n2' }], 'w5')(x); } }
   ],

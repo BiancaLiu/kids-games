@@ -64,7 +64,7 @@ GWP.she = {
       md = 'w'; D(); $('gwQ').innerHTML = ''; x.ok('yy'); await x.nextBtn('找出多餘的 ▶');
       const G = [['b1', '🐟', ['👟', '🫧', '🌿']], ['b2', '☀️', ['🔦', '☁️', '🐦']], ['b3', '⛄', ['🔥', '❄️', '🎄']]]; x.mo('g5');
       for (let i = 0; i < 3; i++) { const [t, m, A] = G[i], P = gwShuf([0, 1, 2]); x.el.innerHTML = `<div class="gwfoot"><div>${m}</div><div>${P.map(j => `<button data-f="${j}">${A[j]}</button>`).join('')}</div></div>`; await gwOn(x, x.el, (f, b) => { if (+f) { b.classList.add('ok'); return void x.no('bn'); } b.classList.add('gwpull'); x.ok(t); return true; }, w => x.el.querySelector(`[data-f="${w ? 1 : 0}"]`)); if (i < 2) await x.nextBtn('下一個 ▶'); }
-      await x.wait(gvAuto() ? 2600 : 300); x.win('w4');
+      await x.rest(300); x.win('w4');
     } },
     { i: '💡', n: '用用看', o: 'o5', mute: 1, run: gwUse('畫蛇添足', 'ㄏㄨㄚˋ ㄕㄜˊ ㄊㄧㄢ ㄗㄨˊ', 'o5', ['q1', 'q2'], 'w5') }
   ],
