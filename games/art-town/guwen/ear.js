@@ -31,7 +31,7 @@ async function gwEar(x) {
   const bad = (h, f) => { if (dead()) return; foot(`<p class="gwnote">${h}</p>${f ? '<label class="gwbtn b2 wide gwefile">🎤 用手機的錄音機錄<input type="file" accept="audio/*" capture id="geF"></label>' : ''}<button class="gwbtn wide" id="geR">再試一次</button>`); $('geR').onclick = start; if (f) $('geF').onchange = e => { const b = e.target.files[0]; if (b) judge(b); }; };
   async function go() {
     S.tap(); gvStop(); let st; const M = navigator.mediaDevices;
-    try { if (!M || !window.MediaRecorder) throw Error('none'); st = await M.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { return bad(e && e.name === 'NotAllowedError' ? '麥克風沒有打開。請大人在瀏覽器的設定裡，讓這個網頁使用麥克風。' : '這裡不能直接錄音。', true); }
+    try { if (!M || !window.MediaRecorder) throw Error('none'); st = await M.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { return bad(e && e.name === 'NotAllowedError' ? '麥克風沒有打開。請大人在瀏覽器的設定裡，讓這個網頁使用麥克風。' : '這裡不能直接錄音。用手機的 Chrome 或 Safari 打開畫畫小鎮，按一下就可以錄。', true); }
     if (dead()) return st.getTracks().forEach(t => t.stop());
     if (GE.st !== 'ok') { st.getTracks().forEach(t => t.stop()); try { await load(); } catch (e) { return bad('小墨的耳朵下載不下來，看看網路有沒有連上。'); } if (dead()) return; foot('<p class="gwnote">小墨準備好了！</p><button class="gwbtn wide" id="geGo">🎙️ 開始錄音</button>'); $('geGo').onclick = go; return; }
     const C = window.AudioContext || window.webkitAudioContext, ac = new C(), an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(st).connect(an); const m = new MediaRecorder(st), P = [], t0 = Date.now();
