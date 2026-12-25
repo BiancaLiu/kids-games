@@ -91,7 +91,7 @@ function hvPut() { // 每次畫好畫面就叫它：換一頁就整頁念，同�
   const k = hvPk(); if (!k) { HV.at = ''; if (HV.on || HV.wait) hvStop(); return; }
   if (!hvIdx) { hvGet('idx.json', 'json').then(j => { hvIdx = j; hvPut(); }).catch(() => {}); return; } if (k.some(x => !hvIdx[x])) { HV.at = ''; if (HV.on) hvStop(); return; } // 這一頁還沒錄好
   const f = document.querySelector('#fate .ftop'); if (f && !hvBtn()) { const b = document.createElement('button'); b.className = 'hvb'; b.dataset.hg = 'hv'; f.classList.add('hvf'); f.append(b); const h = document.querySelector('header'); $('fate').style.setProperty('--hvh', (h && getComputedStyle(h).position === 'sticky' ? h.offsetHeight : 0) + 'px'); }
-  const at = fV + (fV === 'hls' && hg ? [hg.k, hg.i, hg.end || 0] : fV === 'hm' ? [hgG, fPid, fMe ? 1 : 0] : ''), old = at === HV.at ? HV.b.map(x => x[1]) : [], N = hvAll(), add = N.filter(s => !old.includes(s)), same = at === HV.at; HV.at = at;
+  const at = fV + (fV === 'hls' && hg ? [hg.k, hg.i, hg.end || 0] : fV === 'hm' ? [hgG, fPid, fMe ? 1 : 0] : ''), old = at === HV.at ? HV.b.map(x => x[1]) : [], N = hvAll(), add = N.filter(s => !old.some(o => o === s || o.startsWith(s.trimEnd() + '\n'))), same = at === HV.at; HV.at = at;
   if (HV.auto && add.length) return hvRun(add); if (HV.on && (!same || !N.includes(HV.on[HV.i].s))) hvStop(); else hvMark(); k.forEach(x => hvLoad(x).catch(() => {})); // 先在背景拿這一頁的聲音
 }
 document.addEventListener('toggle', e => { if (e.target.closest && e.target.closest('#fate') && hvPk()) hvPut(); }, true); // 打開「更多」就念裡面的字，收起來就停

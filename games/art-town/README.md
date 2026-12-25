@@ -48,6 +48,13 @@
 - 瀏覽器的錯誤訊息寫 `art-town.js:5321` 時，用 `node tools/town.js where 5321` 查是哪個檔的第幾行。
 - 沒有拆出去的：每一區的 HTML 外框（白板、農場、廚房的標題和按鈕）還在 `index.html`；廚房、國際館、工廠有一部分樣式寫在自己的 `.js` 裡。
 
+### 人類圖學堂的中文錄音
+
+- 聲音：跟古文好好玩同一個（聲音 C），是電腦合成的，不是真人。引擎 [BreezyVoice](https://github.com/mtkresearch/BreezyVoice)（MediaTek Research，Apache-2.0），聲音樣本來自 Mozilla Common Voice 臺灣華語（CC0）。
+- 檔案：`audio/hd/<包>.mp3`（很多句接在一起）和 `audio/hd/idx.json`（每一句在哪裡）。有哪些包寫在 `fate/hd-voice.js` 最上面。`idx.json` 裡沒有的包，那一頁就不會出現按鈕，也不會用手機的機器語音。
+- 改了學堂的文字：重新收集句子（harv.js、list.js）→ 看念法（rd2.py，自己的念法寫在 ov.py）→ 只錄新的句子（rec4.py）→ 查聲調 → packh.py 包起來（會順便換 `HVV`，孩子才不會拿到舊的聲音）→ `stamp`。工具放在頻道資料夾 `art-town/hd/tests/` 和 `art-town/hd/rec/`。
+- 只有一兩個字的詞單獨念會聽不清楚，所以會改成一整句（`HVS` 和 `hvFix`），例如選項「是動力嗎？」。
+
 ## 每一區共用的東西
 
 | 要用什麼 | 在哪裡 |
