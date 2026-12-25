@@ -21,12 +21,15 @@ const nvTxt = e => { // 一塊畫面的字：按鈕、圖、注音都不念
   if (e.matches('.nuopt button')) { const t = e.textContent.trim(), m = t.match(/^(\d+) 號$/); if (m && NUB[m[1]]) return `\n${nuNm(+m[1])}\n`; if ((t.match(/[\u4e00-\u9fff]/g) || []).length < 3) return ''; } // 只有數字、只有一兩個字的選項看得懂，不用念
   const s = [...e.childNodes].map(nvTxt).join(''); return e.tagName === 'SMALL' ? `，${s}，` : /^(P|H3|H4|LI|DIV|BUTTON|BR)$/.test(e.tagName) || (e.tagName === 'B' && e.parentNode.matches('.fdl,#none')) ? `\n${s}\n` : s;
 };
-const nvSay = s => s.replace(/([＝=]) *？/g, '$1 多少？').replace(/ *[＝=] */g, '等於').replace(/ *× */g, '乘').replace(/ *\+ */g, '加').replace(/ *− */g, '減').replace(/➡️?/g, '，').replace(/[（(]([^（）()]*)[）)]/g, (m, x) => (/^[\u3105-\u3129ˊˇˋ˙\s]+$/.test(x) ? '' : `，${x}，`)).replace(/念 [\u3105-\u3129ˊˇˋ˙]+，/g, '') // 只有注音的不用念
+const nvSay = s => s.replace(/[！!]+(?=」[^。，！？\n<])/g, '').replace(/[？?](?=」[^。，！？\n<])/g, '，').replace(/([＝=]) *？/g, '$1 多少？').replace(/ *[＝=] */g, '等於').replace(/ *× */g, '乘').replace(/ *\+ */g, '加').replace(/ *− */g, '減').replace(/➡️?/g, '，').replace(/[（(]([^（）()]*)[）)]/g, (m, x) => (/^[\u3105-\u3129ˊˇˋ˙\s]+$/.test(x) ? '' : `，${x}，`)).replace(/念 [\u3105-\u3129ˊˇˋ˙]+，/g, '') // 只有注音的不用念
   .replace(/　?＋　?/g, '，加上，').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u20E3\u200D⬅⬆⬇→⚡]/gu, ' ').replace(/…+/g, '，').replace(/[・　]/g, '，').replace(/～/g, '到').replace(/／/g, '，')
   .replace(/(^|[^第\d])2 ?(?=[種條個次張格顆位題])/g, '$1兩').replace(/\d+/g, nvNum).replace(/[A-Za-z]+/g, '').replace(/([\u4e00-\u9fff」』，。：]) +(?=[\u4e00-\u9fff「『《])/g, '$1').replace(/[!！；;]/g, '。').replace(/\?/g, '？').replace(/,/g, '，');
 const nvCln = s => s.replace(/[「」『』《》〈〉\s]/g, '').replace(/[，、：]+(?=[，、：。？]|$)/g, '').replace(/^[，、：。]+/, '').replace(/。+$/, '');
 const nvSen = s => (nvSay(s).match(/[^。？\n]+[。？]*/g) || []).filter(x => /[\u4e00-\u9fff]/.test(x));
 const nvKey = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
+/* 只有兩三個字的詞單獨念會聽不清楚，改成念一整句。k：o 選項、其他 */
+const NVS = { 分分看: '一起來分分看', 試試看: '一起來試試看', 換你拼: '現在換你來拼', 也是五: '這次算出來，也是五', 多笑: '每天多笑一笑', 寫日記: '可以寫寫日記', 記帳: '學學看怎麼記帳', 為什麼: '想一想，這是為什麼呢？' };
+const nvFix = (s, k) => nvSen(s).map(x => { const c = nvCln(x), t = c.replace(/？$/, ''), m = c.match(/^([一二三四五六七八九])(主見|合作|表達|條理|變化|照顧|思考|目標|分享)(?:，有(.)顆)?$/); if (m) return `${m[1]}號的力量是${m[2]}` + (m[3] ? `，有${m[3]}顆彈珠` : ''); if (NVS[t]) return NVS[t]; if (t.replace(/[^\u4e00-\u9fff]/g, '').length > 3) return x; return k === 'o' ? `是${t}嗎？` : fV === 'nw' ? `這個詞是${t}` : `這個是${t}`; }).join('\n');
 /* 找錄音：先找整句，沒有就拆成逗號一段一段，再拆引號（跟著命盤組出來的句子） */
 const nvUnits = (s, has) => { const out = [], miss = [], add = (x, g) => { const c = nvCln(x); if (c) { if (has(c)) { out.push([c, g]); return true; } return false; } return true; };
   for (const x of nvSen(s)) { if (add(x, 9)) continue; const L = x.match(/[^，、：]+[，、：]*/g) || []; L.forEach((y, i) => { const g = i === L.length - 1 ? 9 : 4; if (add(y, g)) return; const Q = y.split(/[「」]/).filter(z => nvCln(z)); Q.forEach((z, j) => { if (!add(z, j === Q.length - 1 ? g : 1)) miss.push(nvCln(z)); }); }); }
@@ -77,9 +80,9 @@ function nvBlk() { // → [[哪一塊, 要念的字]]，照畫面從上到下；
   const out = [], R = $('fate'); if (!R) return out; const lib = /^n[cw]/.test(fV);
   for (const e of R.querySelectorAll(NVSEL)) {
     if (e.matches('#fate>.fcard') && !lib && fV !== 'ng') continue; if (!e.offsetParent || e.closest('details:not([open])')) continue; let s;
-    if (lib && e.matches('#fate>.fcard')) { const L = [...e.children], big = L[0].matches('.nufig,.em'); if (big) out.push([e, nvTxt(e)]); else for (const x of L) if (nvSen(nvTxt(x)).length) out.push([x, nvTxt(x)]); continue; }
-    if (e.matches('.nust>h3')) { s = nvTxt(e); let n = e.nextElementSibling; if (n && n.matches('.nuopt') && !n.querySelector(':disabled')) s += '\n' + [...n.children].map(nvTxt).join('\n'); }
-    else s = nvTxt(e);
+    if (lib && e.matches('#fate>.fcard')) { const L = [...e.children], big = L[0].matches('.nufig,.em'); if (big) out.push([e, nvFix(nvTxt(e))]); else for (const x of L) if (nvSen(nvTxt(x)).length) out.push([x, nvFix(nvTxt(x))]); continue; }
+    if (e.matches('.nust>h3')) { s = nvTxt(e); let n = e.nextElementSibling; if (n && n.matches('.nuopt') && !n.querySelector(':disabled')) s = nvFix(s) + '\n' + [...n.children].map(b => nvFix(nvTxt(b).trim().replace(/\n+/g, '，'), 'o')).filter(Boolean).join('\n'); else s = nvFix(s); }
+    else s = nvFix(nvTxt(e));
     if (nvSen(s).length) out.push([e, s]);
   }
   return out;
@@ -89,7 +92,7 @@ function nvPut() { // 每次畫好畫面就叫它：換一頁就整頁念，同�
   const k = nvPk(); if (!k) { NV.at = ''; if (NV.on || NV.wait) nvStop(); return; }
   if (!nvIdx) { nvGet('idx.json', 'json').then(j => { nvIdx = j; nvPut(); }).catch(() => {}); return; } if (k.some(x => !nvIdx[x])) { NV.at = ''; if (NV.on) nvStop(); return; } // 這一頁還沒錄好
   const f = document.querySelector('#fate .ftop'); if (f && !nvBtn()) { const b = document.createElement('button'); b.className = 'nvb'; b.dataset.nu = 'nv'; f.classList.add('nvf'); f.append(b); const h = document.querySelector('header'); $('fate').style.setProperty('--yvh', (h && getComputedStyle(h).position === 'sticky' ? h.offsetHeight : 0) + 'px'); }
-  const at = fV + (fV === 'nls' && nu ? [nu.k, nu.i, nu.end || 0] : fV === 'nm' ? [nuG, fPid] : ''), old = at === NV.at ? NV.b.map(x => x[1]) : [], N = nvAll(), add = N.filter(s => !old.includes(s)), same = at === NV.at; NV.at = at;
+  const at = fV + (fV === 'nls' && nu ? [nu.k, nu.i, nu.end || 0] : fV === 'nm' ? [nuG, fPid] : ''), old = at === NV.at ? NV.b.map(x => x[1]) : [], N = nvAll(), add = N.filter(s => !old.some(o => o === s || o.startsWith(s.trimEnd() + '\n'))), same = at === NV.at; NV.at = at;
   if (NV.auto && add.length) return nvRun(add); if (NV.on && (!same || !N.includes(NV.on[NV.i].s))) nvStop(); else nvMark(); k.forEach(x => nvLoad(x).catch(() => {})); // 先在背景拿這一頁的聲音
 }
 document.addEventListener('toggle', e => { if (e.target.closest && e.target.closest('#fate') && nvPk()) nvPut(); }, true); // 打開「更多」就念裡面的字，收起來就停
