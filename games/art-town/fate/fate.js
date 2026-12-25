@@ -70,6 +70,7 @@ const FOWL = `<svg viewBox="0 0 120 120" class="fowl" aria-hidden="true"><ellips
 const FBZ = [['bazi', '🏯', '八字', 'Eight characters', '四柱、日主、五行'], ['run', '🛤️', '大運', 'Ten-year luck', '十年換一次'], ['year', '📅', '流年', 'This year', '這一年的主題'], ['month', '🗓️', '流月', 'This month', '這個月的主題']]; // 八字六柱這一組：四頁上面都有切換的按鈕
 const FSYS = [['ziwei', '🌌', '紫微斗數', 'Purple star', '12 個宮和 14 顆主星'], ['hd', '🧬', '人類圖', 'Human design', '五種類型、九個中心'], ['astro', '♈', '星座星盤', 'Star signs', '太陽、月亮、上升'], ['ani', '🐲', '十二生肖', 'Chinese zodiac', '你屬什麼動物'], ['num', '🔢', '生命靈數', 'Life number', '生日加起來的數字'], ['nine', '🧿', '九星', 'Nine stars', '一年一顆星'], ['maya', '🌽', '馬雅曆', 'Maya calendar', '260 天轉一圈'], ['stone', '💎', '誕生石', 'Birthstone', '每個月的寶石和花']];
 FVIEW.hall = () => {
+  hgBd1 = 0;
   const T = fMe ? fTypes() : [], tm = Object.fromEntries(T.map(t => [t[0], t]));
   let h = `<div class="fhero">${FOWL}<div><h2>Who am I? ${fHear('Who am I?', '我是誰？', '🦉')}</h2><p>看看古時候和世界各地的人，怎麼用生日和星星來認識自己！</p></div></div>`;
   if (fMe) h += fHallMe(T) + fSaved();
@@ -79,6 +80,7 @@ FVIEW.hall = () => {
   h += `<h3 class="fh">🏯 八字六柱 <small>Six pillars</small></h3><div class="fgrid four">${FBZ.map(s => `<button class="ftile z" data-fv="${s[0]}"><i>${s[1]}</i><b>${s[2]}</b><small>${s[0] === 'bazi' && tm.bazi ? tm.bazi[3] : bt[s[0]] || s[4]}</small></button>`).join('')}</div>`;
   h += `<h3 class="fh">🌈 MBTI 風格・16 型人格 <small>不用生日</small></h3><div class="fgrid three"><button class="ftile m" data-fp="mb:28"><i>🌈</i><b>MBTI 16 型</b><small>28 題，測出四個字母</small></button><button class="ftile m" data-fp="mb:7"><i>🔋</i><b>I 型還是 E 型</b><small>7 題快測</small></button><button class="ftile m" data-fv="mb"><i>📖</i><b>16 型圖鑑</b><small>介紹和每一型</small></button></div><p class="fnt">題目是我們自己寫的練習版，不是官方的 MBTI® 測驗。</p>`;
   h += `<h3 class="fh">🎂 其他用生日算的 <small>Birthday charts</small></h3><div class="fgrid">${FSYS.map(s => `<button class="ftile" data-fv="${s[0]}"><i>${tm[s[0]] ? tm[s[0]][2] : s[1]}</i><b>${s[2]}</b><small>${tm[s[0]] ? tm[s[0]][3] : s[4]}</small></button>`).join('')}</div>`;
+  h += `<h3 class="fh">🎓 學一學 <small>Learn</small></h3>${hgHall()}`;
   h += `<h3 class="fh">🎲 動手玩 <small>Play</small></h3><div class="fgrid">${FPLAY.map(s => `<button class="ftile p" data-fv="${s[0]}"><i>${s[1]}</i><b>${s[2]}</b><small>${s[3]}</small></button>`).join('')}</div>`;
   h += `<details class="fhow fcard"><summary>🤔 這些是真的嗎？</summary><div><p>命理是以前的人想認識自己、安排生活留下來的文化，很有故事，也很好玩。科學家做過實驗，沒有找到「生日可以算出性格或未來」的證據。</p><p>那為什麼常常覺得好準？因為很多句子放在誰身上都有點像，心理學叫「巴納姆效應」（Barnum effect）。所以每一張結果都可以按「像我」或「不太像」，最懂你的人是你自己。</p></div></details>
     <details class="fhow fcard"><summary>🔒 給大人：生日資料怎麼處理</summary><div><ul><li>全部在這台裝置裡計算，不會傳去別的網站。</li><li>按「記住」才會存。預設只存在這台；家長登入後可以選「存進我的帳號」，手機和平板就能共用。</li><li>存進帳號的名單跟孩子的遊戲存檔分開放，別的家庭、一起玩和管理頁都看不到。網站的管理者在資料庫後台還是有辦法打開。</li><li>使用紀錄只會記「來過命運好好玩」，看不到按了什麼。</li><li>在「家人名單」可以刪掉任何一個人，帳號裡的也會一起刪。</li><li>這一區不寫生病、意外、死亡或破財的預言，也不拿來決定看病、花錢或交朋友。</li></ul></div></details>`;
@@ -153,19 +155,11 @@ FVIEW.ziwei = () => {
 };
 
 /* ---------- 人類圖 ---------- */
-const FHPOS = { head: [160, 34], ajna: [262, 74], throat: [300, 168], g: [160, 160], heart: [262, 262], sacral: [160, 302], solar: [58, 262], spleen: [20, 168], root: [58, 74] }; // 自己排的「九顆燈」，不是官方的圖
-function fHdSvg(H) {
-  const ln = {}; FTE.CH.forEach(([a, b]) => { const x = FTE.GC[a], y = FTE.GC[b], k = [x, y].sort().join('-'); ln[k] = ln[k] || 0; if (H.ch.some(c => c[0] === a && c[1] === b)) ln[k]++; });
-  let s = '<defs><radialGradient id="fhg"><stop offset="0" stop-color="#fff6c9"/><stop offset="1" stop-color="#ffc93c"/></radialGradient></defs>';
-  for (const k in ln) { const [x, y] = k.split('-').map(c => FHPOS[c]); s += `<line x1="${x[0]}" y1="${x[1]}" x2="${y[0]}" y2="${y[1]}" stroke="${ln[k] ? '#ffc93c' : '#6b5ba8'}" stroke-width="${ln[k] ? 7 : 2}" stroke-linecap="round"${ln[k] ? '' : ' stroke-dasharray="3 7"'}/>`; }
-  for (const c in FHPOS) { const [x, y] = FHPOS[c], on = H.def.has(c); s += `<g>${on ? `<circle cx="${x}" cy="${y}" r="35" fill="#ffd95e" opacity=".3"/>` : ''}<circle cx="${x}" cy="${y}" r="27" fill="${on ? 'url(#fhg)' : '#efeaff'}" stroke="${on ? '#e5a100' : '#a99bd6'}" stroke-width="3"/><text x="${x}" y="${y - 1}" text-anchor="middle" font-size="19">${FHDCEN[c][1]}</text><text x="${x}" y="${y + 17}" text-anchor="middle" font-size="12" font-weight="800" fill="#3a2d66">${FHDCEN[c][0]}</text></g>`; }
-  return `<svg viewBox="-20 -8 360 350" class="fhd" role="img" aria-label="九個中心：亮的是${[...H.def].map(c => FHDCEN[c][0]).join('、') || '沒有'}">${s}</svg>`;
-}
 FVIEW.hd = () => {
   if (!fMe) return fTop('🧬 人類圖') + fIntro('hd') + fNeed(); const r = fCalc(), H = r.hd, D = fDeepHd(r); let h = fTop('🧬 人類圖', 'all') + fIntro('hd');
   if (fMe.noHour) h += `<div class="fcard"><h3>⏰ 不知道時辰</h3><p>一整天裡，每種類型佔多少時間：</p><div class="fbars">${r.scan.type.map(([k, n]) => `<div><span>${FHD[k][1]} ${FHD[k][0]}</span><i><u style="width:${n}%"></u></i><b>${n}%</b></div>`).join('')}</div><small>下面先用中午 12 點算給你看，只能參考。</small></div>`;
   h += fSum(D.o, '你的類型', D.pts) + `<p class="fnote">👥 ${FHDMORE[H.type][3]}</p>`;
-  h += `<div class="fcard fdark"><h3>我的九顆燈</h3><p class="fsub">亮的燈是固定的力量；沒亮的燈會跟著環境變，能學到很多。</p>${fHdSvg(H)}</div>` + fAcc('hd', D.secs);
+  h += `<div class="fcard fdark"><h3>我的九顆燈</h3><p class="fsub">亮的燈是固定的力量；沒亮的燈會跟著環境變，能學到很多。</p>${hgFull(H)}</div>` + hgDoor('data-fv="hm"', '📖', '一步一步帶我讀', '看不懂沒關係，照著 8 步看就懂', 'day') + fAcc('hd', D.secs);
   h += fHow('怎麼算的？', `<p>把天空分成 64 格（跟易經 64 卦一樣多），看出生時和出生前太陽走 88 度那一刻，13 個天體各在哪一格。兩頭都有的線會亮，燈就跟著亮。</p><div class="fgates"><table><tr><th></th><th>出生前</th><th>出生時</th></tr>${FTE.BODIES.map(b => `<tr><td>${({ Earth: '🌍 地球', NNode: '☊ 北交點', SNode: '☋ 南交點' })[b] || FPLANET[b][0] + ' ' + FPLANET[b][1]}</td><td>${H.D[b].g}.${H.D[b].l}</td><td>${H.P[b].g}.${H.P[b].l}</td></tr>`).join('')}</table></div><p>人類圖是 1987 年以後才有的新系統，混合了星座、易經和其他傳統。這裡的圖和說明都是自己做的，跟任何人類圖機構沒有關係。</p>`);
   return h + fFoot;
 };
@@ -275,6 +269,7 @@ function fClick(e) {
   if (d.fvo) { S.tap(); const [k, v] = d.fvo.split(':'); if (fVote[k] === +v) delete fVote[k]; else fVote[k] = +v; fSave(); return fRender(true); }
   if (d.fpal) { S.tap(); fPal = +d.fpal; return fRender(true); }
   if (d.fp) return fpClick(d.fp, b);
+  if (d.hg) return hgClick(d.hg); // 人類圖學堂（hd.js）
   if (!d.fa) return; const [a, x, y] = d.fa.split(':');
   if (a === 'go') return fSubmit(+x); if (a === 'demo') return fDemo(); if (fmClick(a, x)) return;
   if (a === 'forget' || a === 'mine') { S.ok(); fForget(); fF = null; if (a === 'forget') toast('All clear!|清掉了'); return fGoTo(a === 'mine' ? 'form' : 'hall'); }
