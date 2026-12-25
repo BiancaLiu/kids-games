@@ -49,5 +49,5 @@ async function gwEar(x) {
     foot(`<div class="gwescore"><b>${ok}</b> / ${n} 個字聽到了</div>${ok < n ? '<p class="gwesm">橘色的字小墨沒聽清楚。點一下，聽那一句怎麼念。</p>' : ''}<div class="gwe2"><button class="gwbtn b2" id="geM">▶ 聽我背的</button><button class="gwbtn b2" id="geA">🎙️ 再背一次</button></div>${pi < PT.length - 1 ? '<button class="gwbtn wide" id="geN">下一段 ▶</button>' : `<button class="gwbtn wide" data-gw="open:${gwK}">回到〈${x.P.t}〉</button>`}`);
     $('geM').onclick = e => { e.stopPropagation(); gvStop(); ME.src = url; ME.currentTime = 0; ME.play().catch(() => {}); }; $('geA').onclick = e => { e.stopPropagation(); S.tap(); start(); }; if ($('geN')) $('geN').onclick = e => { e.stopPropagation(); S.tap(); pi++; start(); };
   }
-  x.mo('ea1'); start();
+  start(); x.mo('ea1');
 }
