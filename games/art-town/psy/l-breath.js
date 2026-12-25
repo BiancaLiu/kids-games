@@ -1,0 +1,44 @@
+/* 【psy/l-breath.js】心理學好好玩・第三站：身體的慢慢鍵（身體的快快鍵、數心跳、聞花吹蠟燭四次）。心跳只在這次玩的時候用，不存 */
+const PSBR = { a: 0, b: 0 };
+const psFlow = k => `<g transform="translate(180 178)"><path d="M0 0V-66" stroke="#39a05e" stroke-width="8" stroke-linecap="round"/><path d="M0-22Q26-46 38-26Q22-8 0-22Z" fill="#5cb87a" ${PST}/><g transform="translate(0 -92) scale(${k.toFixed(3)})">${[0, 60, 120, 180, 240, 300].map(r => `<ellipse cx="0" cy="-26" rx="15" ry="22" fill="#ff9cae" ${PST} transform="rotate(${r})"/>`).join('')}<circle r="15" fill="#ffc93c" ${PST}/></g></g>`;
+const psCand = k => `<g transform="translate(180 184)"><rect x="-22" y="-86" width="44" height="86" rx="6" fill="#bfe0f7" ${PST}/><path d="M0-86V-98" ${PST} stroke-width="4"/>${k > .04 ? `<g transform="translate(0 -98) skewX(${(-26 * (1 - k)).toFixed(1)}) scale(${k.toFixed(3)})"><path d="M0-60Q30-24 14-4Q0 8-14-4Q-30-24 0-60Z" fill="#ffb02e" ${PST}/><path d="M0-32Q12-14 6-4Q0 2-6-4Q-12-14 0-32Z" fill="#fff3b0"/></g>` : '<path d="M0-104q-10-14 0-26t0-26" fill="none" stroke="#9fb4c4" stroke-width="5" stroke-linecap="round"/>'}</g>`;
+const psDog = (x, y, k) => psG(x, y, k, `<path d="M42-34Q62-46 58-66" fill="none" stroke="${PI}" stroke-width="13" stroke-linecap="round"/><path d="M42-34Q62-46 58-66" fill="none" stroke="#a9713f" stroke-width="7" stroke-linecap="round"/><path d="M-16-22V0H-2V-16H26V0H42V-26Q50-50 30-54H-8Q-24-46-16-22Z" fill="#a9713f" ${PST}/><path d="M-56-66Q-58-92-30-94Q0-94 2-64Q2-38-22-36H-40L-62-42L-46-52L-66-60Q-64-68-56-66Z" fill="#a9713f" ${PST}/><path d="M-46-52L-62-42L-40-40Z" fill="#ff8a80"/><path d="M-6-92Q18-92 16-60Q8-52-2-62Q-10-76-6-92Z" fill="#6d4526" ${PST}/><ellipse cx="-61" cy="-65" rx="7" ry="5" fill="${PI}"/><circle cx="-33" cy="-74" r="4" fill="${PI}"/><path d="M-44-86L-28-82" ${PST}/><path d="M-14-40Q4-34 10-46" fill="none" stroke="#e8503a" stroke-width="6"/>`);
+const psBeat = async (x, k) => { // 數十五秒的心跳
+  let n = 0; x.put(`<div class="psbox">${x.p(k)}</div><button class="pslampb" id="psLb" aria-label="心跳一下，按一下">${psPic(`<g class="psheart"><path d="M180 172C96 120 104 56 146 56Q172 56 180 84Q188 56 214 56C256 56 264 120 180 172Z" fill="#ff6f6f" ${PST} stroke-width="4"/></g>`, '愛心', 360, 200, '#fdeef3')}</button><p class="psc psbignum" id="psN">準備好，按下面的開始</p>`); await x.next('開始 ▶'); const s = window.psFast ? 1 : 15; let left = s; $('psN').textContent = `還有 ${left} 秒，跳了 0 下`; const B = $('psLb');
+  x.hint = () => B; await new Promise(r => { B.onpointerdown = e => { e.preventDefault(); n++; const g = B.querySelector('.psheart'); g.classList.remove('go'); void g.getBoundingClientRect(); g.classList.add('go'); $('psN').textContent = `還有 ${left} 秒，跳了 ${n} 下`; }; const st = x.every(1000, () => { left--; $('psN').textContent = `還有 ${left} 秒，跳了 ${n} 下`; if (left <= 0) { st(); B.onpointerdown = null; r(); } }); }); x.hint = null; S.ok(); $('psN').textContent = `15 秒，跳了 ${n} 下`; return n;
+};
+PSL.breath = {
+  T: {
+    q: '心跳好快的時候，可以按慢慢鍵嗎？',
+    a1: '突然有一隻大狗對你叫！這時候，你的身體會怎麼樣？按按看。', h1: '心跳變快，把更多的血送到手和腳。', h2: '呼吸變快，吸進更多空氣。', h3: '手心流汗，肌肉也準備好了。', a2: '這是身體的快快鍵。它想保護你，讓你跑得快一點。', a3: '可是上台、考試、吵架的時候，身體也會按下快快鍵。你沒有要逃跑，心還是跳得好快。',
+    b1: '把手放在胸口，或是摸摸脖子的旁邊，找到心跳。按開始以後，心跳一下，就按愛心一下。', bz: '找不到心跳也沒關係，很多人一開始都找不到。', bn: '記住這個數字，等一下再數一次。',
+    c1: '現在來按慢慢鍵。聞一聞花，再吹一吹蠟燭，一共四次。輕輕的就好。如果頭暈，就停下來，跟平常一樣呼吸。', c9: '四次都做完了！感覺一下，身體有沒有不一樣？',
+    d1: '再數一次心跳，看看有沒有改變。', r1: '心跳變慢了一點！你自己按到了慢慢鍵。', r2: '這次沒有變慢，沒有關係。心跳本來就會變來變去，可能是剛才有動，或是數錯了幾下。',
+    y1: '慢慢吐氣的時候，身體會收到一個消息：現在很安全，可以慢下來了。', y2: '美國的研究員，請三百多個小朋友看一分鐘的影片，跟著深呼吸四次。他們的心跳真的變慢了。只看影片，沒有深呼吸的小朋友，心跳就沒有變。', y3: '呼吸不會讓難過的事情不見。可是它可以讓你先穩下來，再想一想怎麼辦。',
+    q1: '快要輪到你上台了，心跳好快。可以先做什麼？', q1a: '聞聞花，吹吹蠟燭，慢慢呼吸四次', q1b: '憋住氣，不要呼吸', q1c: '罵自己不可以緊張', y11: '對！緊張很正常，身體是在幫你準備。', n1: '哪一個，可以按到身體的慢慢鍵？',
+    q2: '深呼吸以後，還是很難過。怎麼辦？', q2a: '去找信任的大人，跟他說', q2b: '不要告訴任何人', y21: '對！慢慢鍵只是第一步。難過的事，不用一個人想辦法。', n2: '一個人藏著，會比較好嗎？',
+    card: '身體有快快鍵，也有慢慢鍵。慢慢吸氣，慢慢吐氣，可以讓自己先穩下來。',
+    home: '今天睡覺以前，跟家人一起聞花、吹蠟燭，慢慢呼吸四次。說說看，做完以後身體有什麼感覺。'
+  },
+  art: () => `<svg viewBox="0 0 360 200" class="pspic" role="img" aria-label="花和蠟燭"><rect width="360" height="200" fill="#fdeef3"/><g transform="translate(-86 0)">${psFlow(1)}</g><g transform="translate(86 0)">${psCand(1)}</g>${psG(180, 194, .7, psWen('sleep'))}</svg>`,
+  st: [
+    { i: '🐕', n: '快快鍵', run: async x => {
+      const on = {}, pic = () => psPic(`${psDog(290, 188, 1.15)}<path d="M206 118l-18-8M204 134h-20M208 150l-18 8" ${PST} stroke-width="4"/>${psF('an', { x: 116, y: 190, k: 1.45, a: 'wow', f: 'fear' })}${[['h1', 116, 122, '❤️'], ['h2', 116, 48, '💨'], ['h3', 70, 98, '💧']].map(([k, a, b, e]) => `<g data-b="${k}" class="pstapg"><circle cx="${a}" cy="${b}" r="26" fill="${on[k] ? '#ffc93c' : '#fff'}" opacity="${on[k] ? .5 : .82}" stroke="#d9608a" stroke-width="3" stroke-dasharray="6 5"/><text x="${a}" y="${b + 9}" font-size="25" text-anchor="middle">${e}</text></g>`).join('')}`, '大狗在叫', 360, 200, '#fdeef3'); x.put(`<div class="psbox">${x.p('a1')}</div><div class="psfig" id="psFg">${pic()}</div><div id="psSay"></div>`); const H = $('psFg'), P = { h1: [116, 122], h2: [116, 48], h3: [70, 98] };
+      await new Promise(r => { x.hint = () => { const k = ['h1', 'h2', 'h3'].find(q => !on[q]); return k ? { svg: H, at: [P[k][0] / 360, P[k][1] / 200] } : null; }; x.ev(H, 'click', e => { const g = e.target.closest('[data-b]'); if (!g) return; e.stopPropagation(); on[g.dataset.b] = 1; S.tap(); H.innerHTML = pic(); $('psSay').innerHTML = `<div class="psbox">${x.p(g.dataset.b)}</div>`; x.hush(); x.read(); if (Object.keys(on).length === 3) r(); }); }); await x.next(); await x.card({ p: ['a2', 'a3'], pic: psPic(`<g transform="translate(110 100)"><circle r="56" fill="#ff8a70" ${PST} stroke-width="5"/>${psTx(0, 12, '快快', 32, { c: '#fff' })}</g><g transform="translate(250 100)"><circle r="56" fill="#7ccf8f" ${PST} stroke-width="5"/>${psTx(0, 12, '慢慢', 32, { c: '#fff' })}</g>`, '快快鍵和慢慢鍵', 360, 200, '#fdeef3'), btn: '下一關 ▶' });
+    } },
+    { i: '❤️', n: '數心跳', run: async x => { PSBR.a = await psBeat(x, 'b1'); $('psE').insertAdjacentHTML('beforeend', x.bub(PSBR.a ? 'bn' : 'bz', 'smile')); x.read(); await x.next('下一關 ▶'); } },
+    { i: '🌸', n: '聞花吹蠟燭', run: async x => {
+      await x.card({ b: 'c1', pic: PSL.breath.art(), btn: '開始 ▶' }); const f = window.psFast ? 20 : 1; let stop = 0;
+      x.put(`<p class="psc psbignum" id="psN">第 1 次</p><div class="psfig" id="psFg">${psPic(psFlow(.6), '花', 360, 200, '#fdeef3')}</div><p class="psc psbignum" id="psT">聞花，慢慢吸氣</p><button class="psbtn b3 wide" id="psSt">我想停下來</button>`); $('psSt').onclick = e => { e.stopPropagation(); stop = 1; };
+      const run = (ms, d) => new Promise(r => { const t0 = performance.now(), tk = () => { if (x.dead()) return; const t = Math.min(1, (performance.now() - t0) / (ms / f)); d(t); if (t < 1 && !stop) requestAnimationFrame(tk); else r(); }; tk(); });
+      for (let i = 0; i < 4 && !stop; i++) { $('psN').textContent = `第 ${i + 1} 次，一共 4 次`; $('psT').textContent = '🌸 聞花，慢慢吸氣'; await run(4000, t => { $('psFg').innerHTML = psPic(psFlow(.6 + .6 * t), '花', 360, 200, '#fdeef3'); }); if (stop) break; $('psT').textContent = '🕯️ 吹蠟燭，慢慢吐氣'; await run(6000, t => { $('psFg').innerHTML = psPic(psCand(1 - t), '蠟燭', 360, 200, '#fdeef3'); }); }
+      if (x.dead()) return; await x.card({ b: 'c9', m: 'sleep', pic: psPic(psG(180, 188, 1.4, psWen('sleep')), '問問閉上眼睛', 360, 200, '#fdeef3'), btn: '下一關 ▶' });
+    } },
+    { i: '💡', n: '再數一次', run: async x => {
+      PSBR.b = await psBeat(x, 'd1'); await x.next('看結果 ▶'); const { a, b } = PSBR; await x.card(a && b ? { h: x.bars([['呼吸前', a, '#ff8a70', `${a} 下`], ['呼吸後', b, '#5cb87a', `${b} 下`]]), b: b < a ? 'r1' : 'r2', m: 'love' } : { b: 'bz' });
+      await x.card({ pic: psPic(`${psF('mei', { x: 180, y: 192, k: 1.4, f: 'calm' })}<path d="M232 96q26-10 44 2t44-2M236 116q24-8 40 2t38 0" fill="none" stroke="#7db6e8" stroke-width="5" stroke-linecap="round"/>`, '慢慢吐氣', 360, 200, '#fdeef3'), p: 'y1' }); await x.card({ pic: psPic(['an', 'bo', 'mei', 'hao', 'yu'].map((k, i) => psF(k, { x: 44 + i * 68, y: 188, k: .85, f: 'calm' })).join('') + `<rect x="126" y="12" width="108" height="66" rx="8" fill="#33415f" ${PST}/><g transform="translate(180 62) scale(.4) translate(-180 -178)">${psFlow(1)}</g>`, '小朋友跟著影片深呼吸', 360, 200, '#fdeef3'), p: ['y2', 'y3'], btn: '下一關 ▶' });
+    } },
+    { i: '🌱', n: '用用看', run: x => x.quiz([{ pic: () => psPic(`<path d="M0 0H70Q60 100 80 200H0ZM360 0H290Q300 100 280 200H360Z" fill="#c8402f" ${PST}/><path d="M60 168H300V200H60Z" fill="#b98448" ${PST}/>${psF('hao', { x: 180, y: 180, k: 1.2, a: 'hold', f: 'fear' })}`, '要上台了', 360, 200, '#fdf0dc'), q: 'q1', o: ['q1a', 'q1b', 'q1c'], y: 'y11', n: 'n1' }, { q: 'q2', o: ['q2a', 'q2b'], y: 'y21', n: 'n2' }]) }
+  ],
+  more: [['給大人：這一課的來源', '<p>Obradović 等人（2021，史丹佛大學）：342 個平均七歲左右的孩子，一半看一分鐘的影片，學四次慢慢呼吸（聞花、吹蠟燭），心跳變慢；看差不多的影片但沒有做呼吸的孩子沒有改變（Greater Good Magazine 的整理）。</p><p>這裡數心跳只是好玩，不是量測，數字也不會存。孩子如果常常心悸、胸悶或喘不過氣，請看醫生。</p>']]
+};
