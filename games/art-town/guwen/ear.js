@@ -52,7 +52,7 @@ async function gwEar(x) {
     if (GE.st !== 'ok') geReady().catch(() => {}); // 第一次：先錄，模型在旁邊下載
     const C = window.AudioContext || window.webkitAudioContext, ac = new C(), an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(st).connect(an); const m = new MediaRecorder(st), P = [], t0 = Date.now();
     rec = { m, st, ac, ok: true }; m.ondataavailable = e => P.push(e.data); m.onstop = () => { const r = rec; rec = null; st.getTracks().forEach(t => t.stop()); ac.close().catch(() => {}); cancelAnimationFrame(r.f); if (r.ok && !dead()) judge(new Blob(P, { type: m.mimeType || 'audio/webm' })); }; m.start();
-    foot('<div class="gwemic"><span class="gwedot"></span><b id="geS">0 秒</b><span class="gwelv"><i id="geV"></i></span></div><button class="gwbtn wide gwestop" id="geX">⏹ 我背完了</button><p class="gwesm gwedl">' + geDlT() + '</p>'); $('geX').onclick = () => { S.tap(); stopRec(); };
+    foot('<div class="gwemic"><span class="gwedot"></span><b id="geS">0 秒</b><span class="gwelv"><i id="geV"></i></span></div><p class="gwesm gwedl">' + geDlT() + '</p><button class="gwbtn wide gwestop" id="geX">⏹ 我背完了</button>'); $('geX').onclick = () => { S.tap(); stopRec(); };
     const D = new Uint8Array(an.fftSize), tick = () => { if (!rec) return; an.getByteTimeDomainData(D); let v = 0; for (const q of D) v = Math.max(v, Math.abs(q - 128)); const s = (Date.now() - t0) / 1000; if ($('geV')) { $('geV').style.width = Math.min(100, v * 1.6) + '%'; $('geS').textContent = Math.floor(s) + ' 秒'; } if (s > 58) return stopRec(); rec.f = requestAnimationFrame(tick); }; tick();
   }
   function stopRec(cancel) { if (!rec) return; if (cancel) rec.ok = false; try { rec.m.stop(); } catch (e) {} }
