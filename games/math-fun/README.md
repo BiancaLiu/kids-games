@@ -13,3 +13,9 @@
 存檔：`kg_best['mf-單元']` 是 1 到 5 級，金幣加在 `kg_coins`（自己答對 2 枚，有看提示 1 枚），設定在 `kg_mf`。
 
 手寫權重的訓練資料：MNIST（npm 套件 `mnist` 裡的 8000 字）加上自己用程式產生的 36000 個筆跡，沒有用任何孩子的字。
+
+## 念題目的聲音
+
+`voice/idx.js` 是錄音目錄（哪一段在哪一包），`voice/p*.json` 是錄音包（每段 mp3 用 base64 存），用到哪一包才下載哪一包。句子由 `js/core.js` 的 `segs`、`clipsOf` 切成小段再接起來；只要有一段沒錄到，整句就改用裝置自己的台灣語音。改了題目的字，要補錄新的小段。換錄音時，`idx.js` 和全部的 `p*.json` 要一起換。
+
+聲音是電腦合成的，不是真人：BreezyVoice（MediaTek Research，Apache-2.0），聲音樣本取自 Common Voice zh-TW（CC0）。

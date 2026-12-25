@@ -87,7 +87,7 @@ function end() {
   const body = `你自己做對了 ${own} 題${g.helped ? `，還學會了 ${g.helped} 題新的` : ''}。`;
   frame(u, `<main class="stage end"><div class="hero ${grew ? 'grow' : ''}">${grew ? `<span class="was">${buddy(u, old)}</span>` : ''}<span class="now">${buddy(u, now, 'joy')}</span></div><h2>${head}</h2><p class="say">${body}</p><div class="steps5" aria-label="練到第 ${now} 級">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= now ? 'on' : ''}">${LV[i]}</i>`).join('')}</div><p class="gain">💰 +${g.coins}</p>
     <div class="ebt"><button type="button" class="go" id="again">${now < 5 ? `再玩一回（${LV[Math.min(5, now + 1)]}）` : '再玩一回'}</button><button type="button" class="sec" id="nxu">換一個玩</button><button type="button" class="lnk" id="all">看我的數寶</button></div></main>`);
-  $('#beads').innerHTML = ''; $('#padm').hidden = true; grew ? S.grow() : S.win(); confetti(grew ? 40 : 20); say(`${head}，${body}`);
+  $('#beads').innerHTML = ''; $('#padm').hidden = true; grew ? S.grow() : S.win(); confetti(grew ? 40 : 20); say(`${head.replace(nm, nm + '，')}，${body}`);
   $('#again').onclick = () => { S.tap(); begin(u.id, null, 1); }; $('#nxu').onclick = () => { S.tap(); const L = UNITS.filter(x => x.g === u.g && x !== u && x.make), z = L.filter(x => !best(x.id)); G = null; if (!L.length) return MF.home(u.g); begin((z.length ? z : L)[Math.floor(Math.random() * (z.length || L.length))].id); }; $('#all').onclick = () => { S.tap(); G = null; MF.album(); };
 }
 MF.play = { get cur() { return cur; }, get G() { return G; }, judge, help };

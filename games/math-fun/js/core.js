@@ -111,7 +111,7 @@ window.MF = (() => {
     if (hasAll(t)) {
       try {
         ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') { ac.resume(); }
-        const list = []; for (const s of S0) { const cs = clipsOf(s); cs.forEach((c, i) => list.push([c, i < cs.length - 1 ? 0 : s.end ? .24 : .015])); }
+        const list = []; for (const s of S0) { const cs = clipsOf(s); cs.forEach((c, i) => list.push([c, i < cs.length - 1 ? -.07 : s.end ? .2 : -.05])); }
         const bufs = await Promise.all(list.map(x => buf(x[0]))); if (me !== tok) return;
         const srcs = []; let at = ac.currentTime + .03; bufs.forEach((b, i) => { const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(at); srcs.push(s); at += b.duration + list[i][1]; });
         AU = { stop() { srcs.forEach(s => { try { s.stop(); } catch (e) {} }); } }; say.used = 'clip'; return;
