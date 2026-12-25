@@ -136,7 +136,7 @@ function renderKitchen() {
   const w = world(); kcFlagsOn();
   const foodThings = [...new Set(RECIPES.flatMap(r => Object.keys(r[4])))].filter(k => !find(CROPS, k) && (!find(PRODUCTS, k) || SEA_THING.includes(k)) && kcThing(k) && (w.things || {})[k] > 0);
   setHTML('pantry', CROPS.filter(c => w.basket[c[0]]).map(c => `<span>${kcE(c[0], c[1])} ${esc(EN[c[0]] || c[2])} ×${fmtN(w.basket[c[0]])} <span class="zh">${c[2]}</span></span>`)
-    .concat(PRODUCTS.filter(p => w.pantry[p[0]]).map(p => `<span>${kcE(p[0], p[1])} ${esc(EN[p[0]] || p[2])} ×${fmtN(w.pantry[p[0]])} <span class="zh">${p[2]}</span></span>`))
+    .concat(PRODUCTS.filter(p => w.pantry[p[0]] && !RN_NOFOOD.has(p[0])).map(p => `<span>${kcE(p[0], p[1])} ${esc(EN[p[0]] || p[2])} ×${fmtN(w.pantry[p[0]])} <span class="zh">${p[2]}</span></span>`))
     .concat(foodThings.map(k => { const g = kcIng(k); return `<span>${kcE(k, g.e)} ${esc(g.en)} ×${fmtN(w.things[k])} <span class="zh">${g.zh}</span></span>`; })).join('')
     || '<span>No ingredients yet. Harvest the field, get eggs and milk at the ranch, or buy food in town.<span class="zb">還沒有食材。先去田地採收、到牧場拿蛋和牛奶，或到小鎮商店買</span></span>');
   if (!kcCu(kcCuis)) kcCuis = 'all';

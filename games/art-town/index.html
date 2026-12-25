@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="chest/chest.css?v=ef1a744779">
 <link rel="stylesheet" href="town/town.css?v=de17c9d6be">
 <link rel="stylesheet" href="farm/farm.css?v=843aee28e1">
+<link rel="stylesheet" href="farm/wild.css?v=61aca073e7">
 <link rel="stylesheet" href="core/dialog.css?v=5efaaa89dc">
 <link rel="stylesheet" href="hospital/hospital.css?v=739574a569">
 <link rel="stylesheet" href="biz/biz.css?v=51cbf199c6">
@@ -137,7 +138,7 @@
   <!-- 農場 -->
   <section id="v-farm" hidden>
     <h2>🌾 My Farm <span class="zh">我的農場</span></h2>
-    <div class="tabs ftabs" id="farmTabs"><button data-ft="field" aria-pressed="true">🌱 Fields <span class="zh">田地</span></button><button data-ft="ranch" aria-pressed="false">🐄 Ranch <span class="zh">牧場</span></button><button data-ft="pond" aria-pressed="false">🎣 Pond <span class="zh">釣魚池</span></button><button data-ft="kitchen" aria-pressed="false">🍳 Kitchen <span class="zh">廚房</span></button></div>
+    <div class="tabs ftabs" id="farmTabs"><button data-ft="field" aria-pressed="true">🌱 Fields <span class="zh">田地</span></button><button data-ft="ranch" aria-pressed="false">🐄 Ranch <span class="zh">牧場</span></button><button data-ft="wild" aria-pressed="false">🦓 Wild meadow <span class="zh">野生草原</span></button><button data-ft="pond" aria-pressed="false">🎣 Pond <span class="zh">釣魚池</span></button><button data-ft="kitchen" aria-pressed="false">🍳 Kitchen <span class="zh">廚房</span></button></div>
     <div id="f-field">
       <p class="lead">Use gold to make a field. The first 12 fields cost 2 gold. After that each new field costs a bit more. You can have up to 35 fields. Buy seeds with coins, plant 1 to 50 seeds, and pick them when they grow. More seeds take longer to grow.<span class="zb">用黃金蓋田。前 12 塊每塊 2 黃金，後面越蓋越貴一點，最多 35 塊。用金幣買種子，一次種 1～50 顆，種下去就會自己長，長大就可以採收。種幾顆就要等幾倍的時間，例如種 5 顆要等 5 倍。</span></p>
       <div id="allPlant" class="card" style="margin-bottom:12px"></div>
@@ -150,13 +151,18 @@
       <p style="margin-top:10px"><button class="btn small goMarket">🧺 Sell at the market <span class="zh">拿去農夫市集賣</span></button></p>
     </div>
     <div id="f-ranch" hidden>
-      <p class="lead">Feed vegetables to your farm animals. When they are full, they give eggs, milk and wool. Pets can live in your house.<span class="zb">用蔬菜餵雞、鴨、鵝、牛、羊，牠們吃飽就會生蛋、產牛奶、長羊毛。貓咪、狗狗和三線鼠是寵物，可以住進房子裡。</span></p>
+      <p class="lead">Feed vegetables to your farm animals. When they are full, they give eggs, milk, wool, silk and more. Pets can live in your house.<span class="zb">用蔬菜餵牧場動物，牠們吃飽就會生蛋、產奶、長毛、吐蠶絲。貓咪、狗狗和三線鼠是寵物，可以住進房子裡。</span></p>
+      <div id="feedAll" class="card" hidden></div>
       <div class="pens" id="pens"></div>
       <div id="procBox"></div>
       <div id="feedBox" class="card" style="margin-top:14px" hidden><strong id="feedTitle"></strong><div class="foods" id="foods" style="margin-top:8px"></div></div>
       <h2 style="margin-top:20px">🛒 Animal Shop <span class="zh">動物商店</span></h2>
       <p class="lead">Buy animals with coins you earn from learning. They start at 1,000 coins.<span class="zb">用學習遊戲賺的金幣買動物，一隻 1000 金幣起。</span></p>
       <div class="shop" id="shop"></div>
+    </div>
+    <div id="f-wild" hidden>
+      <p class="lead">Wild animals live free here. Open the gate, let them eat grass, then ring the bell. Let the grass rest and use another area!<span class="zb">野生動物在這裡自由生活，不關起來，也不用餵。開門讓牠們吃草，再搖鈴叫回來。草吃掉了要休息，換一區放牧吧！</span></p>
+      <div id="wildTop"></div><div id="wildScene"></div><div id="wildBar"></div><div id="wildNote"></div><div id="wildList"></div><div id="wildBag"></div>
     </div>
     <div id="f-pond" hidden>
       <p class="lead">Build a fishing pond and catch fish, crabs and shells! Feed it vegetables. Cook the seafood in your kitchen, or sell it for coins!<span class="zb">蓋一座釣魚池，用蔬菜釣魚、螃蟹和貝類。釣到的海鮮可以拿去廚房煮菜，也可以賣錢！</span></p>
@@ -198,7 +204,7 @@
 (function () {
   var FILES = [
   'core/save.js?v=a27063dff7',
-  'core/lists.js?v=6bf7db8e62',
+  'core/lists.js?v=f7ba92fccd',
   'core/wallet.js?v=12ce1f9618',
   'core/ui.js?v=ff539c7e42',
   'draw/draw.js?v=0d683acac3',
@@ -249,17 +255,21 @@
   'astro/astro.js?v=83039dddf3',
   'dept/dept.js?v=f85fe3a665',
   'core/speech.js?v=713deaa098',
-  'farm/farm.js?v=b6139e2269',
-  'farm/ranch.js?v=75c274d987',
+  'farm/farm.js?v=82de09d640',
+  'farm/ranch.js?v=2e14cc1d8e',
   'farm/pond.js?v=410c42cbdd',
-  'farm/animals.js?v=06d367b745',
+  'farm/feed-all.js?v=3c29b1f510',
+  'farm/animals.js?v=6e69b1b23e',
   'kitchen/dishes.js?v=4ff22692a8',
   'kitchen/pics.js?v=efeeec8e3a',
+  'farm/ranch-pics.js?v=33807a5b90',
+  'farm/more-animals.js?v=24885a4967',
+  'farm/wild.js?v=805368c8f2',
   'builder/ingredients.js?v=69ad92feb7',
   'kitchen/more-dishes.js?v=7093b6d501',
   'kitchen/sea-pics.js?v=655aedf447',
   'kitchen/seafood.js?v=46bdba6ded',
-  'kitchen/kitchen.js?v=9d364527ff',
+  'kitchen/kitchen.js?v=d6c81d41b6',
   'core/town-check.js?v=d08df7f171',
   'petpark/petroom.js?v=76548f41f0',
   'petpark/petpark.js?v=754e02eae7',

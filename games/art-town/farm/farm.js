@@ -3,11 +3,11 @@
 let seedFor = null, farmTab = 'field', feedFor = null, pondDirty = true;
 function renderFarmTab() {
   $('farmTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ft === farmTab));
-  ['field', 'ranch', 'pond', 'kitchen'].forEach(t => ($('f-' + t).hidden = t !== farmTab));
-  if (farmTab === 'field') renderFarm(); if (farmTab === 'ranch') renderRanch(); if (farmTab === 'pond') renderPond(); if (farmTab === 'kitchen') renderKitchen();
+  ['field', 'ranch', 'wild', 'pond', 'kitchen'].forEach(t => ($('f-' + t).hidden = t !== farmTab));
+  if (farmTab === 'field') renderFarm(); if (farmTab === 'ranch') renderRanch(); if (farmTab === 'wild') renderWild(); if (farmTab === 'pond') renderPond(); if (farmTab === 'kitchen') renderKitchen();
 }
 $('farmTabs').onclick = e => { const b = e.target.closest('[data-ft]'); if (!b) return; S.tap(); farmTab = b.dataset.ft; pondDirty = true; feedFor = null; $('feedBox').hidden = true; $('say').hidden = true; renderFarmTab(); };
-const setHTML = (id, html) => { if ($(id).innerHTML !== html) $(id).innerHTML = html; };
+const setHTML = (id, html) => { const el = $(id); if (el.innerHTML === html || (el.__h === html && el.__o === el.innerHTML)) return; el.innerHTML = html; el.__h = html; el.__o = el.innerHTML; }; // 內容一樣就不重畫（瀏覽器會改寫 SVG 的寫法，所以記住上次給的字）
 const fmtLeft = ms => { const s = Math.ceil(ms / 1000); if (s >= 3600) { const h = Math.floor(s / 3600), m = Math.ceil((s % 3600) / 60); return h + ' h' + (m ? ' ' + m + ' min' : ''); } return s >= 60 ? Math.ceil(s / 60) + ' min' : s + ' sec'; };
 // 種幾顆就等幾倍：一顆的時間 × 顆數（以前種的田沒有 dur，照舊用一顆的時間）
 const growMs = (c, n) => c[3] * 1000 * Math.max(1, n || 1);

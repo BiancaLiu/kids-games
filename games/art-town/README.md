@@ -23,6 +23,8 @@
 | 一種廚房食材 | `kitchen/dishes.js` 的 `KC.newP`（世界食材行會自動賣）；怎麼來的寫在 `builder/ingredients.js`，步驟圖放 `builder/pics.js` |
 | 海鮮 | 名字、價錢、分類、料理 `kitchen/seafood.js`；圖 `kitchen/sea-pics.js`（照真的外形畫；料理的圖會自動用同一張）。最早的幾種在 `market/market.js` 的 `SEA` 和 `kitchen/more-dishes.js` |
 | 果汁、田裡能種的食材 | `kitchen/more-dishes.js` |
+| 牧場的一種動物、產品、手作坊的東西 | `farm/more-animals.js`（最上面有寫怎麼加）；動物的圖 `farm/ranch-pics.js`；產品小圖放 `KC.ico`；發音 `audio/<代號>.mp3` |
+| 野生草原的一種動物或一區 | `farm/wild.js`：`WD_ANI`、`WD_ZONES`；圖 `farm/ranch-pics.js`；發音 `wa_…`、筆記 `wf_動物_0`、`wf_動物_1` |
 | 物品建造所的一樣東西 | 文字 `builder/items.js`、步驟圖 `builder/pics.js`、小圖示 `builder/icons.js`、對話 `builder/talk.js` |
 | 易經學堂 | 課和玩法 `fate/yi.js`（L1～L3、學堂首頁）、`fate/yi-more.js`（L4～L11、六十四卦卡片、六條線）；課表和三個階段的順序、八卦的圖和口訣 `fate/yi-data.js`；每一卦的注音、原文、白話 `fate/yi-gua.js`；每一條線的爻辭和白話 `fate/yi-yao.js`；中文錄音 `fate/yi-voice.js`＋`audio/yi/` |
 | 學校的內容 | `school/data.js`；升學之路 `school/path-data.js` |
@@ -125,9 +127,13 @@
 | `farm/farm.js` | 農場：田地、種子、收成、黃金寶石換金幣 |
 | `farm/ranch.js` | 牧場：餵動物 |
 | `farm/pond.js` | 釣魚池 |
+| `farm/feed-all.js` | 牧場：一鍵全部餵飽 |
 | `farm/animals.js` | 牧場：加工、選食材、動物商店 |
 | `kitchen/dishes.js` | 廚房：所有料理（RECIPES、KC.newR）、各國分類、飲料、世界食材行的食材 |
 | `kitchen/pics.js` | 廚房：料理和食材的手畫圖（很大，要改圖才開）（**很大**，先用 find 找到那一行） |
+| `farm/ranch-pics.js` | 牧場新動物、野生動物和產品的手畫圖（SVG） |
+| `farm/more-animals.js` | 牧場新動物（12 種）、牠們的產品、手作坊、用新產品做的料理 |
+| `farm/wild.js` | 野生草原：邀請野生動物、輪流放牧、搖鈴叫回來、觀察筆記 |
 | `builder/ingredients.js` | 物品建造所：廚房食材是怎麼來的（KC.mk，會接到 MK 後面） |
 | `kitchen/more-dishes.js` | 廚房：海鮮料理、新果汁、田裡能種的食材；把食材放進商店 |
 | `kitchen/sea-pics.js` | 海鮮：90 種海鮮的手畫圖（照真的外形畫，魚頭朝左；大比目魚眼睛長在右邊，所以頭朝右）（**很大**，先用 find 找到那一行） |
@@ -248,6 +254,7 @@
 | `chest/chest.css` | 寶箱 |
 | `town/town.css` | 小鎮、商店頁、房子裡面、百貨公司、天文館、科技園區、物品建造所 |
 | `farm/farm.css` | 農場、牧場、廚房的基本樣子 |
+| `farm/wild.css` | 牧場新動物、手作坊、一鍵餵飽、野生草原的樣子 |
 | `core/dialog.css` | 對話框、提示、小螢幕調整 |
 | `hospital/hospital.css` | 醫院 |
 | `biz/biz.css` | 我的店、銀行 |
