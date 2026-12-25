@@ -29,7 +29,7 @@ function gwLn(l, i) {
   for (const [w, m] of l.w) { while (l.o.slice(p, p + 1) && !l.o.startsWith(w, p)) out.push(`<span class="gwpu">${l.o[p++]}</span>`); out.push(`<button class="gww${m ? '' : ' no'}" data-w="${i}:${out.filter(x => x.startsWith('<button')).length}"${m ? '' : ' tabindex="-1"'}>${[...w].map(c => gwZ1(c, Z[q++] || '')).join('')}</button>`); p += w.length; }
   let r = ''; while (p < l.o.length) r += `<span class="gwpu">${l.o[p++]}</span>`; if (r) out.push(`<span class="gwnb">${out.pop()}${r}</span>`); return out.join('');
 }
-const gwWd = (w, m) => `${w}，就是${m}。`; // 點一個詞的時候念的話
+const gwWd = (w, m) => (m.startsWith('放在') ? `${w}，${m}。` : `${w}，就是${m}。`); // 點一個詞的時候念的話
 
 /* ---------- 外框 ---------- */
 function openGuwen(keep) { gwV = 'hall'; gwRender(keep); }
