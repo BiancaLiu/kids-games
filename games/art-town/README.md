@@ -29,6 +29,7 @@
 | 一個國家 | `intl/countries.js`（完整）或 `intl/countries-lite.js`（簡介） |
 | 環遊世界的一個國家 | `trip/data.js`：`TRIPS` 加一國、`TRIP_ORDER` 加代號、句子放 `TPS`（發音 `audio/tp_<代號>.mp3`）；當地遊戲放 `trip/games.js`、`trip/games2.js` 到 `games11.js` 的 `TPG.<代號>`；行李和紀念品的圖放 `trip/pics.js`。照片、地圖、國旗直接用國際館的 |
 | 古文好好玩的一篇 | 新檔 `guwen/p-….js`（古詩）或 `guwen/w-….js`（古文），照 `guwen/guwen.js` 最上面的格式寫 `GWP.代號`；代號和順序在 `GWST`；手畫小圖用 `guwen/pics.js` 的零件組 |
+| 心理學好好玩的一課 | 新檔 `psy/l-….js`，照 `psy/psy.js` 最上面的格式寫 `PSL.代號`；名字放 `PSNM`，順序放 `PSST`；手畫小圖用 `psy/pics.js` 的零件組。要念的字放 `T`（不能有數字、英文，要的話另外寫「代號_v」）。中文錄音在 `audio/ps/<課>.mp3`、`.json`，改了哪一句就要重錄那一句。朗讀是電腦合成的聲音：引擎 BreezyVoice（MediaTek Research，Apache-2.0），聲音樣本來自 Mozilla Common Voice 臺灣華語（CC0）。每一課的研究來源寫在那一課的 `more`，改內容要先查來源；不做測驗分數、不診斷，孩子選的心情不能存 |
 | 工廠的產品、新的工廠種類 | `factory/factory.js`（`FAC_KINDS`、`FAC_GOODS`、加產線價錢 `FAC_LBASE`）；產品要先在物品建造所有（見上面「物品建造所的一樣東西」），步驟圖放 `builder/pics-factory.js`；發音 `fc_start_`、`fc_done_`、`fc_built_` 開頭 |
 | 工作好好玩的一種職業 | `jobs/data.js`：`JB` 加一種（薪水、努力之路 3 關、上班的事、下班後），人物和背景畫在 `jobs/pics.js`，`jobs/list.js` 的職缺加 `play: '代號'`；後來加的職業整個寫在 `jobs/data2.js`～`data7.js`（制服 `JB_FIT`、人物 `JB_WHO`、地方 `JB_SCENE`、`JB_ORDER`，最後呼叫 `jbLink()` 接上職缺清單）；現成的小關卡在 `jobs/games.js`、`jobs/more.js`、`jobs/play.js`～`play3.js`。英文錄音用 `window.jbTest.say()` 列出代號和句子 |
 | 工作好好玩的產業、職缺、種類 | `jobs/list.js` |
