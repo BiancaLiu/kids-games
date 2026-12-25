@@ -161,7 +161,7 @@ function fSubmit(keep) { // 表格送出：記住（keep=1）或只看這次
     fmEdit(L2 => { let p = L2.find(x => x.id === id); if (!p) L2.push((p = { id, v: {}, q: [], dq: [], c: now })); else if (['cal', 'y', 'm', 'd', 'leap', 'h', 'mi'].some(k => String(p.f[k]) !== String(ff[k]))) p.v = {}; let nn = n || (L2.length > 1 ? '家人' : '我'), i = 2; const has = x => L2.some(q => q !== p && q.n === x); if (!n) while (has(nn)) nn = '家人' + i++; Object.assign(p, { n: nn, e: f.e || FEMO[7], f: ff, t: now }); });
     fmSel(id); fmUse(fmList().find(p => p.id === id));
   } else { fmUse(null); fMe = Object.assign(r.me, { nick: n, e: f.e || '', demo: !!f.demo, f: Object.assign({}, f) }); }
-  fEd = null; fW = null; S.win(); confetti(['🔮', '✨', '⭐', '🌙']); fGoTo('all'); if (keep === 2) fmGo();
+  fEd = null; fW = null; S.win(); confetti(['🔮', '✨', '⭐', '🌙']); fGoTo(nuHome()); if (keep === 2) fmGo();
 }
 function fmClick(a, x) { // 名單的按鈕；回傳 true 表示處理好了
   if (a !== 'ask' && a !== 'leave' && a !== 'dropdev' && a !== 'qdel') fAskDel = null; if (fqClick(a, x)) return true; const L = fmList(), p = L.find(q => q.id === x);

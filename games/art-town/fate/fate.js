@@ -70,6 +70,7 @@ const FOWL = `<svg viewBox="0 0 120 120" class="fowl" aria-hidden="true"><ellips
 const FBZ = [['bazi', '🏯', '八字', 'Eight characters', '四柱、日主、五行'], ['run', '🛤️', '大運', 'Ten-year luck', '十年換一次'], ['year', '📅', '流年', 'This year', '這一年的主題'], ['month', '🗓️', '流月', 'This month', '這個月的主題']]; // 八字六柱這一組：四頁上面都有切換的按鈕
 const FSYS = [['ziwei', '🌌', '紫微斗數', 'Purple star', '12 個宮和 14 顆主星'], ['hd', '🧬', '人類圖', 'Human design', '五種類型、九個中心'], ['astro', '♈', '星座星盤', 'Star signs', '太陽、月亮、上升'], ['ani', '🐲', '十二生肖', 'Chinese zodiac', '你屬什麼動物'], ['num', '🔢', '生命靈數', 'Life number', '生日加起來的數字'], ['nine', '🧿', '九星', 'Nine stars', '一年一顆星'], ['maya', '🌽', '馬雅曆', 'Maya calendar', '260 天轉一圈'], ['stone', '💎', '誕生石', 'Birthstone', '每個月的寶石和花']];
 FVIEW.hall = () => {
+  nuBd1 = 0;
   const T = fMe ? fTypes() : [], tm = Object.fromEntries(T.map(t => [t[0], t]));
   let h = `<div class="fhero">${FOWL}<div><h2>Who am I? ${fHear('Who am I?', '我是誰？', '🦉')}</h2><p>看看古時候和世界各地的人，怎麼用生日和星星來認識自己！</p></div></div>`;
   if (fMe) h += fHallMe(T) + fSaved();
@@ -79,6 +80,7 @@ FVIEW.hall = () => {
   h += `<h3 class="fh">🏯 八字六柱 <small>Six pillars</small></h3><div class="fgrid four">${FBZ.map(s => `<button class="ftile z" data-fv="${s[0]}"><i>${s[1]}</i><b>${s[2]}</b><small>${s[0] === 'bazi' && tm.bazi ? tm.bazi[3] : bt[s[0]] || s[4]}</small></button>`).join('')}</div>`;
   h += `<h3 class="fh">🌈 MBTI 風格・16 型人格 <small>不用生日</small></h3><div class="fgrid three"><button class="ftile m" data-fp="mb:28"><i>🌈</i><b>MBTI 16 型</b><small>28 題，測出四個字母</small></button><button class="ftile m" data-fp="mb:7"><i>🔋</i><b>I 型還是 E 型</b><small>7 題快測</small></button><button class="ftile m" data-fv="mb"><i>📖</i><b>16 型圖鑑</b><small>介紹和每一型</small></button></div><p class="fnt">題目是我們自己寫的練習版，不是官方的 MBTI® 測驗。</p>`;
   h += `<h3 class="fh">🎂 其他用生日算的 <small>Birthday charts</small></h3><div class="fgrid">${FSYS.map(s => `<button class="ftile" data-fv="${s[0]}"><i>${tm[s[0]] ? tm[s[0]][2] : s[1]}</i><b>${s[2]}</b><small>${tm[s[0]] ? tm[s[0]][3] : s[4]}</small></button>`).join('')}</div>`;
+  h += `<h3 class="fh">🎓 學一學 <small>Learn</small></h3>${nuHall()}`;
   h += `<h3 class="fh">🎲 動手玩 <small>Play</small></h3><div class="fgrid">${FPLAY.map(s => `<button class="ftile p" data-fv="${s[0]}"><i>${s[1]}</i><b>${s[2]}</b><small>${s[3]}</small></button>`).join('')}</div>`;
   h += `<details class="fhow fcard"><summary>🤔 這些是真的嗎？</summary><div><p>命理是以前的人想認識自己、安排生活留下來的文化，很有故事，也很好玩。科學家做過實驗，沒有找到「生日可以算出性格或未來」的證據。</p><p>那為什麼常常覺得好準？因為很多句子放在誰身上都有點像，心理學叫「巴納姆效應」（Barnum effect）。所以每一張結果都可以按「像我」或「不太像」，最懂你的人是你自己。</p></div></details>
     <details class="fhow fcard"><summary>🔒 給大人：生日資料怎麼處理</summary><div><ul><li>全部在這台裝置裡計算，不會傳去別的網站。</li><li>按「記住」才會存。預設只存在這台；家長登入後可以選「存進我的帳號」，手機和平板就能共用。</li><li>存進帳號的名單跟孩子的遊戲存檔分開放，別的家庭、一起玩和管理頁都看不到。網站的管理者在資料庫後台還是有辦法打開。</li><li>使用紀錄只會記「來過命運好好玩」，看不到按了什麼。</li><li>在「家人名單」可以刪掉任何一個人，帳號裡的也會一起刪。</li><li>這一區不寫生病、意外、死亡或破財的預言，也不拿來決定看病、花錢或交朋友。</li></ul></div></details>`;
@@ -198,7 +200,7 @@ FVIEW.ani = () => {
 };
 FVIEW.num = () => {
   if (!fMe) return fTop('🔢 生命靈數') + fIntro('num') + fNeed(); const r = fCalc(), D = fDeepNum(r), b = r.me, ds = `${b.y}${b.m}${b.d}`.split('').filter(x => x !== '0');
-  let h = fTop('🔢 生命靈數', 'all') + fIntro('num') + `<div class="fcard"><h3>來加加看！</h3><p class="fadd">${ds.join(' + ')} = <b>${r.life.sum}</b>${r.life.sum > 9 ? r.life.n === r.life.sum ? '（11、22、33 是特別的數，不再加）' : ` → ${String(r.life.sum).split('').join(' + ')} = <b>${FTE.digits(r.life.sum)}</b>${FTE.digits(r.life.sum) > 9 && r.life.n !== FTE.digits(r.life.sum) ? ` → <b>${r.life.n}</b>` : ''}` : ''}</p></div>` + fSum(D.o, '你的生命靈數', D.pts) + fAcc('num', D.secs);
+  let h = fTop('🔢 生命靈數', 'all') + fIntro('num') + `<div class="fcard"><h3>來加加看！</h3><p class="fadd">${ds.join(' + ')} = <b>${r.life.sum}</b>${r.life.sum > 9 ? r.life.n === r.life.sum ? '（11、22、33 是特別的數，不再加）' : ` → ${String(r.life.sum).split('').join(' + ')} = <b>${FTE.digits(r.life.sum)}</b>${FTE.digits(r.life.sum) > 9 && r.life.n !== FTE.digits(r.life.sum) ? ` → <b>${r.life.n}</b>` : ''}` : ''}</p></div>` + fSum(D.o, '你的生命靈數', D.pts) + nuDoor('data-fv="nm"', '📖', '一步一步帶我讀', '看不懂沒關係，照著 8 步看就懂', 'day') + fAcc('num', D.secs);
   return h + fHow('怎麼算的？', '<p>把西元生日每個數字加起來，加到剩一位數。有些老師會先把年、月、日各自加好再合起來，11、22、33 會不會出現就可能不同。</p>') + fFoot;
 };
 FVIEW.nine = () => { if (!fMe) return fTop('🧿 九星') + fIntro('nine') + fNeed(); const r = fCalc(), D = fDeepNine(r); return fTop('🧿 九星', 'all') + fIntro('nine') + fSum(D.o, '你出生那年的星', D.pts) + fAcc('nine', D.secs) + fHow('怎麼算的？', '<p>九顆星一年輪一顆，從立春開始換。日本很流行，叫「九星氣學」；台灣看風水的人也會用。</p>') + fFoot; };
@@ -275,6 +277,7 @@ function fClick(e) {
   if (d.fvo) { S.tap(); const [k, v] = d.fvo.split(':'); if (fVote[k] === +v) delete fVote[k]; else fVote[k] = +v; fSave(); return fRender(true); }
   if (d.fpal) { S.tap(); fPal = +d.fpal; return fRender(true); }
   if (d.fp) return fpClick(d.fp, b);
+  if (d.nu) return nuClick(d.nu); // 生命靈數學堂（nu.js）
   if (!d.fa) return; const [a, x, y] = d.fa.split(':');
   if (a === 'go') return fSubmit(+x); if (a === 'demo') return fDemo(); if (fmClick(a, x)) return;
   if (a === 'forget' || a === 'mine') { S.ok(); fForget(); fF = null; if (a === 'forget') toast('All clear!|清掉了'); return fGoTo(a === 'mine' ? 'form' : 'hall'); }

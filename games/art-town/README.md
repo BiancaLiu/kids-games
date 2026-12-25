@@ -33,6 +33,7 @@
 | 工作好好玩的一種職業 | `jobs/data.js`：`JB` 加一種（薪水、努力之路 3 關、上班的事、下班後），人物和背景畫在 `jobs/pics.js`，`jobs/list.js` 的職缺加 `play: '代號'`；後來加的職業整個寫在 `jobs/data2.js`～`data7.js`（制服 `JB_FIT`、人物 `JB_WHO`、地方 `JB_SCENE`、`JB_ORDER`，最後呼叫 `jbLink()` 接上職缺清單）；現成的小關卡在 `jobs/games.js`、`jobs/more.js`、`jobs/play.js`～`play3.js`。英文錄音用 `window.jbTest.say()` 列出代號和句子 |
 | 工作好好玩的產業、職缺、種類 | `jobs/list.js` |
 | 命運好好玩 | 每一型的文字 `fate/data.js`、`fate/data-hd.js`、`fate/data-play.js`；介紹和大運流年流月的說明 `fate/data-more.js`；點開看的詳細說明 `fate/data-deep.js`（八字、生肖、靈數、九星、馬雅、誕生石）、`fate/data-deep2.js`（紫微、人類圖、星盤、16 型），怎麼挑句子 `fate/deep.js`；家人名單和測驗紀錄 `fate/fam.js`；I 型 E 型 `fate/data-mb.js`；算法 `fate/engine.js`；畫面 `fate/fate.js`；動手玩 `fate/play.js`。**生日不能放進 `kg_world`、使用紀錄或任何網站**，規則寫在 `fate/fate.js` 最上面 |
+| 生命靈數學堂 | 課表、數字寶寶、練習用的人物、任務卡、字母表 `fate/nu-data.js`；寶寶、彈珠、九宮格、輪子的圖 `fate/nu-pics.js`；學堂首頁、玩法、第 1～5 課、加法練習場 `fate/nu.js`；第 6～13 課、圖鑑、小字典、看我的生命靈數 `fate/nu-more.js`。每一號的長說明、連線、九年接著用 `fate/data.js`、`fate/data-deep.js`，算法用 `fate/engine.js` 的 `lifeNo`、`yearNo`。課的代號（N1…）不能換，存檔和金幣靠它；這裡不能存生日，自己拼的字也不存 |
 | 數學好好玩 | 小鎮的入口在 `math/math.js`；單元、玩法、手寫辨識都在 `games/math-fun/`（看那裡的 README） |
 | 農作物、動物、共用的英文名字 | `core/lists.js` |
 | 一個新地方 | 新資料夾 `<區>/<區>.js`，裡面 `TOWN.push('代號'); PLACES.代號 = [圖, 中文, 英文, 顏色];`，在 `town/town.js` 的 `townAct` 接上打開的函式；地圖位置不夠時加 `TSLOT` |
@@ -162,6 +163,10 @@
 | `fate/deep.js` | 命運好好玩：每一種結果的詳細說明。上面一張重點，下面一項一項點開看；每一句都從這個人的命盤挑出來（文字在 data-deep.js、data-deep2.js） |
 | `fate/fam.js` | 命運好好玩：家人名單（新增、取名、修改、刪除、切換），登入的家長可以選擇存進自己的帳號 |
 | `fate/play.js` | 命運好好玩：動手玩（性格測驗、塔羅、易經、擲筊求籤、星座配對、五行小高手、血型、星空英文） |
+| `fate/nu-data.js` | 生命靈數學堂：課表、九個數字寶寶、練習用的人物、每一課要用的文字（每一號的長說明接著用 data.js 的 FNUM、data-deep.js 的 FX…） |
+| `fate/nu-pics.js` | 生命靈數學堂的圖：十二個數字寶寶、彈珠、九宮格、九年的輪子（都是自己畫的 SVG） |
+| `fate/nu.js` | 生命靈數學堂：學堂首頁、上課的畫面、玩法和第 1～5 課（文字在 nu-data.js，圖在 nu-pics.js） |
+| `fate/nu-more.js` | 生命靈數學堂：第 6～13 課、數字圖鑑、名詞小字典、一步一步看自己的生命靈數 |
 | `trip/data.js` | 環遊世界：每一國的行程、行李、紀念品、旅行小知識、資料來源（文字都在這裡） |
 | `trip/data2.js` | 環遊世界第二批：台灣、法國、肯亞、墨西哥、澳洲（句子、行程、紀念品、資料來源） |
 | `trip/data3.js` | 環遊世界第三批：韓國、越南、印尼、印度、希臘（句子、行程、紀念品、資料來源） |
@@ -243,5 +248,6 @@
 | `jobs/jobs.css` | 工作好好玩 |
 | `fate/fate.css` | 命運好好玩 |
 | `guwen/guwen.css` | 古文好好玩 |
+| `fate/nu.css` | 生命靈數學堂 |
 | `trip/trip.css` | 環遊世界：大廳、打包、登機證、遊戲畫面、明信片、相簿 |
 <!-- 檔案表結束 -->
