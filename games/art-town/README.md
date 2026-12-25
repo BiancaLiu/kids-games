@@ -33,6 +33,7 @@
 | 工作好好玩的一種職業 | `jobs/data.js`：`JB` 加一種（薪水、努力之路 3 關、上班的事、下班後），人物和背景畫在 `jobs/pics.js`，`jobs/list.js` 的職缺加 `play: '代號'`；後來加的職業整個寫在 `jobs/data2.js`～`data7.js`（制服 `JB_FIT`、人物 `JB_WHO`、地方 `JB_SCENE`、`JB_ORDER`，最後呼叫 `jbLink()` 接上職缺清單）；現成的小關卡在 `jobs/games.js`、`jobs/more.js`、`jobs/play.js`～`play3.js`。英文錄音用 `window.jbTest.say()` 列出代號和句子 |
 | 工作好好玩的產業、職缺、種類 | `jobs/list.js` |
 | 命運好好玩 | 每一型的文字 `fate/data.js`、`fate/data-hd.js`、`fate/data-play.js`；介紹和大運流年流月的說明 `fate/data-more.js`；點開看的詳細說明 `fate/data-deep.js`（八字、生肖、靈數、九星、馬雅、誕生石）、`fate/data-deep2.js`（紫微、人類圖、星盤、16 型），怎麼挑句子 `fate/deep.js`；家人名單和測驗紀錄 `fate/fam.js`；I 型 E 型 `fate/data-mb.js`；算法 `fate/engine.js`；畫面 `fate/fate.js`；動手玩 `fate/play.js`。**生日不能放進 `kg_world`、使用紀錄或任何網站**，規則寫在 `fate/fate.js` 最上面 |
+| 紫微學堂 | 課表、星星和 12 宮的文字 `fate/zw-data.js`；人物和圖 `fate/zw-pics.js`；學堂首頁、玩法、第 1～6 課 `fate/zw.js`；第 7～13 課、圖鑑、小字典、看我的命盤 `fate/zw-more.js`。星星在每一宮的句子接著用 `fate/data-deep2.js`。課的代號（Z1…）不能換，存檔和金幣靠它；這裡不能存生日 |
 | 數學好好玩 | 小鎮的入口在 `math/math.js`；單元、玩法、手寫辨識都在 `games/math-fun/`（看那裡的 README） |
 | 農作物、動物、共用的英文名字 | `core/lists.js` |
 | 一個新地方 | 新資料夾 `<區>/<區>.js`，裡面 `TOWN.push('代號'); PLACES.代號 = [圖, 中文, 英文, 顏色];`，在 `town/town.js` 的 `townAct` 接上打開的函式；地圖位置不夠時加 `TSLOT` |
@@ -162,6 +163,11 @@
 | `fate/deep.js` | 命運好好玩：每一種結果的詳細說明。上面一張重點，下面一項一項點開看；每一句都從這個人的命盤挑出來（文字在 data-deep.js、data-deep2.js） |
 | `fate/fam.js` | 命運好好玩：家人名單（新增、取名、修改、刪除、切換），登入的家長可以選擇存進自己的帳號 |
 | `fate/play.js` | 命運好好玩：動手玩（性格測驗、塔羅、易經、擲筊求籤、星座配對、五行小高手、血型、星空英文） |
+| `fate/zw-data.js` | 紫微學堂：課表、14 顆主星和 12 宮的資料、每一課要用的文字（星星的個性接著用 data.js 的 FZW、data-deep2.js 的 FXZW） |
+| `fate/zw-pics.js` | 紫微學堂的圖：14 顆主星的人物、星空、十二個房間（都是自己畫的 SVG） |
+| `fate/zw.js` | 紫微學堂：學堂首頁、上課的畫面、玩法和第 1～6 課（文字在 zw-data.js，圖在 zw-pics.js） |
+| `fate/zw-more.js` | 紫微學堂：第 7～13 課、星星圖鑑、名詞小字典、一步一步讀自己的命盤 |
+| `fate/zw-voice.js` | 紫微學堂的中文錄音：每一頁自己從頭念到尾，右上角只有一顆按鈕（停／再念一次） |
 | `trip/data.js` | 環遊世界：每一國的行程、行李、紀念品、旅行小知識、資料來源（文字都在這裡） |
 | `trip/data2.js` | 環遊世界第二批：台灣、法國、肯亞、墨西哥、澳洲（句子、行程、紀念品、資料來源） |
 | `trip/data3.js` | 環遊世界第三批：韓國、越南、印尼、印度、希臘（句子、行程、紀念品、資料來源） |
@@ -243,6 +249,15 @@
 | `school/path.css` | 升學之路 |
 | `jobs/jobs.css` | 工作好好玩 |
 | `fate/fate.css` | 命運好好玩 |
+| `fate/zw.css` | 紫微學堂 |
 | `guwen/guwen.css` | 古文好好玩 |
 | `trip/trip.css` | 環遊世界：大廳、打包、登機證、遊戲畫面、明信片、相簿 |
 <!-- 檔案表結束 -->
+
+## 紫微學堂的中文錄音
+
+- 每一頁打開就自己從頭念到尾，念到哪一塊，那一塊就加上橘黃色的框（底色和字的顏色不變，才看得清楚）；同一頁有新的字（答對的說明、下一題、打開「更多」）只念新的。右上角只有一顆按鈕：在念就停（以後也不自己念，記在 `kg_yv`，跟易經學堂同一個設定），沒在念就從頭念。包還沒錄好的那一頁，不會出現按鈕。
+- 播的是 `audio/zw/<包>.mp3`：一課一包（`Z1`…）、首頁和圖鑑 `H`、小字典 `W`、每顆主星 `S0`～`S13`、每一宮 `P0`～`P11`、小星星和貼紙 `X`、看我的命盤 `M`。打開那一頁才下載。`idx.json` 記每一句在哪裡：`{ 包: { 句子的代號: [從第幾個位元組, 多長] } }`。
+- 代號由 `zvKey(句子)` 算出來，所以**改了學堂的任何文字，那一句就要重錄**。看我的命盤是跟著生日組出來的句子，找不到整句，就拆成逗號一段一段來接（`zvUnits`）；沒有錄音的字會在 console 寫「沒有錄音」。
+- 聲音是「聲音 C」（使用者 2026-12-25 選的）：電腦合成的台灣腔女聲，用 BreezyVoice（MediaTek Research，Apache-2.0）照 Common Voice zh-TW（CC0）一位志工的錄音學說話。念法先查教育部《重編國語辭典修訂本》，再加自己校對的破音字表（天相 ㄒㄧㄤˋ、道藏 ㄗㄤˋ、煞星 ㄕㄚˋ…）。
+- 重錄的程式和步驟放在專案資料夾 `art-town/tw-voice/voice-c/` 和 `art-town/ziwei/rec/`。`fate/zw-voice.js` 的 `ZVV` 是錄音的版本，重錄以後會自動換。
