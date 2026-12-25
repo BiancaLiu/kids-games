@@ -49,7 +49,7 @@ function openFate(keep) { fLoad(); fV = 'hall'; fEd = fAskDel = null; fRender(ke
 const FVIEW = {}; // 頁面代號 → 畫面（play.js 也會加）
 function fRender(keep) {
   stopRide(); const v = fV.split(':'); let h; try { h = (FVIEW[v[0]] || FVIEW.hall)(v[1]); } catch (e) { console.error(e); h = '<p class="fcard">這一頁算到一半卡住了，請回大廳再試一次。</p>'; }
-  showPlace(placeHead('🔮', '命運好好玩', 'Fortune fun', 'fa_fortune_fun') + `<div id="fate">${h}</div>`, keep);
+  showPlace(placeHead('🔮', '命運好好玩', 'Fortune fun', 'fa_fortune_fun') + `<div id="fate">${h}</div>`, keep); nvPut(); // 生命靈數學堂自己念（nu-voice.js）
 }
 const fTop = (t, back = 'hall') => `<div class="ftop"><button class="fbk" data-fv="${back}">⬅️ ${back === 'hall' ? '大廳' : back === 'all' ? '總覽' : '返回'}</button><b>${t}</b></div>${FWHO.includes(fV.split(':')[0]) ? fWho() : ''}`;
 const fFoot = '<p class="ffoot">🔮 這是好玩的文化遊戲，不是科學，也不會決定你的未來。像不像，你自己說了算。</p>';

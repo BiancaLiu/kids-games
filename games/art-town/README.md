@@ -34,6 +34,7 @@
 | 工作好好玩的產業、職缺、種類 | `jobs/list.js` |
 | 命運好好玩 | 每一型的文字 `fate/data.js`、`fate/data-hd.js`、`fate/data-play.js`；介紹和大運流年流月的說明 `fate/data-more.js`；點開看的詳細說明 `fate/data-deep.js`（八字、生肖、靈數、九星、馬雅、誕生石）、`fate/data-deep2.js`（紫微、人類圖、星盤、16 型），怎麼挑句子 `fate/deep.js`；家人名單和測驗紀錄 `fate/fam.js`；I 型 E 型 `fate/data-mb.js`；算法 `fate/engine.js`；畫面 `fate/fate.js`；動手玩 `fate/play.js`。**生日不能放進 `kg_world`、使用紀錄或任何網站**，規則寫在 `fate/fate.js` 最上面 |
 | 生命靈數學堂 | 課表、數字寶寶、練習用的人物、任務卡、字母表 `fate/nu-data.js`；寶寶、彈珠、九宮格、輪子的圖 `fate/nu-pics.js`；學堂首頁、玩法、第 1～5 課、加法練習場 `fate/nu.js`；第 6～13 課、圖鑑、小字典、看我的生命靈數 `fate/nu-more.js`。每一號的長說明、連線、九年接著用 `fate/data.js`、`fate/data-deep.js`，算法用 `fate/engine.js` 的 `lifeNo`、`yearNo`。課的代號（N1…）不能換，存檔和金幣靠它；這裡不能存生日，自己拼的字也不存 |
+| 生命靈數學堂的中文錄音 | 自己念和那一顆按鈕 `fate/nu-voice.js`，聲音 `audio/nu/`。改了文字要重錄：畫面上的字會切成句子，每一句有一個代號。聲音是電腦做的：BreezyVoice（MediaTek Research，Apache-2.0），參考 Common Voice 19 zh-TW（CC0）一位志工的錄音 |
 | 數學好好玩 | 小鎮的入口在 `math/math.js`；單元、玩法、手寫辨識都在 `games/math-fun/`（看那裡的 README） |
 | 農作物、動物、共用的英文名字 | `core/lists.js` |
 | 一個新地方 | 新資料夾 `<區>/<區>.js`，裡面 `TOWN.push('代號'); PLACES.代號 = [圖, 中文, 英文, 顏色];`，在 `town/town.js` 的 `townAct` 接上打開的函式；地圖位置不夠時加 `TSLOT` |
@@ -167,6 +168,7 @@
 | `fate/nu-pics.js` | 生命靈數學堂的圖：十二個數字寶寶、彈珠、九宮格、九年的輪子（都是自己畫的 SVG） |
 | `fate/nu.js` | 生命靈數學堂：學堂首頁、上課的畫面、玩法和第 1～5 課（文字在 nu-data.js，圖在 nu-pics.js） |
 | `fate/nu-more.js` | 生命靈數學堂：第 6～13 課、數字圖鑑、名詞小字典、一步一步看自己的生命靈數 |
+| `fate/nu-voice.js` | 生命靈數學堂的中文錄音：每一頁自己從頭念到尾，右上角只有一顆按鈕（停／再念一次） |
 | `trip/data.js` | 環遊世界：每一國的行程、行李、紀念品、旅行小知識、資料來源（文字都在這裡） |
 | `trip/data2.js` | 環遊世界第二批：台灣、法國、肯亞、墨西哥、澳洲（句子、行程、紀念品、資料來源） |
 | `trip/data3.js` | 環遊世界第三批：韓國、越南、印尼、印度、希臘（句子、行程、紀念品、資料來源） |

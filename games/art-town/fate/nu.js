@@ -148,7 +148,7 @@ NUSTEP.N5 = [
 ];
 
 /* 加法練習場：隨便出的生日，不算課、沒有金幣 */
-NUSTEP.P = [nuAdd('加法練習場', '五個生日，都是隨便出的。算算看，會遇到誰？', () => Array.from({ length: 5 }, (_, i) => { const q = nuRnd(); return { q, t: `${q[0]} 年 ${q[1]} 月 ${q[2]} 日`, own: i > 1, stop: 1, end: (v, k, d) => (NUM3.includes(v) ? `停在 ${v}，是 ${v} 號${NUB[v][0]}。繼續加就是 ${FTE.digits(v)} 號。` : `是 ${v} 號${NUB[v][0]}！`) }; }), { take: '五個都算出來了，你的加法越來越快！' })];
+NUSTEP.P = [nuAdd('加法練習場', '五個生日，都是隨便出的。算算看，會遇到誰？', () => Array.from({ length: 5 }, (_, i) => { const q = nuRnd(); return { q, t: '這個生日會變成幾號？', own: i > 1, stop: 1, end: (v, k, d) => (NUM3.includes(v) ? `停在 ${v}，是 ${v} 號${NUB[v][0]}。繼續加就是 ${FTE.digits(v)} 號。` : `是 ${v} 號${NUB[v][0]}！`) }; }), { take: '五個都算出來了，你的加法越來越快！' })];
 
 /* ---------- 學堂首頁、上課的畫面 ---------- */
 const nuLack = (s = nuGet()) => NUST.a.find(k => !s.l[k]); // 基礎還沒學完的第一課
