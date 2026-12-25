@@ -1,0 +1,24 @@
+/* 【buddy.js】數寶：每個單元有一顆蛋，玩過一回就孵出來，越玩越大，不會退回去。全部是程式畫的原創角色（SVG）。
+   buddy(單元, 等級 0～5)：0 蛋、1～2 小寶寶、3～4 長大、5 披上披風 */
+{
+const COL = [['#ff8a70', '#e8604a', '#ffe1d6'], ['#ffc533', '#e59f12', '#fff1c2'], ['#5cc48d', '#2f9a66', '#dcf6e6'], ['#5ab0ea', '#2f83c4', '#dcf0fd'], ['#a78be8', '#7c5cc9', '#ece4ff'], ['#ff8fb8', '#e0608f', '#ffe3ee'], ['#3fc1c0', '#1f9190', '#d3f5f3'], ['#f2a65a', '#cf7a26', '#fdeBd6']];
+const BODY = ['M50 22C76 22 86 44 86 64C86 84 72 92 50 92C28 92 14 84 14 64C14 44 24 22 50 22Z', 'M50 20C70 20 80 34 80 52C80 62 90 70 88 80C86 92 66 92 50 92C34 92 14 92 12 80C10 70 20 62 20 52C20 34 30 20 50 20Z', 'M26 26C38 18 62 18 74 26C86 34 88 50 86 66C84 86 70 92 50 92C30 92 16 86 14 66C12 50 14 34 26 26Z', 'M50 16C60 16 66 30 76 38C88 48 90 62 84 76C78 90 64 92 50 92C36 92 22 90 16 76C10 62 12 48 24 38C34 30 40 16 50 16Z'];
+const EAR = [
+  c => `<path d="M24 34L18 8L42 24Z M76 34L82 8L58 24Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3" stroke-linejoin="round"/>`,
+  c => `<ellipse cx="34" cy="14" rx="8" ry="18" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/><ellipse cx="66" cy="14" rx="8" ry="18" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>`,
+  c => `<circle cx="24" cy="26" r="11" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/><circle cx="76" cy="26" r="11" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>`,
+  c => `<path d="M50 24Q48 8 36 6M50 24Q52 8 64 6" stroke="${c[1]}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="35" cy="6" r="5" fill="${c[1]}"/><circle cx="65" cy="6" r="5" fill="${c[1]}"/>`,
+  c => `<path d="M50 24C40 14 46 4 52 2C52 10 62 10 58 24Z" fill="#5cc48d" stroke="#2f9a66" stroke-width="2.5"/>`,
+  c => `<path d="M28 30Q18 22 20 8Q32 12 38 24M72 30Q82 22 80 8Q68 12 62 24" fill="#fff6dd" stroke="${c[1]}" stroke-width="3" stroke-linejoin="round"/>`
+];
+const h = s => { let x = 7; for (const c of s) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
+MF.buddy = (u, st = 0, mood = '') => {
+  const i = MF.UNITS.indexOf(u), k = h(u.id), c = COL[(i < 0 ? k : i) % 8], b = BODY[(k >> 3) % 4], mark = MF.esc(u.belly || '＋'), fs = mark.length > 2 ? 13 : mark.length > 1 ? 17 : 23;
+  if (st < 1) return `<svg class="bud egg" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="94" rx="26" ry="4" fill="#23305e" opacity=".12"/><path d="M50 8C72 8 84 42 84 60C84 80 70 92 50 92C30 92 16 80 16 60C16 42 28 8 50 8Z" fill="${c[2]}" stroke="${c[1]}" stroke-width="3.5"/><path d="M18 52Q28 44 36 52T54 52T72 52T83 50" fill="none" stroke="${c[0]}" stroke-width="5" stroke-linecap="round"/><text x="50" y="77" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${c[1]}">${mark}</text></svg>`;
+  const big = st >= 3, eye = mood === 'joy' ? '<path d="M32 52Q38 44 44 52M56 52Q62 44 68 52" stroke="#23305e" stroke-width="4" fill="none" stroke-linecap="round"/>' : mood === 'think' ? '<circle cx="38" cy="49" r="5" fill="#23305e"/><circle cx="62" cy="49" r="5" fill="#23305e"/><circle cx="40" cy="46" r="1.8" fill="#fff"/><circle cx="64" cy="46" r="1.8" fill="#fff"/><path d="M56 38L68 36" stroke="#23305e" stroke-width="3" stroke-linecap="round"/>' : '<circle cx="38" cy="50" r="5.4" fill="#23305e"/><circle cx="62" cy="50" r="5.4" fill="#23305e"/><circle cx="40" cy="48" r="2" fill="#fff"/><circle cx="64" cy="48" r="2" fill="#fff"/>';
+  const mouth = mood === 'think' ? '<path d="M45 60H55" stroke="#23305e" stroke-width="3" stroke-linecap="round"/>' : `<path d="M43 58Q50 ${mood === 'joy' ? 69 : 64} 57 58${mood === 'joy' ? 'Z' : ''}" stroke="#23305e" stroke-width="3" fill="${mood === 'joy' ? '#d94b5b' : 'none'}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<svg class="bud s${st} ${mood}" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="95" rx="${big ? 32 : 24}" ry="4" fill="#23305e" opacity=".12"/><g transform="${big ? '' : 'translate(14 26) scale(.72)'}">${st >= 5 ? '<path d="M22 58Q-2 80 8 94Q28 84 30 74ZM78 58Q102 80 92 94Q72 84 70 74Z" fill="#ff6b57" stroke="#c9412f" stroke-width="3" stroke-linejoin="round"/>' : ''}${EAR[(k >> 6) % 6](c)}${big ? `<path d="M34 90V97M66 90V97" stroke="${c[1]}" stroke-width="9" stroke-linecap="round"/><path class="arm" d="M16 62Q4 ${mood === 'joy' ? 46 : 68} 6 ${mood === 'joy' ? 38 : 76}M84 62Q96 ${mood === 'joy' ? 46 : 68} 94 ${mood === 'joy' ? 38 : 76}" stroke="${c[1]}" stroke-width="7" stroke-linecap="round" fill="none"/>` : ''}<path d="${b}" fill="${c[0]}" stroke="${c[1]}" stroke-width="3.5"/><ellipse cx="50" cy="77" rx="${22}" ry="13" fill="${c[2]}"/><text x="50" y="${77 + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${c[1]}">${mark}</text><circle cx="27" cy="58" r="5" fill="#ff5e7a" opacity=".4"/><circle cx="73" cy="58" r="5" fill="#ff5e7a" opacity=".4"/>${eye}${mouth}</g></svg>`;
+};
+const PRE = ['小', '阿', '嘟', '皮', '圓', '跳', '樂', '亮'];
+MF.buddyName = u => u.bud || PRE[h(u.id) % 8] + (u.nick || u.n.slice(0, 1));
+}

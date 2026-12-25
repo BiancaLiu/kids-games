@@ -88,10 +88,18 @@ async function fmLeave() { // 從帳號拿掉，只留在這台：帳號裡的�
     const cur = fPid; s.L = s.L.concat(fmKeep.map(p => { const id = fmId(); if (p.id === cur) s.cur[fKid()] = id; return Object.assign({}, p, { id }); })); s.mode[a] = 'dev'; delete s.acc[a]; fmPut(s); fNet = ''; fPid = null; fMe = null; fLoad(); S.ok(); toast('Removed from the account.|帳號裡的刪掉了，只留在這台'); }
   catch (e) { fNet = fmErr(e); S.no(); toast('It did not work. Try again.|沒有成功，等一下再試一次'); } fRender(true);
 }
-let fmKeep = [], fmOpenT = 0;
+function fmOut() { // 登出或換了帳號：畫面上、記憶體裡、填到一半的，全部清掉，回大廳
+  fmStart(); fMe = null; fPid = null; fVote = {}; fR = null; fF = null; fEd = fAskDel = null; fNet = ''; fmKeep = []; if (typeof fpReset === 'function') fpReset(); fLoad(); fV = 'hall'; const t = $('toast'); if (t) t.hidden = true;
+}
+let fmKeep = [], fmOpenT = 0, fmWas = fAcct(); // fmWas：上次看到的帳號
 function fmOpen() { // 打開這一區：等登入狀態好了，跟帳號對一次
-  const go = n => { const st = fmSt(); if (st === 'load' && n < 40) return (fmOpenT = setTimeout(() => go(n + 1), 500)); if (st === 'ok') fmSync(); else if (st === 'out' && $('fate') && (fV === 'fam' || fV === 'hall')) { const s = JSON.stringify(fmList()); fmStart(); if (JSON.stringify(fmList()) !== s || (fPid && !fmList().some(p => p.id === fPid))) { fPid = null; fMe = null; fLoad(); } fRender(true); } };
-  clearTimeout(fmOpenT); go(0);
+  // 之後每秒看一下：中途登入、登出、剛核准，畫面和按鈕都要跟著換，不然會以為不能存進帳號
+  let old = ''; const go = () => {
+    if (!$('fate')) return clearInterval(fmOpenT); const st = fmSt(), k = st + '|' + fAcct(); if (k === old) return; old = k; if (st === 'load') return;
+    const a2 = fAcct(); if (fmWas && fmWas !== a2) fmOut(); fmWas = a2; if (st === 'ok') fmSync();
+    if (fV === 'form') { const e = $('fsv'); if (e) e.innerHTML = fSaveBtns(); } else if (fV === 'hall' || fV === 'fam' || fV === 'all') fRender(true);
+  };
+  clearInterval(fmOpenT); fmOpenT = setInterval(go, 1000); go();
 }
 addEventListener('online', () => { if (fmAcc(fmGet())) fmSoon(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && $('fate') && fmAcc(fmGet())) fmSoon(); });
@@ -112,8 +120,24 @@ function fHallNo() { // 名單裡有這個人，可是還沒填生日
   const p = fmList().find(x => x.id === fPid); if (!p) return ''; return `<div class="fcard fme"><div class="fmet"><b>${p.e} ${esc(p.n)}</b><small>${fWhere()}</small></div>${fWho(true)}${fqLine()}<p>還沒填生日。填了以後，就能看八字、星座、流年這些結果。</p><div class="frow"><button class="fbtn" data-fa="edit:${p.id}">🎂 填生日</button><button class="fbtn b3" data-fv="fam">👨‍👩‍👧 家人名單</button></div><button class="fbtn b2 fwide" data-fv="mb">🌈 MBTI 風格 16 型測驗</button></div>`;
 }
 const FACCT = '只有你的帳號在這個網站上看得到，管理頁也看不到。網站的管理者在資料庫後台還是有辦法打開，介意的話就只存這台。';
-function fAskWhere(short) { // 問要不要存進帳號（登入的人才問；沒選之前都只存這台）
-  const s = fmGet(), a = fAcct(), st = fmSt(); if (!a || st !== 'ok' || s.mode[a] || !s.L.length) return ''; if (short && fV !== 'hall') return '';
+/* 大廳和總覽上面：現在存在哪裡，還沒進帳號就給按鈕 */
+function fSaved() {
+  if (!fPid) return ''; const s = fmGet(), a = fAcct(), st = fmSt(), bar = (t, k, b) => `<div class="fcard fsvd"><span>${t}</span>${k ? `<button class="fbtn" data-fa="${k}"${fNet === 'busy' ? ' disabled' : ''}>${b}</button>` : ''}</div>`;
+  if (fmAcc(s)) return fV === 'all' ? bar(fNet === 'busy' ? '☁️ 存檔中…' : '☁️ 存在帳號裡，手機和平板都看得到。') + (s.acc[a] && s.acc[a].dirty ? fmBad() : '') : '';
+  if (st === 'ok') return fAskWhere() || bar('📱 現在只存在這台。', 'tocloud', fNet === 'busy' ? '存檔中…' : '☁️ 存進我的帳號') + (fNet ? fmBad() : '');
+  if (st === 'out') return bar('📱 現在只存在這台。家長登入後，就能存進帳號。', 'login', '👤 登入');
+  if (st === 'wait') return bar('📱 現在只存在這台。帳號核准後，就能存進帳號。'); return st === 'none' && a ? bar(FOLD) : '';
+}
+const FOLD = '📱 現在只存在這台。想存進帳號，請把網頁整個關掉，再打開一次。'; // 外面的樂園還是舊版時
+/* 填生日最下面的按鈕：登入了就能直接選存進帳號 */
+function fSaveBtns() {
+  const ed = fEd, s = fmGet(), st = fmSt(), n = s.L.filter(p => p.id !== ed).length, see = '，看結果';
+  if (fmAcc(s)) return `<button class="fbtn fwide" data-fa="go:1">${ed ? '💾 存好' : '☁️ 記到我的帳號'}${see}</button><p class="fsub fctr">會存進你的帳號，手機和平板都看得到</p>`;
+  if (st === 'ok') return `<button class="fbtn fwide" data-fa="go:2">☁️ ${ed ? '存進' : '記到'}我的帳號${see}</button><p class="fsub fctr">手機和平板登入同一個帳號都看得到。${n ? `這台已經記的另外 ${n} 個人，也會一起存進去。` : ''}${FACCT}</p><button class="fbtn b2 fwide" data-fa="go:1">📱 只${ed ? '存' : '記'}在這台${see}</button>`;
+  return `<button class="fbtn fwide" data-fa="go:1">${ed ? '💾 存好' : '📌 記住'}${see}</button><p class="fsub fctr">會先存在這台裝置。${st === 'out' ? '記好以後家長登入，就能存進帳號。' : st === 'wait' ? '帳號核准後，就能存進帳號。' : ''}</p>`;
+}
+function fAskWhere() { // 問要不要存進帳號（登入的人才問；沒選之前都只存這台）
+  const s = fmGet(), a = fAcct(), st = fmSt(); if (!a || st !== 'ok' || s.mode[a] || !s.L.length) return '';
   return `<div class="fcard fask"><h3>名單要存在哪裡？</h3><p>現在只存在這台。存進帳號的話，手機、平板登入同一個帳號都看得到，家人的小名、生日和測驗結果會存到雲端。</p><p class="fsub">${FACCT}</p><button class="fbtn fwide" data-fa="tocloud"${fNet === 'busy' ? ' disabled' : ''}>☁️ ${fNet === 'busy' ? '存檔中…' : '存進我的帳號'}</button><button class="fbtn b2 fwide" data-fa="stay">📱 只存這台</button>${fmBad()}</div>`;
 }
 const fmBad = () => (fNet === 'deny' ? '<p class="ftip">⚠️ 雲端還沒開放存生日，所以先留在這台。網站的管理者更新設定後就可以存。</p>' : fNet === 'net' ? '<p class="ftip">⚠️ 現在連不上雲端，先留在這台，等一下會再試。</p>' : '');
@@ -122,7 +146,7 @@ function fStore() { // 家人名單頁：存在哪裡
   if (acc) return `<div class="fcard"><h3>☁️ 存在帳號裡</h3><p><b>${esc(a)}</b><br>登入這個帳號的手機、平板都看得到。${fNet === 'busy' ? '存檔中…' : b && b.dirty ? '有新的還沒存上去，連上網路會自動存。' : fNet === 'ok' ? '✅ 都存好了。' : ''}</p>${b && b.dirty ? fmBad() : ''}<p class="fsub">${FACCT}</p>${s.L.length ? `<div class="ftip">📱 這台另外記了 ${s.L.length} 個人：${s.L.map(p => p.e + ' ' + esc(p.n)).join('、')}<br><button class="fln" data-fa="tocloud">放進帳號</button>　<button class="fln" data-fa="dropdev">${fAskDel === 'dev' ? '再按一次，從這台刪掉' : '不要了，從這台刪掉'}</button></div>` : ''}<button class="fbtn b3 fwide" data-fa="leave">${fAskDel === 'leave' ? '再按一次：帳號裡的刪掉，只留在這台' : '📱 改成只存這台'}</button></div>`;
   const ask = fAskWhere(); if (ask) return ask;
   const no = s.L.length ? '' : '還沒有記任何人。';
-  return `<div class="fcard"><h3>📱 存在這台裝置裡</h3><p>${no}名單只在這台看得到，換一台要再填一次。${a && st === 'ok' ? '' : st === 'wait' ? '你的帳號還在等核准，核准後就可以選擇存進帳號。' : !a && st === 'out' ? '家長用 Google 登入，就可以選擇存進帳號，手機和平板一起用。' : ''}</p>${a && st === 'ok' && s.L.length ? `<p class="fsub">${FACCT}</p><button class="fbtn fwide" data-fa="tocloud">☁️ 存進我的帳號</button>${fmBad()}` : !a && st === 'out' ? '<button class="fbtn b2 fwide" data-fa="login">👤 登入</button>' : ''}</div>`;
+  return `<div class="fcard"><h3>📱 存在這台裝置裡</h3><p>${no}名單只在這台看得到，換一台要再填一次。${a && st === 'ok' ? '' : st === 'wait' ? '你的帳號還在等核准，核准後就可以選擇存進帳號。' : !a && st === 'out' ? '家長用 Google 登入，就可以選擇存進帳號，手機和平板一起用。' : a && st === 'none' ? '想存進帳號，請把網頁整個關掉，再打開一次。' : ''}</p>${a && st === 'ok' && s.L.length ? `<p class="fsub">${FACCT}</p><button class="fbtn fwide" data-fa="tocloud">☁️ 存進我的帳號</button>${fmBad()}` : !a && st === 'out' ? '<button class="fbtn b2 fwide" data-fa="login">👤 登入</button>' : ''}</div>`;
 }
 const fDate = f => !+f.y ? '還沒填生日' : `${f.cal === 'lunar' ? '農曆' : '國曆'} ${+f.y}/${+f.m}/${+f.d}${+f.leap ? '（閏月）' : ''}${f.h === '' || f.h == null ? '・時辰不知道' : `・${+f.h}:${String(+f.mi || 0).padStart(2, '0')}`}・${esc(f.city || '')}`;
 FVIEW.fam = () => {
@@ -137,7 +161,7 @@ function fSubmit(keep) { // 表格送出：記住（keep=1）或只看這次
     fmEdit(L2 => { let p = L2.find(x => x.id === id); if (!p) L2.push((p = { id, v: {}, q: [], dq: [], c: now })); else if (['cal', 'y', 'm', 'd', 'leap', 'h', 'mi'].some(k => String(p.f[k]) !== String(ff[k]))) p.v = {}; let nn = n || (L2.length > 1 ? '家人' : '我'), i = 2; const has = x => L2.some(q => q !== p && q.n === x); if (!n) while (has(nn)) nn = '家人' + i++; Object.assign(p, { n: nn, e: f.e || FEMO[7], f: ff, t: now }); });
     fmSel(id); fmUse(fmList().find(p => p.id === id));
   } else { fmUse(null); fMe = Object.assign(r.me, { nick: n, e: f.e || '', demo: !!f.demo, f: Object.assign({}, f) }); }
-  fEd = null; fW = null; S.win(); confetti(['🔮', '✨', '⭐', '🌙']); fGoTo('all');
+  fEd = null; fW = null; S.win(); confetti(['🔮', '✨', '⭐', '🌙']); fGoTo('all'); if (keep === 2) fmGo();
 }
 function fmClick(a, x) { // 名單的按鈕；回傳 true 表示處理好了
   if (a !== 'ask' && a !== 'leave' && a !== 'dropdev' && a !== 'qdel') fAskDel = null; if (fqClick(a, x)) return true; const L = fmList(), p = L.find(q => q.id === x);

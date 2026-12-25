@@ -72,8 +72,8 @@ const FSYS = [['ziwei', '🌌', '紫微斗數', 'Purple star', '12 個宮和 14 
 FVIEW.hall = () => {
   const T = fMe ? fTypes() : [], tm = Object.fromEntries(T.map(t => [t[0], t]));
   let h = `<div class="fhero">${FOWL}<div><h2>Who am I? ${fHear('Who am I?', '我是誰？', '🦉')}</h2><p>看看古時候和世界各地的人，怎麼用生日和星星來認識自己！</p></div></div>`;
-  if (fMe) h += fHallMe(T) + fAskWhere(true);
-  else if (fPid) h += fHallNo() + fAskWhere(true);
+  if (fMe) h += fHallMe(T) + fSaved();
+  else if (fPid) h += fHallNo() + fSaved();
   else h += `<div class="fcard fme"><p><b>輸入生日和時辰，一次算出 9 種「我是哪一型」</b><br>還有性格、可以試試的事，和你的大運、流年、流月。家人的生日也可以記下來，點一下就換人看。</p><div class="frow"><button class="fbtn" data-fv="form">🎂 輸入生日</button><button class="fbtn b2" data-fa="demo">👀 先看範例</button></div><button class="fbtn b2 fwide" data-fv="mb">🌈 MBTI 風格 16 型測驗</button><small>🔒 在這台裝置裡算。要不要記住、存在哪裡，都由你選。</small></div>`;
   const bt = fMe ? fNowRows() : {};
   h += `<h3 class="fh">🏯 八字六柱 <small>Six pillars</small></h3><div class="fgrid four">${FBZ.map(s => `<button class="ftile z" data-fv="${s[0]}"><i>${s[1]}</i><b>${s[2]}</b><small>${s[0] === 'bazi' && tm.bazi ? tm.bazi[3] : bt[s[0]] || s[4]}</small></button>`).join('')}</div>`;
@@ -100,7 +100,7 @@ FVIEW.form = () => {
     <h4>在哪裡出生？</h4><select data-ff="city" aria-label="出生地">${FCITY.map(([g, L]) => `<optgroup label="${g}">${L.map(c => opt(c[0], c[0], f.city)).join('')}</optgroup>`).join('')}</select><small>沒有你的城市，就選同一個時區、最近的那一個。</small>
     <h4>大運和大限照哪一種排？</h4>${seg('sex', [['m', '男生排法'], ['f', '女生排法'], ['', '不選']])}<small>想看「大運」就要選一個。古時候的排法，男女的方向不同。</small>
     <details class="fhow"><summary>⚙️ 進階：不同老師的算法</summary><div><h4>晚上 11 點以後算哪一天？</h4>${seg('zi', [['late', '算隔天（常見）'], ['mid', '12 點才換天']])}<label class="fck"><input type="checkbox" data-fk="solar"${f.solar ? ' checked' : ''}> 用真太陽時（照出生地太陽的位置校正）</label><small>台灣以前有日光節約時間，會自動扣掉一小時。</small></div></details>
-    <button class="fbtn fwide" data-fa="go:1">${ed ? '💾 存好，看結果' : '📌 記住，看結果'}</button><p class="fsub fctr">會${fmAcc(fmGet()) ? '存進你的帳號，別台也看得到' : '存在這台裝置'}</p>${ed ? '' : '<button class="fbtn b2 fwide" data-fa="go:0">👀 只看這次，不要記</button>'}</div>`;
+    <div id="fsv">${fSaveBtns()}</div>${ed ? '' : '<button class="fbtn b2 fwide" data-fa="go:0">👀 只看這次，不要記</button>'}</div>`;
 };
 function fBuild(f) { // 填的生日 → 計算要用的資料；填錯就回傳 err
   const c = FCITYS.find(x => x[0] === f.city) || FCITYS[0]; if (!f.y || !f.m || !f.d) return { err: 'Pick your birthday first.|先選好年、月、日' };
@@ -116,6 +116,7 @@ function fDemo() { fF = Object.assign(fDef(), { y: 2016, m: 5, d: 20, h: 10, mi:
 FVIEW.all = () => {
   if (!fMe) return fTop('總覽') + fqLine() + fNeed(); const T = fTypes(), cnt = {}; T.forEach(t => t[5].forEach(x => (cnt[x] = (cnt[x] || 0) + 1))); const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]), mx = top[0][1], vs = T.filter(t => t[5].length), yes = vs.filter(t => fVote[t[0]] === 1).length, voted = vs.filter(t => fVote[t[0]] != null).length;
   let h = fTop('🌟 總覽') + (fMe.demo ? '<p class="fnote">👀 這是虛構的範例。<button class="fln" data-fa="mine">換成我的生日</button></p>' : '');
+  h += fSaved();
   h += `<div class="fcard"><h3>大家最常說你…</h3><p class="fsub">把每一種的特質加起來，看哪個出現最多次。</p><div class="fbars">${top.slice(0, 5).map(([k, n]) => `<div><span>${FTRAIT[k][0]} ${FTRAIT[k][1]}</span><i><u style="width:${n / mx * 100}%"></u></i><b>${n} 種</b>${fHear(FTRAIT[k][2], FTRAIT[k][1], FTRAIT[k][0])}</div>`).join('')}</div></div>`;
   h += fTogether() + fqLine() + fNowCard() + `<h3 class="fh">9 種「我是哪一型」</h3><p class="fsub w">點卡片看性格和建議，再按像不像你。</p><div class="flist">${T.map(t => `<div class="fcard fitem"><button class="fopen" data-fv="${t[0]}"><i>${t[2]}</i><span><small>${t[1]}</small><b>${t[3]}</b><em>${t[4]}</em></span><u>›</u></button>${t[5].length ? `<div class="fvote" role="group" aria-label="像不像我"><button data-fvo="${t[0]}:1" aria-pressed="${fVote[t[0]] === 1}">👍 像我</button><button data-fvo="${t[0]}:0" aria-pressed="${fVote[t[0]] === 0}">🤔 不太像</button></div>` : ''}</div>`).join('')}</div>`;
   h += `<div class="fcard fsum"><h3>你自己說了算</h3>${voted ? `<p>你按了 ${voted} 張，<b>${yes} 張像你</b>。${voted === vs.length ? (yes === vs.length ? '每一張都像？很多句子放在誰身上都有點像，這就是巴納姆效應！' : yes > vs.length / 2 ? '有像也有不像，很正常。留下你喜歡的，其他當故事聽。' : '不太像也很好，你比命盤有趣多了。') : ''}</p>` : '<p>每一張都按按看，再來看你的答案。</p>'}</div><button class="fbtn fwide" data-fv="year">📅 看今年的流年</button>${fFoot}`;

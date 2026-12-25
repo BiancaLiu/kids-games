@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>大家來找找｜學習遊戲樂園</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/kg.css">
+<style>
+.kg-say .ear{order:2;margin:-6px -8px -6px auto;flex:none}
+.kg-say{min-height:76px;display:flex;align-items:center}
+.kg-lv{min-height:104px;justify-content:center}
+.kg-lv i{font-size:18px;order:3}
+.kg-lv b{font-size:21px}
+.hero4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(92vw,420px)}
+.hero4 svg{background:#fff;border-radius:16px;width:100%;display:block}
+.cells{display:grid;justify-content:center;gap:var(--gap,8px)}
+.cell{width:var(--s);height:var(--s);min-height:0;padding:4%;background:#fff;border-radius:16px;box-shadow:0 4px 0 var(--line);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.cell svg{width:100%;height:100%;display:block;pointer-events:none}
+.cell.yes{outline:5px solid var(--ok);outline-offset:0;position:relative;z-index:1}
+.cells.done .cell:not(.yes){opacity:.45}
+@media(hover:hover){.cell:hover{box-shadow:0 4px 0 var(--c)}}
+@media(max-height:640px){.kg-say{min-height:62px}}
+</style>
+<!--site--><script src="../../cloud/config.js"></script><script src="../../cloud/cloud.js"></script><script src="/kids-games/rest/rest.js"></script><!--/site-->
+</head>
+<body>
+<script src="voice.js"></script>
+<script src="../shared/kg.js"></script>
+<script src="pics.js"></script>
+<script>
+{
+const PICS = window.FIND_PICS, ROUND = 7;
+/* 難度：n 張圖；t 是這一級會出現的「不一樣」有多難找（1 很明顯、2 要看一下）
+   最多 8 張，也不出第 3 級（很小的不一樣），免得孩子看太久傷眼力 */
+const LV = [
+  { n: 4, t: [1], d: '很好找' },
+  { n: 6, t: [1, 2], d: '要看一下' },
+  { n: 8, t: [2], d: '仔細看' }
+];
+const svg = (p, pal, o) => `<svg viewBox="-3 -6 106 108" aria-hidden="true">${p.d(p.pals[pal], { ...p.def, ...o })}</svg>`;
+
+/* 出題：同一回合不會出現同一種圖；inv 是把「大家」和「只有這一張」對調，題目就多一倍 */
+function make(lv) {
+  const { n, t } = LV[lv], used = new Set(), out = [];
+  while (out.length < ROUND) {
+    const tier = KG.pick(t), c = PICS.filter(p => !used.has(p.id)).flatMap(p => p.v.filter(v => v[4] === tier).map(v => [p, v]));
+    if (!c.length) { used.clear(); continue; }
+    const [p, v] = KG.pick(KG.shuffle(c)); used.add(p.id);
+    out.push({ n, p, v, pal: Math.floor(Math.random() * p.pals.length), inv: Math.random() < .5 });
+  }
+  return out;
+}
+/* 說出哪裡不一樣；「只有這一張」後面不再接一次「只有」 */
+const tell = q => '只有這一張，' + (q.inv ? q.v[1] : q.v[2]).replace('只有', '是') + '。';
+
+let cur = null;
+/* 把格子排到最大：n 張圖排成整齊的長方形，不用捲動就能看到全部 */
+function fit() {
+  const g = document.querySelector('.cells'); if (!g) return;
+  const n = g.children.length, gap = 10, box = document.getElementById('kgArea');
+  const W = box.clientWidth, H = innerHeight - (g.getBoundingClientRect().top + scrollY) - 16;
+  let best = [0, 1];
+  for (let c = 1; c <= n; c++) if (n % c === 0) { const r = n / c, s = Math.min((W - gap * (c - 1)) / c, (H - gap * (r - 1)) / r, 230); if (s > best[0]) best = [s, c]; }
+  if (best[0] < 60) { const c = 2; best = [Math.min((W - gap * (c - 1)) / c, 110), c]; } // 手機橫著拿太矮時，寧可捲動也不要小到按不準
+  g.style.cssText = `--s:${Math.floor(best[0])}px;--gap:${gap}px;grid-template-columns:repeat(${best[1]},var(--s))`;
+}
+function render(q) {
+  cur = q;
+  const odd = Math.floor(Math.random() * q.n), same = svg(q.p, q.pal, q.inv ? q.v[3] : {}), diff = svg(q.p, q.pal, q.inv ? {} : q.v[3]);
+  KG.talk(`哪一${q.p.u}${q.p.n}和大家不一樣？`);
+  if (window.FIND_WARM) FIND_WARM(['找到了！' + tell(q), '這張和大家一樣喔，再找找看！', `提示：比一比「${q.v[0]}」。`]);
+  const A = document.getElementById('kgArea');
+  A.innerHTML = `<div class="cells" role="group" aria-label="點出不一樣的那一張">${Array.from({ length: q.n }, (_, i) => `<button type="button" class="cell" data-i="${i}" aria-label="第 ${i + 1} 張">${i === odd ? diff : same}</button>`).join('')}</div>`;
+  fit();
+  A.firstChild.onclick = e => { const b = e.target.closest('.cell'); if (b) choose(b, +b.dataset.i === odd, A.firstChild, odd); };
+}
+function choose(b, ok, g, odd) {
+  if (KG.locked) return;
+  const mark = () => { g.classList.add('done'); g.children[odd].classList.add('yes', 'pop'); };
+  if (ok) { mark(); return KG.right(); }
+  const n = KG.wrong(b);
+  if (n === 1) KG.talk('這張和大家一樣喔，再找找看！');
+  else if (n === 2) KG.talk(`提示：比一比「${cur.v[0]}」。`);
+  else { KG.hold(); mark(); KG.talk('在這裡！' + tell(cur)); setTimeout(() => KG.right({ shown: true }), 1400); }
+}
+addEventListener('resize', fit);
+
+const cat = PICS[0];
+KG.init({
+  id: 'find', title: '大家來找找', color: '#1f9e93', color2: '#14766e', english: false,
+  intro: '有一張圖和大家不一樣，你找得到嗎？先選要看幾張圖！',
+  goal: '觀察力：一張一張比，找出不一樣的地方',
+  hero: `<div class="hero4">${[{}, {}, { wink: 1 }, {}].map(o => svg(cat, 0, o)).join('')}</div>`,
+  levels: LV.map(l => ({ name: l.n + ' 張', desc: l.d })),
+  make, render, praise: q => '找到了！' + tell(q), nextDelay: 2300
+});
+}
+</script>
+<script>/* 萬一共用程式沒載入，不要只剩白畫面 */setTimeout(function(){if(!document.querySelector('.kg')){document.body.style.cssText='margin:0;background:#fff8ec;font:18px/1.6 sans-serif;color:#2a2340';document.body.innerHTML='<div style="max-width:420px;margin:18vh auto;padding:24px;text-align:center"><div style="font-size:64px">🙈</div><p>遊戲沒有順利打開，請重新整理一次。</p><p><button onclick="location.reload()" style="font-size:18px;padding:10px 22px;border-radius:999px;border:0;background:#1f9e93;color:#fff">重新整理</button> <a href="../../" style="margin-left:8px">回樂園</a></p></div>'}},2500)</script>
+</body>
+</html>
