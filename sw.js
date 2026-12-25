@@ -67,6 +67,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(CACHE).then(async c => (await c.match(req)) || fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; })));
     return;
   }
+  if (url.pathname.includes('/games/shared/ear/')) return; // 錄音背詩的模型很大，自己存在 kg-ear-*，這裡不要再存一份
   if (url.searchParams.has('v') && url.href.startsWith(townHome())) { e.respondWith(townFile(url.href, req)); return; }
   // 每一頁、每個檔案各自存，不會把遊戲頁存成首頁
   const key = url.origin + url.pathname.replace(/index\.html$/, '');
