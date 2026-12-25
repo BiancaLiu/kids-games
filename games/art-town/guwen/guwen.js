@@ -122,13 +122,14 @@ const gwStory = (C, Q) => async x => {
 };
 /* 點燈籠：聽一句亮一盞，全部亮了才過關；點一個詞會說它的意思 */
 const gwRead = k => async x => {
-  const L = x.P.L, lit = L.map(() => 0); let busy = 0;
+  const L = x.P.L, lit = L.map(() => 0); let busy = 0, won = 0;
   x.el.innerHTML = `<div class="gwtx ${x.P.k}">${L.map((l, i) => `<div class="gwrow" data-r="${i}"><button class="gwlamp" data-lamp="${i}" aria-label="聽第 ${i + 1} 句">${gwLamp}</button><p class="gwl${gwFit(l)}>${gwLn(l, i)}</p></div>`).join('')}</div><div class="gwgl" id="gwGl" hidden></div>`;
   const R = x.el.querySelectorAll('.gwrow'), G = $('gwGl');
   x.el.addEventListener('click', async e => {
     const b = e.target.closest('[data-lamp]'), w = e.target.closest('[data-w]');
-    if (b) { e.stopPropagation(); const i = +b.dataset.lamp; S.tap(); R.forEach((r, j) => r.classList.toggle('cur', j === i)); G.hidden = false; R[i].after(G); G.innerHTML = `<p><b>${L[i].o.replace(/[，。；：？！「」『』]/g, ' ').trim()}</b><br>${L[i].m}</p>`; const my = ++busy, ok = await gvSay([L[i].o, L[i].m], { w: (p, j) => gwLit(p === 0 ? i : -1, j) }); if (x.dead()) return; if (ok && !lit[i]) { lit[i] = 1; b.classList.add('on'); S.ok(); if (lit.every(Boolean)) x.win(k); else { const n = lit.indexOf(0); R[n].querySelector('.gwlamp').classList.add('hey'); x.show(R[n]); } } if (my === busy) R[i].classList.remove('cur'); return; }
-    if (w && !w.classList.contains('no')) { e.stopPropagation(); const [i, j] = w.dataset.w.split(':'), W = L[i].w[j]; S.tap(); x.el.querySelectorAll('.gww.sel').forEach(z => z.classList.remove('sel')); w.classList.add('sel'); G.hidden = false; R[+i].after(G); G.innerHTML = `<p><b class="gwkai">${W[0]}</b>${gwFmt(W[1])} ${gvBtn(gwWd(W[0], W[1]))}</p>`; gvSay(gwWd(W[0], W[1])); }
+    if (b) { e.stopPropagation(); const i = +b.dataset.lamp; S.tap(); R.forEach((r, j) => r.classList.toggle('cur', j === i)); G.hidden = false; R[i].after(G); G.innerHTML = `<p><b>${L[i].o.replace(/[，。；：？！「」『』]/g, ' ').trim()}</b><br>${L[i].m}</p>`; const my = ++busy; if (!lit[i]) { lit[i] = 1; b.classList.add('on'); } b.classList.remove('hey'); const nx = lit.indexOf(0); if (nx >= 0) R[nx].querySelector('.gwlamp').classList.add('hey'); // 按了就亮
+      await gvSay([L[i].o, L[i].m], { gap: 1.1, w: (p, j) => gwLit(p === 0 ? i : -1, j) }); if (x.dead()) return; if (my === busy && !won && lit.every(Boolean)) { won = 1; x.win(k); } else if (my === busy && !won) x.show(R[lit.indexOf(0)]); if (my === busy) R[i].classList.remove('cur'); return; }
+    if (w && !w.classList.contains('no')) { e.stopPropagation(); const [i, j] = w.dataset.w.split(':'), W = L[i].w[j]; S.tap(); x.el.querySelectorAll('.gww.sel').forEach(z => z.classList.remove('sel')); w.classList.add('sel'); G.hidden = false; R[+i].after(G); G.innerHTML = `<p><b class="gwkai">${W[0]}</b>${gwFmt(W[1])} ${gvBtn(gwWd(W[0], W[1]))}</p>`; const my = ++busy; await gvSay(gwWd(W[0], W[1])); if (my === busy && !x.dead() && !won && lit.every(Boolean)) { won = 1; x.win(k); } }
   });
   R[0].querySelector('.gwlamp').classList.add('hey');
 };
