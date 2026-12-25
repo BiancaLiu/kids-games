@@ -49,7 +49,7 @@ function openFate(keep) { fLoad(); fV = 'hall'; fEd = fAskDel = null; fRender(ke
 const FVIEW = {}; // 頁面代號 → 畫面（play.js 也會加）
 function fRender(keep) {
   stopRide(); const v = fV.split(':'); let h; try { h = (FVIEW[v[0]] || FVIEW.hall)(v[1]); } catch (e) { console.error(e); h = '<p class="fcard">這一頁算到一半卡住了，請回大廳再試一次。</p>'; }
-  showPlace(placeHead('🔮', '命運好好玩', 'Fortune fun', 'fa_fortune_fun') + `<div id="fate">${h}</div>`, keep); zvPut(); // 紫微學堂自己念（zw-voice.js）
+  showPlace(placeHead('🔮', '命運好好玩', 'Fortune fun', 'fa_fortune_fun') + `<div id="fate">${h}</div>`, keep); yvPut(); zvPut(); // 易經學堂、紫微學堂自己念（yi-voice.js、zw-voice.js）
 }
 const fTop = (t, back = 'hall') => `<div class="ftop"><button class="fbk" data-fv="${back}">⬅️ ${back === 'hall' ? '大廳' : back === 'all' ? '總覽' : '返回'}</button><b>${t}</b></div>${FWHO.includes(fV.split(':')[0]) ? fWho() : ''}`;
 const fFoot = '<p class="ffoot">🔮 這是好玩的文化遊戲，不是科學，也不會決定你的未來。像不像，你自己說了算。</p>';
@@ -79,6 +79,7 @@ FVIEW.hall = () => {
   const bt = fMe ? fNowRows() : {};
   h += `<h3 class="fh">🏯 八字六柱 <small>Six pillars</small></h3><div class="fgrid four">${FBZ.map(s => `<button class="ftile z" data-fv="${s[0]}"><i>${s[1]}</i><b>${s[2]}</b><small>${s[0] === 'bazi' && tm.bazi ? tm.bazi[3] : bt[s[0]] || s[4]}</small></button>`).join('')}</div>`;
   h += `<h3 class="fh">🌈 MBTI 風格・16 型人格 <small>不用生日</small></h3><div class="fgrid three"><button class="ftile m" data-fp="mb:28"><i>🌈</i><b>MBTI 16 型</b><small>28 題，測出四個字母</small></button><button class="ftile m" data-fp="mb:7"><i>🔋</i><b>I 型還是 E 型</b><small>7 題快測</small></button><button class="ftile m" data-fv="mb"><i>📖</i><b>16 型圖鑑</b><small>介紹和每一型</small></button></div><p class="fnt">題目是我們自己寫的練習版，不是官方的 MBTI® 測驗。</p>`;
+  h += yjDoor();
   h += `<h3 class="fh">🎂 其他用生日算的 <small>Birthday charts</small></h3><div class="fgrid">${FSYS.map(s => `<button class="ftile" data-fv="${s[0]}"><i>${tm[s[0]] ? tm[s[0]][2] : s[1]}</i><b>${s[2]}</b><small>${tm[s[0]] ? tm[s[0]][3] : s[4]}</small></button>`).join('')}</div>`;
   h += `<h3 class="fh">🎓 學一學 <small>Learn</small></h3>${zsHall()}`;
   h += `<h3 class="fh">🎲 動手玩 <small>Play</small></h3><div class="fgrid">${FPLAY.map(s => `<button class="ftile p" data-fv="${s[0]}"><i>${s[1]}</i><b>${s[2]}</b><small>${s[3]}</small></button>`).join('')}</div>`;
@@ -278,6 +279,7 @@ function fClick(e) {
   if (d.fvo) { S.tap(); const [k, v] = d.fvo.split(':'); if (fVote[k] === +v) delete fVote[k]; else fVote[k] = +v; fSave(); return fRender(true); }
   if (d.fpal) { S.tap(); fPal = +d.fpal; return fRender(true); }
   if (d.fp) return fpClick(d.fp, b);
+  if (d.yj) return yjClick(d.yj); // 易經學堂（yi.js）
   if (d.zs) return zsClick(d.zs); // 紫微學堂（zw.js）
   if (!d.fa) return; const [a, x, y] = d.fa.split(':');
   if (a === 'go') return fSubmit(+x); if (a === 'demo') return fDemo(); if (fmClick(a, x)) return;
