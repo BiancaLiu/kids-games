@@ -13,6 +13,7 @@ $('placeView').onclick = e => {
   if (b.dataset.buy) return buyShopItem(b.dataset.buy);
   if (b.id === 'goPetRoom') { S.tap(); return openPetRoom(); }
   if (b.closest('#petRoom')) return petClick(b);
+  if (b.dataset.seacat) { seaPick(b); return openMarket(true); }
   if (b.dataset.mtab || b.dataset.sell || b.dataset.sellall || b.dataset.mbuy) return marketDo(b);
   if (b.dataset.say) { S.tap(); const x = b.closest('.pk'); if (x) { x.classList.remove('bounce'); void x.offsetWidth; x.classList.add('bounce'); } teach({ e: b.dataset.e, n: b.dataset.zh, en: b.dataset.en, sor: b.dataset.say, withSor: !!b.closest('.schoolv') }); }
 };

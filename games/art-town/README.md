@@ -21,7 +21,8 @@
 | --- | --- |
 | 一道料理 | `kitchen/dishes.js`：`KC.newR` 加一行，`KC.recCuis` 寫是哪一國；圖放 `kitchen/pics.js`（`KC.ico`，40×40 的 SVG）；發音 `audio/<代號>.mp3` |
 | 一種廚房食材 | `kitchen/dishes.js` 的 `KC.newP`（世界食材行會自動賣）；怎麼來的寫在 `builder/ingredients.js`，步驟圖放 `builder/pics.js` |
-| 海鮮、果汁、田裡能種的食材 | `kitchen/more-dishes.js`；魚的價錢和常見度在 `market/market.js` 的 `SEA` |
+| 海鮮 | 名字、價錢、分類、料理 `kitchen/seafood.js`；圖 `kitchen/sea-pics.js`（照真的外形畫；料理的圖會自動用同一張）。最早的幾種在 `market/market.js` 的 `SEA` 和 `kitchen/more-dishes.js` |
+| 果汁、田裡能種的食材 | `kitchen/more-dishes.js` |
 | 物品建造所的一樣東西 | 文字 `builder/items.js`、步驟圖 `builder/pics.js`、小圖示 `builder/icons.js`、對話 `builder/talk.js` |
 | 學校的內容 | `school/data.js`；升學之路 `school/path-data.js` |
 | 商店賣的東西 | `town/shops.js`（百貨公司是 `dept/stores.js`、寵物用品是 `petpark/gear.js`） |
@@ -128,6 +129,8 @@
 | `kitchen/pics.js` | 廚房：料理和食材的手畫圖（很大，要改圖才開）（**很大**，先用 find 找到那一行） |
 | `builder/ingredients.js` | 物品建造所：廚房食材是怎麼來的（KC.mk，會接到 MK 後面） |
 | `kitchen/more-dishes.js` | 廚房：海鮮料理、新果汁、田裡能種的食材；把食材放進商店 |
+| `kitchen/sea-pics.js` | 海鮮：90 種海鮮的手畫圖（照真的外形畫，魚頭朝左；大比目魚眼睛長在右邊，所以頭朝右）（**很大**，先用 find 找到那一行） |
+| `kitchen/seafood.js` | 海鮮：新的海鮮（名字、價錢、常見度）、分類、海鮮料理和料理的圖 |
 | `kitchen/kitchen.js` | 廚房：畫面、做料理、買齊食材、背景做菜 |
 | `core/town-check.js` | 上線前自動檢查：每樣能買的東西都有地方出現 |
 | `petpark/petroom.js` | 寵物房裡：各種寵物需要的環境、新用品模型和玩法 |
