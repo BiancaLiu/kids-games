@@ -144,5 +144,3 @@ function rnCraftClick(e) {
   w.pantry[c[0]] = (w.pantry[c[0]] || 0) + n; saveWorld(w); S.win(); confetti([c[1], '✨']);
   toast(`You made ${n} ${c[3].toLowerCase()}! Sell it at the farmers market.|做好 ${n} 個${c[2]}了！可以拿去農夫市集賣`); rnSayP(c[0]); renderFarmTab();
 }
-/* ---- 農夫市集：新產品換成手畫的圖 ---- */
-{ const o = openMarket; openMarket = function () { const r = o.apply(this, arguments); document.querySelectorAll('#placeView .good .pic[data-say]').forEach(b => { const k = b.dataset.say; if (/^(rp|wg|rc|rr)_/.test(k) && KC.ico[k]) b.innerHTML = kcE(k, ''); }); return r; }; }
