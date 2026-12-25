@@ -42,7 +42,7 @@ const hvBtn = () => document.querySelector('#fate .hvb');
 const hvTop = () => { const b = document.querySelector('header'), f = document.querySelector('#fate .ftop'); return (b && getComputedStyle(b).position === 'sticky' ? b.offsetHeight : 0) + (f ? f.offsetHeight : 0); };
 function hvMark() { // 那一顆按鈕的字，還有正在念的那一塊
   const b = hvBtn(), q = HV.on && HV.on[HV.i], off = !HV.auto; document.querySelectorAll('#fate .hvnow').forEach(e => e.classList.remove('hvnow'));
-  if (b) { b.classList.toggle('on', !!HV.on); b.classList.toggle('off', off && !HV.on); b.textContent = HV.on ? '⏹ 停' : off ? '🔊 念給我聽' : '🔊 再念一次'; b.setAttribute('aria-label', HV.on ? '停止，先不要念' : '從頭念這一頁'); }
+  if (b) { b.classList.toggle('on', !!HV.on); b.classList.toggle('mute', off && !HV.on); b.textContent = HV.on ? '⏹ 停' : off ? '🔊 念給我聽' : '🔊 再念一次'; b.setAttribute('aria-label', HV.on ? '停止，先不要念' : '從頭念這一頁'); }
   const e = q && (HV.b.find(x => x[1] === q.s) || [])[0]; if (!e) return; e.classList.add('hvnow'); if (HV.eye === q) return; HV.eye = q; if (HV.hand) return;
   const r = e.getBoundingClientRect(), T = hvTop() + 10, B = innerHeight - 90; if (r.top < T || (r.bottom > B && r.top > T + 60)) window.scrollBy({ top: r.top - T - 20, behavior: 'smooth' }); // 念到畫面外面就捲過去
 }

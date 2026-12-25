@@ -9,7 +9,7 @@ function itemInfo(k) {
   if (t === 'f') { f = find(FURN, id) || find(LEGACY, id); return f && { e: f[1], n: f[2], en: EN[id], sor: id }; }
   if (t === 't') { f = find(TREASURES, id); return f && { e: f[1], n: f[2], en: EN[id], sor: id }; }
   if (t === 'c') { f = find(CROPS, id); return f && { e: f[1], ico: CROP_ICO[id], n: f[2], en: EN[id], sor: (typeof HARV !== 'undefined' && HARV[id]) || id }; }
-  if (t === 'g') { f = find(PRODUCTS, id); return f && { e: f[1], n: f[2], en: EN[id], sor: id }; }
+  if (t === 'g') { f = find(PRODUCTS, id); return f && { e: f[1], ico: seaIco(id), n: f[2], en: EN[id], sor: id }; }
   if (t === 'd') { f = find(RECIPES, id); return f && { e: f[1], n: f[2], en: f[3], sor: id }; }
   if (t === 'p') { const a = world().animals.find(x => x.id === id), A = a && find(ANIMALS, a.k); return A && { e: A[1], n: A[2], en: A[7], sor: A[0], happy: a.joy && Date.now() - a.joy < JOY_MS }; }
   if (t === 's') { f = THINGS.find(x => x[0] === id); return f && { e: f[1], n: f[2], en: f[3], sor: id }; }

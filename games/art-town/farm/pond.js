@@ -27,17 +27,18 @@ function renderPond() {
     }
   }
   const seen = P.seen || {};
-  setHTML('pondDex', `<div class="card" style="margin-top:12px"><strong>📖 Seafood book <span class="zb">海鮮圖鑑（釣過 ${SEA.filter(x => seen[x[0]]).length} / ${SEA.length} 種）</span></strong><div class="goods" style="margin-top:8px">${SEA.map(x => `<div class="good" style="${seen[x[0]] ? '' : 'opacity:.45'}"><button class="pic" data-say="${x[0]}" data-en="${esc(x[3])}" data-zh="${x[2]}" data-e="${x[1]}" aria-label="Listen">${kcE(x[0], x[1])}</button><strong>${seen[x[0]] ? esc(x[3]) : '???'}</strong><span class="en">${seen[x[0]] ? x[2] : '還沒釣到'}</span><span class="have">${SEA_TIER[x[5]]} ・ 💰${x[4]}</span><span class="have">You have ${w.pantry[x[0]] || 0}</span></div>`).join('')}</div></div>`);
+  setHTML('pondDex', `<div class="card" style="margin-top:12px"><strong>📖 Seafood book <span class="zb">海鮮圖鑑（釣過 ${SEA.filter(x => seen[x[0]]).length} / ${SEA.length} 種）</span></strong>${seaTabs(c => c[4].filter(x => seen[x[0]]).length + ' / ' + c[4].length)}<div class="goods seagoods${seaCat === 'fish' ? ' seafish' : ''}" style="margin-top:8px">${seaList().map(x => `<div class="good" style="${seen[x[0]] ? '' : 'opacity:.45'}"><button class="pic" data-say="${x[0]}" data-en="${esc(x[3])}" data-zh="${x[2]}" data-e="${x[1]}" aria-label="Listen">${kcE(x[0], x[1])}</button><strong>${seen[x[0]] ? esc(x[3]) : '???'}</strong><span class="en">${seen[x[0]] ? x[2] : '還沒釣到'}</span><span class="have">${SEA_TIER[x[5]]} ・ 💰${x[4]}</span><span class="have">You have ${w.pantry[x[0]] || 0}</span></div>`).join('')}</div></div>`);
 }
 function pnSync() { if (!$('pnR')) return; $('pnR').value = pondN; if (+$('pnN').value !== pondN) $('pnN').value = pondN; $('pnGo').textContent = '×' + pondN; $('pnInfo').textContent = `${pondN} 個海鮮要用 ${pondN * POND_FOOD} 個蔬菜，每個等 1 秒，大約 ${pondN} 秒（可以離開，在背景釣）`; }
 function pnSet(n) { n = Math.round(+n); if (!(n >= 1)) n = 1; pondN = Math.min(+$('pnR').max, n); pnSync(); }
 $('f-pond').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const w = world();
   if (b.dataset.pbuild) { if (coins() < POND_COST) { S.no(); return toast(`You need ${POND_COST} coins.|需要 ${POND_COST} 金幣`); } addLed('shop', { coin: -POND_COST }, 'pond'); const w2 = world(); w2.pond = { built: true, seen: {} }; saveWorld(w2); S.win(); confetti(['🎣', '🐟', '✨']); toast('Your pond is ready!|釣魚池蓋好了！'); pondDirty = true; return renderPond(); }
+  if (b.dataset.seacat) { seaPick(b); return renderPond(); }
   if (b.dataset.pv) { S.tap(); pondSel = b.dataset.pv; pondDirty = true; return renderPond(); }
   if (b.dataset.say) { // 海鮮圖鑑：釣過的點圖會念英文，還沒釣到的先保密
     if (!((w.pond || {}).seen || {})[b.dataset.say]) { S.no(); return toast('Catch it first!|先釣到牠，才知道牠叫什麼喔'); }
-    S.tap(); return teach({ e: b.dataset.e, n: b.dataset.zh, en: b.dataset.en, sor: b.dataset.say });
+    S.tap(); return teach({ e: b.dataset.e, ico: seaIco(b.dataset.say), n: b.dataset.zh, en: b.dataset.en, sor: b.dataset.say });
   }
   const v = b.dataset.pn; if (v == null) return; S.tap();
   if (v !== 'go') return pnSet(v[0] === '=' ? +v.slice(1) : pondN + +v);

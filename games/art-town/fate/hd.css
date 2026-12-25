@@ -118,5 +118,5 @@ button.hglamp:active{transform:translate(-50%,-50%) scale(.94)}.hglamp.hot{outli
 .hghg{flex-wrap:wrap;justify-content:center}.ftype .hghg,.hgbig .hghg{font-size:36px}@media(max-width:350px){.ftype .hghg,.hgbig .hghg{font-size:28px}}
 .ftype .fdl{text-align:left}
 /* 自己念：右上角一顆按鈕（hd-voice.js） */
-#fate .hvf{position:sticky;top:var(--hvh,0px);z-index:15;background:#4b2fa8;border-radius:0 0 16px 16px;padding:6px 8px;margin:0 -8px 10px}#fate .hvf b{flex:1;min-width:0;font-size:19px}#fate .hvb{flex:none;min-height:44px;min-width:78px;padding:4px 12px;border-radius:999px;background:#ffd84d;color:#3b2a6b;font-size:16px;font-weight:900;line-height:1.2;white-space:nowrap}#fate .hvb.on{background:#fff}#fate .hvb.off{background:#e3dcf5}#fate .hvb:active{transform:scale(.95)}
+#fate .hvf{position:sticky;top:var(--hvh,0px);z-index:15;background:#4b2fa8;border-radius:0 0 16px 16px;padding:6px 8px;margin:0 -8px 10px}#fate .hvf b{flex:1;min-width:0;font-size:19px}#fate .hvb{flex:none;min-height:44px;min-width:78px;padding:4px 12px;border-radius:999px;background:#ffd84d;color:#3b2a6b;font-size:16px;font-weight:900;line-height:1.2;white-space:nowrap}#fate .hvb.on{background:#fff}#fate .hvb.mute{background:#e3dcf5}#fate .hvb:active{transform:scale(.95)}
 #fate .hvnow{outline:3px solid #ffb02e;outline-offset:3px;border-radius:12px}

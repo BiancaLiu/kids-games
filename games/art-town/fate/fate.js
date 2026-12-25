@@ -49,7 +49,7 @@ function openFate(keep) { fLoad(); fV = 'hall'; fEd = fAskDel = null; fRender(ke
 const FVIEW = {}; // 頁面代號 → 畫面（play.js 也會加）
 function fRender(keep) {
   stopRide(); const v = fV.split(':'); let h; try { h = (FVIEW[v[0]] || FVIEW.hall)(v[1]); } catch (e) { console.error(e); h = '<p class="fcard">這一頁算到一半卡住了，請回大廳再試一次。</p>'; }
-  showPlace(placeHead('🔮', '命運好好玩', 'Fortune fun', 'fa_fortune_fun') + `<div id="fate">${h}</div>`, keep); hvPut(); // 人類圖學堂自己念（hd-voice.js）
+  showPlace(placeHead('🔮', '命運好好玩', 'Fortune fun', 'fa_fortune_fun') + `<div id="fate">${h}</div>`, keep); yvPut(); zvPut(); hvPut(); // 易經學堂、紫微學堂、人類圖學堂自己念（yi-voice.js、zw-voice.js、hd-voice.js）
 }
 const fTop = (t, back = 'hall') => `<div class="ftop"><button class="fbk" data-fv="${back}">⬅️ ${back === 'hall' ? '大廳' : back === 'all' ? '總覽' : '返回'}</button><b>${t}</b></div>${FWHO.includes(fV.split(':')[0]) ? fWho() : ''}`;
 const fFoot = '<p class="ffoot">🔮 這是好玩的文化遊戲，不是科學，也不會決定你的未來。像不像，你自己說了算。</p>';
@@ -70,7 +70,7 @@ const FOWL = `<svg viewBox="0 0 120 120" class="fowl" aria-hidden="true"><ellips
 const FBZ = [['bazi', '🏯', '八字', 'Eight characters', '四柱、日主、五行'], ['run', '🛤️', '大運', 'Ten-year luck', '十年換一次'], ['year', '📅', '流年', 'This year', '這一年的主題'], ['month', '🗓️', '流月', 'This month', '這個月的主題']]; // 八字六柱這一組：四頁上面都有切換的按鈕
 const FSYS = [['ziwei', '🌌', '紫微斗數', 'Purple star', '12 個宮和 14 顆主星'], ['hd', '🧬', '人類圖', 'Human design', '五種類型、九個中心'], ['astro', '♈', '星座星盤', 'Star signs', '太陽、月亮、上升'], ['ani', '🐲', '十二生肖', 'Chinese zodiac', '你屬什麼動物'], ['num', '🔢', '生命靈數', 'Life number', '生日加起來的數字'], ['nine', '🧿', '九星', 'Nine stars', '一年一顆星'], ['maya', '🌽', '馬雅曆', 'Maya calendar', '260 天轉一圈'], ['stone', '💎', '誕生石', 'Birthstone', '每個月的寶石和花']];
 FVIEW.hall = () => {
-  hgBd1 = 0;
+  hgBd1 = 0; zsBd1 = 0;
   const T = fMe ? fTypes() : [], tm = Object.fromEntries(T.map(t => [t[0], t]));
   let h = `<div class="fhero">${FOWL}<div><h2>Who am I? ${fHear('Who am I?', '我是誰？', '🦉')}</h2><p>看看古時候和世界各地的人，怎麼用生日和星星來認識自己！</p></div></div>`;
   if (fMe) h += fHallMe(T) + fSaved();
@@ -79,8 +79,9 @@ FVIEW.hall = () => {
   const bt = fMe ? fNowRows() : {};
   h += `<h3 class="fh">🏯 八字六柱 <small>Six pillars</small></h3><div class="fgrid four">${FBZ.map(s => `<button class="ftile z" data-fv="${s[0]}"><i>${s[1]}</i><b>${s[2]}</b><small>${s[0] === 'bazi' && tm.bazi ? tm.bazi[3] : bt[s[0]] || s[4]}</small></button>`).join('')}</div>`;
   h += `<h3 class="fh">🌈 MBTI 風格・16 型人格 <small>不用生日</small></h3><div class="fgrid three"><button class="ftile m" data-fp="mb:28"><i>🌈</i><b>MBTI 16 型</b><small>28 題，測出四個字母</small></button><button class="ftile m" data-fp="mb:7"><i>🔋</i><b>I 型還是 E 型</b><small>7 題快測</small></button><button class="ftile m" data-fv="mb"><i>📖</i><b>16 型圖鑑</b><small>介紹和每一型</small></button></div><p class="fnt">題目是我們自己寫的練習版，不是官方的 MBTI® 測驗。</p>`;
+  h += yjDoor();
   h += `<h3 class="fh">🎂 其他用生日算的 <small>Birthday charts</small></h3><div class="fgrid">${FSYS.map(s => `<button class="ftile" data-fv="${s[0]}"><i>${tm[s[0]] ? tm[s[0]][2] : s[1]}</i><b>${s[2]}</b><small>${tm[s[0]] ? tm[s[0]][3] : s[4]}</small></button>`).join('')}</div>`;
-  h += `<h3 class="fh">🎓 學一學 <small>Learn</small></h3>${hgHall()}`;
+  h += `<h3 class="fh">🎓 學一學 <small>Learn</small></h3>${zsHall()}${hgHall()}`;
   h += `<h3 class="fh">🎲 動手玩 <small>Play</small></h3><div class="fgrid">${FPLAY.map(s => `<button class="ftile p" data-fv="${s[0]}"><i>${s[1]}</i><b>${s[2]}</b><small>${s[3]}</small></button>`).join('')}</div>`;
   h += `<details class="fhow fcard"><summary>🤔 這些是真的嗎？</summary><div><p>命理是以前的人想認識自己、安排生活留下來的文化，很有故事，也很好玩。科學家做過實驗，沒有找到「生日可以算出性格或未來」的證據。</p><p>那為什麼常常覺得好準？因為很多句子放在誰身上都有點像，心理學叫「巴納姆效應」（Barnum effect）。所以每一張結果都可以按「像我」或「不太像」，最懂你的人是你自己。</p></div></details>
     <details class="fhow fcard"><summary>🔒 給大人：生日資料怎麼處理</summary><div><ul><li>全部在這台裝置裡計算，不會傳去別的網站。</li><li>按「記住」才會存。預設只存在這台；家長登入後可以選「存進我的帳號」，手機和平板就能共用。</li><li>存進帳號的名單跟孩子的遊戲存檔分開放，別的家庭、一起玩和管理頁都看不到。網站的管理者在資料庫後台還是有辦法打開。</li><li>使用紀錄只會記「來過命運好好玩」，看不到按了什麼。</li><li>在「家人名單」可以刪掉任何一個人，帳號裡的也會一起刪。</li><li>這一區不寫生病、意外、死亡或破財的預言，也不拿來決定看病、花錢或交朋友。</li></ul></div></details>`;
@@ -146,6 +147,7 @@ FVIEW.ziwei = () => {
   if (fMe.noHour) h += `<div class="fcard"><h3>⏰ 猜猜看你是哪個時辰</h3><p>紫微一定要有出生時辰。每個時辰的命宮都不同，點點看，哪一個最像你？也可以問問家人。</p><div class="fhours">${FTE.ZHI.split('').map((z, i) => { const q = FTE.ziwei(fMe, r.B, i); if (!q) return ''; const m = fZwMain(q); return `<button data-fa="try:${i}" aria-pressed="${fTry === i}"><b>${z}時</b><small>${FHOUR[i]}</small><span>${FZW[m.s[0]].e} ${m.s.join('')}</span></button>`; }).join('')}</div></div>`;
   if (!c) return h + fFoot; const m = fZwMain(c), D = fDeepZw(r, c);
   h += D.O.map((t, i) => fSum(t, i ? '同一宮的另一顆主星' : m.bor ? '命宮沒有主星，借對面遷移宮的' : '你的命宮主星', i === D.O.length - 1 ? D.pts : [])).join('');
+  h += zsDoor('data-fv="zm"', '📖', '一步一步帶我讀', '看不懂沒關係，照著 8 步看就懂', 'day');
   const cell = p => { const [ro, co] = FZPOS[p.z], hu = n => { const x = c.hua.find(q => q.n === n); return x ? `<sup class="h${'祿權科忌'.indexOf(x.h)}">${x.h}</sup>` : ''; }; return `<button class="fzc${p.i === fPal ? ' on' : ''}${p.i === 0 ? ' me' : ''}" style="grid-area:${ro}/${co}" data-fpal="${p.i}"><span class="mn">${p.main.map(s => s + hu(s)).join('<br>') || '<i>沒有主星</i>'}</span><span class="ax">${p.aux.map(s => s + hu(s)).join(' ')}</span><span class="pn">${p.n === '僕役' ? '交友' : p.n}${p.body ? '・身' : ''}</span><small>${FTE.GAN[p.g]}${FTE.ZHI[p.z]}${p.age ? ` ${p.age[0]}～${p.age[1]}` : ''}</small></button>`; };
   h += `<div class="fcard fzcard"><h3>我的 12 宮</h3><p class="fsub">點一格，看那一格講什麼。</p><div class="fzw">${c.pals.map(cell).join('')}<div class="fzm"><b>${FTE.gzName(c.yp)}年</b><span>農曆 ${c.L.leap ? '閏' : ''}${c.L.m} 月 ${c.L.d} 日 ${FTE.ZHI[c.hz]}時</span><span>${c.juN}</span></div></div><div id="fzt">${fZwText(c, fPal)}</div></div>`;
   h += fAcc('ziwei', D.secs); if (!fMe.sex) h += fPickSex('大限（十年走一格）');
@@ -269,6 +271,8 @@ function fClick(e) {
   if (d.fvo) { S.tap(); const [k, v] = d.fvo.split(':'); if (fVote[k] === +v) delete fVote[k]; else fVote[k] = +v; fSave(); return fRender(true); }
   if (d.fpal) { S.tap(); fPal = +d.fpal; return fRender(true); }
   if (d.fp) return fpClick(d.fp, b);
+  if (d.yj) return yjClick(d.yj); // 易經學堂（yi.js）
+  if (d.zs) return zsClick(d.zs); // 紫微學堂（zw.js）
   if (d.hg) return hgClick(d.hg); // 人類圖學堂（hd.js）
   if (!d.fa) return; const [a, x, y] = d.fa.split(':');
   if (a === 'go') return fSubmit(+x); if (a === 'demo') return fDemo(); if (fmClick(a, x)) return;

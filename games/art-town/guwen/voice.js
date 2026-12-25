@@ -3,7 +3,7 @@
    改了任何一句，那一句就要重錄，不然會沒有聲音。重錄的程式和步驟放在專案資料夾 art-town/guwen/voice/。
    .json = { 代號: [從第幾個位元組, 多長, 幾秒, [每個字結束在第幾秒]] }，最後一項只有原文才有（念到哪個字，哪個字就亮）。 */
 const GV = { p: {}, c: {}, n: 0, url: '', off: null, on: null, t: [], fr: 0, k: 1 };
-const GVV = '787d9eee'; // 錄音的版本，重錄以後會自動換；空的 = 還沒有錄音，字還是會照念的速度一個一個亮
+const GVV = 'a40a79c2'; // 錄音的版本，重錄以後會自動換；空的 = 還沒有錄音，字還是會照念的速度一個一個亮
 const GVP = ''; // 還沒錄的篇（代號，空格分開），錄好會自動拿掉
 const gvHas = k => !!GVV && !GVP.split(' ').includes(k);
 const gvKey = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
@@ -17,7 +17,7 @@ const GVQ = Uint8Array.from(atob('//NAxAAAAANIAAAAAExBTUUzLjEwMAAAAAAAAAAAAAAAAA
 async function gvSay(list, o = {}) {
   gvStop(); try { speechSynthesis.cancel(); } catch (e) {} const n = GV.n, L = [].concat(list).map(gvCln).filter(Boolean); if (!L.length) return true; GV.b = true; // GV.b：正在念
   GV.on = o.id != null ? o.id : null; gvMark(); let C = null;
-  try { if (GV.pk) await Promise.race([gvLoad(GV.pk), new Promise((_, r) => setTimeout(() => r('slow'), 7000))]); C = L.map(s => GV.c[gvKey(s)]); if (C.some(x => !x)) { if (gvHas(GV.pk)) console.warn('沒有錄音', L.filter((s, i) => !C[i])); C = null; } } catch (e) { C = null; }
+  try { if (GV.pk) await Promise.race([gvLoad(GV.pk), new Promise((_, r) => setTimeout(() => r('slow'), 7000))]); C = L.map(s => GV.c[gvKey(s)]); if (C.some(x => !x) && gvHas('com')) { await Promise.race([gvLoad('com'), new Promise(r => setTimeout(r, 5000))]); C = L.map(s => GV.c[gvKey(s)]); } if (C.some(x => !x)) { if (gvHas(GV.pk)) console.warn('沒有錄音', L.filter((s, i) => !C[i])); C = null; } } catch (e) { C = null; }
   if (n !== GV.n) return false;
   const T = [], q = Math.round((o.gap == null ? .35 : o.gap) / GVQS), Q = Array(q).fill(GVQ); let t0 = 0; L.forEach((s, i) => { if (i) t0 += q * GVQS; const m = [...s].filter(c => /[\u3400-\u9fff]/.test(c)).length, d = C ? C[i].s : (m * .3 + .4) / GV.k; T.push([t0, C && C[i].w ? C[i].w : Array.from({ length: m }, (_, j) => (j + 1) * d / m)]); t0 += d; });
   return new Promise(async res => {

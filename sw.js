@@ -1,6 +1,6 @@
 // 離線快取：樂園首頁和遊戲開過後，沒有網路也能打開
 // 有網路時先拿最新版（首頁、遊戲頁、kg.js、kg.css）；網路超過 1.5 秒沒回來或沒網路，才用快取
-const CACHE = 'kids-games-v100';
+const CACHE = 'kids-games-v109';
 // 畫畫小鎮拆成很多小檔（games/art-town/<區>/*.js、*.css，網址後面的 ?v= 是檔案內容的指紋）：
 // 存在自己的快取，換版本號時不清掉，沒改過的檔就不用再下載一次；整組都拿到、指紋都對，才把新的小鎮首頁存起來，
 // 所以沒網路或網路慢的時候，不會新的首頁配到舊的程式
@@ -67,6 +67,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(CACHE).then(async c => (await c.match(req)) || fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; })));
     return;
   }
+  if (url.pathname.includes('/games/shared/ear/')) return; // 錄音背詩的模型很大，自己存在 kg-ear-*，這裡不要再存一份
   if (url.searchParams.has('v') && url.href.startsWith(townHome())) { e.respondWith(townFile(url.href, req)); return; }
   // 每一頁、每個檔案各自存，不會把遊戲頁存成首頁
   const key = url.origin + url.pathname.replace(/index\.html$/, '');
