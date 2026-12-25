@@ -24,6 +24,7 @@
 | 海鮮 | 名字、價錢、分類、料理 `kitchen/seafood.js`；圖 `kitchen/sea-pics.js`（照真的外形畫；料理的圖會自動用同一張）。最早的幾種在 `market/market.js` 的 `SEA` 和 `kitchen/more-dishes.js` |
 | 果汁、田裡能種的食材 | `kitchen/more-dishes.js` |
 | 物品建造所的一樣東西 | 文字 `builder/items.js`、步驟圖 `builder/pics.js`、小圖示 `builder/icons.js`、對話 `builder/talk.js` |
+| 易經學堂 | 課和玩法 `fate/yi.js`（L1～L3、學堂首頁）、`fate/yi-more.js`（L4～L11、六十四卦卡片、六條線）；課表和三個階段的順序、八卦的圖和口訣 `fate/yi-data.js`；每一卦的注音、原文、白話 `fate/yi-gua.js`；每一條線的爻辭和白話 `fate/yi-yao.js`；中文錄音 `fate/yi-voice.js`＋`audio/yi/` |
 | 學校的內容 | `school/data.js`；升學之路 `school/path-data.js` |
 | 商店賣的東西 | `town/shops.js`（百貨公司是 `dept/stores.js`、寵物用品是 `petpark/gear.js`） |
 | 寵物公園的遊戲 | `petpark/petpark.js`；寵物廚房食譜 `petpark/petkitchen.js`（先查那種寵物能不能吃；圖用 `petpark/petkitchen-pics.js` 拼，新食材要加 `PK_BIT`）；寵物房 `petroom/petroom.js` ＋ `petpark/petroom.js` |
@@ -166,6 +167,12 @@
 | `fate/deep.js` | 命運好好玩：每一種結果的詳細說明。上面一張重點，下面一項一項點開看；每一句都從這個人的命盤挑出來（文字在 data-deep.js、data-deep2.js） |
 | `fate/fam.js` | 命運好好玩：家人名單（新增、取名、修改、刪除、切換），登入的家長可以選擇存進自己的帳號 |
 | `fate/play.js` | 命運好好玩：動手玩（性格測驗、塔羅、易經、擲筊求籤、星座配對、五行小高手、血型、星空英文） |
+| `fate/yi-data.js` | 易經學堂：八卦的資料、大自然的圖、每一課的文字 |
+| `fate/yi-gua.js` | 易經學堂：六十四卦每一卦的卡片（注音、畫面、古書原文、白話、生活例子、想一想） |
+| `fate/yi-yao.js` | 易經學堂：三百八十四爻，加上用九、用六。每一卦一行，從最下面的初爻開始，一條一段：爻辭原文/白話 |
+| `fate/yi.js` | 易經學堂：學堂首頁、每一課怎麼玩（文字和圖在 yi-data.js） |
+| `fate/yi-more.js` | 易經學堂：L4～L11 的課、六十四卦卡片（資料在 yi-gua.js） |
+| `fate/yi-voice.js` | 易經學堂的中文錄音：每一頁自己從頭念到尾，右上角只有一顆按鈕（停／再念一次） |
 | `fate/zw-data.js` | 紫微學堂：課表、14 顆主星和 12 宮的資料、每一課要用的文字（星星的個性接著用 data.js 的 FZW、data-deep2.js 的 FXZW） |
 | `fate/zw-pics.js` | 紫微學堂的圖：14 顆主星的人物、星空、十二個房間（都是自己畫的 SVG） |
 | `fate/zw.js` | 紫微學堂：學堂首頁、上課的畫面、玩法和第 1～6 課（文字在 zw-data.js，圖在 zw-pics.js） |
@@ -252,10 +259,18 @@
 | `school/path.css` | 升學之路 |
 | `jobs/jobs.css` | 工作好好玩 |
 | `fate/fate.css` | 命運好好玩 |
+| `fate/yi.css` | 易經學堂 |
 | `fate/zw.css` | 紫微學堂 |
 | `guwen/guwen.css` | 古文好好玩 |
 | `trip/trip.css` | 環遊世界：大廳、打包、登機證、遊戲畫面、明信片、相簿 |
 <!-- 檔案表結束 -->
+
+## 易經學堂的中文錄音
+
+- 學堂每一頁打開就自己從頭念到尾，念到哪一塊，那一塊就變黃色；同一頁有新的字（答對的說明、下一題、打開「更多」）只念新的。右上角只有一顆按鈕：在念就停（以後也不自己念，記在 `kg_yv`），沒在念就從頭念，以後每一頁又會自己念。播的是 `audio/yi/<包>.mp3` 裡錄好的聲音：一課一包（`L1`）、一張卡一包（`c19`）、首頁 `H`、每張卡共用的句子 `Y`。打開那一課或那張卡才下載。
+- `<包>.mp3` 是很多句接在一起，`idx.json` 記每一句在哪裡：`{ 包: { 句子的代號: [從第幾個位元組, 多長] } }`。代號由 `yvKey(句子)` 算出來，所以**改了學堂的任何文字，那一句就要重錄**，不然會退回裝置自己的聲音。
+- 聲音是「聲音 C」（使用者 2026-12-25 選的）：電腦合成的台灣腔女聲，用 BreezyVoice（MediaTek Research，Apache-2.0）照 Common Voice zh-TW（CC0）一位志工的錄音學說話。念法先用教育部《重編國語辭典修訂本》和自己校對的破音字表查好，少見字、破音字換成同音的常用字再念。其他地方要錄中文，也用這個聲音。
+- 重錄的程式和步驟放在專案資料夾 `art-town/tw-voice/voice-c/`。`fate/yi-voice.js` 最後的 `YVV` 是錄音的版本，重錄以後會自動換。
 
 ## 紫微學堂的中文錄音
 
