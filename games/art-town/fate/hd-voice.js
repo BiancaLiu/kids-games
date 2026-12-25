@@ -20,7 +20,7 @@ const hvTxt = e => { // 一塊畫面的字：按鈕、圖、注音都不念
   if (e.matches('.hghg')) return [...e.querySelectorAll('.hgz>b')].map(b => b.textContent).join('');
   const s = [...e.childNodes].map(hvTxt).join(''); return e.tagName === 'SMALL' ? `，${s}，` : /^(P|H3|H4|LI|DIV|BUTTON|BR)$/.test(e.tagName) || (e.tagName === 'B' && e.parentNode.matches('.fdl,.hgrd p')) ? `\n${s}\n` : s;
 };
-const hvSay = s => s.replace(/[！!]+(?=」[^。，！？\n<])/g, '').replace(/[？?](?=」[^。，！？\n<])/g, '，').replace(/(\d+)%/g, '百分之$1').replace(/➡️?/g, '，').replace(/[（(]([^（）()]*)[）)]/g, (m, x) => (/^[\u3105-\u3129ˊˇˋ˙\s]+$/.test(x) ? '' : `，${x}，`)).replace(/念 [\u3105-\u3129ˊˇˋ˙]+，/g, '') // 只有注音的不用念
+const hvSay = s => s.replace(/」「/g, '」，「').replace(/[！!]+(?=」[^。，！？\n<])/g, (m, i, t) => (t[i - 1] === '嗯' ? '' : '，')).replace(/[？?](?=」[^。，！？\n<])/g, '，').replace(/(\d+)%/g, '百分之$1').replace(/➡️?/g, '，').replace(/[（(]([^（）()]*)[）)]/g, (m, x) => (/^[\u3105-\u3129ˊˇˋ˙\s]+$/.test(x) ? '' : `，${x}，`)).replace(/念 [\u3105-\u3129ˊˇˋ˙]+，/g, '') // 只有注音的不用念
   .replace(/　?＋　?/g, '，加上，').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u20E3\u200D⬅⬆⬇→⚡]/gu, ' ').replace(/…+/g, '，').replace(/[・　]/g, '，').replace(/～/g, '到').replace(/(\d+)-(\d+)/g, '$1、$2，').replace(/(\d)\.(\d)/g, '$1點$2').replace(/(\d)\/(\d)/g, '$1、$2').replace(/／/g, '，')
   .replace(/(^|[^第\d])2 ?(?=[種條個次張格顆位題])/g, '$1兩').replace(/\d+/g, hvNum).replace(/([\u4e00-\u9fff」』，。：]) +(?=[\u4e00-\u9fff「『《])/g, '$1').replace(/[!！；;]/g, '。').replace(/\?/g, '？').replace(/,/g, '，');
 const hvCln = s => s.replace(/[「」『』《》〈〉\s]/g, '').replace(/[，、：]+(?=[，、：。？]|$)/g, '').replace(/^[，、：。]+/, '').replace(/。+$/, '');
