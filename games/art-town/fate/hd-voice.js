@@ -4,7 +4,7 @@
    畫面上的字切成一句一句，去包裡找那一句的錄音，接起來一次播完。改了文字要重新錄，做法寫在 README「人類圖學堂的中文錄音」。 */
 const HV = { b: [], p: {}, c: {}, on: null, i: 0, n: 0, url: '', at: '', auto: 1 }; // b 這一頁的字、p 下載中的包、c 句子 → 聲音、on 正在念的幾塊、i 念到第幾塊、at 哪一頁、auto 要不要自己念
 try { if (localStorage.getItem('kg_yv') === '0') HV.auto = 0; } catch (e) {} // 跟易經學堂同一個設定
-const HVV = '0'; // 錄音的版本：重錄以後會換，才不會拿到舊的聲音
+const HVV = '1b348705'; // 錄音的版本：重錄以後會換，才不會拿到舊的聲音
 function hvPk() { // 這一頁用哪幾包
   if (fV === 'hls' && hg) return [hg.k]; if (fV === 'hl' || fV === 'hg') return ['U']; if (fV === 'hw') return ['W'];
   if (fV.startsWith('hc:')) return [hvCd(fV.slice(3))];
@@ -79,7 +79,7 @@ function hvBlk() { // → [[哪一塊, 要念的字]]，照畫面從上到下；
   const out = [], R = $('fate'); if (!R) return out; const lib = /^h[cw]/.test(fV) && fV !== 'hm';
   for (const e of R.querySelectorAll(HVSEL)) {
     if (e.matches('#fate>.fcard:not(.fneed)') && !lib && fV !== 'hg') continue; if (!e.offsetParent || e.closest('details:not([open])')) continue; let s;
-    if (lib && e.matches('#fate>.fcard')) { const L = [...e.children], big = L[0].matches('.hgfig,.em,.hgwr,.hgbn'); if (big) out.push([e, hvFix(hvTxt(e))]); else for (const x of L) if (hvSen(hvTxt(x)).length) out.push([x, hvFix(hvTxt(x))]); continue; }
+    if (lib && e.matches('#fate>.fcard')) { for (const x of e.children) if (hvSen(hvTxt(x)).length) out.push([x, hvFix(hvTxt(x))]); continue; }
     if (e.matches('.hgst>h3')) { s = hvFix(hvTxt(e)); let n = e.nextElementSibling; if (n && n.matches('.hgopt') && !n.querySelector(':disabled')) s += '\n' + [...n.children].map(b => hvFix(hvTxt(b).trim().replace(/\n+/g, '，'), 'o')).join('\n'); }
     else s = e.matches('.hgbk') ? [...e.children].map(b => hvFix(hvTxt(b).trim().replace(/\n+/g, '，'), 'b')).join('\n') : hvFix(hvTxt(e));
     if (hvSen(s).length) out.push([e, s]);
