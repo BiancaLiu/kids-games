@@ -1,7 +1,7 @@
 /* 【psy/voice.js】心理學好好玩的中文錄音：每一頁自己從頭念到尾，右上角只有一顆按鈕（停／再念一次） */
 /* 要念的字都寫在 PSL[課].T 和 PSC（共用）裡；畫面上有 data-k 的那一塊，念的就是那個代號的字。句子裡有 {數字} 的，念「代號_v」那一句。
    錄音一課一包（audio/ps/<課>.mp3 和 .json），打開那一課才下載。.json = { 字的代號（psvKey）: [從第幾個位元組, 多長, 幾秒] }。改了任何一句，那一句要重錄。com 包放共用的話和每一課的 card、home（發現本要念）。GVQ（安靜的一小段）在 guwen/voice.js。 */
-const PSVV = ''; // 錄音的版本，重錄以後會自動換；空的 = 還沒有錄音（按鈕不會出現）
+const PSVV = '939c575a'; // 錄音的版本，重錄以後會自動換；空的 = 還沒有錄音（按鈕不會出現）
 const PSVP = ''; // 還沒錄的課（代號，空格分開）
 const PSV = { p: {}, c: {}, n: 0, on: null, q: [], url: '', auto: 1, wait: 0 };
 try { if (localStorage.getItem('kg_yv') === '0') PSV.auto = 0; } catch (e) {} // 跟易經、紫微同一個設定
