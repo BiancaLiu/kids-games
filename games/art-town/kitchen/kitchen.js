@@ -93,6 +93,7 @@ KC_FIELD.forEach(([k, sec, sp, sell]) => {
 function kcPrice(k) { // 哪一家店買得到、最便宜多少錢
   let best = null;
   for (const S2 of SHOPS) for (const it of S2[5]) if (it[0] === k && ['c', 'g', 's', 'sf'].includes(it[5]) && (!best || it[4] < best.it[4])) best = { it, shop: S2 };
+  if (!best) { const s = find(SEA, k); if (s) best = { it: [k, s[1], s[2], s[3], SELLP[k] * 2, 'g'], shop: ['market', '🧺', '農夫市集'] }; } // 商店沒賣的海鮮，市集的海鮮攤有賣
   return best;
 }
 const KC_FL_MN = '<symbol id="fl-mn" viewBox="0 0 640 480"><path fill="#c4272f" d="M0 0h640v480H0z"/><path fill="#015197" d="M213 0h214v480H213z"/><g fill="#f9cf02"><path d="M107 52c8 14 14 20 10 32 10-6 12-14 10-22 8 10 8 26-2 36H89c-10-10-10-26-2-36-2 8 0 16 10 22-4-12 2-18 10-32z"/><circle cx="107" cy="128" r="20"/><path d="M77 150a30 30 0 0 0 60 0 30 22 0 0 1-60 0z"/><path d="M77 176h60l-30 18z"/><path d="M77 202h60v10H77zM77 330h60v10H77z"/><path d="M77 360h60l-30-18z"/><path d="M52 202h14v138H52zM148 202h14v138h-14z"/><circle cx="107" cy="271" r="30"/></g><path fill="#c4272f" d="M107 241a15 15 0 0 1 0 30a15 15 0 0 0 0 30a30 30 0 0 1 0-60z"/><circle cx="107" cy="256" r="5" fill="#f9cf02"/><circle cx="107" cy="286" r="5" fill="#c4272f"/></symbol>'; // 蒙古國旗（國際館的國旗裡沒有）
@@ -115,7 +116,7 @@ function kcTeachIng(code) { // 點食材：念英文，再給一個「怎麼來�
   const all = new Set(RECIPES.flatMap(r => Object.keys(r[4])));
   $('f-kitchen').insertAdjacentHTML('beforeend', `<div id="kcNames" hidden>${[...all].map(k => { const g = kcIng(k); return `<i data-say="${k}" data-e="${g.e}" data-zh="${esc(g.zh)}"></i>`; }).join('')}</div>`);
 }
-const have = (w, k) => (find(CROPS, k) ? (w.basket[k] || 0) : (w.pantry[k] || 0) + (find(PRODUCTS, k) ? 0 : ((w.things || {})[k] || 0)));
+const have = (w, k) => (find(CROPS, k) ? (w.basket[k] || 0) : (w.pantry[k] || 0) + (find(PRODUCTS, k) && !SEA_THING.includes(k) ? 0 : ((w.things || {})[k] || 0)));
 const canCookR = (w, r, m = 1) => Object.entries(r[4]).every(([k, n]) => have(w, k) >= n * m);
 const kcRest = (w, r, m = 1) => Object.entries(r[4]).map(([k, n]) => ({ k, n: n * m - have(w, k), P: kcPrice(k) })).filter(x => x.n > 0);
 const kcRestCost = rows => rows.reduce((t, x) => t + (x.P ? x.P.it[4] * x.n : 0), 0);
@@ -133,10 +134,10 @@ function kcReadyBar(n) { // 廚房最上面：現在可以做幾道，一按就�
 }
 function renderKitchen() {
   const w = world(); kcFlagsOn();
-  const foodThings = [...new Set(RECIPES.flatMap(r => Object.keys(r[4])))].filter(k => !find(CROPS, k) && !find(PRODUCTS, k) && kcThing(k) && (w.things || {})[k] > 0);
+  const foodThings = [...new Set(RECIPES.flatMap(r => Object.keys(r[4])))].filter(k => !find(CROPS, k) && (!find(PRODUCTS, k) || SEA_THING.includes(k)) && kcThing(k) && (w.things || {})[k] > 0);
   setHTML('pantry', CROPS.filter(c => w.basket[c[0]]).map(c => `<span>${kcE(c[0], c[1])} ${esc(EN[c[0]] || c[2])} ×${fmtN(w.basket[c[0]])} <span class="zh">${c[2]}</span></span>`)
     .concat(PRODUCTS.filter(p => w.pantry[p[0]]).map(p => `<span>${kcE(p[0], p[1])} ${esc(EN[p[0]] || p[2])} ×${fmtN(w.pantry[p[0]])} <span class="zh">${p[2]}</span></span>`))
-    .concat(foodThings.map(k => { const g = kcIng(k); return `<span>${g.e} ${esc(g.en)} ×${fmtN(w.things[k])} <span class="zh">${g.zh}</span></span>`; })).join('')
+    .concat(foodThings.map(k => { const g = kcIng(k); return `<span>${kcE(k, g.e)} ${esc(g.en)} ×${fmtN(w.things[k])} <span class="zh">${g.zh}</span></span>`; })).join('')
     || '<span>No ingredients yet. Harvest the field, get eggs and milk at the ranch, or buy food in town.<span class="zb">還沒有食材。先去田地採收、到牧場拿蛋和牛奶，或到小鎮商店買</span></span>');
   if (!kcCu(kcCuis)) kcCuis = 'all';
   const list = c => RECIPES.filter(r => c === 'all' || (c === 'can' ? canCookR(w, r) : c === 'drink' ? KC.drinks.includes(r[0]) : kcOf(r) === c));
