@@ -23,7 +23,7 @@ function renderFeedAll(w) {
   const el = $('feedAll'); el.hidden = !w.animals.length; if (el.hidden) return;
   const P = faPlan(w), hungry = P.mk.length + P.pet.length, some = P.use + P.petOk > 0; let t, zh;
   if (!hungry) { t = 'Everyone is full!'; zh = '大家都吃飽了！等牠們做好東西再來餵'; }
-  else if (!some) { t = P.mk.length ? 'No vegetables left. Grow some first!' : 'No snacks for your pets yet.'; zh = P.mk.length ? '菜籃裡沒有蔬菜了，先去田地種一些吧' : '還沒有寵物的點心，去田地種菜或到小鎮買'; }
+  else if (!some) { t = P.mk.length ? 'No vegetables left. Grow some first!' : 'No snacks for your pets yet.'; zh = P.mk.length ? '菜籃裡沒有蔬菜了，先去田地種一些吧' : `牧場動物都吃飽了，還有 ${P.pet.length} 隻寵物沒有點心（貓狗吃蛋、肉和料理，其他的吃蔬菜）`; }
   else {
     const a = [], b = [];
     if (P.mk.length) {
@@ -31,7 +31,8 @@ function renderFeedAll(w) {
       else if (P.use) { a.push(`You have only ${P.have} vegetables, so ${P.mk.length} farm animals will share them.`); b.push(`吃飽要 ${P.need} 個蔬菜，你有 ${P.have} 個，會平均分給 ${P.mk.length} 隻，每隻大約 ${Math.max(1, Math.round(P.use / P.mk.length))} 個`); }
       else { b.push('沒有蔬菜給牧場動物吃'); a.push('No vegetables for the farm animals.'); }
     }
-    if (P.pet.length) { a.push(`${P.petOk} pets will get 1 snack each.`); b.push(P.petOk < P.pet.length ? `${P.petOk} 隻寵物各吃 1 份點心，另外 ${P.pet.length - P.petOk} 隻沒有牠們的點心` : `${P.petOk} 隻寵物各吃 1 份點心`); }
+    const no = P.pet.length - P.petOk; if (P.petOk) { a.push(`${P.petOk} pet${P.petOk > 1 ? 's' : ''} will get 1 snack each.`); b.push(`${P.petOk} 隻寵物各吃 1 份點心`); }
+    if (no) { a.push(`No snack yet for ${no} pet${no > 1 ? 's' : ''}.`); b.push(`有 ${no} 隻寵物還沒有牠們的點心`); }
     t = a.join(' '); zh = b.join('；');
   }
   setHTML('feedAll', `<strong>🥕 Feed everyone <span class="zb">一鍵全部餵飽</span></strong><p style="margin:4px 0 8px;font-weight:700">${t}<span class="zb">${zh}</span></p>${hungry && !some && P.mk.length ? '<button type="button" class="btn ghost" data-fa="field">🌱 Go to the fields <span class="zh">去田地種菜</span></button>' : `<button type="button" class="btn green fabig" data-fa="go" ${some ? '' : 'disabled'}>🥕 Feed all my animals <span class="zh">全部餵飽</span></button>`}`);
@@ -48,7 +49,7 @@ $('feedAll').addEventListener('click', e => {
   }
   for (const p of P.pet) if (p.eat) { box[p.eat[0]][p.eat.slice(2)]--; w.animals[p.i].joy = Date.now(); done.push(p.i); }
   saveWorld(w); feedFor = null; feedPick = null; $('feedBox').hidden = true; S.win(); renderRanch(); done.slice(0, 20).forEach(i => hearts(i, '😋'));
-  const all = P.use >= P.need && P.petOk === P.pet.length;
-  toast(all ? `Everyone is full! ${P.use + P.petOk} foods eaten.|大家都吃飽了！一共吃了 ${P.use + P.petOk} 個食物` : `They shared ${P.use + P.petOk} foods. Grow more vegetables!|食物不夠，先平均分了 ${P.use + P.petOk} 個，再多種一點菜吧`);
-  speak(all ? 'Everyone is full!' : 'They shared the food.', all ? 'fa_full' : 'fa_share');
+  const fed = P.use >= P.need, all = fed && P.petOk === P.pet.length;
+  toast(all ? `Everyone is full! ${P.use + P.petOk} foods eaten.|大家都吃飽了！一共吃了 ${P.use + P.petOk} 個食物` : fed ? `They ate ${P.use + P.petOk} foods! ${P.pet.length - P.petOk} of your pets still need a snack.|吃了 ${P.use + P.petOk} 個食物！還有 ${P.pet.length - P.petOk} 隻寵物沒有點心` : `They shared ${P.use + P.petOk} foods. Grow more vegetables!|食物不夠，先平均分了 ${P.use + P.petOk} 個，再多種一點菜吧`);
+  if (all || !fed) speak(all ? 'Everyone is full!' : 'They shared the food.', all ? 'fa_full' : 'fa_share');
 });
