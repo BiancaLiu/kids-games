@@ -90,6 +90,7 @@ async function townAct(t) {
   if (t.dataset.place === 'chem') return openChem();
   if (t.dataset.place === 'phys') return openPhys();
   if (t.dataset.place === 'history') return openHistory();
+  if (t.dataset.place === 'eng') return openEng();
   if (t.dataset.place === 'calc') return openCalc();
   if (t.dataset.place === 'trip') { tpView = 'hall'; return openTrip(); }
   if (t.dataset.place === 'guwen') return openGuwen();

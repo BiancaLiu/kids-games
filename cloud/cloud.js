@@ -1369,6 +1369,49 @@ var LZString = {
       idle();
     });
   }
+  /* 英文好好玩的錄音：每一句只有第一次（~f）和最近一次（~l），和金幣存檔分開放；~idx 是目錄。只有這個帳號和管理者讀得到（Firestore 規則擋） */
+  const voDoc = (uid, id) => fb.fs.doc(fb.db, 'users', uid, 'voice', id), voSid = s => String(s).replace(/[^A-Za-z0-9.]/g, '').slice(0, 40);
+  const voIdx = async (uid, kid) => { const s = await fb.fs.getDoc(voDoc(uid, `${kid}~idx`)); return s.exists() ? s.data() : {}; };
+  const voGet = async (uid, kid, sid, w) => { const s = await fb.fs.getDoc(voDoc(uid, `${kid}~${voSid(sid)}~${w}`)); if (!s.exists()) return null; const d = s.data(); return { b: d.b.toUint8Array(), s: d.s, t: d.t }; };
+  const voice = {
+    ok: () => !!(fb && user && status === 'approved' && kidId()),
+    index: () => voIdx(user.uid, kidId()),
+    get: (sid, w) => voGet(user.uid, kidId(), sid, w === 'f' ? 'f' : 'l'),
+    async put(sid, w, v) { // 'ok' 存好了；'have' 雲端已經有第一次；'no' 沒存成（之後再試）
+      if (!voice.ok() || !v || !v.b || v.b.length > 88000) return 'no'; const kid = kidId(), id = voSid(sid); w = w === 'f' ? 'f' : 'l';
+      try {
+        if (w === 'f' && (await fb.fs.getDoc(voDoc(user.uid, `${kid}~${id}~f`))).exists()) return 'have';
+        const t = Math.floor(+v.t || Date.now()), str = String(v.s || '').slice(0, 160); await fb.fs.setDoc(voDoc(user.uid, `${kid}~${id}~${w}`), { b: fb.fs.Bytes.fromUint8Array(new Uint8Array(v.b)), s: str, t });
+        await fb.fs.setDoc(voDoc(user.uid, `${kid}~idx`), { [id]: { s: str, [w]: t } }, { merge: true }); return 'ok';
+      } catch (e) { return 'no'; }
+    }
+  };
+  /* 錄音的格式（IMA ADPCM，和遊戲的 takes.js 一樣）→ wav */
+  function voWav(b) {
+    const IX = [-1, -1, -1, -1, 2, 4, 6, 8], ST = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767];
+    const n = b[4] | b[5] << 8 | b[6] << 16, o = new DataView(new ArrayBuffer(44 + n * 2)), t = (p, x) => [...x].forEach((c, i) => o.setUint8(p + i, c.charCodeAt(0))); let p = 0, x = 0;
+    t(0, 'RIFF'); o.setUint32(4, 36 + n * 2, true); t(8, 'WAVEfmt '); o.setUint32(16, 16, true); o.setUint16(20, 1, true); o.setUint16(22, 1, true); o.setUint32(24, 16000, true); o.setUint32(28, 32000, true); o.setUint16(32, 2, true); o.setUint16(34, 16, true); t(36, 'data'); o.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) { const c = b[8 + (i >> 1)] >> (i & 1 ? 4 : 0) & 15, s = ST[x]; let d = s >> 3; if (c & 1) d += s >> 2; if (c & 2) d += s >> 1; if (c & 4) d += s; p = Math.max(-32768, Math.min(32767, p + (c & 8 ? -d : d))); x = Math.max(0, Math.min(88, x + IX[c & 7])); o.setInt16(44 + i * 2, p, true); }
+    return new Blob([o.buffer], { type: 'audio/wav' });
+  }
+  /* 管理頁：聽和刪每個孩子的英文錄音。打開才讀目錄，按了才拿那一段 */
+  let voAu = null;
+  function voiceUi(u, box) {
+    box.querySelectorAll('[data-vo]').forEach(el => { el.ontoggle = () => { if (el.open && !el.dataset.on) { el.dataset.on = 1; load(); } };
+      const kid = el.dataset.vo, bd = el.querySelector('.vb'), load = async msg => {
+        bd.innerHTML = '<p class="mut">讀取中…</p>'; let L; try { L = Object.entries(await voIdx(u.id, kid)).filter(([, v]) => v && ((v.f || 0) > (v.d || 0) || (v.l || 0) > (v.d || 0))).sort((a, b) => (b[1].l || 0) - (a[1].l || 0)); } catch (e) { bd.innerHTML = '<p class="err">讀不到錄音，請再試一次。</p>'; el.dataset.on = ''; return; }
+        const btn = (k, v, w, n) => (v[w] || 0) > (v.d || 0) ? `<button class="w" data-pl="${esc(k)}" data-w="${w}">▶ ${n} ${md(v[w])}</button>` : '';
+        bd.innerHTML = `${msg ? `<p class="okm" role="status">${esc(msg)}</p>` : ''}${L.length ? `${L.map(([k, v]) => `<div class="vt"><p lang="en"><b>${esc(v.s || k)}</b></p><div class="row">${btn(k, v, 'f', '第一次')}${v.l !== v.f ? btn(k, v, 'l', '最近一次') : ''}<button class="w" data-dl="${esc(k)}">刪除</button></div></div>`).join('')}<div class="row"><button class="w" data-dl="*">刪除這個孩子的全部錄音</button></div>` : '<p class="mut">還沒有錄音。</p>'}<p class="err" role="alert"></p>`;
+        const err = t => { bd.querySelector('.err').textContent = t; };
+        bd.onclick = async e => {
+          const p = e.target.closest('[data-pl]'), d = e.target.closest('[data-dl]'); if (p) { voAu = voAu || new Audio(); try { const v = await voGet(u.id, kid, p.dataset.pl, p.dataset.w); if (!v) return err('這一段已經不在了。'); voAu.src = URL.createObjectURL(voWav(v.b)); await voAu.play(); err(''); } catch (x) { err('現在放不出來，請再按一次。'); } return; }
+          if (!d) return; if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = d.dataset.dl === '*' ? '確定全部刪除？刪了就聽不到了' : '確定刪除？'; return; }
+          let ks = [d.dataset.dl]; bd.querySelectorAll('button').forEach(b => (b.disabled = true)); d.textContent = '刪除中…'; if (d.dataset.dl === '*') try { ks = Object.entries(await voIdx(u.id, kid)).filter(([, v]) => v && Math.max(v.f || 0, v.l || 0) > (v.d || 0)).map(x => x[0]); } catch (x) { ks = L.map(x => x[0]); }
+          try { for (const k of ks) { await fb.fs.deleteDoc(voDoc(u.id, `${kid}~${k}~f`)); await fb.fs.deleteDoc(voDoc(u.id, `${kid}~${k}~l`)); await fb.fs.setDoc(voDoc(u.id, `${kid}~idx`), { [k]: { d: Date.now() } }, { merge: true }); } await load(`刪好了 ${ks.length} 句。`); } catch (x) { await load(); err('有些沒有刪成功，請再試一次。'); }
+        };
+      };
+    });
+  }
   async function adminMore(u, box, days = 7, f = {}) {
     const { fs, db } = fb; box.innerHTML = '<p class="mut">讀取中…</p>';
     try {
@@ -1382,8 +1425,9 @@ var LZString = {
       const paint = () => {
         box.innerHTML = `${kids.length ? `<h3>送金幣</h3>${kids.map(k => `<div class="gv" data-kid="${esc(k.id)}"></div>`).join('')}` : ''}<h3>使用時間</h3><div class="ubox">${useHtml(kl, plays, since, f)}</div><div class="row"><button class="w" data-older>看更早的紀錄（再往前 7 天，現在從 ${md(since)} 起）</button></div>
         <h3>孩子</h3>${kids.length ? `<table><tr><th>孩子</th><th>金幣</th><th>打開的遊戲</th></tr>${kids.map(({ id, x, T }) => `<tr><td>${avh(esc(x.emoji))} ${esc(x.name)}${x.pin ? ' 🔑' : ''}</td><td data-coins="${esc(id)}">${coinsTxt(T.kg, T.ph)}</td><td>${Object.keys((x.kg && x.kg.open) || {}).length}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有孩子。</p>'}
+        ${kids.length ? `<h3>英文錄音</h3>${kids.map(k => `<details class="oldlog" data-vo="${esc(k.id)}"><summary>${avh(esc(k.x.emoji || ''))} ${esc(k.x.name || '')} 的錄音</summary><div class="vb"></div></details>`).join('')}` : ''}
         <details class="oldlog"><summary>登入、選孩子、存金幣的紀錄</summary>${logs.length ? `<table><tr><th>時間</th><th>做了什麼</th><th>孩子</th><th>當時金幣</th></tr>${logs.map(l => `<tr><td>${when(l.t)}</td><td>${KIND[l.kind] || esc(l.kind)}</td><td>${avh(esc(l.kid))}</td><td>${coinsTxt(l.kg, l.ph)}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有紀錄。</p>'}</details>`;
-        giveUi(u, kids, box, () => adminMore(u, box, days, f));
+        giveUi(u, kids, box, () => adminMore(u, box, days, f)); voiceUi(u, box);
         box.querySelectorAll('[data-f]').forEach(s => s.onchange = () => { f = { ...f, [s.dataset.f]: s.value }; paint(); });
         box.querySelector('[data-older]').onclick = () => adminMore(u, box, days + 7, f);
       };
@@ -1440,6 +1484,6 @@ var LZString = {
     read: async () => famParse(await fb.fs.getDoc(famRef())),
     sync: async fn => { let out = null; await fb.fs.runTransaction(fb.db, async t => { const s = await t.get(famRef()), str = JSON.stringify(fn(famParse(s))); out = str; if (!s.exists() || s.data().data !== str) t.set(famRef(), { data: str, updated: Date.now() }); }); return JSON.parse(out); }
   };
-  window.KGCloud = { syncNow, soon, open: () => openPanel(), fam, town: { me: townMe, join: townJoin, move: townMove } };
+  window.KGCloud = { syncNow, soon, open: () => openPanel(), fam, voice, town: { me: townMe, join: townJoin, move: townMove } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

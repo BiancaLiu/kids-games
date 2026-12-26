@@ -43,6 +43,7 @@
 | 人類圖學堂 | 課表、九顆燈、類型、權威、爻的文字和練習用的五個小朋友 `fate/hd-data.js`；燈籠寶寶、九顆燈的圖、輪盤 `fate/hd-pics.js`；學堂首頁、玩法、第 1～7 課 `fate/hd.js`；第 8～13 課、圖鑑、小字典、看我的人類圖 `fate/hd-more.js`。通道、閘門、燈亮沒亮的句子接著用 `fate/data-hd.js`、`fate/data-deep2.js`，算法用 `fate/engine.js`。課的代號（H1…）不能換，存檔和金幣靠它；這裡不能存生日 |
 | 紫微學堂 | 課表、星星和 12 宮的文字 `fate/zw-data.js`；人物和圖 `fate/zw-pics.js`；學堂首頁、玩法、第 1～6 課 `fate/zw.js`；第 7～13 課、圖鑑、小字典、看我的命盤 `fate/zw-more.js`。星星在每一宮的句子接著用 `fate/data-deep2.js`。課的代號（Z1…）不能換，存檔和金幣靠它；這裡不能存生日 |
 | 數學好好玩 | 小鎮的入口在 `math/math.js`；單元、玩法、手寫辨識都在 `games/math-fun/`（看那裡的 README） |
+| 英文好好玩 | 小鎮的入口在 `eng/eng.js`；單元、錄音、聽發音都在 `games/eng-fun/`（看那裡的 README） |
 | 微積分好好玩 | 小鎮的入口在 `calc/calc.js`；課程、練習題、錄音都在 `games/calc-fun/`（看那裡的 README） |
 | 農作物、動物、共用的英文名字 | `core/lists.js` |
 | 一個新地方 | 新資料夾 `<區>/<區>.js`，裡面 `TOWN.push('代號'); PLACES.代號 = [圖, 中文, 英文, 顏色];`，在 `town/town.js` 的 `townAct` 接上打開的函式；地圖位置不夠時加 `TSLOT` |
@@ -297,6 +298,7 @@
 | `psy/l-myth.js` | 心理學好好玩・第五站：真的還是假的（翻牌、三個問題、要問幾個人） |
 | `psy/l-mine.js` | 心理學好好玩・畢業：我的小研究（選題目、先猜、問三個人以上、看結果、研究員證書）。只記票數，不記名字 |
 | `calc/calc.js` | 微積分好好玩：小鎮上的入口，打開 games/calc-fun/（課程都在那個資料夾） |
+| `eng/eng.js` | 英文好好玩：小鎮上的入口，打開 games/eng-fun/（單元和玩法都在那個資料夾） |
 | `core/start.js` | 大人說明、回樂園按鈕、開始遊戲（一定要放最後一個） |
 
 ### 樣式
