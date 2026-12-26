@@ -857,11 +857,19 @@ var LZString = {
     doc = doc || j(docKey(id), null); if (!doc) return null;
     const snap = j('cloud_snap', null);
     if (snap) doc = C.absorbLocal(doc, dev, snap, C.readLocal(LS), Date.now());
-    w(docKey(id), doc);
-    w('cloud_snap', C.writeLocal(LS, doc));
+    if (!saveAll(id, () => { LS.setItem(docKey(id), JSON.stringify(doc)); LS.setItem('cloud_snap', JSON.stringify(C.writeLocal(LS, doc))); })) throw new Error('storage-full');
     return doc;
   }
-  settle();
+  /* 這幾樣要嘛一起存好，要嘛全部維持原樣。這台空間滿的時候如果只存進一半（金幣改了、帳本沒改），下次會把同一筆錢又算一次。 */
+  function saveAll(id, fn) {
+    const keys = GAME_KEYS.concat(docKey(id), 'cloud_snap'), old = keys.map(k => LS.getItem(k));
+    try { fn(); return true; } catch (e) {
+      keys.forEach(k => { try { LS.removeItem(k); } catch (e2) {} });
+      keys.forEach((k, i) => { if (old[i] != null) try { LS.setItem(k, old[i]); } catch (e2) {} });
+      return false;
+    }
+  }
+  try { settle(); } catch (e) {}
 
   /* 2) Firebase（之後才載入；沒網路也不影響遊戲） */
   let fb = null, user = null, state = 'idle', status = j('cloud_status', null), admin = false, meErr = false, pendingN = 0;
@@ -971,10 +979,11 @@ var LZString = {
     const id = kidId(); if (!id) return null; let doc = j(docKey(id), null); if (!doc) return null;
     const snap = j('cloud_snap', null), now = C.readLocal(LS);
     if (snap) doc = C.absorbLocal(doc, dev, snap, now, Date.now());
-    w(docKey(id), doc); w('cloud_snap', now); return doc;
+    saveAll(id, () => { LS.setItem(docKey(id), JSON.stringify(doc)); LS.setItem('cloud_snap', JSON.stringify(now)); }); return doc; // 沒存進這台也沒關係：照樣送上雲端，下次從同一個起點再算，不會重複
   }
 
   /* 3) 換孩子：先存好目前的，再換成另一個孩子的資料（重新整理頁面讓遊戲讀到新數字） */
+  const pickErr = e => (e && e.message === 'storage-full' ? '這台的儲存空間滿了，沒有換人，原本的進度都還在。' : '沒有存成功，請再試一次。');
   async function chooseKid(id, takeGuest) {
     const cur = kidId();
     if (cur) { await syncNow(true); }
@@ -982,9 +991,14 @@ var LZString = {
     const s = await fb.fs.getDoc(kidRef(id));
     let doc = s.exists() ? C.unzip(s.data().data) : C.emptyChild(id, '孩子', '🙂');
     const kept = j(docKey(id), null); if (kept && kept.id === id) doc = C.merge(doc, kept); // 這台留著、上次沒存上去的進度也要算進來
-    if (!cur && takeGuest) { doc = C.adoptLegacy(doc, dev + '-' + Date.now().toString(36), C.readLocal(LS), Date.now()); w('cloud_guest', null); }
+    const fromGuest = !cur && takeGuest; if (fromGuest) doc = C.adoptLegacy(doc, dev + '-' + Date.now().toString(36), C.readLocal(LS), Date.now());
+    const keep = () => { LS.setItem(docKey(id), JSON.stringify(doc)); LS.setItem('cloud_snap', JSON.stringify(C.writeLocal(LS, doc))); };
+    let fits = false; saveAll(id, () => { keep(); fits = true; throw 0; }); // 先試這台放不放得下（試完還原）：放不下就不換，免得換到一半
+    if (!fits) throw new Error('storage-full');
+    if (fromGuest) w('cloud_guest', null);
     doc = await pushMerge(doc);
-    w('cloud_kid', id); w(docKey(id), doc); w('cloud_snap', C.writeLocal(LS, doc)); await log('kid');
+    if (!saveAll(id, keep)) throw new Error('storage-full');
+    w('cloud_kid', id); await log('kid');
     (window.__KG_RELOAD || (() => location.reload()))();
   }
   async function leaveKid() {
@@ -1208,13 +1222,13 @@ var LZString = {
   }
   function guestView(k) {
     const L = C.readLocal(LS);
-    if (kidId() || !hasStuff(L)) return chooseKid(k.id, false).catch(() => pickView('沒有存成功，請再試一次。'));
+    if (kidId() || !hasStuff(L)) return chooseKid(k.id, false).catch(e => pickView(pickErr(e)));
     const g = L.kgOpen.length + C.AGES.reduce((n, a) => n + L.ph[a].un.length, 0);
     const phN = C.AGES.reduce((n, a) => n + (L.ph[a].coins || 0), 0); // 金幣不分年齡，Phonics 合成一個數字
     show(`<h2>這台電腦原本有金幣</h2><p>學習遊戲樂園 ${L.kgCoins} 個金幣${phN ? `、Phonics ${phN} 個金幣` : ''}${g ? `，還有 ${g} 款已打開的遊戲` : ''}。</p>
       <p>要放進 <b>${avh(esc(k.emoji))} ${esc(k.name)}</b> 的帳號嗎？這些只能給一個孩子。</p>
       <div class="row"><button class="g" id="yes">放進來</button><button class="w" id="no">先不要</button></div>`);
-    const go = take => { root.querySelectorAll('.box button').forEach(b => b.disabled = true); chooseKid(k.id, take).catch(() => pickView('沒有存成功，請再試一次。')); };
+    const go = take => { root.querySelectorAll('.box button').forEach(b => b.disabled = true); chooseKid(k.id, take).catch(e => pickView(pickErr(e))); };
     $('yes').onclick = () => go(true); $('no').onclick = () => go(false);
   }
   function addView(msg, first) {
@@ -1378,7 +1392,7 @@ var LZString = {
   }
   function kidView() {
     const d = j(docKey(kidId()), {}), T = C.totals(d);
-    const msg = state === 'offline' ? '現在沒有網路，金幣先存在這台電腦，連上後會自動存進帳號。' : state === 'err' ? `剛剛沒有存成功，會再自動試，進度先留在這台。（代碼：${esc(syncErr)}）` : '金幣已經存進帳號。';
+    const msg = state === 'offline' ? '現在沒有網路，金幣先存在這台電腦，連上後會自動存進帳號。' : state === 'err' ? `剛剛沒有存成功，會再自動試，進度先留在這台。${syncErr === 'storage-full' ? '這台的儲存空間滿了，新的金幣還不能顯示，請先不要換人。' : ''}（代碼：${esc(syncErr)}）` : '金幣已經存進帳號。';
     show(`<h2>現在是 ${avh(esc(d.emoji || ''))} ${esc(d.name || '')} 在玩</h2>${user ? whoLine() : ''}<p>金幣總共 💰 ${T.kg + C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}（學習遊戲樂園 ${T.kg}、Phonics ${C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}）</p><p class="mut">${msg}</p>
       <div class="row"><button class="g" id="sy">現在存一次</button><button class="w" id="sw">換人／新增孩子</button>${admBtn()}<button class="w" id="x">關閉</button></div>`);
     if ($('adm')) $('adm').onclick = () => adminView();
