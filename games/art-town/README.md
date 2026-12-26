@@ -234,6 +234,7 @@
 | `trip/trip.js` | 環遊世界：選國家、打包、登機、當地地圖、紀念品、明信片、回家蓋章；和國際館共用地圖、照片、護照 |
 | `math/math.js` | 數學好好玩：小鎮上的入口，打開 games/math-fun/（單元和玩法都在那個資料夾） |
 | `sci/sci.js` | 自然好好玩：小鎮上的入口，打開 games/sci-fun/（單元和玩法都在那個資料夾） |
+| `chem/chem.js` | 化學好好玩：小鎮上的入口，打開 games/chem-fun/（單元和玩法都在那個資料夾） |
 | `phys/phys.js` | 物理好好玩：小鎮上的入口，打開 games/phys-fun/（單元和玩法都在那個資料夾） |
 | `history/history.js` | 歷史好好玩：小鎮上的入口，打開 games/history-fun/（年代和課程都在那個資料夾） |
 | `guwen/voice.js` | 古文好好玩的中文錄音：一篇一包（audio/gw/<篇>.mp3 和 .json），打開那一篇才下載 |
