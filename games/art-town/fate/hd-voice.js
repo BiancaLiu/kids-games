@@ -35,7 +35,7 @@ const hvUnits = (s, has) => { const out = [], miss = [], add = (x, g) => { const
   return [out, miss]; };
 
 /* ---------- 下載、播放 ---------- */
-const hvGet = (f, t) => HV.p[f] || (HV.p[f] = fetch(`audio/hd/${f}?v=${HVV}`).then(r => { if (!r.ok) throw r.status; return r[t](); }).catch(e => { delete HV.p[f]; throw e; })); // 拿過的不再拿；沒拿到的下次再試
+const hvGet = (f, t) => HV.p[f] || (HV.p[f] = fetch(`${VOX}audio/hd/${f}?v=${HVV}`).then(r => { if (!r.ok) throw r.status; return r[t](); }).catch(e => { delete HV.p[f]; throw e; })); // 拿過的不再拿；沒拿到的下次再試
 const hvLoad = async k => { const j = (await hvGet('idx.json', 'json'))[k]; if (!j) throw 'none'; const b = await hvGet(k + '.mp3', 'arrayBuffer'); for (const x in j) HV.c[x] = new Uint8Array(b, j[x][0], j[x][1]); };
 const hvStop = () => { HV.n++; HV.wait = 0; if (HV.on) { HV.on = null; if (AU.src === HV.url) AU.pause(); } hvMark(); };
 const hvBtn = () => document.querySelector('#fate .hvb');

@@ -35,7 +35,7 @@ const zvUnits = (s, has) => { const out = [], miss = [], add = (x, g) => { const
   return [out, miss]; };
 
 /* ---------- 下載、播放 ---------- */
-const zvGet = (f, t) => ZV.p[f] || (ZV.p[f] = fetch(`audio/zw/${f}?v=${ZVV}`).then(r => { if (!r.ok) throw r.status; return r[t](); }).catch(e => { delete ZV.p[f]; throw e; })); // 拿過的不再拿；沒拿到的下次再試
+const zvGet = (f, t) => ZV.p[f] || (ZV.p[f] = fetch(`${VOX}audio/zw/${f}?v=${ZVV}`).then(r => { if (!r.ok) throw r.status; return r[t](); }).catch(e => { delete ZV.p[f]; throw e; })); // 拿過的不再拿；沒拿到的下次再試
 const zvLoad = async k => { const j = (await zvGet('idx.json', 'json'))[k]; if (!j) throw 'none'; const b = await zvGet(k + '.mp3', 'arrayBuffer'); for (const x in j) ZV.c[x] = new Uint8Array(b, j[x][0], j[x][1]); };
 const zvStop = () => { ZV.n++; ZV.wait = 0; if (ZV.on) { ZV.on = null; if (AU.src === ZV.url) AU.pause(); } zvMark(); };
 const zvBtn = () => document.querySelector('#fate .zvb');

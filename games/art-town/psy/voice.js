@@ -9,7 +9,7 @@ const psvHas = k => !!PSVV && !PSVP.split(' ').includes(k);
 const psvKey = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
 const psvCln = s => String(s).replace(/<[^>]+>/g, '').replace(/\*\*/g, '').replace(/（[ㄅ-ㄩˊˇˋ˙\s]+）/g, '').trim();
 const psvTxt = (k, l) => { const T = (PSL[l || psK] || {}).T || {}, v = T[k + '_v'] || PSC[k + '_v'] || T[k] || PSC[k] || ''; return psvCln(v); };
-const psvLoad = k => !psvHas(k) ? Promise.resolve() : PSV.p[k] || (PSV.p[k] = Promise.all(['json', 'mp3'].map(t => fetch(`audio/ps/${k}.${t}?v=${PSVV}`).then(r => { if (!r.ok) throw r.status; return t === 'json' ? r.json() : r.arrayBuffer(); }))).then(([j, b]) => { for (const x in j) PSV.c[x] = { b: new Uint8Array(b, j[x][0], j[x][1]), s: j[x][2] }; }).catch(e => { delete PSV.p[k]; throw e; }));
+const psvLoad = k => !psvHas(k) ? Promise.resolve() : PSV.p[k] || (PSV.p[k] = Promise.all(['json', 'mp3'].map(t => fetch(`${VOX}audio/ps/${k}.${t}?v=${PSVV}`).then(r => { if (!r.ok) throw r.status; return t === 'json' ? r.json() : r.arrayBuffer(); }))).then(([j, b]) => { for (const x in j) PSV.c[x] = { b: new Uint8Array(b, j[x][0], j[x][1]), s: j[x][2] }; }).catch(e => { delete PSV.p[k]; throw e; }));
 const psvPk = () => (['hall', 'book', 'log'].includes(psV) || !PSL[psK] ? 'com' : psK);
 function psvStop() { PSV.n++; PSV.wait = 0; const w = PSV.on; PSV.on = null; if (w && AU.src === PSV.url) AU.pause(); psvMark(); }
 function psvMark() {

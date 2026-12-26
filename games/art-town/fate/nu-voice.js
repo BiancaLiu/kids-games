@@ -36,7 +36,7 @@ const nvUnits = (s, has) => { const out = [], miss = [], add = (x, g) => { const
   return [out, miss]; };
 
 /* ---------- 下載、播放 ---------- */
-const nvGet = (f, t) => NV.p[f] || (NV.p[f] = fetch(`audio/nu/${f}?v=${NVV}`).then(r => { if (!r.ok) throw r.status; return r[t](); }).catch(e => { delete NV.p[f]; throw e; })); // 拿過的不再拿；沒拿到的下次再試
+const nvGet = (f, t) => NV.p[f] || (NV.p[f] = fetch(`${VOX}audio/nu/${f}?v=${NVV}`).then(r => { if (!r.ok) throw r.status; return r[t](); }).catch(e => { delete NV.p[f]; throw e; })); // 拿過的不再拿；沒拿到的下次再試
 const nvLoad = async k => { const j = (await nvGet('idx.json', 'json'))[k]; if (!j) throw 'none'; const b = await nvGet(k + '.mp3', 'arrayBuffer'); for (const x in j) NV.c[x] = new Uint8Array(b, j[x][0], j[x][1]); };
 const nvStop = () => { NV.n++; NV.wait = 0; if (NV.on) { NV.on = null; if (AU.src === NV.url) AU.pause(); } nvMark(); };
 const nvBtn = () => document.querySelector('#fate .nvb');

@@ -29,7 +29,7 @@ const yvUnits = (s, has) => { const out = [], miss = [], add = (x, g) => { const
   return [out, miss]; };
 
 /* ---------- 下載、播放 ---------- */
-const yvGet = (f, t) => YV.p[f] || (YV.p[f] = fetch(`audio/yi/${f}?v=${YVV}`).then(r => { if (!r.ok) throw r.status; return r[t](); }).catch(e => { delete YV.p[f]; throw e; })); // 拿過的不再拿；沒拿到的下次再試
+const yvGet = (f, t) => YV.p[f] || (YV.p[f] = fetch(`${VOX}audio/yi/${f}?v=${YVV}`).then(r => { if (!r.ok) throw r.status; return r[t](); }).catch(e => { delete YV.p[f]; throw e; })); // 拿過的不再拿；沒拿到的下次再試
 const yvLoad = async k => { const j = (await yvGet('idx.json', 'json'))[k]; if (!j) throw 'none'; const b = await yvGet(k + '.mp3', 'arrayBuffer'); for (const x in j) YV.c[x] = new Uint8Array(b, j[x][0], j[x][1]); };
 const yvStop = () => { YV.n++; YV.wait = 0; if (YV.on) { YV.on = null; if (AU.src === YV.url) AU.pause(); } yvMark(); };
 const yvBtn = () => document.querySelector('#fate .yvb');

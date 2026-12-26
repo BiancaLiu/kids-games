@@ -13,6 +13,7 @@ function unlockAudio() {
 }
 ['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, unlockAudio, true));
 /* 預覽頁檔案數有上限，所以發音打包成幾個檔，開頁就先在背景載好；正式網站沒有打包檔時直接用 audio/ 裡的 mp3 */
+const VOX = location.hostname === 'biancaliu.github.io' ? '/kids-games-audio/games/art-town/' : ''; // 朗讀檔在第二個網站（說明在 kids-games 的 README「朗讀檔放在哪裡」）；試玩版和自己電腦上用旁邊的資料夾
 const AUP = { n: 0, url: {} };
 function auPack(k) { let h = 0; for (const c of k) h = (h + c.charCodeAt(0)) % AUP.n; return h; }
 (function loadAudioPacks() {
