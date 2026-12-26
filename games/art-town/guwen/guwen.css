@@ -89,3 +89,4 @@
 @media(prefers-reduced-motion:reduce){.gwedot{animation:none}}
 /* 卡片上的朝代 */
 .gwcard .gwdy{position:absolute;left:8px;top:8px;font-style:normal;font-weight:800;font-size:17px;line-height:1.2;color:#fff;background:#8a3324;border:2.5px solid #fff;border-radius:9px;padding:3px 9px;box-shadow:0 0 0 2px var(--gi)}.gwdy.d0{background:#6a4b2a}.gwdy.d1{background:#8a2f5c}.gwdy.d2{background:#2f6b4f}.gwdy.d3{background:#5a4a9c}.gwdy.d4{background:#b8322a}.gwdy.d5{background:#1f5f8f}
+.gwecode{display:block;margin-top:8px;font-size:12px;font-weight:600;color:#6b5a35}#gw .gwnote ol{margin:6px 0 0;padding-left:1.4em;text-align:left}#gw .gwnote li{margin:3px 0}#gw .gwnote a.gwbtn{display:flex;align-items:center;justify-content:center;margin-top:10px;text-decoration:none;color:#fff}

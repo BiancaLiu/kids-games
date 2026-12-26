@@ -225,6 +225,7 @@
 | `trip/games15.js` | 環遊世界：當地遊戲（泰國 3 個、南非 3 個） |
 | `trip/trip.js` | 環遊世界：選國家、打包、登機、當地地圖、紀念品、明信片、回家蓋章；和國際館共用地圖、照片、護照 |
 | `math/math.js` | 數學好好玩：小鎮上的入口，打開 games/math-fun/（單元和玩法都在那個資料夾） |
+| `sci/sci.js` | 自然好好玩：小鎮上的入口，打開 games/sci-fun/（單元和玩法都在那個資料夾） |
 | `guwen/voice.js` | 古文好好玩的中文錄音：一篇一包（audio/gw/<篇>.mp3 和 .json），打開那一篇才下載 |
 | `guwen/pics.js` | 古文好好玩：手畫小圖（小墨、古人、兔子、樹樁、鸛鳥、樓、太陽…），每一篇都可以拿來組合 |
 | `guwen/pics2.js` | 古文好好玩：手畫小圖第二包（動物、植物、船、山、房子、東西）。座標都是「腳踩在 (0,0)」 |
@@ -281,10 +282,10 @@
 | `school/path.css` | 升學之路 |
 | `jobs/jobs.css` | 工作好好玩 |
 | `fate/fate.css` | 命運好好玩 |
-| `guwen/guwen.css` | 古文好好玩 |
 | `fate/hd.css` | 人類圖學堂 |
 | `fate/yi.css` | 易經學堂 |
 | `fate/zw.css` | 紫微學堂 |
+| `guwen/guwen.css` | 古文好好玩 |
 | `trip/trip.css` | 環遊世界：大廳、打包、登機證、遊戲畫面、明信片、相簿 |
 <!-- 檔案表結束 -->
 
