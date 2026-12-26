@@ -50,10 +50,11 @@ window.PF = (() => {
   const cut = t => (sayText(t).match(/[^。？！]+[。？！]?/g) || []).map(x => /[。？！]$/.test(x) ? x : x.replace(/[，、：；]$/, '') + '。').filter(x => x.length > 1);
 
   /* ---------- 整頁自動念：進頁從頭念到尾，右上一顆按鈕管全部；同一頁只念新出現的字 ---------- */
+  const VOX = location.hostname === 'biancaliu.github.io' ? '/kids-games-audio/games/phys-fun/' : ''; // 朗讀檔在第二個網站（說明在 kids-games 的 README「朗讀檔放在哪裡」）；試玩版和自己電腦上用旁邊的資料夾
   const PFO = window.PFO; let V = window.PFV || {}, packs = {}, cache = {}, tok = 0, playing = 0, src = null;
   const has = s => V[s] != null;
   async function buf(s) {
-    if (cache[s]) return cache[s]; const [p, i] = V[s]; packs[p] = packs[p] || fetch('voice/' + p + (PFO ? '.bin' : '.json')).then(r => { if (!r.ok) throw 0; return PFO ? r.arrayBuffer() : r.json(); }).catch(e => { delete packs[p]; throw e; });
+    if (cache[s]) return cache[s]; const [p, i] = V[s]; packs[p] = packs[p] || fetch(VOX + 'voice/' + p + (PFO ? '.bin' : '.json')).then(r => { if (!r.ok) throw 0; return PFO ? r.arrayBuffer() : r.json(); }).catch(e => { delete packs[p]; throw e; });
     const d = await packs[p]; let u; if (PFO) u = d.slice(PFO[p][i], PFO[p][i + 1]); // 正式網站：很多 mp3 接成一個檔，PFO 記每一段的起點
     else { const bin = atob(d[i]), w = new Uint8Array(bin.length); for (let j = 0; j < bin.length; j++) w[j] = bin.charCodeAt(j); u = w.buffer; }
     return cache[s] = await new Promise((ok, no) => ctx().decodeAudioData(u, ok, no));

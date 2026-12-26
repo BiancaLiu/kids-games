@@ -34,7 +34,8 @@ window.HS = window.HS || {};
   /* 長的話切成一小段一小段（一段一個錄音）：照句號、問號、驚嘆號切，太短的跟下一句接在一起 */
   const seg = s => { const o = []; let b = ''; for (const x of cln(s).match(/[^。！？]*[。！？]+[」』）]*|[^。！？]+$/g) || []) { b += x; if (b.replace(/[^\u4e00-\u9fff0-9]/g, '').length >= 9) { o.push(b.trim()); b = ''; } } if (b.trim()) { if (o.length && b.trim().length < 6) o[o.length - 1] += b; else o.push(b.trim()); } return o; };
   const V = { q: [], tok: 0, packs: {}, last: [], on: () => !!window.HSV, auto: () => !cfg().quiet, src: null };
-  const pack = p => V.packs[p] = V.packs[p] || fetch(`voice/${p}.mp3?v=${HSV.v}`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { delete V.packs[p]; throw e; });
+  const VOX = location.hostname === 'biancaliu.github.io' ? '/kids-games-audio/games/history-fun/' : ''; // 朗讀檔在第二個網站（說明在 kids-games 的 README「朗讀檔放在哪裡」）；試玩版和自己電腦上用旁邊的資料夾
+  const pack = p => V.packs[p] = V.packs[p] || fetch(`${VOX}voice/${p}.mp3?v=${HSV.v}`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { delete V.packs[p]; throw e; });
   function hush() { V.tok++; try { V.src && V.src.stop(); } catch (e) {} V.src = null; V.busy = false; vbtn(); }
   async function speak(list) {
     hush(); const me = V.tok, L = [].concat(list).flatMap(seg).filter(Boolean); V.last = L; if (!V.on()) return true; V.busy = true; vbtn();

@@ -100,8 +100,9 @@ window.MF = (() => {
   function hush() { tok++; try { if (AU) AU.stop(); } catch (e) {} AU = null; try { speechSynthesis.cancel(); } catch (e) {} }
   const cache = {}; let packs = {};
   /* 錄音包：voice/p0.json…（每段 mp3 用 base64 存），用到哪一包才下載哪一包 */
+  const VOX = location.hostname === 'biancaliu.github.io' ? '/kids-games-audio/games/math-fun/' : ''; // 朗讀檔在第二個網站（說明在 kids-games 的 README「朗讀檔放在哪裡」）；試玩版和自己電腦上用旁邊的資料夾
   async function buf(c) {
-    const [p, i] = V[c]; packs[p] = packs[p] || fetch('voice/p' + p + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete packs[p]; throw e; });
+    const [p, i] = V[c]; packs[p] = packs[p] || fetch(VOX + 'voice/p' + p + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete packs[p]; throw e; });
     const b64 = (await packs[p])[i]; if (cache[c]) return cache[c];
     const bin = atob(b64), u = new Uint8Array(bin.length); for (let j = 0; j < bin.length; j++) u[j] = bin.charCodeAt(j);
     return cache[c] = await new Promise((ok, no) => ac.decodeAudioData(u.buffer, ok, no));

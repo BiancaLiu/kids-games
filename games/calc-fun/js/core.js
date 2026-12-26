@@ -40,6 +40,7 @@ window.CF = (() => {
   /* ---------- 朗讀 ----------
      只播錄好的聲音（聲音 C）；還沒錄的時候整個關掉、不顯示按鈕，不用裝置自己的聲音。
      window.CFV = { 句子: [包, 第幾個] }，voice/p包.json 是 base64 的 mp3。 */
+  const VOX = location.hostname === 'biancaliu.github.io' ? '/kids-games-audio/games/calc-fun/' : ''; // 朗讀檔在第二個網站（說明在 kids-games 的 README「朗讀檔放在哪裡」）；試玩版和自己電腦上用旁邊的資料夾
   const V = () => window.CFV || {}, cache = {}, packs = {}; let tok = 0, live = [], onstate = () => {};
   const hasVoice = () => Object.keys(V()).length > 0;
   /* 畫面上的字（可以有 HTML 和 $式子$）→ 要念的句子 */
@@ -49,7 +50,7 @@ window.CF = (() => {
     return (t.match(/[^。？！]+[。？！]?/g) || []).map(s => s.trim().replace(/^[，、：]+/, '').replace(/，{2,}/g, '，').replace(/，([。？！])/g, '$1')).filter(s => /[\p{L}\p{N}]/u.test(s)).map(s => /[。？！]$/.test(s) ? s : s.replace(/[，、：；]+$/, '') + '。');
   }
   async function buf(s) {
-    const [p, i] = V()[s]; packs[p] = packs[p] || fetch('voice/p' + p + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete packs[p]; throw e; });
+    const [p, i] = V()[s]; packs[p] = packs[p] || fetch(VOX + 'voice/p' + p + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete packs[p]; throw e; });
     const b = (await packs[p])[i]; if (cache[s]) return cache[s]; const bin = atob(b), u = new Uint8Array(bin.length); for (let j = 0; j < bin.length; j++) u[j] = bin.charCodeAt(j);
     return cache[s] = await new Promise((ok, no) => audio().decodeAudioData(u.buffer, ok, no));
   }
