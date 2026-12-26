@@ -209,5 +209,5 @@ FVIEW.nm = () => {
   nuG = Math.min(nuG, NUGD.length - 1); const [e, t, body, k] = NUGD[nuG], last = nuG === NUGD.length - 1;
   return top + `<div class="nudots" aria-label="第 ${nuG + 1} 步，共 ${NUGD.length} 步">${NUGD.map((_, i) => `<i class="${i < nuG ? 'done' : i === nuG ? 'on' : ''}"></i>`).join('')}</div><div class="fcard nust"><small>第 ${nuG + 1} 步，共 ${NUGD.length} 步</small><h3>${e} ${t}</h3><div class="nurd">${body(nuMeQ())}</div><button class="fln" data-nu="go:${k}">忘記了？第 ${nuNo1(k)} 課有教 ›</button><div class="frow">${nuG ? '<button class="fbtn b2" data-nu="gd:-1">⬅️ 上一步</button>' : ''}${last ? '<button class="fbtn" data-fv="num">🔢 看完整的說明</button>' : '<button class="fbtn" data-nu="gd:1">下一步 ➡️</button>'}</div></div><p class="fnote">這是用來聊天、認識自己的遊戲。覺得哪一句像、哪一句不像？跟家人說說看！</p>` + fFoot;
 };
-NUCMD.bd = () => { nuBd1 = 1; const b = document.createElement('button'); b.dataset[fPid ? 'fa' : 'fv'] = fPid ? 'edit:' + fPid : 'form'; fClick({ target: b }); }; // 從這裡去填生日，填完就回到這裡
+NUCMD.bd = () => { nuBd1 = 1; hgBd1 = 0; zsBd1 = 0; const b = document.createElement('button'); b.dataset[fPid ? 'fa' : 'fv'] = fPid ? 'edit:' + fPid : 'form'; fClick({ target: b }); }; // 從這裡去填生日，填完就回到這裡
 NUCMD.gd = v => { S.tap(); nuG = Math.max(0, nuG + +v); fRender(); nuTop(); };

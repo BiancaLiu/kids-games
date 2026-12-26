@@ -123,7 +123,7 @@ function renderPal() {
   let items = [];
   if (palTab === 'f') items = FURN.map(f => ({ k: 'f:' + f[0], e: f[1], n: f[2] }));
   if (palTab === 't') items = TREASURES.filter(t => b.tr[t[0]]).map(t => ({ k: 't:' + t[0], e: t[1], n: t[2] }));
-  if (palTab === 'c') items = CROPS.filter(c => w.basket[c[0]]).map(c => ({ k: 'c:' + c[0], e: cropE(c[0], c[1]), n: c[2] })).concat(PRODUCTS.filter(p => w.pantry[p[0]]).map(p => ({ k: 'g:' + p[0], e: p[1], n: p[2] })));
+  if (palTab === 'c') items = CROPS.filter(c => w.basket[c[0]]).map(c => ({ k: 'c:' + c[0], e: cropE(c[0], c[1]), n: c[2] })).concat(PRODUCTS.filter(p => w.pantry[p[0]]).map(p => ({ k: 'g:' + p[0], e: seaIco(p[0]) ? kcE(p[0], p[1]) : p[1], n: p[2] })));
   if (palTab === 'd') items = RECIPES.filter(r => w.dishes[r[0]]).map(r => ({ k: 'd:' + r[0], e: r[1], n: r[2] }));
   if (palTab === 'p') items = w.animals.filter(a => find(ANIMALS, a.k)[4] === 'pet').map(a => { const A = find(ANIMALS, a.k); return { k: 'p:' + a.id, e: A[1], n: A[2] }; });
   if (palTab === 's') items = THINGS.filter(t => w.things[t[0]]).map(t => ({ k: 's:' + t[0], e: t[1], n: t[2] }));

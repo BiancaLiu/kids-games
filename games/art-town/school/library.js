@@ -5,7 +5,7 @@ function schoolLibraryHtml() {
  ['👑 Treasures 寶藏', TREASURES.map(t => [t[0], t[1], t[2], EN[t[0]]])],
  ['🥕 Fruits & veggies 蔬果', CROPS.map(c => [HARV[c[0]] || c[0], c[1], c[2], EN[c[0]]])],
  ['🐔 Animals 動物', ANIMALS.map(a => [a[0], a[1], a[2], a[7]])],
- ['🥚 Ingredients 食材', PRODUCTS.map(p => [p[0], p[1], p[2], EN[p[0]]])],
+ ['🥚 Ingredients 食材', PRODUCTS.map(p => [p[0], seaIco(p[0]) ? kcE(p[0], p[1]) : p[1], p[2], EN[p[0]]])],
  ['🍳 Dishes 料理', RECIPES.map(r => [r[0], r[1], r[2], r[3]])],
  ['🛍️ Shop items 商店的東西', THINGS.map(t => [t[0], t[1], t[2], t[3]])],
  ['🎮 Play at home 在房子裡玩', Object.entries(PLAY).map(([k, p]) => ['do_' + k, p[0], p[1], p[2]]).concat([['do_lampoff', '🌙', '關掉檯燈', 'Turn off the lamp']])],

@@ -132,5 +132,5 @@ button.nub:active{transform:scale(.9)}.nub.sm{width:32px;height:32px;font-size:1
 @media(prefers-reduced-motion:reduce){.nub,.nudial,.nudial .nufig{transition:none}.nuenv.open{animation:none}}
 #fate .nurd .nueq,#fate .nurd .nueq+p{text-align:center}
 /* 自己念 */
-#fate .nvf{position:sticky;top:var(--yvh,0px);z-index:15;background:#4b2fa8;border-radius:0 0 16px 16px;padding:6px 8px;margin:0 -8px 10px}#fate .nvf b{flex:1;min-width:0;font-size:19px}#fate .nvb{flex:none;min-height:44px;min-width:78px;padding:4px 12px;border-radius:999px;background:#ffd84d;color:#3b2a6b;font-size:16px;font-weight:900;line-height:1.2;white-space:nowrap}#fate .nvb.on{background:#fff}#fate .nvb.off{background:#e3dcf5}#fate .nvb:active{transform:scale(.95)}
+#fate .nvf{position:sticky;top:var(--yvh,0px);z-index:15;background:#4b2fa8;border-radius:0 0 16px 16px;padding:6px 8px;margin:0 -8px 10px}#fate .nvf b{flex:1;min-width:0;font-size:19px}#fate .nvb{flex:none;min-height:44px;min-width:78px;padding:4px 12px;border-radius:999px;background:#ffd84d;color:#3b2a6b;font-size:16px;font-weight:900;line-height:1.2;white-space:nowrap}#fate .nvb.on{background:#fff}#fate .nvb.mute{background:#e3dcf5}#fate .nvb:active{transform:scale(.95)}
 #fate .nvnow{outline:3px solid #ffb02e;outline-offset:3px;border-radius:12px}

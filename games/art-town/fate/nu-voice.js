@@ -43,7 +43,7 @@ const nvBtn = () => document.querySelector('#fate .nvb');
 const nvTop = () => { const b = document.querySelector('header'), f = document.querySelector('#fate .ftop'); return (b && getComputedStyle(b).position === 'sticky' ? b.offsetHeight : 0) + (f ? f.offsetHeight : 0); };
 function nvMark() { // 那一顆按鈕的字，還有正在念的那一塊
   const b = nvBtn(), q = NV.on && NV.on[NV.i], off = !NV.auto; document.querySelectorAll('#fate .nvnow').forEach(e => e.classList.remove('nvnow'));
-  if (b) { b.classList.toggle('on', !!NV.on); b.classList.toggle('off', off && !NV.on); b.textContent = NV.on ? '⏹ 停' : off ? '🔊 念給我聽' : '🔊 再念一次'; b.setAttribute('aria-label', NV.on ? '停止，先不要念' : '從頭念這一頁'); }
+  if (b) { b.classList.toggle('on', !!NV.on); b.classList.toggle('mute', off && !NV.on); b.textContent = NV.on ? '⏹ 停' : off ? '🔊 念給我聽' : '🔊 再念一次'; b.setAttribute('aria-label', NV.on ? '停止，先不要念' : '從頭念這一頁'); }
   const e = q && (NV.b.find(x => x[1] === q.s) || [])[0]; if (!e) return; e.classList.add('nvnow'); if (NV.eye === q) return; NV.eye = q; if (NV.hand) return;
   const r = e.getBoundingClientRect(), T = nvTop() + 10, B = innerHeight - 90; if (r.top < T || (r.bottom > B && r.top > T + 60)) window.scrollBy({ top: r.top - T - 20, behavior: 'smooth' }); // 念到畫面外面就捲過去
 }
