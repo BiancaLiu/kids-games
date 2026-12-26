@@ -1,4 +1,4 @@
-/* 金幣雲端存檔（自動產生：coin-sync/build.sh，請改 sync-core.js / cloud-engine.js） */
+/* 金幣雲端存檔（自動產生：coin-sync/build.sh，請改 sync-core.js / zip.js / cloud-engine.js） */
 /* 金幣雲端存檔：合併規則（和後端無關，瀏覽器與 Node 都能用）
    一個孩子一份資料（child doc）。每台電腦有自己的 deviceId，只會「加大」自己那一格的累計數字，
    合併時每格取最大值，所以同一份資料送兩次、兩台電腦同時上傳，都不會重複計算。
@@ -288,6 +288,517 @@
   C.TOWN_KEYS = ['kg_ledger', 'kg_art_n', 'kg_world', 'kg_bag', 'kg_art'];
   if (typeof module !== 'undefined' && module.exports) module.exports = C;
 })(typeof window !== 'undefined' ? window : globalThis);
+/* 存檔壓縮（zip.js）：孩子的存檔太長時，先壓縮再存上雲端，內容一個字都不少。
+   Firestore 規則限制一份存檔少於 200000 字；不到 ZIP_FROM 的照原樣存。讀的時候兩種都懂。
+   壓縮用 lz-string（Pieroxy，自由授權），原始碼原樣放在下面。 */
+(function (root) {
+// Copyright (c) 2013 Pieroxy <pieroxy@pieroxy.net>
+// This work is free. You can redistribute it and/or modify it
+// under the terms of the WTFPL, Version 2
+// For more information see LICENSE.txt or http://www.wtfpl.net/
+//
+// For more information, the home page:
+// http://pieroxy.net/blog/pages/lz-string/testing.html
+//
+// LZ-based compression algorithm, version 1.4.5
+var LZString = (function() {
+
+// private property
+var f = String.fromCharCode;
+var keyStrBase64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
+var keyStrUriSafe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";
+var baseReverseDic = {};
+
+function getBaseValue(alphabet, character) {
+  if (!baseReverseDic[alphabet]) {
+    baseReverseDic[alphabet] = {};
+    for (var i=0 ; i<alphabet.length ; i++) {
+      baseReverseDic[alphabet][alphabet.charAt(i)] = i;
+    }
+  }
+  return baseReverseDic[alphabet][character];
+}
+
+var LZString = {
+  compressToBase64 : function (input) {
+    if (input == null) return "";
+    var res = LZString._compress(input, 6, function(a){return keyStrBase64.charAt(a);});
+    switch (res.length % 4) { // To produce valid Base64
+    default: // When could this happen ?
+    case 0 : return res;
+    case 1 : return res+"===";
+    case 2 : return res+"==";
+    case 3 : return res+"=";
+    }
+  },
+
+  decompressFromBase64 : function (input) {
+    if (input == null) return "";
+    if (input == "") return null;
+    return LZString._decompress(input.length, 32, function(index) { return getBaseValue(keyStrBase64, input.charAt(index)); });
+  },
+
+  compressToUTF16 : function (input) {
+    if (input == null) return "";
+    return LZString._compress(input, 15, function(a){return f(a+32);}) + " ";
+  },
+
+  decompressFromUTF16: function (compressed) {
+    if (compressed == null) return "";
+    if (compressed == "") return null;
+    return LZString._decompress(compressed.length, 16384, function(index) { return compressed.charCodeAt(index) - 32; });
+  },
+
+  //compress into uint8array (UCS-2 big endian format)
+  compressToUint8Array: function (uncompressed) {
+    var compressed = LZString.compress(uncompressed);
+    var buf=new Uint8Array(compressed.length*2); // 2 bytes per character
+
+    for (var i=0, TotalLen=compressed.length; i<TotalLen; i++) {
+      var current_value = compressed.charCodeAt(i);
+      buf[i*2] = current_value >>> 8;
+      buf[i*2+1] = current_value % 256;
+    }
+    return buf;
+  },
+
+  //decompress from uint8array (UCS-2 big endian format)
+  decompressFromUint8Array:function (compressed) {
+    if (compressed===null || compressed===undefined){
+        return LZString.decompress(compressed);
+    } else {
+        var buf=new Array(compressed.length/2); // 2 bytes per character
+        for (var i=0, TotalLen=buf.length; i<TotalLen; i++) {
+          buf[i]=compressed[i*2]*256+compressed[i*2+1];
+        }
+
+        var result = [];
+        buf.forEach(function (c) {
+          result.push(f(c));
+        });
+        return LZString.decompress(result.join(''));
+
+    }
+
+  },
+
+
+  //compress into a string that is already URI encoded
+  compressToEncodedURIComponent: function (input) {
+    if (input == null) return "";
+    return LZString._compress(input, 6, function(a){return keyStrUriSafe.charAt(a);});
+  },
+
+  //decompress from an output of compressToEncodedURIComponent
+  decompressFromEncodedURIComponent:function (input) {
+    if (input == null) return "";
+    if (input == "") return null;
+    input = input.replace(/ /g, "+");
+    return LZString._decompress(input.length, 32, function(index) { return getBaseValue(keyStrUriSafe, input.charAt(index)); });
+  },
+
+  compress: function (uncompressed) {
+    return LZString._compress(uncompressed, 16, function(a){return f(a);});
+  },
+  _compress: function (uncompressed, bitsPerChar, getCharFromInt) {
+    if (uncompressed == null) return "";
+    var i, value,
+        context_dictionary= {},
+        context_dictionaryToCreate= {},
+        context_c="",
+        context_wc="",
+        context_w="",
+        context_enlargeIn= 2, // Compensate for the first entry which should not count
+        context_dictSize= 3,
+        context_numBits= 2,
+        context_data=[],
+        context_data_val=0,
+        context_data_position=0,
+        ii;
+
+    for (ii = 0; ii < uncompressed.length; ii += 1) {
+      context_c = uncompressed.charAt(ii);
+      if (!Object.prototype.hasOwnProperty.call(context_dictionary,context_c)) {
+        context_dictionary[context_c] = context_dictSize++;
+        context_dictionaryToCreate[context_c] = true;
+      }
+
+      context_wc = context_w + context_c;
+      if (Object.prototype.hasOwnProperty.call(context_dictionary,context_wc)) {
+        context_w = context_wc;
+      } else {
+        if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate,context_w)) {
+          if (context_w.charCodeAt(0)<256) {
+            for (i=0 ; i<context_numBits ; i++) {
+              context_data_val = (context_data_val << 1);
+              if (context_data_position == bitsPerChar-1) {
+                context_data_position = 0;
+                context_data.push(getCharFromInt(context_data_val));
+                context_data_val = 0;
+              } else {
+                context_data_position++;
+              }
+            }
+            value = context_w.charCodeAt(0);
+            for (i=0 ; i<8 ; i++) {
+              context_data_val = (context_data_val << 1) | (value&1);
+              if (context_data_position == bitsPerChar-1) {
+                context_data_position = 0;
+                context_data.push(getCharFromInt(context_data_val));
+                context_data_val = 0;
+              } else {
+                context_data_position++;
+              }
+              value = value >> 1;
+            }
+          } else {
+            value = 1;
+            for (i=0 ; i<context_numBits ; i++) {
+              context_data_val = (context_data_val << 1) | value;
+              if (context_data_position ==bitsPerChar-1) {
+                context_data_position = 0;
+                context_data.push(getCharFromInt(context_data_val));
+                context_data_val = 0;
+              } else {
+                context_data_position++;
+              }
+              value = 0;
+            }
+            value = context_w.charCodeAt(0);
+            for (i=0 ; i<16 ; i++) {
+              context_data_val = (context_data_val << 1) | (value&1);
+              if (context_data_position == bitsPerChar-1) {
+                context_data_position = 0;
+                context_data.push(getCharFromInt(context_data_val));
+                context_data_val = 0;
+              } else {
+                context_data_position++;
+              }
+              value = value >> 1;
+            }
+          }
+          context_enlargeIn--;
+          if (context_enlargeIn == 0) {
+            context_enlargeIn = Math.pow(2, context_numBits);
+            context_numBits++;
+          }
+          delete context_dictionaryToCreate[context_w];
+        } else {
+          value = context_dictionary[context_w];
+          for (i=0 ; i<context_numBits ; i++) {
+            context_data_val = (context_data_val << 1) | (value&1);
+            if (context_data_position == bitsPerChar-1) {
+              context_data_position = 0;
+              context_data.push(getCharFromInt(context_data_val));
+              context_data_val = 0;
+            } else {
+              context_data_position++;
+            }
+            value = value >> 1;
+          }
+
+
+        }
+        context_enlargeIn--;
+        if (context_enlargeIn == 0) {
+          context_enlargeIn = Math.pow(2, context_numBits);
+          context_numBits++;
+        }
+        // Add wc to the dictionary.
+        context_dictionary[context_wc] = context_dictSize++;
+        context_w = String(context_c);
+      }
+    }
+
+    // Output the code for w.
+    if (context_w !== "") {
+      if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate,context_w)) {
+        if (context_w.charCodeAt(0)<256) {
+          for (i=0 ; i<context_numBits ; i++) {
+            context_data_val = (context_data_val << 1);
+            if (context_data_position == bitsPerChar-1) {
+              context_data_position = 0;
+              context_data.push(getCharFromInt(context_data_val));
+              context_data_val = 0;
+            } else {
+              context_data_position++;
+            }
+          }
+          value = context_w.charCodeAt(0);
+          for (i=0 ; i<8 ; i++) {
+            context_data_val = (context_data_val << 1) | (value&1);
+            if (context_data_position == bitsPerChar-1) {
+              context_data_position = 0;
+              context_data.push(getCharFromInt(context_data_val));
+              context_data_val = 0;
+            } else {
+              context_data_position++;
+            }
+            value = value >> 1;
+          }
+        } else {
+          value = 1;
+          for (i=0 ; i<context_numBits ; i++) {
+            context_data_val = (context_data_val << 1) | value;
+            if (context_data_position == bitsPerChar-1) {
+              context_data_position = 0;
+              context_data.push(getCharFromInt(context_data_val));
+              context_data_val = 0;
+            } else {
+              context_data_position++;
+            }
+            value = 0;
+          }
+          value = context_w.charCodeAt(0);
+          for (i=0 ; i<16 ; i++) {
+            context_data_val = (context_data_val << 1) | (value&1);
+            if (context_data_position == bitsPerChar-1) {
+              context_data_position = 0;
+              context_data.push(getCharFromInt(context_data_val));
+              context_data_val = 0;
+            } else {
+              context_data_position++;
+            }
+            value = value >> 1;
+          }
+        }
+        context_enlargeIn--;
+        if (context_enlargeIn == 0) {
+          context_enlargeIn = Math.pow(2, context_numBits);
+          context_numBits++;
+        }
+        delete context_dictionaryToCreate[context_w];
+      } else {
+        value = context_dictionary[context_w];
+        for (i=0 ; i<context_numBits ; i++) {
+          context_data_val = (context_data_val << 1) | (value&1);
+          if (context_data_position == bitsPerChar-1) {
+            context_data_position = 0;
+            context_data.push(getCharFromInt(context_data_val));
+            context_data_val = 0;
+          } else {
+            context_data_position++;
+          }
+          value = value >> 1;
+        }
+
+
+      }
+      context_enlargeIn--;
+      if (context_enlargeIn == 0) {
+        context_enlargeIn = Math.pow(2, context_numBits);
+        context_numBits++;
+      }
+    }
+
+    // Mark the end of the stream
+    value = 2;
+    for (i=0 ; i<context_numBits ; i++) {
+      context_data_val = (context_data_val << 1) | (value&1);
+      if (context_data_position == bitsPerChar-1) {
+        context_data_position = 0;
+        context_data.push(getCharFromInt(context_data_val));
+        context_data_val = 0;
+      } else {
+        context_data_position++;
+      }
+      value = value >> 1;
+    }
+
+    // Flush the last char
+    while (true) {
+      context_data_val = (context_data_val << 1);
+      if (context_data_position == bitsPerChar-1) {
+        context_data.push(getCharFromInt(context_data_val));
+        break;
+      }
+      else context_data_position++;
+    }
+    return context_data.join('');
+  },
+
+  decompress: function (compressed) {
+    if (compressed == null) return "";
+    if (compressed == "") return null;
+    return LZString._decompress(compressed.length, 32768, function(index) { return compressed.charCodeAt(index); });
+  },
+
+  _decompress: function (length, resetValue, getNextValue) {
+    var dictionary = [],
+        next,
+        enlargeIn = 4,
+        dictSize = 4,
+        numBits = 3,
+        entry = "",
+        result = [],
+        i,
+        w,
+        bits, resb, maxpower, power,
+        c,
+        data = {val:getNextValue(0), position:resetValue, index:1};
+
+    for (i = 0; i < 3; i += 1) {
+      dictionary[i] = i;
+    }
+
+    bits = 0;
+    maxpower = Math.pow(2,2);
+    power=1;
+    while (power!=maxpower) {
+      resb = data.val & data.position;
+      data.position >>= 1;
+      if (data.position == 0) {
+        data.position = resetValue;
+        data.val = getNextValue(data.index++);
+      }
+      bits |= (resb>0 ? 1 : 0) * power;
+      power <<= 1;
+    }
+
+    switch (next = bits) {
+      case 0:
+          bits = 0;
+          maxpower = Math.pow(2,8);
+          power=1;
+          while (power!=maxpower) {
+            resb = data.val & data.position;
+            data.position >>= 1;
+            if (data.position == 0) {
+              data.position = resetValue;
+              data.val = getNextValue(data.index++);
+            }
+            bits |= (resb>0 ? 1 : 0) * power;
+            power <<= 1;
+          }
+        c = f(bits);
+        break;
+      case 1:
+          bits = 0;
+          maxpower = Math.pow(2,16);
+          power=1;
+          while (power!=maxpower) {
+            resb = data.val & data.position;
+            data.position >>= 1;
+            if (data.position == 0) {
+              data.position = resetValue;
+              data.val = getNextValue(data.index++);
+            }
+            bits |= (resb>0 ? 1 : 0) * power;
+            power <<= 1;
+          }
+        c = f(bits);
+        break;
+      case 2:
+        return "";
+    }
+    dictionary[3] = c;
+    w = c;
+    result.push(c);
+    while (true) {
+      if (data.index > length) {
+        return "";
+      }
+
+      bits = 0;
+      maxpower = Math.pow(2,numBits);
+      power=1;
+      while (power!=maxpower) {
+        resb = data.val & data.position;
+        data.position >>= 1;
+        if (data.position == 0) {
+          data.position = resetValue;
+          data.val = getNextValue(data.index++);
+        }
+        bits |= (resb>0 ? 1 : 0) * power;
+        power <<= 1;
+      }
+
+      switch (c = bits) {
+        case 0:
+          bits = 0;
+          maxpower = Math.pow(2,8);
+          power=1;
+          while (power!=maxpower) {
+            resb = data.val & data.position;
+            data.position >>= 1;
+            if (data.position == 0) {
+              data.position = resetValue;
+              data.val = getNextValue(data.index++);
+            }
+            bits |= (resb>0 ? 1 : 0) * power;
+            power <<= 1;
+          }
+
+          dictionary[dictSize++] = f(bits);
+          c = dictSize-1;
+          enlargeIn--;
+          break;
+        case 1:
+          bits = 0;
+          maxpower = Math.pow(2,16);
+          power=1;
+          while (power!=maxpower) {
+            resb = data.val & data.position;
+            data.position >>= 1;
+            if (data.position == 0) {
+              data.position = resetValue;
+              data.val = getNextValue(data.index++);
+            }
+            bits |= (resb>0 ? 1 : 0) * power;
+            power <<= 1;
+          }
+          dictionary[dictSize++] = f(bits);
+          c = dictSize-1;
+          enlargeIn--;
+          break;
+        case 2:
+          return result.join('');
+      }
+
+      if (enlargeIn == 0) {
+        enlargeIn = Math.pow(2, numBits);
+        numBits++;
+      }
+
+      if (dictionary[c]) {
+        entry = dictionary[c];
+      } else {
+        if (c === dictSize) {
+          entry = w + w.charAt(0);
+        } else {
+          return null;
+        }
+      }
+      result.push(entry);
+
+      // Add w+entry[0] to the dictionary.
+      dictionary[dictSize++] = w + entry.charAt(0);
+      enlargeIn--;
+
+      w = entry;
+
+      if (enlargeIn == 0) {
+        enlargeIn = Math.pow(2, numBits);
+        numBits++;
+      }
+
+    }
+  }
+};
+  return LZString;
+})();
+
+  const C = root.CoinSync || (typeof require !== 'undefined' ? require('./sync-core.js') : null);
+  const MARK = 'LZ1:', ZIP_FROM = 120000;
+  C.zip = x => {
+    const s = JSON.stringify(x); if (s.length < ZIP_FROM) return s;
+    const z = LZString.compressToUTF16(s);
+    return LZString.decompressFromUTF16(z) === s ? MARK + z : s; // 解得回一模一樣的才用
+  };
+  C.unzip = t => { t = String(t); return JSON.parse(t.startsWith(MARK) ? LZString.decompressFromUTF16(t.slice(MARK.length)) : t); };
+  C.SAVE_MAX = 200000;
+  if (typeof module !== 'undefined' && module.exports) module.exports = C;
+})(typeof window !== 'undefined' ? window : globalThis);
 /* ---------- 金幣雲端存檔：登入畫面與同步（Firebase 版） ----------
    放在 /kids-games/cloud/cloud.js，學習遊戲樂園首頁、Phonics 首頁和繪本頁在自己的程式「之前」載入。
    沒有設定 window.CLOUD_CONFIG（Firebase 設定）時什麼都不做，遊戲照舊只存在這台電腦。
@@ -418,7 +929,8 @@
     if (fail.length) w('kg_use_q', fail.concat(j('kg_use_q', []) || []).slice(-600));
     flushing = false;
   }
-  const pack = d => ({ data: JSON.stringify(d), name: d.name, emoji: d.emoji, pin: !!d.pin, updated: Date.now() });
+  const pack = d => ({ data: C.zip(d), // 太長的存檔會壓縮（zip.js）
+    name: d.name, emoji: d.emoji, pin: !!d.pin, updated: Date.now() });
 
   async function listKids() {
     const s = await fb.fs.getDocs(kidsCol());
@@ -429,13 +941,13 @@
     let merged = null;
     await fb.fs.runTransaction(fb.db, async t => {
       const s = await t.get(kidRef(local.id));
-      const remote = s.exists() ? JSON.parse(s.data().data) : null;
+      const remote = s.exists() ? C.unzip(s.data().data) : null;
       merged = C.merge(remote, local);
       t.set(kidRef(local.id), pack(merged));
     });
     return merged;
   }
-  let lastSent = '', lastPull = 0, lastLogged = '';
+  let lastSent = '', lastPull = 0, lastLogged = '', syncErr = '';
   async function syncNow(force) {
     const id = kidId(); if (!id || !user || status !== 'approved') return;
     try {
@@ -453,7 +965,7 @@
         if (str !== lastLogged) { lastLogged = str; log('sync'); }
       });
       setState('ok');
-    } catch (e) { setState(navigator.onLine === false ? 'offline' : 'err'); }
+    } catch (e) { syncErr = String((e && (e.code || e.message)) || '不明').slice(0, 60); setState(navigator.onLine === false ? 'offline' : 'err'); }
   }
   function settleQuiet() { // 只把這台的變化記進去，不改畫面上的數字
     const id = kidId(); if (!id) return null; let doc = j(docKey(id), null); if (!doc) return null;
@@ -468,7 +980,8 @@
     if (cur) { await syncNow(true); }
     else if (takeGuest === false) w('cloud_guest', rawGame());           // 先不要：沒登入時的金幣先收起來
     const s = await fb.fs.getDoc(kidRef(id));
-    let doc = s.exists() ? JSON.parse(s.data().data) : C.emptyChild(id, '孩子', '🙂');
+    let doc = s.exists() ? C.unzip(s.data().data) : C.emptyChild(id, '孩子', '🙂');
+    const kept = j(docKey(id), null); if (kept && kept.id === id) doc = C.merge(doc, kept); // 這台留著、上次沒存上去的進度也要算進來
     if (!cur && takeGuest) { doc = C.adoptLegacy(doc, dev + '-' + Date.now().toString(36), C.readLocal(LS), Date.now()); w('cloud_guest', null); }
     doc = await pushMerge(doc);
     w('cloud_kid', id); w(docKey(id), doc); w('cloud_snap', C.writeLocal(LS, doc)); await log('kid');
@@ -688,7 +1201,7 @@
       <div class="row"><button class="g" id="ok">好了</button><button class="w" id="bk">回上一步</button></div>`);
     $('bk').onclick = () => pickView();
     $('ok').onclick = async () => {
-      let d; try { const s = await fb.fs.getDoc(kidRef(k.id)); d = JSON.parse(s.data().data); } catch (e) { return pinView(k, '現在連不上，請確認有網路再試一次。'); }
+      let d; try { const s = await fb.fs.getDoc(kidRef(k.id)); d = C.unzip(s.data().data); } catch (e) { return pinView(k, '現在連不上，請確認有網路再試一次。'); }
       if (d.pin !== await sha(k.id + $('pin').value.trim())) return pinView(k, '密碼不對，再試一次。');
       guestView(k);
     };
@@ -802,15 +1315,15 @@
   const giveId = () => 'give-' + Date.now().toString(36) + rnd().slice(0, 10);
   const giveNum = v => { const t = String(v || '').normalize('NFKC').replace(/[,\s]/g, ''); return /^\d{1,9}$/.test(t) ? +t : 0; };
   async function giveCoins(uid, kid, id, n) {
-    const { fs, db } = fb, ref = fs.doc(db, 'users', uid, 'kids', kid); let out = null;
-    await fs.runTransaction(db, async t => {
-      const s = await t.get(ref); if (!s.exists()) throw new Error('no-kid');
-      const row = s.data(), x = JSON.parse(row.data), led = x.led || {}, had = !!led[id];
+    const { fs, db } = fb, ref = fs.doc(db, 'users', uid, 'kids', kid); let out = null, step = '讀取', size = 0;
+    try { await fs.runTransaction(db, async t => {
+      step = '讀取'; const s = await t.get(ref); if (!s.exists()) throw new Error('no-kid');
+      const row = s.data(), x = C.unzip(row.data), led = x.led || {}, had = !!led[id];
       const y = had ? x : { ...x, led: { ...led, [id]: { t: Date.now(), why: 'give', d: { coin: n } } } };
       const old = { ...led }; delete old[id];
       out = { x: y, before: allCoins(C.totals({ ...x, led: old })), after: allCoins(C.totals(y)) };
-      if (!had) t.set(ref, { ...row, data: JSON.stringify(y), updated: Date.now() });
-    });
+      if (!had) { step = '寫入'; const data = C.zip(y); size = data.length; t.set(ref, { ...row, data, updated: Date.now() }); }
+    }); } catch (e) { const er = new Error((e && e.message) || ''); er.code = (e && e.code) || ''; er.info = `${step}，${er.code || String(er.message).slice(0, 40) || '不明'}${size ? `，存檔 ${fmt(size)} 字` : ''}`; throw er; } // 只說哪一步、什麼原因，不放孩子的資料
     return out;
   }
   function giveUi(u, kids, box, onDone) { // 每個孩子一格：填數量 → 確認名字和數量 → 送出 → 顯示送之前和送之後
@@ -830,7 +1343,7 @@
         yes.onclick = async () => {
           if (busy) return; busy = true; yes.disabled = no.disabled = true; yes.textContent = '送出中…';
           let r; try { r = await giveCoins(u.id, k.id, id, n); }
-          catch (e) { return sure(n, id, e && e.message === 'no-kid' ? '找不到這個孩子的資料，沒有送出。' : /permission/i.test((e && e.code || '') + (e && e.message || '')) ? 'Firebase 不讓存，沒有送出。請把這段字告訴 Claude。' : '沒有確定送到。確認有網路後按「再試一次」，不會重複送。'); }
+          catch (e) { return sure(n, id, e && e.message === 'no-kid' ? '找不到這個孩子的資料，沒有送出。' : /permission/i.test((e && e.code || '') + (e && e.message || '')) ? `Firebase 不讓存，沒有送出。請把這段字告訴 Claude。（${e.info}）` : `沒有確定送到。確認有網路後按「再試一次」，不會重複送。（${(e && e.info) || '不明'}）`); }
           k.x = r.x; k.T = C.totals(r.x);
           if (!el.isConnected) return onDone(); // 送的時候換了篩選，畫面重畫過：重新讀一次
           idle(`送好了！${who()} 原本 ${fmt(r.before)} 個，現在 ${fmt(r.after)} 個。`, true);
@@ -845,7 +1358,7 @@
   async function adminMore(u, box, days = 7, f = {}) {
     const { fs, db } = fb; box.innerHTML = '<p class="mut">讀取中…</p>';
     try {
-      const kids = (await fs.getDocs(fs.collection(db, 'users', u.id, 'kids'))).docs.map(d => { const x = JSON.parse(d.data().data); return { id: d.id, x, T: C.totals(x) }; });
+      const kids = (await fs.getDocs(fs.collection(db, 'users', u.id, 'kids'))).docs.map(d => { const x = C.unzip(d.data().data); return { id: d.id, x, T: C.totals(x) }; });
       const since = useSince(days), logCol = fs.collection(db, 'users', u.id, 'log');
       const all = (await fs.getDocs(fs.where ? fs.query(logCol, fs.where('t', '>=', since), fs.orderBy('t', 'desc'), fs.limit(8000)) : fs.query(logCol, fs.orderBy('t', 'desc'), fs.limit(8000)))).docs.map(d => d.data());
       let logs = all.filter(l => l.kind !== 'play').sort((a, b) => b.t - a.t).slice(0, 30);
@@ -865,7 +1378,7 @@
   }
   function kidView() {
     const d = j(docKey(kidId()), {}), T = C.totals(d);
-    const msg = state === 'offline' ? '現在沒有網路，金幣先存在這台電腦，連上後會自動存進帳號。' : state === 'err' ? '剛剛沒有存成功，會再自動試。' : '金幣已經存進帳號。';
+    const msg = state === 'offline' ? '現在沒有網路，金幣先存在這台電腦，連上後會自動存進帳號。' : state === 'err' ? `剛剛沒有存成功，會再自動試，進度先留在這台。（代碼：${esc(syncErr)}）` : '金幣已經存進帳號。';
     show(`<h2>現在是 ${avh(esc(d.emoji || ''))} ${esc(d.name || '')} 在玩</h2>${user ? whoLine() : ''}<p>金幣總共 💰 ${T.kg + C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}（學習遊戲樂園 ${T.kg}、Phonics ${C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}）</p><p class="mut">${msg}</p>
       <div class="row"><button class="g" id="sy">現在存一次</button><button class="w" id="sw">換人／新增孩子</button>${admBtn()}<button class="w" id="x">關閉</button></div>`);
     if ($('adm')) $('adm').onclick = () => adminView();
