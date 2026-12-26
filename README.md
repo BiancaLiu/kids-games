@@ -16,6 +16,7 @@
 | 微積分好好玩（新） | 數學 | 高中～大人 | https://biancaliu.github.io/kids-games/games/calc-fun/ |
 | 自然小科學家 | 自然 | 小三～小六 | 同上，網址加 `?sub=zr` |
 | 自然好好玩（新） | 自然 | 小一～高中 | https://biancaliu.github.io/kids-games/games/sci-fun/ |
+| 物理好好玩（新） | 自然 | 小一～高中 | https://biancaliu.github.io/kids-games/games/phys-fun/ |
 | 社會小達人 | 社會 | 小三～小六 | 同上，網址加 `?sub=sh` |
 | 健康好習慣 | 健康 | 小一～小六 | 同上，網址加 `?sub=jk` |
 | 句子積木（新） | 國語 | 小一～小三 | https://biancaliu.github.io/kids-games/games/sentence/ |
@@ -47,7 +48,7 @@
 - 只有 `index.html`、`manifest.webmanifest`、`sw.js`（離線快取）和 `icons/`，不需要伺服器或套件。
 - 遊戲本身還是放在各自的專案（`phonics-word-game`、`chinese-shengzi-game`），樂園用同網域的 iframe 打開它們，所以金幣、貼紙、錯字本等進度和原本的網址共用。
 - 依 108 課綱的新遊戲放在本專案的 `games/` 資料夾（共用 `games/shared/kg.js`、`kg.css`），有中文語音和美式英文（可用 EN 按鈕關掉），金幣存在 `kg_coins`。數學好好玩、句子積木、時鐘小管家、動物分類大考驗一開始就能玩；其他新遊戲一開始是鎖著的，孩子每存 30 個金幣可以在樂園自己挑一款打開（記在 `kg_open`）。家長可以在首頁最下面的「家長設定」一次打開全部。之後會陸續加入更多款。
-- 「大家來找找」（`games/find/audio/`）和「微積分好好玩」（`games/calc-fun/voice/`）的中文朗讀是電腦合成的聲音，事先錄好：引擎 [BreezyVoice](https://github.com/mtkresearch/BreezyVoice)（MediaTek Research，Apache-2.0），聲音樣本來自 Mozilla Common Voice 臺灣華語（CC0）。
+- 「大家來找找」（`games/find/audio/`）、「微積分好好玩」（`games/calc-fun/voice/`）和「物理好好玩」（`games/phys-fun/voice/`）的中文朗讀是電腦合成的聲音，事先錄好：引擎 [BreezyVoice](https://github.com/mtkresearch/BreezyVoice)（MediaTek Research，Apache-2.0），聲音樣本來自 Mozilla Common Voice 臺灣華語（CC0）。
 - 新增遊戲：在 `index.html` 的 `GAMES` 清單加一筆即可。
 
 本網站為非官方的學習輔助工具，與各出版社無關。各遊戲的資料來源與授權請見各自專案的 README。
