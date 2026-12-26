@@ -1,0 +1,35 @@
+/* 【psy/l-tom.js】心理學好好玩・第四站：他知不知道（找球的故事、誰看到了、餅乾盒） */
+const psTomS = n => psPic(`<path d="M0 158H360V200H0Z" fill="#e2c79b" ${PST}/><path d="M318 158V48H352V158" fill="#a9713f" ${PST}/>${n === 1 ? '<path d="M318 158V48H352V158Z" fill="#33415f"/>' : ''}${psBask(70, 176, 1.15)}${psBox(228, 176, 1.15)}${n === 0 ? psBall(70, 142, .9) + psF('an', { x: 128, y: 188, k: 1.05, a: 'point', flip: 1 }) + psF('bo', { x: 290, y: 188, k: .95 }) : ''}${n === 1 ? psBall(228, 136, .9) + psF('bo', { x: 172, y: 188, k: 1.05, a: 'point', f: 'smile' }) + `<path d="M84 118Q150 66 214 108" fill="none" stroke="#e8503a" stroke-width="5" stroke-dasharray="4 10" stroke-linecap="round"/><path d="M204 94L218 111L197 114" fill="none" stroke="#e8503a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${n === 2 ? psF('an', { x: 150, y: 188, k: 1.15, f: 'think' }) + psTx(150, 44, '?', 34, { c: '#e8503a' }) : ''}${n === 3 ? psF('an', { x: 128, y: 188, k: 1.05, a: 'point', f: 'wow', flip: 1 }) + `${psThink(206, 48, 88, 62, psBall(0, 14, 1), -1)}` : ''}`, ['小安把球放進籃子', '小安出去了，阿寶把球放進箱子', '小安回來找球', '小安看著籃子'][n], 360, 200, '#fdf3df');
+const psGiftB = (at, who, o = {}) => psPic(`<path d="M0 158H360V200H0Z" fill="#e2c79b" ${PST}/>${[['#5cb87a', 110], ['#ffc93c', 214]].map(([c, a], i) => `<g transform="translate(${a} 176)">${at === i ? `<path d="M-13-62H13V-38H-13Z" fill="#ff9cae" ${PST}/><path d="M0-62V-38M-10-70Q0-60 10-70" fill="none" ${PST}/>` : ''}<path d="M-32-42H32L27 0H-27Z" fill="${c}" ${PST}/></g>`).join('')}${who}${o.h || ''}`, '兩個盒子', 360, 200, '#fdf3df');
+PSL.tom = {
+  T: {
+    q: '你知道的事，別人也知道嗎？',
+    s1: '小安把球放進籃子裡，就出去了。', s2: '小安不在的時候，阿寶把球拿出來，放進箱子裡。小安沒有看到。', s3: '小安回來了，她想玩球。她會先去哪裡找？', s3a: '籃子', s3b: '箱子', s3y: '對！小安沒看到球被換地方。在她心裡，球還在籃子裡。', s3n: '你有看到球換地方。可是小安那時候在哪裡？',
+    g1: '老師把禮物放進綠色盒子。小雨趴在桌上睡著了。誰不知道禮物在哪裡？', g1a: '小雨', g1b: '小美', g1y: '對！小雨睡著了，沒有看到。', g2: '老師又把禮物換到黃色盒子。這時候，小豪去上廁所。小豪回來，會先打開哪一個？', g2a: '綠色盒子', g2b: '黃色盒子', g2y: '對！小豪只看到第一次。', g3: '小美跑去跟小豪說：禮物換到黃色盒子了。現在，小豪會打開哪一個？', g3a: '黃色盒子', g3b: '綠色盒子', g3y: '對！沒有看到，可是有人告訴他，他就知道了。', gn: '想一想，這個人看到了什麼，聽到了什麼？',
+    k1: '這是一個餅乾盒。你覺得裡面裝什麼？', k1a: '餅乾', k1b: '別的東西', k2: '打開來看，是鉛筆！', k3: '小雨剛走進來，她還沒看過裡面。你問她裡面裝什麼，她會說什麼？', k3a: '餅乾', k3b: '鉛筆', k3y: '對！她只看到外面的圖，當然會說餅乾。', k3n: '你已經看過裡面了。小雨看過了嗎？',
+    y1: '每個人心裡的事都不一樣。你看到的，別人不一定看到。你知道的，別人不一定知道。', y2: '一九八三年，有兩位心理學家用這樣的故事問小朋友，後來變得很有名。很小的孩子，常常會說箱子，因為他們自己知道球在箱子裡。', y3: '後來很多國家都做過，一共一百七十八個小研究。大部分的孩子，大約四歲開始，就慢慢會想：他不知道。每個人快慢不一樣。', y4: '長大以後，還是會忘記喔。有時候我們覺得已經說了，其實別人根本沒聽到。',
+    q1: '你打電話跟阿嬤說：今天他又遲到了！阿嬤聽得懂嗎？', q1a: '不一定，要說清楚他是誰', q1b: '一定懂，我知道是誰就好', y11: '對！阿嬤看不到你心裡想的是誰。說出名字，她就懂了。', n1: '阿嬤怎麼知道，你說的是誰？',
+    q2: '你約朋友來玩，他沒有來。你可以先怎麼想？', q2a: '他可能不知道時間，我去問問他', q2b: '他一定是故意的', y21: '對！先問一問，常常會發現，只是他不知道。', n2: '會不會有一件事，是你知道，他不知道？',
+    card: '我知道的事，別人不一定知道。說清楚，再問問看，就不容易誤會。',
+    home: '在桌上敲一首歌的節奏，不要唱出來，請家人猜是哪一首。你會發現，你心裡聽得到，他們只聽到叩叩叩。'
+  },
+  art: () => psTomS(2),
+  st: [
+    { i: '⚽', n: '找球', run: async x => { await x.card({ pic: psTomS(0), p: 's1' }); await x.card({ pic: psTomS(1), p: 's2' }); await x.quiz([{ pic: () => psTomS(2), q: 's3', o: ['s3a', 's3b'], y: 's3y', n: 's3n' }]); } },
+    { i: '🎁', n: '誰看到了', run: x => x.quiz([
+      { pic: () => psGiftB(0, psF('mei', { x: 38, y: 190, k: .95 }), { h: `${psF('lao', { x: 166, y: 160, k: .9 })}<path d="M262 160H350V172H262Z" fill="#a9713f" ${PST}/><path d="M272 172V196M340 172V196" ${PST} stroke-width="6"/><g transform="translate(306 158) rotate(-78) scale(.9)"><g transform="translate(0 74)">${''}</g></g><g transform="translate(306 160)"><path d="M-34 0Q-30-20-6-18H26Q38-14 36 0Z" fill="#b38be0" ${PST}/><circle cx="-14" cy="-22" r="19" fill="#ffdcb8" ${PST}/><path d="M-34-22Q-36-44-14-43Q8-42 6-18Q2-32-14-34Q-28-34-34-22Z" fill="#3b2f3a" ${PST}/><path d="M-24-20q4 4 8 0M-10-20q4 4 8 0" fill="none" ${PST} stroke-width="2.4"/></g>${psTx(334, 118, 'Z', 18)}${psTx(346, 98, 'Z', 24)}` }), q: 'g1', o: ['g1a', 'g1b'], y: 'g1y', n: 'gn' },
+      { pic: () => psGiftB(1, psF('mei', { x: 38, y: 190, k: .95 }), { h: `${psF('lao', { x: 162, y: 160, k: .9 })}<path d="M284 178V60H346V178Z" fill="#8fb7d9" ${PST}/><circle cx="296" cy="122" r="4" fill="${PI}"/><circle cx="316" cy="84" r="13" fill="#fff" ${PST}/>${psTx(316, 90, '廁', 15)}` }), q: 'g2', o: ['g2a', 'g2b'], y: 'g2y', n: 'gn' },
+      { pic: () => psGiftB(1, psF('mei', { x: 278, y: 190, k: .95, a: 'point' }), { h: `${psF('hao', { x: 334, y: 190, k: .95, f: 'wow' })}${psBub(256, 62, 150, 38, '換到黃色了！', { s: 17, d: 18 })}` }), q: 'g3', o: ['g3a', 'g3b'], y: 'g3y', n: 'gn' }]) },
+    { i: '🍪', n: '餅乾盒', run: async x => {
+      const box = open => psPic(`<path d="M0 158H360V200H0Z" fill="#e2c79b" ${PST}/><g transform="translate(${open === 2 ? 110 : 180} 178)">${open ? `<g ${PST} stroke-width="2.4">${[-44, -22, 0, 22, 44].map((q, i) => `<g transform="translate(${q} -92) rotate(${(i - 2) * 7})"><path d="M-7 40V-30L0-46L7-30V40Z" fill="${['#e8503a', '#4aa3df', '#ffc93c', '#7cc36a', '#b38be0'][i]}"/><path d="M-4-36L0-46L4-36Z" fill="${PI}"/></g>`).join('')}</g>` : `<path d="M-78-124H78V-96H-78Z" fill="#c8402f" ${PST}/>`}<path d="M-72-96H72V0H-72Z" fill="#e8685a" ${PST}/><g transform="translate(0 -46)"><circle r="33" fill="#e0a75e" ${PST}/>${[[-12, -10], [10, -14], [14, 8], [-6, 14], [-18, 6], [2, 0]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="4.4" fill="#6d4526"/>`).join('')}</g></g>${open === 2 ? psF('yu', { x: 284, y: 190, k: 1.25, f: 'think' }) : ''}`, open ? '餅乾盒裡是鉛筆' : '餅乾盒', 360, 200, '#fdf3df');
+      await x.pick({ pic: box(0), p: 'k1', o: ['k1a', 'k1b'], two: 1 }); S.win(); await x.card({ pic: box(1), b: 'k2', m: 'wow' });
+      const shut = box(2).replace(/<g stroke="#22304f"[^]*?<\/g><\/g><path d="M-72/, `<path d="M-78-124H78V-96H-78Z" fill="#c8402f" ${PST}/><path d="M-72`); await x.quiz([{ pic: () => shut, q: 'k3', o: ['k3a', 'k3b'], y: 'k3y', n: 'k3n' }]);
+    } },
+    { i: '💡', n: '為什麼', run: async x => {
+      await x.card({ pic: psPic(`${psF('bo', { x: 84, y: 192, k: 1.15 })}${psF('an', { x: 276, y: 192, k: 1.15 })}${psThink(112, 44, 116, 66, psG(0, 22, .8, psBox(0, 0, 1) + psBall(0, -36, .8)), -.2)}${psThink(258, 44, 116, 66, psG(0, 24, .72, psBask(0, 0, 1) + psBall(0, -26, .8)), .2)}`, '兩個人心裡想的不一樣', 360, 200, '#fdf3df'), p: 'y1' });
+      await x.card({ h: `<div class="ps3"><div><i>👶</i>三歲<br><b>多半說箱子</b></div><div><i>🧒</i>四歲左右<br><b>開始會想</b></div><div><i>🧑</i>長大<br><b>偶爾還會忘</b></div></div>`, p: ['y2', 'y3', 'y4'], btn: '下一關 ▶' });
+    } },
+    { i: '🌱', n: '用用看', run: x => x.quiz([{ pic: () => psPic(`${psF('hao', { x: 92, y: 190, k: 1.2, a: 'hold' })}${psPhone(116, 130, .7)}${psF('ama', { x: 270, y: 190, k: 1.25, f: 'think' })}${psTx(322, 66, '誰？', 24, { c: '#e8503a' })}`, '打電話給阿嬤', 360, 200, '#fdf3df'), q: 'q1', o: ['q1a', 'q1b'], y: 'y11', n: 'n1' }, { q: 'q2', o: ['q2a', 'q2b'], y: 'y21', n: 'n2' }]) }
+  ],
+  more: [['給大人：這一課的來源', '<p>找球的故事，做法來自 1983 年的「巧克力換地方」故事這一類的「錯誤信念」實驗，更早就有人做過類似的研究。人物和畫面是我們自己寫、自己畫的。</p><p>Wellman、Cross、Watson（2001）整理 178 個小研究，有美國、英國、日本、韓國、奧地利等國家：三歲半以前大多答錯，四歲左右開始大多答對，快慢會差一些。答錯只是還沒想到，不代表有問題，這一課也不能拿來判斷孩子的發展。</p>']]
+};

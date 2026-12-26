@@ -91,5 +91,6 @@ async function townAct(t) {
   if (t.dataset.place === 'calc') return openCalc();
   if (t.dataset.place === 'trip') { tpView = 'hall'; return openTrip(); }
   if (t.dataset.place === 'guwen') return openGuwen();
+  if (t.dataset.place === 'psy') return openPsy();
   if (t.dataset.place === 'astro') { astroTab = 'solar'; astroSel = null; astroOrd = null; return openAstro(); }
 };
