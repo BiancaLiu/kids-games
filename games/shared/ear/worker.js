@@ -1,6 +1,6 @@
 /* 【shared/ear/worker.js】錄音背詩的「耳朵」：聲音 → 頻譜 → 模型 → 對每個字。在另一條執行緒算，全部在這台裝置裡，不上傳。
    模型：k2-fsa / sherpa-onnx 的 zipformer-ctc-small-zh-int8-2025-07-16（Apache-2.0），切成 m0.bin、m1.bin；ort*.js、.wasm 是 onnxruntime-web 1.31.1（MIT）。
-   syl.json：注音（不管聲調，ㄓㄗ、ㄔㄘ、ㄕㄙ、ㄣㄥ 不分）→ 同音字在模型裡的代號，加新的一篇要用專案資料夾 art-town/guwen/ear/mkexp.py 重做 */
+   syl2.json：注音（不管聲調，ㄓㄗ、ㄔㄘ、ㄕㄙ、ㄣㄥ 不分）→ 同音字在模型裡的代號，加新的一篇要用專案資料夾 art-town/guwen/ear/mkexp.py 重做，檔名要換一個（syl3.json…），不然用過的裝置會一直拿舊的 */
 const EAR = { SR: 16000 };
 /* 80 階 fbank（和訓練模型時一樣：povey 窗、25 毫秒、10 毫秒一格、20～7600 赫茲） */
 const earFbank = (() => {
@@ -54,7 +54,7 @@ const earGet = async (n, on) => {
 const earInit = async () => {
   let got = 0; const on = n => { got += n; postMessage({ t: 'load', p: Math.min(.99, got / EAR.size) }); };
   importScripts('ort.js'); ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = new URL('./', self.location.href).href;
-  const [w, a, b, s] = await Promise.all(['ort-wasm-simd-threaded.wasm', 'm0.bin', 'm1.bin', 'syl.json'].map(n => earGet(n, on)));
+  const [w, a, b, s] = await Promise.all(['ort-wasm-simd-threaded.wasm', 'm0.bin', 'm1.bin', 'syl2.json'].map(n => earGet(n, on)));
   ort.env.wasm.wasmBinary = w; const m = new Uint8Array(a.byteLength + b.byteLength); m.set(new Uint8Array(a)); m.set(new Uint8Array(b), a.byteLength);
   EAR.syl = JSON.parse(new TextDecoder().decode(s)); EAR.se = await ort.InferenceSession.create(m, { executionProviders: ['wasm'], logSeverityLevel: 3 });
 };

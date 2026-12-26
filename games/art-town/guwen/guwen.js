@@ -6,10 +6,10 @@
    存檔：kg_world.gw = { s: { 篇: 幾顆星 }, q: { 篇: 過了幾關 }, p: 上次玩哪一篇 }；第一次玩完一篇的金幣記在帳本（why 'gw'，ref 是篇的代號），兩台裝置合起來時以帳本為準 */
 TOWN.push('guwen'); PLACES.guwen = ['📜', '古文好好玩', 'Classical Chinese fun', '#d8a24a']; TSLOT.push([410, 694, 18]);
 const GWP = {}, GWPAY = 5;
-const GWST = [['先認識', '第一次來，從這裡開始', ['base']], ['第一站', '短短的，先暖身', ['e', 'ye', 'chun', 'zhu', 'mao', 'miao']], ['第二站', '看風景，也想一想', ['guan', 'min', 'jiang', 'zhou', 'she', 'hu']], ['第三站', '出門走走，聽聽別人的故事', ['yin', 'bai', 'jue', 'bang', 'li', 'ma']], ['第四站', '讀長一點的', ['feng', 'xi', 'you', 'xue', 'lian', 'tao']]];
-const GWNM = { e: '詠鵝', ye: '靜夜思', chun: '春曉', zhu: '守株待兔', mao: '自相矛盾', miao: '揠苗助長', guan: '登鸛雀樓', min: '憫農', jiang: '江雪', zhou: '刻舟求劍', she: '畫蛇添足', hu: '狐假虎威', yin: '尋隱者不遇', bai: '早發白帝城', jue: '絕句', bang: '鷸蚌相爭', li: '道邊苦李', ma: '塞翁失馬', feng: '楓橋夜泊', xi: '題西林壁', you: '遊子吟', xue: '詠雪', lian: '愛蓮說', tao: '桃花源記' };
-const GWPO = 'e ye chun guan min jiang yin bai jue feng xi you'.split(' '); // 這些是詩
-const GWDY = ['戰國', '漢', '晉', '南北朝', '唐', '宋']; // 卡片上的朝代，照時間先後，每一個朝代一個顏色
+const GWST = [['先認識', '第一次來，從這裡開始', ['base']], ['第一站', '短短的，先暖身', ['e', 'ye', 'chun', 'nan', 'suo', 'liu', 'zhu', 'mao', 'miao', 'ling', 'yu', 'lv']], ['第二站', '看風景，也想一想', ['guan', 'min', 'jiang', 'chi', 'hui', 'tan', 'zhou', 'she', 'hu', 'qi', 'long', 'xiang']], ['第三站', '出門走走，聽聽別人的故事', ['yin', 'bai', 'jue', 'pu', 'shan', 'yuan', 'bang', 'li', 'ma', 'mei', 'bi', 'oil']], ['第四站', '讀長一點的', ['feng', 'xi', 'you', 'jiu', 'si', 'shi', 'xue', 'lian', 'tao', 'yg', 'lou', 'ji']]];
+const GWNM = { e: '詠鵝', ye: '靜夜思', chun: '春曉', zhu: '守株待兔', mao: '自相矛盾', miao: '揠苗助長', guan: '登鸛雀樓', min: '憫農', jiang: '江雪', zhou: '刻舟求劍', she: '畫蛇添足', hu: '狐假虎威', yin: '尋隱者不遇', bai: '早發白帝城', jue: '絕句', bang: '鷸蚌相爭', li: '道邊苦李', ma: '塞翁失馬', feng: '楓橋夜泊', xi: '題西林壁', you: '遊子吟', xue: '詠雪', lian: '愛蓮說', tao: '桃花源記', nan: '江南', suo: '所見', liu: '詠柳', ling: '掩耳盜鈴', yu: '濫竽充數', lv: '鄭人買履', chi: '敕勒歌', hui: '回鄉偶書', tan: '小池', qi: '杞人憂天', long: '葉公好龍', xiang: '曹沖稱象', pu: '望廬山瀑布', shan: '山行', yuan: '元日', mei: '望梅止渴', bi: '鑿壁借光', oil: '賣油翁', jiu: '九月九日憶山東兄弟', si: '相思', shi: '石灰吟', yg: '愚公移山', lou: '陋室銘', ji: '兒時記趣' };
+const GWPO = 'e ye chun nan suo liu guan min jiang chi hui tan yin bai jue pu shan yuan feng xi you jiu si shi'.split(' '); // 這些是詩
+const GWDY = ['戰國', '漢', '晉', '南北朝', '唐', '宋', '明', '清']; // 卡片上的朝代，照時間先後，每一個朝代一個顏色
 const gwAll = () => GWST.flatMap(s => s[2]).filter(k => GWP[k]);
 let gwV = 'hall', gwK = '', gwN = 0, gwX = null, gwHard = 0; // 哪一頁、哪一篇、第幾關、這一關的工具
 const gwGet = () => { const g = world().gw || {}, s = Object.assign({}, g.s), L = ledger(); for (const k in L) if (L[k] && L[k].why === 'gw' && L[k].ref && !s[L[k].ref]) s[L[k].ref] = 1; return { s, q: Object.assign({}, g.q), p: g.p || '' }; };

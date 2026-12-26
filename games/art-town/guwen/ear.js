@@ -6,7 +6,7 @@ const GE = { v: '1', size: 78e6, w: null, st: '', cb: {}, id: 0 };
 const geDlT = () => (GE.st === 'ok' ? '✅ 下載好了' : GE.rd ? (get('kg_gw_ear_dl', 0) ? '⏳ 打開中…' : (GE.p > .98 ? '⏳ 下載好了，正在打開…' : `⬇️ 下載 ${Math.round((GE.p || 0) * 100)}%`)) : get('kg_gw_ear_dl', 0) ? '✅ 下載好了' : '📥 還沒下載（約 70 MB，用 Wi-Fi 比較好）');
 const geDl = () => document.querySelectorAll('.gwedl').forEach(e => (e.textContent = geDlT()));
 const geReady = on => GE.rd || (GE.rd = new Promise((res, rej) => {
-  const w = GE.w = new Worker('../shared/ear/worker.js?e=' + GE.v); w.onerror = e => { GE.rd = null; rej(Error('worker')); };
+  const w = GE.w = new Worker('../shared/ear/worker.js?e=' + GE.v + '&s=2'); w.onerror = e => { GE.rd = null; rej(Error('worker')); };
   w.onmessage = ({ data: d }) => { if (d.t === 'load') { GE.p = d.p; geDl(); return GE.on && GE.on(d.p); } if (d.t === 'ready') { put('kg_gw_ear_dl', 1); GE.st = 'ok'; geDl(); return res(); } if (d.id != null) { const f = GE.cb[d.id]; delete GE.cb[d.id]; if (f) f[d.t === 'done' ? 0 : 1](d.t === 'done' ? d.R : Error(d.m)); return; } GE.rd = null; w.terminate(); rej(Error(d.m)); };
   w.postMessage({ t: 'init', v: GE.v, size: GE.size });
 }));

@@ -3,7 +3,7 @@
    改了任何一句，那一句就要重錄，不然會沒有聲音。重錄的程式和步驟放在專案資料夾 art-town/guwen/voice/。
    .json = { 代號: [從第幾個位元組, 多長, 幾秒, [每個字結束在第幾秒]] }，最後一項只有原文才有（念到哪個字，哪個字就亮）。 */
 const GV = { p: {}, c: {}, n: 0, url: '', off: null, on: null, t: [], fr: 0, k: 1 };
-const GVV = 'a40a79c2'; // 錄音的版本，重錄以後會自動換；空的 = 還沒有錄音，字還是會照念的速度一個一個亮
+const GVV = 'e74cd924'; // 錄音的版本，重錄以後會自動換；空的 = 還沒有錄音，字還是會照念的速度一個一個亮
 const GVP = ''; // 還沒錄的篇（代號，空格分開），錄好會自動拿掉
 const gvHas = k => !!GVV && !GVP.split(' ').includes(k);
 const gvKey = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
