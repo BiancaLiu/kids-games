@@ -38,6 +38,7 @@ window.SF = (() => {
      每一頁自己從頭念到尾，右上角一顆按鈕：按一下停，再按一下重念。
      只播事先錄好的聲音 C（voice/單元.mp3 是整個單元接在一起的 mp3；voice/idx.js 的 SFV 照順序寫每一句的代碼和長度）；還沒錄好時按鈕不出現，不用機器內建的聲音。
      要念的東西加上 class="rd"（或 data-r="念法"）。 */
+  const VOX = location.hostname === 'biancaliu.github.io' ? '/kids-games-audio/games/sci-fun/' : ''; // 朗讀檔在第二個網站（說明在 kids-games 的 README「朗讀檔放在哪裡」）；試玩版和自己電腦上用旁邊的資料夾
   const V = window.SFV ? {} : null, packs = {}, cache = new Map();
   if (V) for (const p in SFV) { const a = SFV[p].split(' '); let at = 0; for (let i = 0; i < a.length; i += 2) { V[a[i]] = [p, at, +a[i + 1]]; at += +a[i + 1]; } }
   let run = 0, src = null, queue = [], going = false;
@@ -47,7 +48,7 @@ window.SF = (() => {
   const texts = el => cut(el.dataset.r || el.innerHTML).map(t => t.trim()).filter(Boolean);
   async function clip(t) {
     const k = key(t); if (!V || !V[k]) return null; if (cache.has(k)) return cache.get(k); const [p, at, n] = V[k];
-    packs[p] = packs[p] || fetch('voice/' + p + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { delete packs[p]; throw e; });
+    packs[p] = packs[p] || fetch(VOX + 'voice/' + p + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { delete packs[p]; throw e; });
     const u = (await packs[p]).slice(at, at + n), a = await new Promise((ok, no) => audio().decodeAudioData(u, ok, no));
     if (cache.size > 80) cache.delete(cache.keys().next().value); cache.set(k, a); return a;
   }

@@ -54,6 +54,15 @@
 
 本網站為非官方的學習輔助工具，與各出版社無關。各遊戲的資料來源與授權請見各自專案的 README。
 
+## 朗讀檔放在哪裡
+
+GitHub 每個網站最多 1 GB，所以大的朗讀檔放在第二個網站 [kids-games-audio](https://github.com/BiancaLiu/kids-games-audio)（`biancaliu.github.io/kids-games-audio/`）。兩個網站同一個網域，登入、金幣和網址都不受影響。
+
+- **路徑一模一樣：** `kids-games/games/sci-fun/voice/com.mp3` 搬過去就是 `kids-games-audio/games/sci-fun/voice/com.mp3`。程式和 `voice/idx.js` 這種句子清單留在這裡。
+- **設定值：** 每個遊戲的程式有一行 `VOX`，正式網站上是 `/kids-games-audio/games/<遊戲>/`，其他地方（試玩版、自己的電腦）是空的，會用旁邊的資料夾。抓朗讀檔一律寫 `fetch(VOX + 'voice/…')`。
+- **順序：** 先推朗讀檔，用[檢查頁](https://biancaliu.github.io/kids-games-audio/check.html?dir=games/sci-fun/)確認抓得到，再推用新網址的程式。
+- **舊裝置和沒網路：** `sw.js` 兩個網站一起管。一邊找不到朗讀檔，會去另一邊拿同一個路徑，所以路徑不能改。
+
 ## 授權
 
 MIT License
