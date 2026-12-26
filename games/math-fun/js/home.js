@@ -16,8 +16,9 @@ function start() {
     <h3>選年級</h3><div class="books">${[1, 2, 3, 4, 5, 6].map(g => { const L = UNITS.filter(u => u.g === g), d = L.filter(u => best(u.id)).length; return `<button type="button" class="book g${g}" data-g="${g}"><em>${GN[g]}</em><span>年級</span><small>${d ? `孵出 ${d}／${L.length}` : MF.GD[g]}</small></button>`; }).join('')}</div>
     <h3>選難度</h3><p class="sm">從上往下越來越難。看到「這個我會」，就從那裡開始。</p><div class="ladder">${MF.LADDER.map((x, i) => { const u = UNITS.find(v => v.id === x[0]); return `<button type="button" data-l="${i}" ${u && live(u) ? '' : 'disabled'}><b>${i + 1}</b><span>${x[2]}</span><small>${u && live(u) ? u.n : '準備中'}</small></button>`; }).join('')}</div>
     <button type="button" class="find" id="find"><b>🧭 不知道選哪個？</b><span>先玩幾題，我幫你找最適合的地方</span></button>
-    <button type="button" class="find alb" id="alb"><b>🥚 我的數寶</b><span>${n ? `已經孵出 ${n} 隻` : '每學一個單元，就會孵出一隻'}</span></button><p class="foot">內容依照 108 課綱國小數學。手寫的字只在這台裝置上認，不會傳出去。</p></main>`;
-  wire(); if (last) $('#cont').onclick = () => { S.tap(); MF.begin(last.id); }; $('#find').onclick = () => { S.tap(); probe(); }; $('#alb').onclick = () => { S.tap(); album(); };
+    <button type="button" class="find alb" id="alb"><b>🥚 我的數寶</b><span>${n ? `已經孵出 ${n} 隻` : '每學一個單元，就會孵出一隻'}</span></button>
+    <button type="button" class="find up" id="up"><b>🚇 國中、高中數學</b><span>國一到高三，看圖一步一步學</span></button><p class="foot">內容依照 108 課綱國小數學。手寫的字只在這台裝置上認，不會傳出去。</p></main>`;
+  wire(); if (last) $('#cont').onclick = () => { S.tap(); MF.begin(last.id); }; $('#find').onclick = () => { S.tap(); probe(); }; $('#alb').onclick = () => { S.tap(); album(); }; $('#up').onclick = () => { S.tap(); location.href = '../math-hs/' + (town ? '?from=town' : ''); };
   $('.books').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { S.tap(); home(+b.dataset.g); } }; $('.ladder').onclick = e => { const b = e.target.closest('[data-l]'); if (!b || b.disabled) return; S.tap(); const x = MF.LADDER[+b.dataset.l]; MF.begin(x[0], x[1]); };
 }
 const FEEL = [['easy', '🌱', '輕鬆', '從最簡單的開始'], ['mid', '💪', '剛剛好', '跟課本差不多'], ['hard', '🔥', '挑戰', '直接玩難的']];
