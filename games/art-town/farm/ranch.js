@@ -2,13 +2,13 @@
 /* --- 牧場 --- */
 const prodName = k => (find(PRODUCTS, k) || [])[2] || '';
 const eatsVeg = A => A[4] === 'farm' || PRPETS.includes(A[0]) || A[0] === 'pony';
-const prodVerb = A => ({ milk: '產牛奶', goatmilk: '產羊奶', honey: '做蜂蜜', wool: '長羊毛', meat: '長出肉' })[A[5]] || '生' + prodName(A[5]);
-const prodEn = k => EN[k] || prodName(k), prodVerbEn = A => ({ milk: 'give milk', goatmilk: 'give goat milk', honey: 'make honey', wool: 'grow wool', meat: 'make meat' })[A[5]] || 'lay ' + prodEn(A[5]).toLowerCase() + 's';
+const prodVerb = A => (RN_VERB[A[5]] || [])[1] || ({ milk: '產牛奶', goatmilk: '產羊奶', honey: '做蜂蜜', wool: '長羊毛', meat: '長出肉' })[A[5]] || '生' + prodName(A[5]);
+const prodEn = k => EN[k] || prodName(k), prodVerbEn = A => (RN_VERB[A[5]] || [])[0] || ({ milk: 'give milk', goatmilk: 'give goat milk', honey: 'make honey', wool: 'grow wool', meat: 'make meat' })[A[5]] || 'lay ' + prodEn(A[5]).toLowerCase() + 's';
 const enName = f => { const id = (f.k || '').slice(2), t = (f.k || '')[0]; if (f.en) return f.en; if (t === 'd') return (find(RECIPES, id) || [])[3] || f.n; if (t === 's') return (THINGS.find(x => x[0] === id) || [])[3] || f.n; if (t === 'p') { const a = world().animals.find(x => x.id === id), A = a && find(ANIMALS, a.k); return A ? A[7] : f.n; } if (t === 'a') return 'My picture'; return EN[id] || f.n; };
 function foodsFor(A, w) {
   if (eatsVeg(A)) return CROPS.filter(c => w.basket[c[0]] > 0).map(c => ({ k: 'c:' + c[0], e: c[1], n: c[2], left: w.basket[c[0]] }))
     .concat(A[4] === 'pet' ? HAMS.filter(x => x[5] === 'hf').concat(THINGS.filter(x => HAMFRUIT.includes(x[0]))).filter(x => w.things[x[0]] > 0).map(x => ({ k: 's:' + x[0], e: x[1], n: x[2], left: w.things[x[0]] })) : []);
-  return PRODUCTS.filter(p => w.pantry[p[0]] > 0).map(p => ({ k: 'g:' + p[0], e: p[1], n: p[2], left: w.pantry[p[0]] }))
+  return PRODUCTS.filter(p => w.pantry[p[0]] > 0 && !RN_NOFOOD.has(p[0])).map(p => ({ k: 'g:' + p[0], e: p[1], n: p[2], left: w.pantry[p[0]] }))
     .concat(RECIPES.filter(r => w.dishes[r[0]] > 0).map(r => ({ k: 'd:' + r[0], e: r[1], n: r[2], left: w.dishes[r[0]] })))
     .concat(THINGS.filter(x => x[5] === 'sf' && w.things[x[0]] > 0).map(x => ({ k: 's:' + x[0], e: x[1], n: x[2], left: w.things[x[0]] })));
 }
@@ -22,26 +22,27 @@ function renderRanch() {
       else if (!a.fedAt) { st = 'Hungry! Wants vegetables. <span class="zb">肚子餓了，想吃蔬菜</span>'; btn = `<button class="btn small green" data-feed="${i}">🥕 Feed <span class="zh">餵食</span></button>`; }
       else {
         const k = Math.min(1, (now - a.fedAt) / dur);
-        if (k >= 1) { st = `${esc(prodEn(A[5]))} is ready! <span class="zb">${prodName(A[5])}好了！</span>`; btn = `<button class="btn small" data-get="${i}">${find(PRODUCTS, A[5])[1]} Collect <span class="zh">拿${prodName(A[5])}</span></button>`; }
+        if (k >= 1) { st = `${esc(prodEn(A[5]))} is ready! <span class="zb">${prodName(A[5])}好了！</span>`; btn = `<button class="btn small" data-get="${i}">${rnP(A[5])} Collect <span class="zh">拿${prodName(A[5])}</span></button>`; }
         else { st = `Full! Will ${prodVerbEn(A)} in ${fmtLeft(dur - (now - a.fedAt))}. <span class="zb">吃飽了，等一下${prodVerb(A)}</span>`; bar = `<div class="meter"><i style="width:${k * 100}%"></i></div>`; }
       }
-      return `<div class="pen" data-i="${i}"><button class="ani" data-pet="${i}" aria-label="${A[7]}">${A[1]}</button><span class="st">${A[7]} <span class="zh">${A[2]}</span></span><span style="font-size:14px;font-weight:700">${st}</span>${bar}${btn}</div>`;
+      return `<div class="pen" data-i="${i}"><button class="ani" data-pet="${i}" aria-label="${A[7]}">${rnE(A)}</button><span class="st">${A[7]} <span class="zh">${A[2]}</span></span><span style="font-size:14px;font-weight:700">${st}</span>${bar}${btn}</div>`;
     }
     const happy = a.joy && now - a.joy < JOY_MS, home = w.houses.findIndex(h => h.items.some(it => it.k === 'p:' + a.id));
     return `<div class="pen pet" data-i="${i}"><button class="ani" data-pet="${i}" aria-label="${A[7]}">${A[1]}</button><span class="st">${A[7]} <span class="zh">${A[2]}</span>${happy ? ' 💕' : ''}</span><span style="font-size:14px;font-weight:700">${happy ? 'So happy! <span class="zh">好開心！</span>' : 'Wants a snack <span class="zh">想吃點心</span>'}${home >= 0 ? ' ・ Lives in the ' + HOUSE[w.houses[home].size].en.toLowerCase() : ''}</span><button class="btn small green" data-feed="${i}">${eatsVeg(A) ? '🥕' : '🍖'} Give a snack <span class="zh">給點心</span></button></div>`;
   }).join('');
   if (!w.animals.length) html = '<div class="card" style="grid-column:1/-1;font-weight:700;text-align:center">No animals yet. Buy your first one at the animal shop below!<span class="zb">還沒有動物。到下面的動物商店買第一隻吧！</span></div>';
-  setHTML('pens', html); renderProc();
+  setHTML('pens', html); renderFeedAll(w); renderProc();
   const full = w.animals.length >= MAX_ANIMALS;
-  setHTML('shop', ANIMALS.map(A => `<div class="acard"><button class="hear" type="button" data-heara="${A[0]}" aria-label="Listen: ${A[7]}"><b>${A[1]}</b>${A[7]} 🔊<span class="aen">${A[2]}</span></button><small>${A[4] === 'farm' ? 'Eats vegetables, will ' + prodVerbEn(A) : eatsVeg(A) ? 'Pet. Eats vegetables and fruit' : 'Pet. Eats meat, eggs, milk or dishes'}<span class="zb">${A[4] === 'farm' ? '吃蔬菜，會' + prodVerb(A) : eatsVeg(A) ? '寵物，吃蔬菜和水果' : '寵物，吃肉、蛋、牛奶或料理'}</span></small><button class="buy" type="button" data-buya="${A[0]}" ${c >= A[3] && !full ? '' : 'disabled'}>💰 ${A[3]} Buy</button></div>`).join('') + (full ? `<div style="grid-column:1/-1;font-weight:700">The ranch holds up to ${MAX_ANIMALS} animals.<span class="zb">牧場最多 ${MAX_ANIMALS} 隻動物喔</span></div>` : ''));
+  const acard = A => `<div class="acard"><button class="hear" type="button" data-heara="${A[0]}" aria-label="Listen: ${A[7]}"><b>${rnE(A)}</b>${A[7]} 🔊<span class="aen">${A[2]}</span></button><small>${A[4] === 'farm' ? 'Eats vegetables, will ' + prodVerbEn(A) : eatsVeg(A) ? 'Pet. Eats vegetables and fruit' : 'Pet. Eats meat, eggs, milk or dishes'}<span class="zb">${A[4] === 'farm' ? '吃蔬菜，會' + prodVerb(A) : eatsVeg(A) ? '寵物，吃蔬菜和水果' : '寵物，吃肉、蛋、牛奶或料理'}</span></small><button class="buy" type="button" data-buya="${A[0]}" ${c >= A[3] && !full ? '' : 'disabled'}>💰 ${A[3]} Buy</button></div>`;
+  setHTML('shop', `<div class="shopgrp">🥚 Farm animals make things for you <span class="zb">牧場動物：餵飽就會生產東西</span></div>${ANIMALS.filter(A => A[4] === 'farm').map(acard).join('')}<div class="shopgrp">💕 Pets keep you company <span class="zb">寵物：陪你玩，可以住進房子</span></div>${ANIMALS.filter(A => A[4] !== 'farm').map(acard).join('')}` + (full ? `<div style="grid-column:1/-1;font-weight:700">The ranch holds up to ${MAX_ANIMALS} animals.<span class="zb">牧場最多 ${MAX_ANIMALS} 隻動物喔</span></div>` : ''));
 }
 function hearts(i, e = '💕') { const pen = $('pens').querySelector(`.pen[data-i="${i}"]`); if (!pen) return; const h = document.createElement('span'); h.className = 'heart'; h.textContent = e; pen.appendChild(h); setTimeout(() => h.remove(), 1000); const a = pen.querySelector('.ani'); if (a) { a.classList.remove('bounce'); void a.offsetWidth; a.classList.add('bounce'); } }
 $('pens').onclick = e => {
   const t = e.target.closest('button'); if (!t) return; const w = world();
-  if (t.dataset.pet != null) { const i = +t.dataset.pet, A = find(ANIMALS, w.animals[i].k); S.tap(); hearts(i); teach({ e: A[1], n: A[2], en: A[7], sor: A[0] }); return; }
+  if (t.dataset.pet != null) { const i = +t.dataset.pet, A = find(ANIMALS, w.animals[i].k); S.tap(); hearts(i); rnTeach(A); return; }
   if (t.dataset.get != null) {
     const i = +t.dataset.get, a = w.animals[i], A = find(ANIMALS, a.k), n = A[5] === 'milk' ? 2 : 1;
-    w.pantry[A[5]] = (w.pantry[A[5]] || 0) + n; a.fedAt = null; saveWorld(w); S.win(); confetti([find(PRODUCTS, A[5])[1]]); toast(`You got ${n} ${prodEn(A[5]).toLowerCase()}! It is in the kitchen.|拿到 ${n} 份${prodName(A[5])}！放進廚房了`); renderRanch(); teach(itemInfo('g:' + A[5])); return;
+    w.pantry[A[5]] = (w.pantry[A[5]] || 0) + n; a.fedAt = null; saveWorld(w); S.win(); confetti([find(PRODUCTS, A[5])[1]]); toast(`You got ${n} ${prodEn(A[5]).toLowerCase()}! It is in the kitchen.|拿到 ${n} 份${prodName(A[5])}！放進廚房了`); renderRanch(); rnSayP(A[5]); return;
   }
   if (t.dataset.feed != null) {
     const i = +t.dataset.feed, A = find(ANIMALS, w.animals[i].k), list = foodsFor(A, w);
@@ -96,7 +97,8 @@ function ranchTick() { // 每秒檢查：每隻動物、釣魚池每 1 秒做出
       P.q.left -= n; P.q.at += n * 1000; any = true; if (P.q.left <= 0) { pondFin = P.q; delete P.q; } }
   }
   if (!any) return; saveWorld(w);
-  fin.forEach(([A, tot]) => { S.win(); confetti([find(PRODUCTS, A[5])[1], '✨']); toast(`The ${A[7].toLowerCase()} made ${tot} ${prodEn(A[5]).toLowerCase()}! It is in the kitchen.|${A[2]}做好 ${tot} 個${prodName(A[5])}了！放進廚房了`); });
+  if (fin.length > 1) { const got = {}; fin.forEach(([A, tot]) => (got[A[5]] = (got[A[5]] || 0) + tot)); const L = Object.entries(got); S.win(); confetti(L.slice(0, 6).map(([k]) => find(PRODUCTS, k)[1]).concat('✨')); toast(`Your animals finished! ${L.slice(0, 4).map(([k, n]) => n + ' ' + prodEn(k).toLowerCase()).join(', ')}${L.length > 4 ? ' and more' : ''}.|動物們做好了！${L.slice(0, 5).map(([k, n]) => n + ' 個' + prodName(k)).join('、')}${L.length > 5 ? `，一共 ${L.length} 種` : ''}，都放進廚房了`); }
+  else fin.forEach(([A, tot]) => { S.win(); confetti([find(PRODUCTS, A[5])[1], '✨']); toast(`The ${A[7].toLowerCase()} made ${tot} ${prodEn(A[5]).toLowerCase()}! It is in the kitchen.|${A[2]}做好 ${tot} 個${prodName(A[5])}了！放進廚房了`); });
   if (pondFin) { const top = Object.entries(pondFin.got).map(([k, n]) => [SEA.find(x => x[0] === k), n]).sort((a, b) => b[0][4] - a[0][4]).slice(0, 4); S.win(); confetti(top.map(t => t[0][1]).concat('✨')); toast(`You caught ${pondFin.total} seafood! ${top.map(t => t[0][3] + ' ×' + t[1]).join(', ')}|釣到 ${pondFin.total} 個海鮮！${top.map(t => t[0][2] + ' ×' + t[1]).join('、')}`); pondDirty = true; }
   if (!$('f-ranch').hidden && $('f-ranch').offsetParent !== null) renderRanch();
   if (!$('f-pond').hidden && $('f-pond').offsetParent !== null) renderPond();

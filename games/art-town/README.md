@@ -21,8 +21,12 @@
 | --- | --- |
 | 一道料理 | `kitchen/dishes.js`：`KC.newR` 加一行，`KC.recCuis` 寫是哪一國；圖放 `kitchen/pics.js`（`KC.ico`，40×40 的 SVG）；發音 `audio/<代號>.mp3` |
 | 一種廚房食材 | `kitchen/dishes.js` 的 `KC.newP`（世界食材行會自動賣）；怎麼來的寫在 `builder/ingredients.js`，步驟圖放 `builder/pics.js` |
-| 海鮮、果汁、田裡能種的食材 | `kitchen/more-dishes.js`；魚的價錢和常見度在 `market/market.js` 的 `SEA` |
+| 海鮮 | 名字、價錢、分類、料理 `kitchen/seafood.js`；圖 `kitchen/sea-pics.js`（照真的外形畫；料理的圖會自動用同一張）。最早的幾種在 `market/market.js` 的 `SEA` 和 `kitchen/more-dishes.js` |
+| 果汁、田裡能種的食材 | `kitchen/more-dishes.js` |
+| 牧場的一種動物、產品、手作坊的東西 | `farm/more-animals.js`（最上面有寫怎麼加）；動物的圖 `farm/ranch-pics.js`；產品小圖放 `KC.ico`；發音 `audio/<代號>.mp3` |
+| 野生草原的一種動物或一區 | `farm/wild.js`：`WD_ANI`、`WD_ZONES`；圖 `farm/ranch-pics.js`；發音 `wa_…`、筆記 `wf_動物_0`、`wf_動物_1` |
 | 物品建造所的一樣東西 | 文字 `builder/items.js`、步驟圖 `builder/pics.js`、小圖示 `builder/icons.js`、對話 `builder/talk.js` |
+| 易經學堂 | 課和玩法 `fate/yi.js`（L1～L3、學堂首頁）、`fate/yi-more.js`（L4～L11、六十四卦卡片、六條線）；課表和三個階段的順序、八卦的圖和口訣 `fate/yi-data.js`；每一卦的注音、原文、白話 `fate/yi-gua.js`；每一條線的爻辭和白話 `fate/yi-yao.js`；中文錄音 `fate/yi-voice.js`＋`audio/yi/` |
 | 學校的內容 | `school/data.js`；升學之路 `school/path-data.js` |
 | 商店賣的東西 | `town/shops.js`（百貨公司是 `dept/stores.js`、寵物用品是 `petpark/gear.js`） |
 | 寵物公園的遊戲 | `petpark/petpark.js`；寵物廚房食譜 `petpark/petkitchen.js`（先查那種寵物能不能吃；圖用 `petpark/petkitchen-pics.js` 拼，新食材要加 `PK_BIT`）；寵物房 `petroom/petroom.js` ＋ `petpark/petroom.js` |
@@ -34,7 +38,10 @@
 | 工作好好玩的一種職業 | `jobs/data.js`：`JB` 加一種（薪水、努力之路 3 關、上班的事、下班後），人物和背景畫在 `jobs/pics.js`，`jobs/list.js` 的職缺加 `play: '代號'`；後來加的職業整個寫在 `jobs/data2.js`～`data7.js`（制服 `JB_FIT`、人物 `JB_WHO`、地方 `JB_SCENE`、`JB_ORDER`，最後呼叫 `jbLink()` 接上職缺清單）；現成的小關卡在 `jobs/games.js`、`jobs/more.js`、`jobs/play.js`～`play3.js`。英文錄音用 `window.jbTest.say()` 列出代號和句子 |
 | 工作好好玩的產業、職缺、種類 | `jobs/list.js` |
 | 命運好好玩 | 每一型的文字 `fate/data.js`、`fate/data-hd.js`、`fate/data-play.js`；介紹和大運流年流月的說明 `fate/data-more.js`；點開看的詳細說明 `fate/data-deep.js`（八字、生肖、靈數、九星、馬雅、誕生石）、`fate/data-deep2.js`（紫微、人類圖、星盤、16 型），怎麼挑句子 `fate/deep.js`；家人名單和測驗紀錄 `fate/fam.js`；I 型 E 型 `fate/data-mb.js`；算法 `fate/engine.js`；畫面 `fate/fate.js`；動手玩 `fate/play.js`。**生日不能放進 `kg_world`、使用紀錄或任何網站**，規則寫在 `fate/fate.js` 最上面 |
+| 人類圖學堂 | 課表、九顆燈、類型、權威、爻的文字和練習用的五個小朋友 `fate/hd-data.js`；燈籠寶寶、九顆燈的圖、輪盤 `fate/hd-pics.js`；學堂首頁、玩法、第 1～7 課 `fate/hd.js`；第 8～13 課、圖鑑、小字典、看我的人類圖 `fate/hd-more.js`。通道、閘門、燈亮沒亮的句子接著用 `fate/data-hd.js`、`fate/data-deep2.js`，算法用 `fate/engine.js`。課的代號（H1…）不能換，存檔和金幣靠它；這裡不能存生日 |
+| 紫微學堂 | 課表、星星和 12 宮的文字 `fate/zw-data.js`；人物和圖 `fate/zw-pics.js`；學堂首頁、玩法、第 1～6 課 `fate/zw.js`；第 7～13 課、圖鑑、小字典、看我的命盤 `fate/zw-more.js`。星星在每一宮的句子接著用 `fate/data-deep2.js`。課的代號（Z1…）不能換，存檔和金幣靠它；這裡不能存生日 |
 | 數學好好玩 | 小鎮的入口在 `math/math.js`；單元、玩法、手寫辨識都在 `games/math-fun/`（看那裡的 README） |
+| 微積分好好玩 | 小鎮的入口在 `calc/calc.js`；課程、練習題、錄音都在 `games/calc-fun/`（看那裡的 README） |
 | 農作物、動物、共用的英文名字 | `core/lists.js` |
 | 一個新地方 | 新資料夾 `<區>/<區>.js`，裡面 `TOWN.push('代號'); PLACES.代號 = [圖, 中文, 英文, 顏色];`，在 `town/town.js` 的 `townAct` 接上打開的函式；地圖位置不夠時加 `TSLOT` |
 
@@ -47,6 +54,13 @@
 - 每個檔都有指紋（`?v=` 是內容的 SHA-256 前 10 碼）。沒改過的檔不用重新下載；`sw.js` 要整組檔案都拿到、指紋都對，才會換成新版給離線用，所以不會新舊混在一起。
 - 瀏覽器的錯誤訊息寫 `art-town.js:5321` 時，用 `node tools/town.js where 5321` 查是哪個檔的第幾行。
 - 沒有拆出去的：每一區的 HTML 外框（白板、農場、廚房的標題和按鈕）還在 `index.html`；廚房、國際館、工廠有一部分樣式寫在自己的 `.js` 裡。
+
+### 人類圖學堂的中文錄音
+
+- 聲音：跟古文好好玩同一個（聲音 C），是電腦合成的，不是真人。引擎 [BreezyVoice](https://github.com/mtkresearch/BreezyVoice)（MediaTek Research，Apache-2.0），聲音樣本來自 Mozilla Common Voice 臺灣華語（CC0）。
+- 檔案：`audio/hd/<包>.mp3`（很多句接在一起）和 `audio/hd/idx.json`（每一句在哪裡）。有哪些包寫在 `fate/hd-voice.js` 最上面。`idx.json` 裡沒有的包，那一頁就不會出現按鈕，也不會用手機的機器語音。
+- 改了學堂的文字：重新收集句子（harv.js、list.js）→ 看念法（rd2.py，自己的念法寫在 ov.py）→ 只錄新的句子（rec4.py）→ 查聲調 → packh.py 包起來（會順便換 `HVV`，孩子才不會拿到舊的聲音）→ `stamp`。工具放在頻道資料夾 `art-town/hd/tests/` 和 `art-town/hd/rec/`。
+- 只有一兩個字的詞單獨念會聽不清楚，所以會改成一整句（`HVS` 和 `hvFix`），例如選項「是動力嗎？」。
 
 ## 每一區共用的東西
 
@@ -123,11 +137,17 @@
 | `farm/farm.js` | 農場：田地、種子、收成、黃金寶石換金幣 |
 | `farm/ranch.js` | 牧場：餵動物 |
 | `farm/pond.js` | 釣魚池 |
+| `farm/feed-all.js` | 牧場：一鍵全部餵飽 |
 | `farm/animals.js` | 牧場：加工、選食材、動物商店 |
 | `kitchen/dishes.js` | 廚房：所有料理（RECIPES、KC.newR）、各國分類、飲料、世界食材行的食材 |
 | `kitchen/pics.js` | 廚房：料理和食材的手畫圖（很大，要改圖才開）（**很大**，先用 find 找到那一行） |
+| `farm/ranch-pics.js` | 牧場新動物、野生動物和產品的手畫圖（SVG） |
+| `farm/more-animals.js` | 牧場新動物（12 種）、牠們的產品、手作坊、用新產品做的料理 |
+| `farm/wild.js` | 野生草原：邀請野生動物、輪流放牧、搖鈴叫回來、觀察筆記 |
 | `builder/ingredients.js` | 物品建造所：廚房食材是怎麼來的（KC.mk，會接到 MK 後面） |
 | `kitchen/more-dishes.js` | 廚房：海鮮料理、新果汁、田裡能種的食材；把食材放進商店 |
+| `kitchen/sea-pics.js` | 海鮮：90 種海鮮的手畫圖（照真的外形畫，魚頭朝左；大比目魚眼睛長在右邊，所以頭朝右）（**很大**，先用 find 找到那一行） |
+| `kitchen/seafood.js` | 海鮮：新的海鮮（名字、價錢、常見度）、分類、海鮮料理和料理的圖 |
 | `kitchen/kitchen.js` | 廚房：畫面、做料理、買齊食材、背景做菜 |
 | `core/town-check.js` | 上線前自動檢查：每樣能買的東西都有地方出現 |
 | `petpark/petroom.js` | 寵物房裡：各種寵物需要的環境、新用品模型和玩法 |
@@ -163,6 +183,22 @@
 | `fate/deep.js` | 命運好好玩：每一種結果的詳細說明。上面一張重點，下面一項一項點開看；每一句都從這個人的命盤挑出來（文字在 data-deep.js、data-deep2.js） |
 | `fate/fam.js` | 命運好好玩：家人名單（新增、取名、修改、刪除、切換），登入的家長可以選擇存進自己的帳號 |
 | `fate/play.js` | 命運好好玩：動手玩（性格測驗、塔羅、易經、擲筊求籤、星座配對、五行小高手、血型、星空英文） |
+| `fate/hd-data.js` | 人類圖學堂：課表、九顆燈、五種類型、權威、六條爻的資料，每一課要用的文字（燈、通道、閘門的個性接著用 data-hd.js 的 FHD…、data-deep2.js 的 FX…） |
+| `fate/hd-pics.js` | 人類圖學堂的圖：五個燈籠寶寶（五種類型）、九顆燈和 36 條線的圖、天空的輪盤（都是自己畫的 SVG） |
+| `fate/hd.js` | 人類圖學堂：學堂首頁、上課的畫面、玩法和第 1～7 課（文字在 hd-data.js，圖在 hd-pics.js） |
+| `fate/hd-more.js` | 人類圖學堂：第 8～13 課、圖鑑、名詞小字典、一步一步讀自己的人類圖 |
+| `fate/hd-voice.js` | 人類圖學堂的中文錄音：每一頁自己從頭念到尾，右上角只有一顆按鈕（停／再念一次） |
+| `fate/yi-data.js` | 易經學堂：八卦的資料、大自然的圖、每一課的文字 |
+| `fate/yi-gua.js` | 易經學堂：六十四卦每一卦的卡片（注音、畫面、古書原文、白話、生活例子、想一想） |
+| `fate/yi-yao.js` | 易經學堂：三百八十四爻，加上用九、用六。每一卦一行，從最下面的初爻開始，一條一段：爻辭原文/白話 |
+| `fate/yi.js` | 易經學堂：學堂首頁、每一課怎麼玩（文字和圖在 yi-data.js） |
+| `fate/yi-more.js` | 易經學堂：L4～L11 的課、六十四卦卡片（資料在 yi-gua.js） |
+| `fate/yi-voice.js` | 易經學堂的中文錄音：每一頁自己從頭念到尾，右上角只有一顆按鈕（停／再念一次） |
+| `fate/zw-data.js` | 紫微學堂：課表、14 顆主星和 12 宮的資料、每一課要用的文字（星星的個性接著用 data.js 的 FZW、data-deep2.js 的 FXZW） |
+| `fate/zw-pics.js` | 紫微學堂的圖：14 顆主星的人物、星空、十二個房間（都是自己畫的 SVG） |
+| `fate/zw.js` | 紫微學堂：學堂首頁、上課的畫面、玩法和第 1～6 課（文字在 zw-data.js，圖在 zw-pics.js） |
+| `fate/zw-more.js` | 紫微學堂：第 7～13 課、星星圖鑑、名詞小字典、一步一步讀自己的命盤 |
+| `fate/zw-voice.js` | 紫微學堂的中文錄音：每一頁自己從頭念到尾，右上角只有一顆按鈕（停／再念一次） |
 | `trip/data.js` | 環遊世界：每一國的行程、行李、紀念品、旅行小知識、資料來源（文字都在這裡） |
 | `trip/data2.js` | 環遊世界第二批：台灣、法國、肯亞、墨西哥、澳洲（句子、行程、紀念品、資料來源） |
 | `trip/data3.js` | 環遊世界第三批：韓國、越南、印尼、印度、希臘（句子、行程、紀念品、資料來源） |
@@ -190,11 +226,13 @@
 | `trip/games15.js` | 環遊世界：當地遊戲（泰國 3 個、南非 3 個） |
 | `trip/trip.js` | 環遊世界：選國家、打包、登機、當地地圖、紀念品、明信片、回家蓋章；和國際館共用地圖、照片、護照 |
 | `math/math.js` | 數學好好玩：小鎮上的入口，打開 games/math-fun/（單元和玩法都在那個資料夾） |
+| `sci/sci.js` | 自然好好玩：小鎮上的入口，打開 games/sci-fun/（單元和玩法都在那個資料夾） |
 | `guwen/voice.js` | 古文好好玩的中文錄音：一篇一包（audio/gw/<篇>.mp3 和 .json），打開那一篇才下載 |
 | `guwen/pics.js` | 古文好好玩：手畫小圖（小墨、古人、兔子、樹樁、鸛鳥、樓、太陽…），每一篇都可以拿來組合 |
 | `guwen/pics2.js` | 古文好好玩：手畫小圖第二包（動物、植物、船、山、房子、東西）。座標都是「腳踩在 (0,0)」 |
 | `guwen/kit.js` | 古文好好玩：每一篇的遊戲都會用到的小工具（點圖、沿著線畫、古文劇場、用用看、小聲音） |
 | `guwen/guwen.js` | 古文好好玩：大廳、每一篇的封面、每一關的外框、共用的玩法（聽故事、點燈籠、選一選、背背看）、存檔 |
+| `guwen/ear.js` | 古文好好玩：背給小墨聽（錄音背詩，自動核對哪個字沒念到）。聲音只在這台裝置裡比對，不上傳、不存檔 |
 | `guwen/base.js` | 古文好好玩・先認識：古文時光機（古是什麼、朝代、五言七言、押韻、古字、字少意思多） |
 | `guwen/p-guan.js` | 古文好好玩・古詩：登鸛雀樓（把詩變成圖、一層一層往上爬） |
 | `guwen/w-zhu.js` | 古文好好玩・古文：守株待兔（古字演演看、當六天農夫） |
@@ -246,6 +284,7 @@
 | `psy/l-plan.js` | 心理學好好玩・第五站：如果，就（會不會忘記、清楚的計畫、做我的卡、習慣要多久） |
 | `psy/l-myth.js` | 心理學好好玩・第五站：真的還是假的（翻牌、三個問題、要問幾個人） |
 | `psy/l-mine.js` | 心理學好好玩・畢業：我的小研究（選題目、先猜、問三個人以上、看結果、研究員證書）。只記票數，不記名字 |
+| `calc/calc.js` | 微積分好好玩：小鎮上的入口，打開 games/calc-fun/（課程都在那個資料夾） |
 | `core/start.js` | 大人說明、回樂園按鈕、開始遊戲（一定要放最後一個） |
 
 ### 樣式
@@ -258,6 +297,7 @@
 | `chest/chest.css` | 寶箱 |
 | `town/town.css` | 小鎮、商店頁、房子裡面、百貨公司、天文館、科技園區、物品建造所 |
 | `farm/farm.css` | 農場、牧場、廚房的基本樣子 |
+| `farm/wild.css` | 牧場新動物、手作坊、一鍵餵飽、野生草原的樣子 |
 | `core/dialog.css` | 對話框、提示、小螢幕調整 |
 | `hospital/hospital.css` | 醫院 |
 | `biz/biz.css` | 我的店、銀行 |
@@ -269,7 +309,25 @@
 | `school/path.css` | 升學之路 |
 | `jobs/jobs.css` | 工作好好玩 |
 | `fate/fate.css` | 命運好好玩 |
+| `fate/hd.css` | 人類圖學堂 |
+| `fate/yi.css` | 易經學堂 |
+| `fate/zw.css` | 紫微學堂 |
 | `guwen/guwen.css` | 古文好好玩 |
 | `psy/psy.css` | 心理學好好玩 |
 | `trip/trip.css` | 環遊世界：大廳、打包、登機證、遊戲畫面、明信片、相簿 |
 <!-- 檔案表結束 -->
+
+## 易經學堂的中文錄音
+
+- 學堂每一頁打開就自己從頭念到尾，念到哪一塊，那一塊就變黃色；同一頁有新的字（答對的說明、下一題、打開「更多」）只念新的。右上角只有一顆按鈕：在念就停（以後也不自己念，記在 `kg_yv`），沒在念就從頭念，以後每一頁又會自己念。播的是 `audio/yi/<包>.mp3` 裡錄好的聲音：一課一包（`L1`）、一張卡一包（`c19`）、首頁 `H`、每張卡共用的句子 `Y`。打開那一課或那張卡才下載。
+- `<包>.mp3` 是很多句接在一起，`idx.json` 記每一句在哪裡：`{ 包: { 句子的代號: [從第幾個位元組, 多長] } }`。代號由 `yvKey(句子)` 算出來，所以**改了學堂的任何文字，那一句就要重錄**，不然會退回裝置自己的聲音。
+- 聲音是「聲音 C」（使用者 2026-12-25 選的）：電腦合成的台灣腔女聲，用 BreezyVoice（MediaTek Research，Apache-2.0）照 Common Voice zh-TW（CC0）一位志工的錄音學說話。念法先用教育部《重編國語辭典修訂本》和自己校對的破音字表查好，少見字、破音字換成同音的常用字再念。其他地方要錄中文，也用這個聲音。
+- 重錄的程式和步驟放在專案資料夾 `art-town/tw-voice/voice-c/`。`fate/yi-voice.js` 最後的 `YVV` 是錄音的版本，重錄以後會自動換。
+
+## 紫微學堂的中文錄音
+
+- 每一頁打開就自己從頭念到尾，念到哪一塊，那一塊就加上橘黃色的框（底色和字的顏色不變，才看得清楚）；同一頁有新的字（答對的說明、下一題、打開「更多」）只念新的。右上角只有一顆按鈕：在念就停（以後也不自己念，記在 `kg_yv`，跟易經學堂同一個設定），沒在念就從頭念。包還沒錄好的那一頁，不會出現按鈕。
+- 播的是 `audio/zw/<包>.mp3`：一課一包（`Z1`…）、首頁和圖鑑 `H`、小字典 `W`、每顆主星 `S0`～`S13`、每一宮 `P0`～`P11`、小星星和貼紙 `X`、看我的命盤 `M`。打開那一頁才下載。`idx.json` 記每一句在哪裡：`{ 包: { 句子的代號: [從第幾個位元組, 多長] } }`。
+- 代號由 `zvKey(句子)` 算出來，所以**改了學堂的任何文字，那一句就要重錄**。看我的命盤是跟著生日組出來的句子，找不到整句，就拆成逗號一段一段來接（`zvUnits`）；沒有錄音的字會在 console 寫「沒有錄音」。
+- 聲音是「聲音 C」（使用者 2026-12-25 選的）：電腦合成的台灣腔女聲，用 BreezyVoice（MediaTek Research，Apache-2.0）照 Common Voice zh-TW（CC0）一位志工的錄音學說話。念法先查教育部《重編國語辭典修訂本》，再加自己校對的破音字表（天相 ㄒㄧㄤˋ、道藏 ㄗㄤˋ、煞星 ㄕㄚˋ…）。
+- 重錄的程式和步驟放在專案資料夾 `art-town/tw-voice/voice-c/` 和 `art-town/ziwei/rec/`。`fate/zw-voice.js` 的 `ZVV` 是錄音的版本，重錄以後會自動換。

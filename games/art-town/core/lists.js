@@ -61,7 +61,7 @@ const find = (list, k) => list.find(x => x[0] === k);
 
 const LEGACY = [['cat', '🐈', '小貓'], ['dog', '🐕', '小狗']];
 const SOR_ON = false; // SOR 雙語音標圖只放在私人試玩版；蕭博士 SoR美語同意前不要公開
-const JOY_MS = 180000, MAX_ANIMALS = 20, MEAT_PRICE = 30;
+const JOY_MS = 180000, MAX_ANIMALS = 40, MEAT_PRICE = 30;
 // [代號, 圖, 名字, 價錢, 種類, 產物, 幾分鐘, 英文]
 const ANIMALS = [
  ['chick', '🐔', '雞', 1000, 'farm', 'egg', 1, 'Chicken'],

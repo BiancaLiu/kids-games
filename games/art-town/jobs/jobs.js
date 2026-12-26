@@ -148,7 +148,7 @@ function jbAfter() {
       <p class="why">你玩了幾分鐘，真的${D.zh}要做好久，明天還要再來。${D.real}</p>${O.first ? `<p class="jbgot">🎽 得到${D.zh}的制服！</p>` : ''}${jbBtn('data-jb="after"', '➡️ Next <span class="zb">看看今天用的英文</span>', 'jbbig')}`;
   } else if (st === 1) {
     en = 'Look at all the English you used!'; const L = Object.entries(jbS.en);
-    h = `<h3>📒 Look at all the English you used! <span class="zb">今天上班用了 ${L.length} 個英文，點一下再聽一次</span></h3><div class="jbwl">${L.slice(0, 24).map(([w, [zh, e]]) => `<button data-asay="${jbEk(w)}" data-en="${esc(w)}"><b>${e}</b><span>${esc(w)}<small>${zh}</small></span></button>`).join('')}</div>${jbBtn('data-jb="after"', '➡️ Next <span class="zb">想一想今天</span>', 'jbbig')}`;
+    h = `<div class="jbrdr"><button class="jbrd" data-jbrd="1"></button></div><h3>📒 Look at all the English you used! <span class="zb">今天上班用了 ${L.length} 個英文，點一下再聽一次</span></h3><div class="jbwl">${L.slice(0, 24).map(([w, [zh, e]]) => `<button data-asay="${jbEk(w)}" data-en="${esc(w)}"><b>${e}</b><span>${esc(w)}<small>${zh}</small></span></button>`).join('')}</div>${jbBtn('data-jb="after"', '➡️ Next <span class="zb">想一想今天</span>', 'jbbig')}`;
   } else if (st === 2) {
     en = 'How did you feel?'; const n = jbS.f.filter(x => x != null).length;
     h = `<h3>💭 How did you feel? <span class="zb">你覺得怎麼樣？沒有對或錯，每個人都不一樣</span></h3>${D.feel.map((f, i) => { const T = f[2][0] === '!' ? JB_TOUGH : JB_FACE; return `<div class="jbrate${f[2][0] === '!' ? ' tough' : ''}"><p>${f[0]} ${f[1]}</p><div>${T.map((t, v) => `<button data-jbf="${i}:${v}" class="${jbS.f[i] === v ? 'on' : ''}"><b>${t[0]}</b><small>${t[1]}</small></button>`).join('')}</div></div>`; }).join('')}${jbBtn('data-jb="after"' + (n < 4 ? ' disabled' : ''), '➡️ Next <span class="zb">選好了</span>', 'jbbig')}`;
@@ -159,8 +159,41 @@ function jbAfter() {
     en = 'See you next time!';
     h = `<h3>🏠 One thing to do at home <span class="zb">回家任務</span></h3><p class="jbmission">${D.home}</p><p class="why">真的做到了，回來這裡按「我做到了」，謝卡上會多一顆愛心 ❤️</p>${jbMini()}<div class="row jbmid">${jbBtn('data-jb="card"', '🧭 My likes <span class="zb">看我的興趣卡</span>', '')}${jbBtn('data-jb="hall"', '👷 More jobs <span class="zb">試別的工作</span>', 'green')}</div>`;
   }
-  jbSay['jb_a' + st] = en; showPlace(`<div id="jbs" class="jbafter" style="--c:${D.c}"><div class="card">${h}</div></div>`, st === 2 && jbS.f.length > 0); if (!(st === 2 && jbS.f.length)) speak(en, 'jb_a' + st);
+  jbSay['jb_a' + st] = en; showPlace(`<div id="jbs" class="jbafter" style="--c:${D.c}"><div class="card">${h}</div></div>`, st === 2 && jbS.f.length > 0); if (st === 1) { if (jrOpen()) return; } if (!(st === 2 && jbS.f.length)) speak(en, 'jb_a' + st);
 }
+/* ---------- 今天用的英文：打開就自己從頭念到尾，右上角一顆按鈕（停／再念一次） ----------
+   每一句都是點下去會播的那個錄音。按「停」以後，下次也先不念，再按一次又會自己念（存在 kg_jb_rd），跟易經學堂一樣 */
+const JR = { on: null, i: 0, n: 0, url: '', t: 0, wait: 0, hand: 0 }; // on 要念的 [[哪一塊, 英文, 代號]]、i 念到第幾塊、n 第幾次念、url 正在播的檔、wait 手機不給出聲，等碰一下畫面、hand 自己在捲畫面
+const jrBtn = () => document.querySelector('#jbs .jbrd'), jrAuto = () => get('kg_jb_rd', 1) !== 0;
+const jrList = () => [[document.querySelector('#jbs h3'), jbSay.jb_a1, 'jb_a1']].concat([...document.querySelectorAll('#jbs .jbwl button')].map(b => [b, b.dataset.en, b.dataset.asay]));
+function jrMark() { // 按鈕的字，還有正在念的那一塊（變黃色，在畫面外面就捲過去）
+  const b = jrBtn(); if (!b) return; document.querySelectorAll('#jbs .jbnow').forEach(e => e.classList.remove('jbnow'));
+  b.classList.toggle('on', !!JR.on); b.textContent = JR.on ? '⏹ 停' : jrAuto() ? '🔊 再念一次' : '🔊 念給我聽'; b.setAttribute('aria-label', JR.on ? '停止，先不要念' : '從頭念這一頁');
+  if (!JR.on) return; const e = JR.on[JR.i][0]; e.classList.add('jbnow'); if (JR.hand) return;
+  const r = e.getBoundingClientRect(), T = b.getBoundingClientRect().bottom + 8; if (r.top < T || r.bottom > innerHeight - 95) window.scrollBy({ top: r.top - T - 12, behavior: 'smooth' });
+}
+function jrStop() { if (JR.on) { if (AU.src === JR.url) AU.pause(); try { speechSynthesis.cancel(); } catch (e) {} } jrEnd(); }
+function jrEnd() { JR.n++; clearTimeout(JR.t); JR.on = null; JR.wait = 0; jrMark(); }
+function jrRun() { const L = jrList(); JR.n++; clearTimeout(JR.t); JR.on = L; JR.i = 0; JR.wait = 0; JR.hand = 0; try { speechSynthesis.cancel(); } catch (e) {} jrStep(); }
+function jrStep() {
+  const n = JR.n, [e, en, k] = JR.on[JR.i]; if (!e.offsetParent) return jrStop(); jrMark(); // 走出這一頁就停
+  AU.pause(); AU.src = AUP.url[k] || ('audio/' + k + '.mp3'); JR.url = AU.src; AU.currentTime = 0;
+  const p = AU.play(); if (p) p.catch(x => {
+    if (n !== JR.n || (x && x.name === 'AbortError')) return; if (x && x.name === 'NotAllowedError') { jrEnd(); JR.wait = 1; return; }
+    if (!ttsSpeak(en)) return jrNext(n); JR.t = setTimeout(() => jrNext(n), 3000 + en.length * 120); window.__utt.onend = window.__utt.onerror = () => jrNext(n); // 錄音載不下來：跟點一下一樣，改用備用的聲音，再往下念
+  });
+}
+function jrNext(n) { if (n !== JR.n || !JR.on) return; clearTimeout(JR.t); JR.t = setTimeout(() => { if (n !== JR.n) return; if (++JR.i < JR.on.length) jrStep(); else jrEnd(); }, 450); }
+function jrOpen() { JR.hand = 0; const h = document.querySelector('header'); $('jbs').style.setProperty('--jrh', (h && getComputedStyle(h).position === 'sticky' ? h.offsetHeight : 0) + 'px'); if (jrAuto()) { jrRun(); return true; } jrEnd(); return false; } // 先前按過停：只念標題，跟以前一樣
+function jrClick() { const go = !JR.on; put('kg_jb_rd', go ? 1 : 0); if (go) jrRun(); else jrStop(); }
+AU.addEventListener('ended', () => { if (JR.on && AU.src === JR.url) jrNext(JR.n); });
+AU.addEventListener('timeupdate', () => { if (JR.on && AU.src === JR.url && !JR.on[JR.i][0].offsetParent) jrStop(); });
+AU.addEventListener('play', () => { if (JR.on && AU.src !== JR.url) jrEnd(); }); // 別的聲音要播了，就讓它播
+AU.addEventListener('pause', () => { if (JR.on && AU.src === JR.url && AU.paused && !AU.ended && AU.currentTime > 0) jrEnd(); }); // 來電話、鎖螢幕，被手機停掉
+document.addEventListener('visibilitychange', () => { if (document.hidden && JR.on) jrStop(); });
+window.addEventListener('kgrest', e => { if (e.detail && e.detail.resting) jrStop(); }); // 休息時間到了
+for (const t of ['wheel', 'touchmove']) window.addEventListener(t, () => { JR.hand = 1; }, { passive: true }); // 自己在捲畫面，就不要搶
+for (const t of ['touchend', 'click']) document.addEventListener(t, () => { if (JR.wait) setTimeout(() => { if (JR.wait && !JR.on && jrBtn() && jrBtn().offsetParent) jrRun(); }, 90); }); // 手機第一次碰畫面才給出聲
 /* ---------- 興趣卡 ---------- */
 function jbLikes(J) { // 每種感覺的平均（0～2），只看玩過的
   const a = {}, t = []; for (const k of JB_ORDER) (J.f[k] || []).forEach((v, i) => { if (v == null) return; const c = JB[k].feel[i][2]; if (c[0] === '!') t.push([c.slice(1), v]); else { a[c] = a[c] || [0, 0]; a[c][0] += v; a[c][1]++; } });
@@ -191,7 +224,8 @@ function jbAdult() {
 function jbClick(b) {
   const d = b.dataset;
   if (d.jbzh) { jbZhSay(d.jbzh); return true; }
-  if (d.asay) { S.tap(); speak(d.en, d.asay); return true; }
+  if (d.jbrd) { S.tap(); jrClick(); return true; }
+  if (d.asay) { S.tap(); jrStop(); speak(d.en, d.asay); return true; }
   if (d.jblv) { S.tap(); put('kg_jb_lv', d.jblv); jbRender(true); return true; }
   if (d.jbfit != null) { S.tap(); jbSet(J => { J.fit = d.jbfit || ''; }); jbRender(true); return true; }
   if (d.jbf && jbS) { S.tap(); const [i, v] = d.jbf.split(':').map(Number); jbS.f[i] = v; jbAfter(); return true; }
@@ -218,10 +252,10 @@ function jbClick(b) {
   if (a === 'after') { if (jbS.step === 2) { const k = jbS.k, f = jbS.f.slice(0, 4); jbSet(J => { J.f[k] = f; }); } jbS.step++; jbAfter(); return true; }
   return true;
 }
-$('placeView').addEventListener('click', e => { const b = e.target.closest('#jbs button'); if (!b || !(b.dataset.jb || b.dataset.jbf || b.dataset.jbth != null || b.dataset.jblv || b.dataset.jbfit != null || b.dataset.jbzh || b.dataset.asay)) return; e.stopPropagation(); jbClick(b); }, true);
+$('placeView').addEventListener('click', e => { const b = e.target.closest('#jbs button'); if (!b || !(b.dataset.jb || b.dataset.jbf || b.dataset.jbth != null || b.dataset.jblv || b.dataset.jbfit != null || b.dataset.jbzh || b.dataset.jbrd || b.dataset.asay)) return; e.stopPropagation(); jbClick(b); }, true);
 try { speechSynthesis.addEventListener('voiceschanged', () => { if (!jbS && $('jbs') && !$('placeView').hidden) jbRender(true); }); } catch (e) {}
 window.openJobs = openJobs;
-window.jbTest = { mx: () => jbMx, start: (k, m, i) => { jbStart(k, m, i); if (i) { jbS.i = i; jbIntro(); } }, st: () => jbS, G: () => jbS && jbS.G, ids: JB_ORDER, JB, solve: k => jbSolve(jbMapOf(k)), maps: Object.keys(JB_MAPS), say: () => { // 所有會念到的英文
+window.jbTest = { mx: () => jbMx, start: (k, m, i) => { jbStart(k, m, i); if (i) { jbS.i = i; jbIntro(); } }, st: () => jbS, JR, AU, G: () => jbS && jbS.G, ids: JB_ORDER, JB, solve: k => jbSolve(jbMapOf(k)), maps: Object.keys(JB_MAPS), say: () => { // 所有會念到的英文
     const E = en => (jbSay[jbEk(en)] = en);
     for (const k of JB_ORDER) { jbSay['jb_n_' + k] = JB[k].en; jbSay['jb_w_' + k] = JB[k].whatEn; for (const m of ['path', 'day']) JB[k][m].forEach((t, i) => { jbSay[`jb_t_${k}_${m[0]}${i}`] = t.say; (t.items || []).forEach(x => t.g === 'gear' && E(x[2])); (t.lines || []).forEach(L => { E(L[0]); L.slice(2).forEach(o => E(o[0])); }); (t.L || []).forEach(x => /[a-z]/i.test(x[2]) && E(x[2])); (t.E || []).forEach(E); if (JBG[t.g] && JBG[t.g].say) JBG[t.g].say(t).forEach(E); }); }
     for (const I of JB_IND) { jbSay['jb_i_' + I[0]] = I[3]; for (const j of I[5]) { jbSay['jb_j_' + j[0]] = j[3]; (j[5].kinds || []).forEach((q, i) => (jbSay[`jb_k_${j[0]}_${i}`] = q[2])); } }

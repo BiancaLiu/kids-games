@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="chest/chest.css?v=ef1a744779">
 <link rel="stylesheet" href="town/town.css?v=de17c9d6be">
 <link rel="stylesheet" href="farm/farm.css?v=843aee28e1">
+<link rel="stylesheet" href="farm/wild.css?v=61aca073e7">
 <link rel="stylesheet" href="core/dialog.css?v=5efaaa89dc">
 <link rel="stylesheet" href="hospital/hospital.css?v=739574a569">
 <link rel="stylesheet" href="biz/biz.css?v=51cbf199c6">
@@ -22,9 +23,12 @@
 <link rel="stylesheet" href="petroom/petroom.css?v=494e6a3b02">
 <link rel="stylesheet" href="school/school.css?v=874657fcea">
 <link rel="stylesheet" href="school/path.css?v=febe05082b">
-<link rel="stylesheet" href="jobs/jobs.css?v=08a39a268b">
+<link rel="stylesheet" href="jobs/jobs.css?v=c41e48958f">
 <link rel="stylesheet" href="fate/fate.css?v=6dcf0d4ac3">
-<link rel="stylesheet" href="guwen/guwen.css?v=2b2f773ccf">
+<link rel="stylesheet" href="fate/hd.css?v=54842635b4">
+<link rel="stylesheet" href="fate/yi.css?v=6c0e1bf24e">
+<link rel="stylesheet" href="fate/zw.css?v=75cb5ed64b">
+<link rel="stylesheet" href="guwen/guwen.css?v=5e7f5efe7b">
 <link rel="stylesheet" href="psy/psy.css?v=cf8c598253">
 <link rel="stylesheet" href="trip/trip.css?v=96679e7052">
 <script src="../../cloud/config.js"></script><script src="../../cloud/cloud.js"></script><script src="/kids-games/rest/rest.js"></script>
@@ -136,7 +140,7 @@
   <!-- 農場 -->
   <section id="v-farm" hidden>
     <h2>🌾 My Farm <span class="zh">我的農場</span></h2>
-    <div class="tabs ftabs" id="farmTabs"><button data-ft="field" aria-pressed="true">🌱 Fields <span class="zh">田地</span></button><button data-ft="ranch" aria-pressed="false">🐄 Ranch <span class="zh">牧場</span></button><button data-ft="pond" aria-pressed="false">🎣 Pond <span class="zh">釣魚池</span></button><button data-ft="kitchen" aria-pressed="false">🍳 Kitchen <span class="zh">廚房</span></button></div>
+    <div class="tabs ftabs" id="farmTabs"><button data-ft="field" aria-pressed="true">🌱 Fields <span class="zh">田地</span></button><button data-ft="ranch" aria-pressed="false">🐄 Ranch <span class="zh">牧場</span></button><button data-ft="wild" aria-pressed="false">🦓 Wild meadow <span class="zh">野生草原</span></button><button data-ft="pond" aria-pressed="false">🎣 Pond <span class="zh">釣魚池</span></button><button data-ft="kitchen" aria-pressed="false">🍳 Kitchen <span class="zh">廚房</span></button></div>
     <div id="f-field">
       <p class="lead">Use gold to make a field. The first 12 fields cost 2 gold. After that each new field costs a bit more. You can have up to 35 fields. Buy seeds with coins, plant 1 to 50 seeds, and pick them when they grow. More seeds take longer to grow.<span class="zb">用黃金蓋田。前 12 塊每塊 2 黃金，後面越蓋越貴一點，最多 35 塊。用金幣買種子，一次種 1～50 顆，種下去就會自己長，長大就可以採收。種幾顆就要等幾倍的時間，例如種 5 顆要等 5 倍。</span></p>
       <div id="allPlant" class="card" style="margin-bottom:12px"></div>
@@ -149,13 +153,18 @@
       <p style="margin-top:10px"><button class="btn small goMarket">🧺 Sell at the market <span class="zh">拿去農夫市集賣</span></button></p>
     </div>
     <div id="f-ranch" hidden>
-      <p class="lead">Feed vegetables to your farm animals. When they are full, they give eggs, milk and wool. Pets can live in your house.<span class="zb">用蔬菜餵雞、鴨、鵝、牛、羊，牠們吃飽就會生蛋、產牛奶、長羊毛。貓咪、狗狗和三線鼠是寵物，可以住進房子裡。</span></p>
+      <p class="lead">Feed vegetables to your farm animals. When they are full, they give eggs, milk, wool, silk and more. Pets can live in your house.<span class="zb">用蔬菜餵牧場動物，牠們吃飽就會生蛋、產奶、長毛、吐蠶絲。貓咪、狗狗和三線鼠是寵物，可以住進房子裡。</span></p>
+      <div id="feedAll" class="card" hidden></div>
       <div class="pens" id="pens"></div>
       <div id="procBox"></div>
       <div id="feedBox" class="card" style="margin-top:14px" hidden><strong id="feedTitle"></strong><div class="foods" id="foods" style="margin-top:8px"></div></div>
       <h2 style="margin-top:20px">🛒 Animal Shop <span class="zh">動物商店</span></h2>
       <p class="lead">Buy animals with coins you earn from learning. They start at 1,000 coins.<span class="zb">用學習遊戲賺的金幣買動物，一隻 1000 金幣起。</span></p>
       <div class="shop" id="shop"></div>
+    </div>
+    <div id="f-wild" hidden>
+      <p class="lead">Wild animals live free here. Open the gate, let them eat grass, then ring the bell. Let the grass rest and use another area!<span class="zb">野生動物在這裡自由生活，不關起來，也不用餵。開門讓牠們吃草，再搖鈴叫回來。草吃掉了要休息，換一區放牧吧！</span></p>
+      <div id="wildTop"></div><div id="wildScene"></div><div id="wildBar"></div><div id="wildNote"></div><div id="wildList"></div><div id="wildBag"></div>
     </div>
     <div id="f-pond" hidden>
       <p class="lead">Build a fishing pond and catch fish, crabs and shells! Feed it vegetables. Cook the seafood in your kitchen, or sell it for coins!<span class="zb">蓋一座釣魚池，用蔬菜釣魚、螃蟹和貝類。釣到的海鮮可以拿去廚房煮菜，也可以賣錢！</span></p>
@@ -196,8 +205,8 @@
    - 哪一區在哪一個檔：看同一個資料夾的 README.md */
 (function () {
   var FILES = [
-  'core/save.js?v=c6d73c79ea',
-  'core/lists.js?v=6bf7db8e62',
+  'core/save.js?v=a27063dff7',
+  'core/lists.js?v=f7ba92fccd',
   'core/wallet.js?v=12ce1f9618',
   'core/ui.js?v=ff539c7e42',
   'draw/draw.js?v=0d683acac3',
@@ -210,10 +219,10 @@
   'house/ready.js?v=89bd40851d',
   'dept/stores.js?v=a898df7eb7',
   'petpark/gear.js?v=495b2d706c',
-  'town/town.js?v=1661da432e',
+  'town/town.js?v=66978e841e',
   'town/map.js?v=32944cdeff',
   'town/shop-page.js?v=3b32c9209f',
-  'school/library.js?v=8cfe6647e0',
+  'school/library.js?v=22193a70b6',
   'town/park.js?v=5e7803dcfc',
   'school/data.js?v=e11912c6b0',
   'talk/data.js?v=5fafa635e0',
@@ -234,29 +243,35 @@
   'intl/flags.js?v=6e608509fa',
   'intl/photos.js?v=3cf2d4f1dd',
   'intl/intl.js?v=b38aeac670',
-  'town/clicks.js?v=518c9492d1',
+  'town/clicks.js?v=6e3e3eb968',
   'town/text-en.js?v=32e889ff5b',
   'hospital/hospital.js?v=fb8441c85d',
   'biz/biz.js?v=2e6f81671d',
   'petroom/petroom.js?v=1b9269ea09',
-  'house/room.js?v=f2fd54e91b',
+  'house/room.js?v=549b569ff6',
   'house/xmas.js?v=d74c249374',
-  'house/play.js?v=c625d0be98',
-  'market/market.js?v=d4407b526d',
+  'house/play.js?v=ebb4d2f7d4',
+  'market/market.js?v=b24c65f227',
   'funpark/funpark.js?v=87e42cb601',
   'astro/why.js?v=ac83e7bf57',
   'astro/astro.js?v=83039dddf3',
   'dept/dept.js?v=f85fe3a665',
   'core/speech.js?v=713deaa098',
-  'farm/farm.js?v=b6139e2269',
-  'farm/ranch.js?v=75c274d987',
-  'farm/pond.js?v=aaf0730f24',
-  'farm/animals.js?v=06d367b745',
+  'farm/farm.js?v=82de09d640',
+  'farm/ranch.js?v=2e14cc1d8e',
+  'farm/pond.js?v=410c42cbdd',
+  'farm/feed-all.js?v=be63fadb8d',
+  'farm/animals.js?v=6e69b1b23e',
   'kitchen/dishes.js?v=4ff22692a8',
   'kitchen/pics.js?v=efeeec8e3a',
+  'farm/ranch-pics.js?v=33807a5b90',
+  'farm/more-animals.js?v=0aa98b9aed',
+  'farm/wild.js?v=805368c8f2',
   'builder/ingredients.js?v=69ad92feb7',
-  'kitchen/more-dishes.js?v=45236aca0a',
-  'kitchen/kitchen.js?v=b342c983f6',
+  'kitchen/more-dishes.js?v=7093b6d501',
+  'kitchen/sea-pics.js?v=655aedf447',
+  'kitchen/seafood.js?v=46bdba6ded',
+  'kitchen/kitchen.js?v=d6c81d41b6',
   'core/town-check.js?v=d08df7f171',
   'petpark/petroom.js?v=76548f41f0',
   'petpark/petpark.js?v=754e02eae7',
@@ -277,7 +292,7 @@
   'jobs/data5.js?v=d72505bdc2',
   'jobs/data6.js?v=4654c34c5e',
   'jobs/data7.js?v=cd4517b9a7',
-  'jobs/jobs.js?v=5a596377aa',
+  'jobs/jobs.js?v=c9377c6605',
   'fate/sky-lib.js?v=4c60ad24e4',
   'fate/engine.js?v=c8bb77ae79',
   'fate/data.js?v=63d9f1dc59',
@@ -287,10 +302,26 @@
   'fate/data-mb.js?v=964b8fb61c',
   'fate/data-deep.js?v=f987dacd83',
   'fate/data-deep2.js?v=0410d3ca8a',
-  'fate/fate.js?v=4dd44513e8',
+  'fate/fate.js?v=0ebdfccf3a',
   'fate/deep.js?v=69a4cb5a2f',
-  'fate/fam.js?v=e0fe2bcc80',
-  'fate/play.js?v=2e65a58a0b',
+  'fate/fam.js?v=94da9d1383',
+  'fate/play.js?v=717a205579',
+  'fate/hd-data.js?v=94a6c1c33c',
+  'fate/hd-pics.js?v=2fc6a5a29d',
+  'fate/hd.js?v=e2e2491351',
+  'fate/hd-more.js?v=dc42d0b6c7',
+  'fate/hd-voice.js?v=d891c68001',
+  'fate/yi-data.js?v=524d15a92b',
+  'fate/yi-gua.js?v=cf57a22bc2',
+  'fate/yi-yao.js?v=c32c6461ae',
+  'fate/yi.js?v=2cc0201ae7',
+  'fate/yi-more.js?v=e30c503f47',
+  'fate/yi-voice.js?v=453b7e0a69',
+  'fate/zw-data.js?v=26f836bfdb',
+  'fate/zw-pics.js?v=76f4398c9b',
+  'fate/zw.js?v=293b8e94fe',
+  'fate/zw-more.js?v=da380749e2',
+  'fate/zw-voice.js?v=b64a28e325',
   'trip/data.js?v=897e3abae8',
   'trip/data2.js?v=032ead9352',
   'trip/data3.js?v=87c23869b1',
@@ -318,17 +349,19 @@
   'trip/games15.js?v=3baa1465e5',
   'trip/trip.js?v=9bf71c9837',
   'math/math.js?v=5d3b61df71',
-  'guwen/voice.js?v=6a094a6ab1',
+  'sci/sci.js?v=08221f51f0',
+  'guwen/voice.js?v=30385ee07b',
   'guwen/pics.js?v=8a8555743c',
   'guwen/pics2.js?v=2fd3fc6c42',
   'guwen/kit.js?v=6e6396edb6',
-  'guwen/guwen.js?v=c44b2b1f1e',
+  'guwen/guwen.js?v=3fa73fd35c',
+  'guwen/ear.js?v=6d2c42295d',
   'guwen/base.js?v=50385dd439',
   'guwen/p-guan.js?v=d0daafa17b',
   'guwen/w-zhu.js?v=182550caa8',
   'guwen/p-e.js?v=9a030eae8b',
   'guwen/p-ye.js?v=b5d2b2bc73',
-  'guwen/p-chun.js?v=339ce4a6b7',
+  'guwen/p-chun.js?v=9fdfd7dae8',
   'guwen/w-mao.js?v=5edf2c7708',
   'guwen/w-miao.js?v=afab84b41b',
   'guwen/p-min.js?v=40d6e1ccfd',
@@ -374,7 +407,8 @@
   'psy/l-plan.js?v=33df8f81cb',
   'psy/l-myth.js?v=e5e7695be7',
   'psy/l-mine.js?v=64a4c937f2',
-  'core/start.js?v=9300528af5'
+  'calc/calc.js?v=747aadcc4f',
+  'core/start.js?v=c9b946ab62'
   ];
   var F5 = 'kg_town_reload';
   function mark(v) { try { if (v == null) return sessionStorage.getItem(F5); if (v) sessionStorage.setItem(F5, v); else sessionStorage.removeItem(F5); } catch (e) { return '1'; } }

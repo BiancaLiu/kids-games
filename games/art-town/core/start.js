@@ -14,5 +14,6 @@ $('kGoMeat').onclick = () => { S.tap(); show('house'); openShop('meat'); };
 document.querySelectorAll('.goMarket').forEach(b => (b.onclick = () => { S.tap(); show('house'); mktTab = 'sell'; openMarket(); }));
 window.addEventListener('storage', paintBar);
 paintBar(); show(location.hash.slice(1) || 'house');
+gwBei(); // 網址有 ?bei= 就直接去背詩
 artsReady.then(() => { if (Object.keys(IMG).length && !$('v-puzzle').hidden && !$('pzList').hidden) renderGallery(); });
 if (!LSok) toast('This browser cannot save. Your game restarts when you close the page.|這個瀏覽器不能存檔，關掉頁面後會重來');
