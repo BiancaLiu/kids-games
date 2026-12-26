@@ -535,8 +535,9 @@
       .use .rec{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-top:1px dashed #eadfc4;font-size:14px}.use .rt{color:#666;flex:0 0 auto;font-size:13px;white-space:nowrap}.use .ri{flex:1 1 auto;min-width:0;line-height:1.3}.use .rv{font-weight:700;flex:0 0 auto;white-space:nowrap}.u{border:2px solid #e2dac4;border-radius:16px;padding:12px;margin:10px 0}.u .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
       .st{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;border:2px solid currentColor;margin-left:6px}.st.pending{color:#a15c00}.st.approved{color:#2f9a3c}.st.blocked{color:#b3261e}
       table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e2dac4;vertical-align:top}th{color:#5b6656;font-weight:600}h3{margin:12px 0 4px;font-size:17px}
+      .gv{border:2px solid #e2dac4;border-radius:14px;padding:10px 12px;margin:8px 0}.gv .gh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}.gv .gh b{font-size:17px}.gv p{margin:8px 0 0}.gv .err:empty,.gv .okm:empty{display:none}.gv input{margin-top:6px}.gv button:disabled{opacity:.55;cursor:default}
       .adm{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:14px;border:2px solid #e2dac4;color:inherit;font-weight:700;text-decoration:none}
-      @media (prefers-color-scheme:dark){.box{background:#1f2419;color:#f1f5ea}.mut{color:#b7c2b0}.kid{background:#1c2a19;border-color:#343b2c;color:#f1f5ea}.pill{background:#1f2419;color:#f1f5ea}.pill .l2{color:#b7c2b0}.pill.hot{background:#ffcf3a;color:#1d2a1a}.who{color:#b7c2b0}input,.emo button{background:#14170f;color:#f1f5ea;border-color:#343b2c}button.w{color:#f1f5ea;border-color:#343b2c}}
+      @media (prefers-color-scheme:dark){.gv .okm{color:#8fd694}.gv .err{color:#ffb4a9}.box{background:#1f2419;color:#f1f5ea}.mut{color:#b7c2b0}.kid{background:#1c2a19;border-color:#343b2c;color:#f1f5ea}.pill{background:#1f2419;color:#f1f5ea}.pill .l2{color:#b7c2b0}.pill.hot{background:#ffcf3a;color:#1d2a1a}.who{color:#b7c2b0}input,.emo button{background:#14170f;color:#f1f5ea;border-color:#343b2c}button.w{color:#f1f5ea;border-color:#343b2c}}
     </style>`;
     if (r1 === r2) r1.innerHTML = css + '<button class="pill" id="pill" type="button"></button><div id="pane"></div>';
     else { r1.innerHTML = css + '<button class="pill" id="pill" type="button"></button>'; r2.innerHTML = css + '<div id="pane"></div>'; }
@@ -794,6 +795,53 @@
     }).join('');
     return bar + cards;
   }
+  /* 送金幣：在孩子的帳本加一筆 { why:'give', d:{coin} }。每次送有自己的 id，同一次重按、重試都只算一次；
+     孩子那台下次同步會合併進去（帳本取聯集），不動別的進度。 */
+  const GIVE_MAX = 1000000, fmt = n => (+n || 0).toLocaleString('en-US');
+  const allCoins = T => (T.kg || 0) + C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0);
+  const giveId = () => 'give-' + Date.now().toString(36) + rnd().slice(0, 10);
+  const giveNum = v => { const t = String(v || '').normalize('NFKC').replace(/[,\s]/g, ''); return /^\d{1,9}$/.test(t) ? +t : 0; };
+  async function giveCoins(uid, kid, id, n) {
+    const { fs, db } = fb, ref = fs.doc(db, 'users', uid, 'kids', kid); let out = null;
+    await fs.runTransaction(db, async t => {
+      const s = await t.get(ref); if (!s.exists()) throw new Error('no-kid');
+      const row = s.data(), x = JSON.parse(row.data), led = x.led || {}, had = !!led[id];
+      const y = had ? x : { ...x, led: { ...led, [id]: { t: Date.now(), why: 'give', d: { coin: n } } } };
+      const old = { ...led }; delete old[id];
+      out = { x: y, before: allCoins(C.totals({ ...x, led: old })), after: allCoins(C.totals(y)) };
+      if (!had) t.set(ref, { ...row, data: JSON.stringify(y), updated: Date.now() });
+    });
+    return out;
+  }
+  function giveUi(u, kids, box, onDone) { // 每個孩子一格：填數量 → 確認名字和數量 → 送出 → 顯示送之前和送之後
+    box.querySelectorAll('.gv').forEach(el => {
+      const k = kids.find(z => z.id === el.dataset.kid), who = () => `${avh(esc(k.x.emoji || ''))} ${esc(k.x.name || '')}`, q = s => el.querySelector(s);
+      const head = btn => `<div class="gh"><span><b>${who()}</b>　💰 ${fmt(allCoins(k.T))}</span>${btn ? '<button class="g" data-give>送金幣</button>' : ''}</div>`;
+      const idle = (msg, good) => { el.innerHTML = head(true) + `<p class="${good ? 'okm' : 'err'}" role="status">${msg || ''}</p>`; q('[data-give]').onclick = () => ask(); };
+      const ask = (msg, v) => {
+        el.innerHTML = head() + `<p>要送幾個金幣？</p><input inputmode="numeric" maxlength="12" autocomplete="off" placeholder="例如 100" aria-label="要送幾個金幣" value="${esc(v || '')}"><p class="err" role="alert">${esc(msg || '')}</p><div class="row"><button class="g" data-next>下一步</button><button class="w" data-no>取消</button></div>`;
+        const inp = q('input'), next = () => { const n = giveNum(inp.value); if (!n) return ask('請填數字，例如 100。', inp.value); if (n > GIVE_MAX) return ask(`一次最多送 ${fmt(GIVE_MAX)} 個。`, inp.value); sure(n, giveId()); };
+        q('[data-next]').onclick = next; inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); next(); } }; q('[data-no]').onclick = () => idle(); inp.focus();
+      };
+      const sure = (n, id, msg) => { // id 在這裡就定好：沒送成功再按一次，還是同一筆
+        el.innerHTML = head() + `<p>要送 <b>${who()}</b> <b>${fmt(n)}</b> 個金幣嗎？</p><p class="err" role="alert">${esc(msg || '')}</p><div class="row"><button class="g" data-yes>${msg ? '再試一次' : `送 ${fmt(n)} 個`}</button><button class="w" data-no>${msg ? '關閉' : '取消'}</button></div>`;
+        let busy = false; const yes = q('[data-yes]'), no = q('[data-no]');
+        no.onclick = () => msg ? onDone() : idle(); // 剛剛沒把握有沒有送到：重新讀一次，看到的才是真的數字
+        yes.onclick = async () => {
+          if (busy) return; busy = true; yes.disabled = no.disabled = true; yes.textContent = '送出中…';
+          let r; try { r = await giveCoins(u.id, k.id, id, n); }
+          catch (e) { return sure(n, id, e && e.message === 'no-kid' ? '找不到這個孩子的資料，沒有送出。' : /permission/i.test((e && e.code || '') + (e && e.message || '')) ? 'Firebase 不讓存，沒有送出。請把這段字告訴 Claude。' : '沒有確定送到。確認有網路後按「再試一次」，不會重複送。'); }
+          k.x = r.x; k.T = C.totals(r.x);
+          if (!el.isConnected) return onDone(); // 送的時候換了篩選，畫面重畫過：重新讀一次
+          idle(`送好了！${who()} 原本 ${fmt(r.before)} 個，現在 ${fmt(r.after)} 個。`, true);
+          const cell = [...box.querySelectorAll('[data-coins]')].find(c => c.dataset.coins === k.id); if (cell) cell.textContent = coinsTxt(k.T.kg, k.T.ph);
+          if (u.id === user.uid && kidId() === k.id) syncNow(true); // 這台現在就是這個孩子在玩：馬上更新
+        };
+        yes.focus();
+      };
+      idle();
+    });
+  }
   async function adminMore(u, box, days = 7, f = {}) {
     const { fs, db } = fb; box.innerHTML = '<p class="mut">讀取中…</p>';
     try {
@@ -805,9 +853,10 @@
       const plays = all.filter(l => l.kind === 'play' && l.t >= since && (+l.sec > 0 || (l.ev && l.ev.length)));
       const kl = kids.map(k => ({ id: k.id, name: k.x.name, emoji: k.x.emoji }));
       const paint = () => {
-        box.innerHTML = `<h3>使用時間</h3><div class="ubox">${useHtml(kl, plays, since, f)}</div><div class="row"><button class="w" data-older>看更早的紀錄（再往前 7 天，現在從 ${md(since)} 起）</button></div>
-        <h3>孩子</h3>${kids.length ? `<table><tr><th>孩子</th><th>金幣</th><th>打開的遊戲</th></tr>${kids.map(({ x, T }) => `<tr><td>${avh(esc(x.emoji))} ${esc(x.name)}${x.pin ? ' 🔑' : ''}</td><td>${coinsTxt(T.kg, T.ph)}</td><td>${Object.keys((x.kg && x.kg.open) || {}).length}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有孩子。</p>'}
+        box.innerHTML = `${kids.length ? `<h3>送金幣</h3>${kids.map(k => `<div class="gv" data-kid="${esc(k.id)}"></div>`).join('')}` : ''}<h3>使用時間</h3><div class="ubox">${useHtml(kl, plays, since, f)}</div><div class="row"><button class="w" data-older>看更早的紀錄（再往前 7 天，現在從 ${md(since)} 起）</button></div>
+        <h3>孩子</h3>${kids.length ? `<table><tr><th>孩子</th><th>金幣</th><th>打開的遊戲</th></tr>${kids.map(({ id, x, T }) => `<tr><td>${avh(esc(x.emoji))} ${esc(x.name)}${x.pin ? ' 🔑' : ''}</td><td data-coins="${esc(id)}">${coinsTxt(T.kg, T.ph)}</td><td>${Object.keys((x.kg && x.kg.open) || {}).length}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有孩子。</p>'}
         <details class="oldlog"><summary>登入、選孩子、存金幣的紀錄</summary>${logs.length ? `<table><tr><th>時間</th><th>做了什麼</th><th>孩子</th><th>當時金幣</th></tr>${logs.map(l => `<tr><td>${when(l.t)}</td><td>${KIND[l.kind] || esc(l.kind)}</td><td>${avh(esc(l.kid))}</td><td>${coinsTxt(l.kg, l.ph)}</td></tr>`).join('')}</table>` : '<p class="mut">還沒有紀錄。</p>'}</details>`;
+        giveUi(u, kids, box, () => adminMore(u, box, days, f));
         box.querySelectorAll('[data-f]').forEach(s => s.onchange = () => { f = { ...f, [s.dataset.f]: s.value }; paint(); });
         box.querySelector('[data-older]').onclick = () => adminMore(u, box, days + 7, f);
       };
