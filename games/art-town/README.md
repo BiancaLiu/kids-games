@@ -235,6 +235,7 @@
 | `math/math.js` | 數學好好玩：小鎮上的入口，打開 games/math-fun/（單元和玩法都在那個資料夾） |
 | `sci/sci.js` | 自然好好玩：小鎮上的入口，打開 games/sci-fun/（單元和玩法都在那個資料夾） |
 | `phys/phys.js` | 物理好好玩：小鎮上的入口，打開 games/phys-fun/（單元和玩法都在那個資料夾） |
+| `history/history.js` | 歷史好好玩：小鎮上的入口，打開 games/history-fun/（年代和課程都在那個資料夾） |
 | `guwen/voice.js` | 古文好好玩的中文錄音：一篇一包（audio/gw/<篇>.mp3 和 .json），打開那一篇才下載 |
 | `guwen/pics.js` | 古文好好玩：手畫小圖（小墨、古人、兔子、樹樁、鸛鳥、樓、太陽…），每一篇都可以拿來組合 |
 | `guwen/pics2.js` | 古文好好玩：手畫小圖第二包（動物、植物、船、山、房子、東西）。座標都是「腳踩在 (0,0)」 |
