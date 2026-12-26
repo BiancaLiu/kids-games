@@ -15,6 +15,7 @@
 | 數學好好玩（新） | 數學 | 小一～小六 | https://biancaliu.github.io/kids-games/games/math-fun/ |
 | 微積分好好玩（新） | 數學 | 高中～大人 | https://biancaliu.github.io/kids-games/games/calc-fun/ |
 | 自然小科學家 | 自然 | 小三～小六 | 同上，網址加 `?sub=zr` |
+| 自然好好玩（新） | 自然 | 小一～高中 | https://biancaliu.github.io/kids-games/games/sci-fun/ |
 | 社會小達人 | 社會 | 小三～小六 | 同上，網址加 `?sub=sh` |
 | 健康好習慣 | 健康 | 小一～小六 | 同上，網址加 `?sub=jk` |
 | 句子積木（新） | 國語 | 小一～小三 | https://biancaliu.github.io/kids-games/games/sentence/ |
