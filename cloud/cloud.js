@@ -873,12 +873,16 @@ var LZString = {
 
   /* 2) Firebase（之後才載入；沒網路也不影響遊戲） */
   let fb = null, user = null, state = 'idle', status = j('cloud_status', null), admin = false, meErr = false, pendingN = 0;
+  const getMods = () => Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]);
+  let early = window.__KG_FB_MOCK ? null : getMods(); if (early) early.catch(() => {}); // 一打開網頁就先下載，不用等遊戲都載入好
   async function loadFb() {
     if (fb) return fb;
     if (window.__KG_FB_MOCK) return (fb = await window.__KG_FB_MOCK(CFG)); // 測試用
-    const [app, auth, fs] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]);
-    const a = app.initializeApp(CFG), au = auth.getAuth(a);
-    fb = { auth, fs, au, db: fs.getFirestore(a) };
+    let M; try { M = await (early || getMods()); } catch (e) { early = null; M = await getMods(); } const [app, auth, fs] = M;
+    const a = app.initializeApp(CFG); let au = null;
+    // getAuth 在 iPad、iPhone、Safari 會先等 Google 登入的小框框載入好，才說是誰登入。整頁登入（IOS）用不到它，登入過的裝置也用不到，所以先不載入；要跳小視窗時才給（popRes）
+    if ((IOS || j('cloud_acct', '')) && auth.initializeAuth && auth.browserPopupRedirectResolver) try { au = auth.initializeAuth(a, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence, auth.browserSessionPersistence] }); } catch (e) {}
+    fb = { auth, fs, au: au || auth.getAuth(a), db: fs.getFirestore(a) };
     return fb;
   }
   const kidsCol = () => fb.fs.collection(fb.db, 'users', user.uid, 'kids');
@@ -886,20 +890,24 @@ var LZString = {
   const meRef = () => fb.fs.doc(fb.db, 'users', user.uid);
   const setStatus = v => { status = v; w('cloud_status', v); pill(); };
   async function checkMe() { // 第一次登入：建立帳號資料，狀態是「等待核准」；之後更新最後上線時間
+    const isAdm = fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db, 'users'), fb.fs.limit(1))).then(() => true, () => false); // 和下面同時問，不用一個等一個
     const s = await fb.fs.getDoc(meRef()), now = Date.now();
     let isNew = false;
     const info = { email: user.email || '', name: user.displayName || '', lastSeen: now };
     if (!s.exists()) { await fb.fs.setDoc(meRef(), { ...info, status: 'pending', created: now }); setStatus('pending'); isNew = true; }
     else { const d = s.data(); setStatus(d.status); if (now - (d.lastSeen || 0) > 3600000) { fb.fs.setDoc(meRef(), { ...info, status: d.status, created: d.created || now }).catch(() => {}); if (d.status === 'approved') log('signin'); } }
     { // 管理者自己不用等：讀得到全部帳號名單的就是管理者
-      try { await fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db, 'users'), fb.fs.limit(1))); admin = true; countPending();
+      if (await isAdm) try { admin = true; countPending();
         if (status !== 'approved') { await fb.fs.setDoc(meRef(), { ...info, status: 'approved', created: now }); setStatus('approved'); } } catch (e) {}
+      w('cloud_admin', admin ? user.email || '1' : null); // 只用來決定下次一打開要不要先畫出「管理」按鈕；能不能讀別人的資料由 Firestore 規則決定
     }
     if (isNew && !admin) notify('apply', user.uid); // 管理者自己第一次登入不用寄
     if (!admin && status === 'approved' && s.exists() && now - (s.data().created || 0) < 14 * 864e5 && !j('cloud_mail_ok_' + user.uid, null)) { // 剛被核准的人：如果管理者那邊的開通信沒寄成，這裡補寄一次（小程式同一件事只寄一次）
       w('cloud_mail_ok_' + user.uid, '1'); notify('approved', user.uid); }
     meErr = false; pill(); return status;
   }
+  let meP = null, meT = 0; // 一分鐘內查過（或正在查）就用同一次的結果；還沒核准、查不到的，下次一定重查
+  const me = () => { if (!meP || Date.now() - meT > 60000) { meT = Date.now(); const p = meP = checkMe().then(st => { if (st !== 'approved' && meP === p) meP = null; return st; }, e => { if (meP === p) meP = null; throw e; }); } return meP; };
   async function notify(type, uid) { // 寄信（家長自己做的 Google Apps Script）：apply＝有人申請加入，寄給管理者；approved＝核准了，寄給申請的人
     if (!CFG.notifyUrl || !/^https:\/\/script\.google\.com\//.test(CFG.notifyUrl) || !user) return 'off';
     let body;
@@ -911,10 +919,10 @@ var LZString = {
     } catch (e) { // 讀不到回答（瀏覽器擋）：照樣送出，只是不知道結果
       try { await fetch(CFG.notifyUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body }); return 'sent'; } catch (e2) { return 'error'; } }
   }
-  let lastCount = 0;
+  let lastCount = 0, usersP = null, usersT = 0; // 剛讀過的帳號名單，馬上打開管理頁時直接用
   async function countPending() { // 管理者：數有幾個帳號在等核准，右上角會提醒
     if (!admin) return; lastCount = Date.now();
-    try { const s = await fb.fs.getDocs(fb.fs.collection(fb.db, 'users')); pendingN = s.docs.filter(d => d.data().status === 'pending').length; } catch (e) {}
+    try { usersT = Date.now(); const s = await (usersP = fb.fs.getDocs(fb.fs.collection(fb.db, 'users'))); pendingN = s.docs.filter(d => d.data().status === 'pending').length; } catch (e) {}
     pill(); return pendingN;
   }
   let lastLog = 0;
@@ -1020,7 +1028,7 @@ var LZString = {
   const EMO = ['🐰', '🦖', '🐼', '🦊', '🐳', '🦄', '🐯', '🐸', '🐧', '🦁', '🐹']; // 🐹 畫成繪本裡的三線鼠粉圓（Boba）
   let host, root, panelOpen = false;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  function setState(s) { state = s; pill(); }
+  function setState(s) { state = s; pill(); kidMsg(); }
   function mount() {
     const slot = document.getElementById('kg-cloud-slot'); // 頁面右上角留的位置；沒有就固定在右上角
     host = document.createElement('div'); host.id = 'kg-cloud'; (slot || document.body).appendChild(host);
@@ -1092,21 +1100,41 @@ var LZString = {
     if (admin && pendingN) { t2 = `🔔 ${pendingN} 人申請加入`; a += `。有 ${pendingN} 個帳號申請加入，等你核准`; hot = true; }
     p.innerHTML = `<span class="l1">${avh(esc(t))}</span>${t2 ? `<span class="l2">${esc(t2)}</span>` : ''}`; p.setAttribute('aria-label', a + (acct && !who ? `（${acct}）` : '')); p.classList.toggle('hot', hot);
   }
-  function show(html, wide) { panelOpen = true; root.getElementById('pane').innerHTML = `<div class="wrap" role="dialog" aria-modal="true"><div class="box${wide ? ' wide' : ''}">${html}</div></div>`; const f = root.querySelector('.box button, .box input'); if (f) f.focus(); }
+  function show(html, wide) { panelOpen = true; seq++; root.getElementById('pane').innerHTML = `<div class="wrap" role="dialog" aria-modal="true"><div class="box${wide ? ' wide' : ''}">${html}</div></div>`; const f = root.querySelector('.box button, .box input'); if (f) f.focus(); }
   function close() { panelOpen = false; root.getElementById('pane').innerHTML = ''; root.getElementById('pill').focus(); }
   const $ = id => root.getElementById(id);
+  let seq = 0; // 第幾個畫面：背後確認完時，如果已經換到別的畫面就不要蓋掉
+  const cachedOk = () => kidId() && j(docKey(kidId()), null) && j('cloud_acct', '') && status === 'approved' && !meErr;
   async function openPanel() {
+    if (cachedOk() && !wantAdmin) { kidView(); return confirmMe(seq); }
     show(`<p>連線中…</p>`);
-    try { await loadFb(); await authReady; } catch (e) { return show(`<h2>現在連不上</h2><p>可能沒有網路。遊戲照常可以玩，金幣先存在這台電腦，連上網路後會自動存進帳號。</p><div class="row"><button class="g" id="x">好</button></div>`), $('x').onclick = close; }
+    try { await loadFb(); await known; if (!user) await authReady; } catch (e) { return show(`<h2>現在連不上</h2><p>可能沒有網路。遊戲照常可以玩，金幣先存在這台電腦，連上網路後會自動存進帳號。</p><div class="row"><button class="g" id="x">好</button></div>`), $('x').onclick = close; }
     if (!user) return signInView();
-    try { await checkMe(); } catch (e) { meErr = true; pill(); return errView(e); }
+    try { await me(); } catch (e) { meErr = true; pill(); return errView(e); }
     if (status !== 'approved') return waitView();
-    if (admin && wantAdmin) { wantAdmin = false; return adminView(); }
+    if (admin && wantAdmin) { wantAdmin = false; return adminView('', false, true); }
     if (admin) countPending();
     if (kidId()) return kidView();
     return pickView();
   }
-  const whoLine = () => `<p class="who">登入的家長：${esc(user.email || user.displayName || '')}</p>`;
+  async function confirmMe(my) { // 畫面已經先打開了：在背後確認登入和核准。有變才換畫面
+    const still = () => panelOpen && seq === my;
+    try { await loadFb(); await known; if (!user) await authReady; } catch (e) { return kidMsg(); }
+    if (user) try { await me(); } catch (e) { if (navigator.onLine === false) return setState('offline'); meErr = true; pill(); if (still()) errView(e); return; }
+    if (!still()) return;
+    if (!user) return signInView();
+    if (status !== 'approved') return waitView();
+    if (!admin && root.getElementById('adm') || admin && !root.getElementById('adm')) return kidView(); // 管理按鈕要出現或拿掉
+    kidMsg();
+  }
+  /* 要動到雲端的按鈕（管理、換人、存一次）：等登入和核准確認好才做。回傳可不可以繼續 */
+  async function needCloud(txt, all) { // all：連打開頁面時的那一次對進度也要等完（換人、存一次）
+    show(`<p>${txt || '連線中…'}</p>`);
+    try { await loadFb(); await known; if (all || !user) await authReady; if (user) await me(); } catch (e) { show(`<h2>現在連不上</h2><p>可能沒有網路。遊戲照常可以玩，進度先存在這台，連上後會自動存進帳號。</p><div class="row"><button class="g" id="x">好</button></div>`); $('x').onclick = close; return false; }
+    if (!user) { signInView(); return false; } if (status !== 'approved') { waitView(); return false; } return true;
+  }
+  const goAdmin = async () => { if (await needCloud()) admin ? adminView('', false, true) : openPanel(); };
+  const whoLine = () => `<p class="who">登入的家長：${esc(user ? user.email || user.displayName || '' : j('cloud_acct', '') || '')}</p>`;
   function errView(e) {
     const offline = navigator.onLine === false, denied = e && /permission/i.test((e.code || '') + (e.message || ''));
     show(`<h2>還不能存金幣</h2>${whoLine()}<p>${offline ? '現在沒有網路。' : denied ? 'Firebase 拒絕讀寫：多半是 Firestore 的規則還沒換成新的那一段。' : '連不上 Firebase，請稍後再試。'}</p>
@@ -1116,9 +1144,10 @@ var LZString = {
     $('out').onclick = async () => { await fb.auth.signOut(fb.au); user = null; meErr = false; setStatus(null); close(); };
   }
   let warm = null, usePage = IOS; // 先把 Google 登入需要的小框框準備好：Safari（iPad、iPhone、Mac）只要按下去和開視窗之間要等東西，就會把視窗擋掉
+  const popRes = () => fb.auth.browserPopupRedirectResolver;
   function warmUp() {
     if (!warm) warm = Promise.race([
-      Promise.resolve(fb.auth.getRedirectResult ? fb.auth.getRedirectResult(fb.au) : null).catch(() => null),
+      Promise.resolve(fb.auth.getRedirectResult ? fb.auth.getRedirectResult(fb.au, popRes()) : null).catch(() => null),
       new Promise(r => setTimeout(r, 8000))
     ]).then(() => true);
     return warm;
@@ -1185,7 +1214,7 @@ var LZString = {
       const pre = preOpen(), realOpen = window.open;
       if (!pre && !navigator.standalone) { usePage = true; return goPage(); }
       if (pre) window.open = function (url) { window.open = realOpen; try { pre.location.replace(url); } catch (e) { pre.location.href = url; } return pre; };
-      let p; try { p = fb.auth.signInWithPopup(fb.au, new fb.auth.GoogleAuthProvider()); } catch (e) { p = Promise.reject(e); }
+      let p; try { p = fb.auth.signInWithPopup(fb.au, new fb.auth.GoogleAuthProvider(), popRes()); } catch (e) { p = Promise.reject(e); }
       p.then(() => {}, () => { try { if (pre && !pre.closed) pre.close(); } catch (e) {} }).then(() => { if (window.open !== realOpen) window.open = realOpen; });
       show(`<h2>登入中…</h2><p>請在跳出來的 Google 視窗選家長的帳號。</p><p class="mut">沒看到 Google 視窗？它可能在這個視窗後面。</p><div class="row"><button class="w" id="x">取消</button></div>`);
       $('x').onclick = close;
@@ -1206,7 +1235,7 @@ var LZString = {
     show(`<h2>誰在玩？</h2>${whoLine()}<p class="mut">點自己的名字，金幣就會存進自己的帳號。</p><p class="err">${esc(msg || '')}</p><div class="kids">${kids.map(k => `<button class="kid" data-id="${esc(k.id)}"><b>${avh(esc(k.emoji))}</b>${esc(k.name)}${k.pin ? ' 🔑' : ''}</button>`).join('') || '<p class="mut">還沒有孩子，先新增一個。</p>'}</div>
       <div class="row"><button class="w" id="add">＋ 新增孩子</button><button class="w" id="out">家長登出</button>${admBtn()}<button class="w" id="x">關閉</button></div>`);
     $('x').onclick = close; $('add').onclick = () => addView(); // 不能直接給 addView：點擊事件會被當成紅字訊息
-    if ($('adm')) $('adm').onclick = () => adminView();
+    if ($('adm')) $('adm').onclick = goAdmin;
     $('out').onclick = async () => { await fb.auth.signOut(fb.au); user = null; setStatus(null); w('cloud_kids', null); close(); pill(); };
     root.querySelectorAll('.kid').forEach(b => b.onclick = () => { const k = kids.find(x => x.id === b.dataset.id); k.pin ? pinView(k) : guestView(k); });
   }
@@ -1247,14 +1276,15 @@ var LZString = {
       guestView({ id, name: n, emoji: emo }); // 新增好直接用這個孩子玩（有舊金幣會先問要不要放進來）
     };
   }
-  const admBtn = () => admin ? `<button class="w" id="adm">${pendingN ? `🔔 管理（${pendingN} 人申請）` : '管理'}</button>` : '';
+  const admBtn = () => (admin || (j('cloud_admin', null) && j('cloud_admin', null) === j('cloud_acct', ''))) ? `<button class="w" id="adm">${pendingN ? `🔔 管理（${pendingN} 人申請）` : '管理'}</button>` : '';
   const when = t => t ? new Date(t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
   const ST = { pending: '等待核准', approved: '已核准', blocked: '已停用' }, KIND = { kid: '選了孩子', sync: '玩遊戲、存了金幣', signin: '登入' };
   const coinsTxt = (kg, ph) => `樂園 💰 ${kg || 0}、Phonics 🪙 ${Object.values(ph || {}).reduce((n, v) => n + (+v || 0), 0)}`;
-  async function adminView(msg, good) { // 管理：核准申請、停用帳號、看每個帳號的孩子和紀錄（都在同一頁）
+  async function adminView(msg, good, quick) { // 管理：核准申請、停用帳號、看每個帳號的孩子和紀錄（都在同一頁）
     show('<p>讀取中…</p>', true);
     const { fs, db } = fb; let users;
-    try { users = (await fs.getDocs(fs.collection(db, 'users'))).docs.map(d => ({ id: d.id, ...d.data() })); }
+    const got = quick && usersP && Date.now() - usersT < 30000 ? await usersP.catch(() => null) : null;
+    try { users = (got || await fs.getDocs(fs.collection(db, 'users'))).docs.map(d => ({ id: d.id, ...d.data() })); }
     catch (e) { return show(`<h2>管理</h2><p class="err">讀不到帳號名單，請確認有網路，或 Firebase 規則是新的。</p><div class="row"><button class="w" id="bk">回上一步</button></div>`, true), $('bk').onclick = () => openPanel(); }
     const order = { pending: 0, approved: 1, blocked: 2 };
     users.sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3) || (b.lastSeen || 0) - (a.lastSeen || 0));
@@ -1415,9 +1445,11 @@ var LZString = {
   async function adminMore(u, box, days = 7, f = {}) {
     const { fs, db } = fb; box.innerHTML = '<p class="mut">讀取中…</p>';
     try {
-      const kids = (await fs.getDocs(fs.collection(db, 'users', u.id, 'kids'))).docs.map(d => { const x = C.unzip(d.data().data); return { id: d.id, x, T: C.totals(x) }; });
+      const kidsP = fs.getDocs(fs.collection(db, 'users', u.id, 'kids')); kidsP.catch(() => {}); // 孩子和紀錄一起讀，不用一個等一個
+      const kidDocs = d => { const x = C.unzip(d.data().data); return { id: d.id, x, T: C.totals(x) }; };
       const since = useSince(days), logCol = fs.collection(db, 'users', u.id, 'log');
       const all = (await fs.getDocs(fs.where ? fs.query(logCol, fs.where('t', '>=', since), fs.orderBy('t', 'desc'), fs.limit(8000)) : fs.query(logCol, fs.orderBy('t', 'desc'), fs.limit(8000)))).docs.map(d => d.data());
+      const kids = (await kidsP).docs.map(kidDocs);
       let logs = all.filter(l => l.kind !== 'play').sort((a, b) => b.t - a.t).slice(0, 30);
       if (logs.length < 10) logs = (await fs.getDocs(fs.query(logCol, fs.orderBy('t', 'desc'), fs.limit(60)))).docs.map(d => d.data()).filter(l => l.kind !== 'play').sort((a, b) => b.t - a.t).slice(0, 30);
       const plays = all.filter(l => l.kind === 'play' && l.t >= since && (+l.sec > 0 || (l.ev && l.ev.length)));
@@ -1436,33 +1468,35 @@ var LZString = {
   }
   function kidView() {
     const d = j(docKey(kidId()), {}), T = C.totals(d);
-    const msg = state === 'offline' ? '現在沒有網路，金幣先存在這台電腦，連上後會自動存進帳號。' : state === 'err' ? `剛剛沒有存成功，會再自動試，進度先留在這台。${syncErr === 'storage-full' ? '這台的儲存空間滿了，新的金幣還不能顯示，請先不要換人。' : ''}（代碼：${esc(syncErr)}）` : '金幣已經存進帳號。';
-    show(`<h2>現在是 ${avh(esc(d.emoji || ''))} ${esc(d.name || '')} 在玩</h2>${user ? whoLine() : ''}<p>金幣總共 💰 ${T.kg + C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}（學習遊戲樂園 ${T.kg}、Phonics ${C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}）</p><p class="mut">${msg}</p>
+    show(`<h2>現在是 ${avh(esc(d.emoji || ''))} ${esc(d.name || '')} 在玩</h2>${whoLine()}<p>金幣總共 💰 ${T.kg + C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}（學習遊戲樂園 ${T.kg}、Phonics ${C.AGES.reduce((n, a) => n + (T.ph[a] || 0), 0)}）</p><p class="mut" id="km">${kidTxt()}</p>
       <div class="row"><button class="g" id="sy">現在存一次</button><button class="w" id="sw">換人／新增孩子</button>${admBtn()}<button class="w" id="x">關閉</button></div>`);
-    if ($('adm')) $('adm').onclick = () => adminView();
-    $('x').onclick = close; $('sy').onclick = async () => { await syncNow(true); kidView(); };
-    $('sw').onclick = async () => { show('<p>存檔中…</p>'); try { await leaveKid(); } catch (e) { kidView(); } };
+    if ($('adm')) $('adm').onclick = goAdmin;
+    $('x').onclick = close; $('sy').onclick = async () => { if (!(await needCloud('存檔中…', true))) return; await syncNow(true); kidView(); };
+    $('sw').onclick = async () => { if (!(await needCloud('存檔中…', true))) return; try { await leaveKid(); } catch (e) { kidView(); } };
   }
+  const kidMsg = () => { const e = panelOpen && root.getElementById('km'); if (e) e.innerHTML = kidTxt(); };
+  const kidTxt = () => state === 'offline' ? '現在沒有網路，金幣先存在這台電腦，連上後會自動存進帳號。' : state === 'err' ? `剛剛沒有存成功，會再自動試，進度先留在這台。${syncErr === 'storage-full' ? '這台的儲存空間滿了，新的金幣還不能顯示，請先不要換人。' : ''}（代碼：${esc(syncErr)}）` : state === 'ok' ? '金幣已經存進帳號。' : '正在跟雲端對進度，先玩沒關係，金幣都留在這台。';
 
   /* 5) 什麼時候存：打開時、遊戲寫入金幣後幾秒、每 30 秒、離開頁面時 */
-  let authReady, authDone = false, tm = null, wantAdmin = /^#kg-admin$/.test(location.hash); // 舊的管理頁網址會帶 #kg-admin 過來
+  let known, authReady, authDone = false, tm = null, wantAdmin = /^#kg-admin$/.test(location.hash); // 舊的管理頁網址會帶 #kg-admin 過來
   const soon = () => { clearTimeout(tm); tm = setTimeout(syncNow, 3000); };
   function start() {
     mount();
-    authReady = loadFb().then(() => new Promise(res => { let first = true; fb.auth.onAuthStateChanged(fb.au, u => { user = u; w('cloud_acct', u ? (u.email || u.displayName || '') : null); authDone = true; if (!u) { setStatus(null); famOut(); } pill(); if (first) { first = false; res(); } }); }))
-      .then(async () => {
+    known = loadFb().then(() => new Promise(res => { let first = true; fb.auth.onAuthStateChanged(fb.au, u => { user = u; w('cloud_acct', u ? (u.email || u.displayName || '') : null); authDone = true; if (!u) { setStatus(null); w('cloud_admin', null); meP = null; admin = false; famOut(); } pill(); if (first) { first = false; res(); } }); }));
+    authReady = known.then(async () => {
         if (!user) { // 還沒登入：如果是剛從 Google 整頁登入回來，就完成登入；不然先把 Google 登入準備好
           const r = await pageBack();
           if (r && r.ok) { setTimeout(openPanel); return; } // 打開「誰在玩？」（不能在這裡等，openPanel 會等這一段做完）
           if (r) return signInView(r.msg);
           if (!IOS) warmUp(); return;
         }
-        try { await checkMe(); } catch (e) { meErr = true; pill(); return; }
+        try { await me(); } catch (e) { meErr = true; pill(); return; }
         setTimeout(flushUse, 1500);
         if (wantAdmin && admin && !panelOpen) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} setTimeout(openPanel); }
         if (kidId()) return syncNow(true);
         if (status === 'approved' && !panelOpen) { let seen; try { seen = sessionStorage.getItem('kg_cloud_asked'); sessionStorage.setItem('kg_cloud_asked', '1'); } catch (e) {} if (!seen) openPanel(); } // 登入了還沒選孩子：打開一次「誰在玩？」
       }).catch(() => setState('offline'));
+    if (wantAdmin && j('cloud_admin', null) && j('cloud_admin', null) === j('cloud_acct', '')) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} openPanel(); } // 管理頁的網址：先打開畫面再連
     window.addEventListener('storage', e => { if (GAME_KEYS.includes(e.key)) { soon(); pill(); } }); // 樂園框框裡的遊戲寫了金幣
     window.addEventListener('cloud-updated', () => pill());
     let lastC = coinsNow(); setInterval(() => { const c = coinsNow(); if (c !== lastC) { lastC = c; pill(); } }, 1500); // 同一頁的遊戲加減金幣時，右上角跟著變
